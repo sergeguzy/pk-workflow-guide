@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Words used in this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Troubleshooting and known limits - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.36</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -54,16 +54,17 @@
 <a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
 <a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
 <a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
-<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
-<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
-<a href="../guide/ch49.html" class="cur">49. Words used in this guide</a>
-<a href="../guide/versions.html">50. Version history of this guide</a>
+<a href="../guide/ch47.html">47. Testing and regenerating the examples</a>
+<a href="../guide/ch48.html">48. How this guide is kept up to date</a>
+<a href="../guide/ch49.html" class="cur">49. Troubleshooting and known limits</a>
+<a href="../guide/ch50.html">50. Words used in this guide</a>
+<a href="../guide/versions.html">51. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>49. Words used in this guide</h1>
+<h1>49. Troubleshooting and known limits</h1>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -71,118 +72,50 @@
 </colgroup>
 <thead>
 <tr>
-<th>Word</th>
-<th>Meaning</th>
+<th>Symptom</th>
+<th>Cause and remedy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Compartment</td>
-<td>A box holding an amount (mg) or, with a volume, a concentration. In the PML a compartment is a state of a differential equation: <code>deriv(A1 = ...)</code>.</td>
+<td>“Not mapped yet: response …”</td>
+<td>A model name has no dataset column: Data tab.</td>
 </tr>
 <tr>
-<td>Flow</td>
-<td>An arrow between compartments: first-order rate (k), clearance (Cl), Michaelis-Menten, distribution, or your own expression.</td>
+<td>The live curve is drawn “by the NLME engine”</td>
+<td>The model has action code, a new variable, or a construct the fast R curve does not read. It is slower but correct.</td>
 </tr>
 <tr>
-<td>Dose point</td>
-<td>The compartment that receives the doses: <code>dosepoint(Aa)</code>.</td>
+<td>FOCE-ELS refused</td>
+<td>Categorical, count, time-to-event, Markov and BQL data need Laplacian; the builder switches automatically.</td>
 </tr>
 <tr>
-<td>Response / observation</td>
-<td>A dataset column the model predicts: <code>observe(CObs = C ...)</code> for continuous data, <code>multi()</code> for categories, <code>count()</code>, <code>event()</code>, <code>LL()</code>.</td>
+<td>Laplacian refused</td>
+<td>No random effect: use Naive-Pooled (the builder switches).</td>
 </tr>
 <tr>
-<td>PML</td>
-<td>Phoenix Modeling Language, the text of the model.</td>
+<td>The fit stops at a different −2LL from another start</td>
+<td>Local minimum: use the pre-fits of step 3, or fit twice.</td>
 </tr>
 <tr>
-<td><code>.mdl</code></td>
-<td>The PML file.</td>
+<td>No standard errors</td>
+<td>Two parameters trade off (e.g. Emax and EC50 with one dose level): freeze one, or add information (another dose level).</td>
 </tr>
 <tr>
-<td><code>.mmdl</code></td>
-<td>The PML plus the dataset (<code>##DATA</code>), the mapping model name = column (<code>##MAP</code>), the estimation settings (<code>##ESTARGS</code>) and, when needed, <code>##COLDEF</code> (reset) and <code>##TABLES</code>. RsNLME runs it with <code>run_metamodel()</code>.</td>
+<td>A Markov rate goes very large in both directions</td>
+<td>The fast-switching ridge: use “B. Fit the transition proportions”, which starts on the data’s time scale.</td>
 </tr>
 <tr>
-<td>Initial value, <code>sequence</code></td>
-<td>The amount of a compartment at time 0, set in <code>sequence { A1 = ... }</code> (Compartments tab, “Initial value at time 0”). Blank = 0.</td>
+<td>Time to event: no simulated events from the engine VPC</td>
+<td>Known: the engine does not simulate <code>event()</code>. The Kaplan-Meier VPC is simulated in R from the fitted model.</td>
 </tr>
 <tr>
-<td>Scenario</td>
-<td>One set of parameter - covariate relationships chosen by the user, fitted as its own model and compared with the others (Run tab, “Covariate scenarios”).</td>
-</tr>
-<tr>
-<td>Bootstrap</td>
-<td>Refits the model on datasets made by drawing subjects with replacement; the spread of the estimates gives their confidence intervals (Run tab, “Bootstrap”).</td>
-</tr>
-<tr>
-<td>Replicate</td>
-<td>One resampled dataset of a bootstrap (or one simulated dataset of a VPC).</td>
-</tr>
-<tr>
-<td>Fixed effect, <code>fixef</code></td>
-<td>The typical value of a parameter in the population, e.g. <code>tvCl</code>.</td>
-</tr>
-<tr>
-<td>Random effect, eta</td>
-<td>The deviation of one subject from the typical value, e.g. <code>nCl</code>, with <code>Cl = tvCl * exp(nCl)</code>.</td>
-</tr>
-<tr>
-<td>Omega, ω²</td>
-<td>The variance of an eta (<code>ranef</code>). ω² = 0.1 on a log-normal parameter is about 32 % between-subject variability.</td>
-</tr>
-<tr>
-<td><code>stparm</code></td>
-<td>A structural parameter, built from fixed effects, etas and covariates.</td>
-</tr>
-<tr>
-<td>Frozen</td>
-<td>A parameter kept at its value: <code>fixef(tvDint(freeze) = ...)</code>. It is never estimated, not even by a pre-fit.</td>
-</tr>
-<tr>
-<td>Stratum</td>
-<td>A group of subjects shown in one panel, e.g. one dose group (Data tab, “Stratify the curves by”).</td>
-</tr>
-<tr>
-<td>Typical subject</td>
-<td>A subject with every eta = 0.</td>
-</tr>
-<tr>
-<td>Live curve</td>
-<td>The model computed in R with the slider values, against the data, one panel per response and stratum.</td>
-</tr>
-<tr>
-<td>Hazard h(t)</td>
-<td>Events per unit of time. The survival is S(t) = exp(−cumulative hazard).</td>
-</tr>
-<tr>
-<td>Logit, ilogit</td>
-<td>logit(p) = ln(p / (1 − p)); ilogit is its inverse, 1 / (1 + exp(−x)).</td>
-</tr>
-<tr>
-<td>Empirical logit</td>
-<td>ln((y + 0.5) / (n − y + 0.5)): the logit of an observed proportion y / n, corrected so that 0 and n stay finite.</td>
-</tr>
-<tr>
-<td>−2LL</td>
-<td>Minus twice the log-likelihood. Lower is better; a difference of 3.84 is significant at 5 % for one parameter.</td>
-</tr>
-<tr>
-<td>FOCE-ELS, Laplacian, Naive-Pooled</td>
-<td>Estimation methods. FOCE-ELS is for continuous data. Laplacian is needed for categorical, count, time-to-event, Markov and BQL data. Naive-Pooled is for a model without random effects.</td>
-</tr>
-<tr>
-<td>VPC</td>
-<td>Visual predictive check: the data compared with many simulations of the model.</td>
-</tr>
-<tr>
-<td>BQL</td>
-<td>Below the limit of quantification (the LLOQ).</td>
+<td>A hand-written <code>LL()</code> other than the app’s forms</td>
+<td>No automatic simulation block: write <code>simulate = {...}</code> yourself.</td>
 </tr>
 </tbody>
 </table>
-<div class="pn"><span><a href="ch48.html">&larr; 48. Troubleshooting and known limits</a></span><span><a href="versions.html">50. Version history of this guide &rarr;</a></span></div>
+<div class="pn"><span><a href="ch48.html">&larr; 48. How this guide is kept up to date</a></span><span><a href="ch50.html">50. Words used in this guide &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

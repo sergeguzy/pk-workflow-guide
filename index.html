@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home - PK workflow user guide</title><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><a href="index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="guide/ch01.html">Guide</a><a href="examples/">Examples</a><a href="datasets/">Datasets</a><a href="movies/">Movies</a></nav></header>
+<header class="top"><a href="index.html">PK workflow - user guide</a><span class="v">version 1.36</span><nav><a href="guide/ch01.html">Guide</a><a href="examples/">Examples</a><a href="datasets/">Datasets</a><a href="movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base=""><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -54,17 +54,18 @@
 <a href="guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
 <a href="guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
 <a href="guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<a href="guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
 <div class="part">Part VI. Reference</div>
-<a href="guide/ch46.html">46. Testing and regenerating the examples</a>
-<a href="guide/ch47.html">47. How this guide is kept up to date</a>
-<a href="guide/ch48.html">48. Troubleshooting and known limits</a>
-<a href="guide/ch49.html">49. Words used in this guide</a>
-<a href="guide/versions.html">50. Version history of this guide</a>
+<a href="guide/ch47.html">47. Testing and regenerating the examples</a>
+<a href="guide/ch48.html">48. How this guide is kept up to date</a>
+<a href="guide/ch49.html">49. Troubleshooting and known limits</a>
+<a href="guide/ch50.html">50. Words used in this guide</a>
+<a href="guide/versions.html">51. Version history of this guide</a>
 <div class="part">More</div><a href="examples/">All worked examples</a><a href="datasets/">Practice datasets</a><a href="movies/">Demo movies</a>
 </div></aside>
 <main>
 <h1>The PK workflow: user guide</h1>
-<p>Guide version <b>1.35</b> (2026-12-17 16:14), for the app version 2026-12-17 16:14.</p>
+<p>Guide version <b>1.36</b> (2026-12-17 17:13), for the app version 2026-12-17 17:12.</p>
 <p>The PK workflow app is one file, <code>PK_workflow_app.R</code>, that you receive from its owner. This site is its user guide: how the app works, step by step, with pictures of the app and numbered arrows showing where to click, and worked examples with data to reproduce click by click. Free and open to everyone: no account, no login.</p>
 <div class="note"><b>Start here:</b> <a href="guide/ch02.html">2. Installation, launch and projects</a>, then the <a href="guide/ch04.html">tutorial</a>. Then pick the <a href="examples/">worked example</a> closest to your data. The search box (left, on every page) finds a word in all chapters and examples.</div>
 <div class="cards">
@@ -79,8 +80,8 @@
 <li><b>Part II. Setup, dataset, exploration and NCA</b>: <a href="guide/ch05.html">Tab 1 Setup: is the computer ready?</a> &middot; <a href="guide/ch06.html">How tabs 2 and 3 work: questions and answers</a> &middot; <a href="guide/ch07.html">Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a> &middot; <a href="guide/ch08.html">Tab 3 Model: exploration, NCA and the automatic model development</a></li>
 <li><b>Part III. The Model builder</b>: <a href="guide/ch09.html">What the Model builder is</a> &middot; <a href="guide/ch10.html">A tour of the interface</a> &middot; <a href="guide/ch11.html">The seven steps of a model</a> &middot; <a href="guide/ch12.html">Initial estimates: one method per type of data</a> &middot; <a href="guide/ch13.html">The model library</a></li>
 <li><b>Part IV. Worked examples, one per type of data</b>: <a href="guide/ch14.html">Ordered categorical response</a> &middot; <a href="guide/ch15.html">Count response, and the cumulative count</a> &middot; <a href="guide/ch16.html">Time to the first event</a> &middot; <a href="guide/ch17.html">Repeated time to event</a> &middot; <a href="guide/ch18.html">Graded event: time to event × severity given the event</a> &middot; <a href="guide/ch19.html">Joint model: PK + categorical + count + time to event</a> &middot; <a href="guide/ch20.html">Power residual error and BQL data</a> &middot; <a href="guide/ch21.html">Reset column (two periods) and the sort option</a> &middot; <a href="guide/ch22.html">Action code: dobefore and doafter</a> &middot; <a href="guide/ch23.html">Output tables</a> &middot; <a href="guide/ch24.html">Closed form (cfMicro)</a> &middot; <a href="guide/ch25.html">Continuous-time Markov process</a> &middot; <a href="guide/ch26.html">Markov process with PK, drug effect and random effect</a> &middot; <a href="guide/ch27.html">Item response theory (IRT)</a> &middot; <a href="guide/ch28.html">Initial value of a compartment (sequence)</a> &middot; <a href="guide/ch29.html">Automatic route: let the app find the best PK model</a> &middot; <a href="guide/ch30.html">Automatic route: a categorical score</a> &middot; <a href="guide/ch31.html">Automatic route: count data</a> &middot; <a href="guide/ch32.html">Automatic route: continuous-time Markov process</a> &middot; <a href="guide/ch33.html">Automatic route: time to event</a> &middot; <a href="guide/ch34.html">Automatic route: PK/PD (Emax and indirect response)</a></li>
-<li><b>Part V. Fit, diagnostics, report, and the other tabs</b>: <a href="guide/ch35.html">Step 3: fit, goodness of fit and VPC</a> &middot; <a href="guide/ch36.html">Covariate scenarios (as in Phoenix)</a> &middot; <a href="guide/ch37.html">Bootstrap: confidence intervals when the standard errors fail</a> &middot; <a href="guide/ch38.html">Fitting order: simultaneous or sequential</a> &middot; <a href="guide/ch39.html">More worked examples</a> &middot; <a href="guide/ch40.html">Tab 6 My work: every model and fit of the project</a> &middot; <a href="guide/ch41.html">Tab 5 Report: the model-development table and the report</a> &middot; <a href="guide/ch42.html">Tab 5 Report: the FDA submission package</a> &middot; <a href="guide/ch43.html">Tab 5 Report: does the covariate search prove what it says?</a> &middot; <a href="guide/ch44.html">Tab 7 Categorical data: ordered levels on the logit scale</a> &middot; <a href="guide/ch45.html">The scripts of steps 1 to 5, without the app</a></li>
-<li><b>Part VI. Reference</b>: <a href="guide/ch46.html">Testing and regenerating the examples</a> &middot; <a href="guide/ch47.html">How this guide is kept up to date</a> &middot; <a href="guide/ch48.html">Troubleshooting and known limits</a> &middot; <a href="guide/ch49.html">Words used in this guide</a> &middot; <a href="guide/versions.html">Version history of this guide</a></li>
+<li><b>Part V. Fit, diagnostics, report, and the other tabs</b>: <a href="guide/ch35.html">Step 3: fit, goodness of fit and VPC</a> &middot; <a href="guide/ch36.html">Covariate scenarios (as in Phoenix)</a> &middot; <a href="guide/ch37.html">Bootstrap: confidence intervals when the standard errors fail</a> &middot; <a href="guide/ch38.html">Fitting order: simultaneous or sequential</a> &middot; <a href="guide/ch39.html">More worked examples</a> &middot; <a href="guide/ch40.html">Tab 6 My work: every model and fit of the project</a> &middot; <a href="guide/ch41.html">Tab 5 Report: the model-development table and the report</a> &middot; <a href="guide/ch42.html">Tab 5 Report: the FDA submission package</a> &middot; <a href="guide/ch43.html">Tab 5 Report: does the covariate search prove what it says?</a> &middot; <a href="guide/ch44.html">Tab 7 Categorical data: ordered levels on the logit scale</a> &middot; <a href="guide/ch45.html">The scripts of steps 1 to 5, without the app</a> &middot; <a href="guide/ch46.html">NONMEM &lt;-&gt; RsNLME translator</a></li>
+<li><b>Part VI. Reference</b>: <a href="guide/ch47.html">Testing and regenerating the examples</a> &middot; <a href="guide/ch48.html">How this guide is kept up to date</a> &middot; <a href="guide/ch49.html">Troubleshooting and known limits</a> &middot; <a href="guide/ch50.html">Words used in this guide</a> &middot; <a href="guide/versions.html">Version history of this guide</a></li>
 </ul>
 </main></div>
 <script src="search.js"></script>

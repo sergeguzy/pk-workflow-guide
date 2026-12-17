@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.36</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -54,16 +54,17 @@
 <a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
 <a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
 <a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
-<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
-<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
-<a href="../guide/ch49.html">49. Words used in this guide</a>
-<a href="../guide/versions.html" class="cur">50. Version history of this guide</a>
+<a href="../guide/ch47.html">47. Testing and regenerating the examples</a>
+<a href="../guide/ch48.html">48. How this guide is kept up to date</a>
+<a href="../guide/ch49.html">49. Troubleshooting and known limits</a>
+<a href="../guide/ch50.html">50. Words used in this guide</a>
+<a href="../guide/versions.html" class="cur">51. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>50. Version history of this guide</h1>
+<h1>51. Version history of this guide</h1>
 <p>The version goes up automatically each time a chapter, the model library or an example changes. The previous versions are kept in <code>user_guide/versions/</code>.</p>
 <table>
 <colgroup>
@@ -81,6 +82,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.36</td>
+<td>2026-12-17 17:13</td>
+<td>2026-12-17 17:12</td>
+<td>New: NONMEM &lt;-&gt; RsNLME translator in step 3. At the start (no .mdl): a NONMEM control stream + dataset become a .mdl + RsNLME dataset; at the end: the final model (with the final estimates) becomes a NONMEM control stream, and the dataset a NONMEM dataset with matching CMT / EVID. Report codes E (feature missing on the other side), U, W, I. Chapter “NONMEM &lt;-&gt; RsNLME translator”, example 65. (chapters: Tutorial: a complete population PK analysis, step by step; Tab 3 Model: exploration, NCA and the automatic model development; More worked examples; NONMEM &lt;-&gt; RsNLME translator)</td>
+</tr>
 <tr>
 <td>1.35</td>
 <td>2026-12-17 16:14</td>
@@ -299,7 +306,7 @@
 </tr>
 </tbody>
 </table>
-<div class="pn"><span><a href="ch49.html">&larr; 49. Words used in this guide</a></span><span></span></div>
+<div class="pn"><span><a href="ch50.html">&larr; 50. Words used in this guide</a></span><span></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.36</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -54,12 +54,13 @@
 <a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
 <a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
 <a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
-<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
-<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
-<a href="../guide/ch49.html">49. Words used in this guide</a>
-<a href="../guide/versions.html">50. Version history of this guide</a>
+<a href="../guide/ch47.html">47. Testing and regenerating the examples</a>
+<a href="../guide/ch48.html">48. How this guide is kept up to date</a>
+<a href="../guide/ch49.html">49. Troubleshooting and known limits</a>
+<a href="../guide/ch50.html">50. Words used in this guide</a>
+<a href="../guide/versions.html">51. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
@@ -258,118 +259,123 @@
 <ol type="1">
 <li>Click No</li>
 </ol>
-<p>R: the exploratory data analysis (plots, statistics) here, then the model.</p>
+<p>No NONMEM control stream to translate into RsNLME: No.</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_16.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>R: the exploratory data analysis (plots, statistics) here, then the model.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_17.webp" /></p>
 <ol type="1">
 <li>Choose R</li>
 <li>Click Answer</li>
 </ol>
 <p>The dataset converted in tab 2 is proposed: Yes.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_17.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_18.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
 <p>The columns of the dataset are proposed (ID, TIME, the response CObs): Answer for each.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_18.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_19.webp" /></p>
 <ol type="1">
 <li>The proposed column (ID)</li>
 <li>Click Answer (the same for TIME and CObs)</li>
 </ol>
 <p>The dosing mapping of tab 2 (Aa) is kept: Yes.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_19.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: Yes (the project folder)</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_20.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
+<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: Yes (the project folder)</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_21.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
+<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_22.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>NCA strata, one question per column: SEX No, DOSE Yes, ARM No.</p>
+<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_23.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>NCA strata, one question per column: SEX No, DOSE Yes, ARM No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_24.webp" /></p>
 <ol type="1">
 <li>SEX: click No</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_24.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_25.webp" /></p>
 <ol type="1">
 <li>DOSE: click Yes</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_25.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_26.webp" /></p>
 <ol type="1">
 <li>ARM: click No</li>
 </ol>
 <p>The profile after the first dose only (no accumulation).</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_26.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_27.webp" /></p>
 <ol type="1">
 <li>Choose First dose only</li>
 <li>Click Answer</li>
 </ol>
 <p>Aa is an oral (extravascular) dose.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_27.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_28.webp" /></p>
 <ol type="1">
 <li>Choose Extravascular</li>
 <li>Click Answer</li>
 </ol>
 <p>All the levels (Enter = all): Answer with the box empty.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_28.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_29.webp" /></p>
 <ol type="1">
 <li>Click Answer</li>
 </ol>
 <p><strong>The Model builder, with the NCA values</strong></p>
 <p>The Model builder opens with the dataset, the mapping, the covariates (no relation yet) and Cl, V, Ka of the NCA. Library tab: choose the PK model, PD No PD, then Build.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_29.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_30.webp" /></p>
 <ol type="1">
 <li>Click the Library tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_30.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_31.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>PD model: No PD</li>
 <li>Click Build the PK/PD model</li>
 </ol>
 <p>A window asks “Start from the NCA?” with the NCA values (V2 = V, Cl2 = Cl proposed for a second compartment): take them.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_31.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_32.webp" /></p>
 <ol type="1">
 <li>Click Yes, take them</li>
 </ol>
 <p><strong>Check the model (PML)</strong></p>
 <p>The model equations (PML) are shown under the diagram. Compare them with A_1cmt_oral.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_32.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_33.webp" /></p>
 <ol type="1">
 <li>Compare the PML with A_1cmt_oral.mdl</li>
 </ol>
 <p><strong>Initial estimates</strong></p>
 <p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_33.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_34.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_34.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_35.webp" /></p>
 <ol type="1">
 <li>Click A. Pre-fit the PK</li>
 <li>Then click Write these values into the model</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_35.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_36.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_36.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_37.webp" /></p>
 <ol type="1">
 <li>Estimation method: FOCE-ELS</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_37.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_38.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>

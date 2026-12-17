@@ -12,9 +12,12 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_irt_2d.mdl` | expected PML: what the graph must write, before the initial estimates |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `pictures` |  |
+| `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
-| `README.md` | this file |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 

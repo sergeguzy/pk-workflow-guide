@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testing and regenerating the examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>NONMEM &lt;-&gt; RsNLME translator - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.36</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -54,559 +54,68 @@
 <a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
 <a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
 <a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch46.html" class="cur">46. NONMEM &lt;-&gt; RsNLME translator</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch46.html" class="cur">46. Testing and regenerating the examples</a>
-<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
-<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
-<a href="../guide/ch49.html">49. Words used in this guide</a>
-<a href="../guide/versions.html">50. Version history of this guide</a>
+<a href="../guide/ch47.html">47. Testing and regenerating the examples</a>
+<a href="../guide/ch48.html">48. How this guide is kept up to date</a>
+<a href="../guide/ch49.html">49. Troubleshooting and known limits</a>
+<a href="../guide/ch50.html">50. Words used in this guide</a>
+<a href="../guide/versions.html">51. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>46. Testing and regenerating the examples</h1>
-<p>Every worked example of this guide is a folder of <code>testing_shiny/</code>. The table is read from the folder at each build of the guide:</p>
+<h1>46. NONMEM &lt;-&gt; RsNLME translator</h1>
+<p><strong>Question.</strong> You have a NONMEM model (a control stream, <code>.ctl</code> / <code>.mod</code>) and its dataset, and you want to fit it with RsNLME. Or the other way: your final RsNLME model must also be given as a NONMEM control stream (a sponsor, a reviewer, a colleague who uses NONMEM). Step 3 (tab 3 of the app, or <code>make_mmdl()</code> in RStudio) translates in both directions.</p>
+<p><strong>At the start (NONMEM -&gt; RsNLME).</strong> 1. “Do you already have a model file (.mdl)?” = <strong>No</strong>. 2. “Do you have a NONMEM control stream (.ctl / .mod) you want to translate into RsNLME?” = <strong>Yes</strong>, select it. 3. The PML model and the <strong>translation report</strong> are shown (codes below). If the control stream uses a feature RsNLME does not have (an <strong>E</strong> code), step 3 asks whether to continue with the translated model (default No). 4. “Translate the NONMEM dataset into an RsNLME dataset?” = Yes (the file of <code>$DATA</code> is proposed). The dataset gets one column per dose point (the compartments that receive doses: DEFDOSE and every CMT of the dose records) and one column per observation (one per value of DVID / CMT when the <code>$ERROR</code> code has <code>IF (DVID.EQ.1)</code> …), MDV, SS / II / ADDL, the BLQ flag (<code>&lt;Obs&gt;BQL</code>) and the covariates the model uses. 5. Everything is written in the folder <code>&lt;name&gt;_RsNLME/</code> next to the control stream: <code>&lt;name&gt;.mdl</code>, <code>&lt;name&gt;_rsnlme.csv</code>, <code>&lt;name&gt;_translation_report.txt</code>. Then the usual questions follow, with these files already selected and the estimation method of <code>$ESTIMATION</code> proposed (METHOD=1 INTER -&gt; FOCE-ELS, LAPLACIAN -&gt; Laplacian, METHOD=0 -&gt; FO, SAEM / IMP -&gt; QRPEM, ITS -&gt; IT2S-EM; <code>$COVARIANCE</code> -&gt; Sandwich, MATRIX=R -&gt; Hessian, MATRIX=S -&gt; Fisher-Score).</p>
+<p><strong>At the end (RsNLME -&gt; NONMEM).</strong> Once step 3 has written a <code>.mmdl</code> (and run it, or not): 1. “Do you want to translate the final model (.mdl) into a NONMEM control stream?” = Yes. 2. After a fit: “Use the final estimates of the fit …?” = Yes puts the estimates (theta, sigma, omega) as the initial values of the control stream. 3. “Do you want to translate the RsNLME dataset into a NONMEM dataset?” = Yes. The CMT of the dose records is the number of the dose point compartment in <code>$MODEL</code>, observations get EVID 0 / MDV 0 (and DVID when there are several responses), doses EVID 1 / MDV 1, infusions RATE (or -1 / -2 when the model sets the rate / duration). 4. Written in the folder <code>NONMEM/</code> next to the <code>.mmdl</code>: <code>&lt;name&gt;.ctl</code>, <code>&lt;name&gt;_nonmem.csv</code>, <code>&lt;name&gt;_translation_report.txt</code>.</p>
+<p><strong>The codes of the report.</strong></p>
 <table>
 <colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr>
-<th>Folder</th>
-<th>Variant</th>
-<th>Method</th>
-<th>-2LL at the initial values</th>
+<th>Code</th>
+<th>Meaning</th>
+<th>Examples</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>00_tutorial_pk</code></td>
-<td>A_1cmt_oral</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
+<td><strong>E-RSNLME-nn</strong></td>
+<td>the NONMEM feature does not exist in RsNLME</td>
+<td>verbatim Fortran, <code>$MIX</code> (mixture), <code>$PRIOR</code>, BAYES / NUTS, <code>$LEVEL</code>, DAE (ADVAN9/15), MIXNUM / COMRES / NEWIND</td>
 </tr>
 <tr>
-<td><code>00_tutorial_pk</code></td>
-<td>B_2cmt_tlag</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
+<td><strong>E-NONMEM-nn</strong></td>
+<td>the RsNLME feature does not exist in NONMEM</td>
+<td>distributed delays (<code>delay</code>, <code>gammaDelay</code>, <code>delayInfCpt</code>), <code>interpolate()</code>, <code>sequence</code> with <code>sleep</code></td>
 </tr>
 <tr>
-<td><code>00_tutorial_pk</code></td>
-<td>C_final_WT_SEX_on_Cl</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
+<td><strong>U-…</strong></td>
+<td>both programs have it, the translator does not write it: do it by hand</td>
+<td><code>DO</code> loops, <code>ordinal()</code>, <code>dosepoint2</code>, negative binomial with power other than 1</td>
 </tr>
 <tr>
-<td><code>01_categorical_3levels</code></td>
-<td>A_multi</td>
-<td>Laplacian</td>
-<td>1802.14</td>
+<td><strong>W-nn</strong></td>
+<td>translated, but check</td>
+<td>exponential error (NONMEM linearises it, RsNLME fits on the log scale), SAEM -&gt; QRPEM, transit with overlapping doses, BLQ M3, several observations</td>
 </tr>
 <tr>
-<td><code>01_categorical_3levels</code></td>
-<td>B_LL</td>
-<td>Laplacian</td>
-<td>1802.14</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>A_count_poisson</td>
-<td>Laplacian</td>
-<td>9556.75</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>B_LL_poisson</td>
-<td>Laplacian</td>
-<td>9556.75</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>C_count_negbin</td>
-<td>Laplacian</td>
-<td>9456.14</td>
-</tr>
-<tr>
-<td><code>02b_count_cumulative</code></td>
-<td>A_count_noreset</td>
-<td>Laplacian</td>
-<td>14846.46</td>
-</tr>
-<tr>
-<td><code>03_tte_first_event</code></td>
-<td>A_event</td>
-<td>Laplacian</td>
-<td>3346.27</td>
-</tr>
-<tr>
-<td><code>03_tte_first_event</code></td>
-<td>B_LL</td>
-<td>Laplacian</td>
-<td>3346.27</td>
-</tr>
-<tr>
-<td><code>04_repeated_tte</code></td>
-<td>A_rtte_event</td>
-<td>Laplacian</td>
-<td>6002.70</td>
-</tr>
-<tr>
-<td><code>05_joint_pk_cat_count_tte</code></td>
-<td>A_joint</td>
-<td>Laplacian</td>
-<td>29125.14</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>A_pow_fixed_flag</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>B_pow_est_flag</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>C_pow_est_lloq</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>07_reset_sort</code></td>
-<td>A_reset</td>
-<td>FOCE-ELS</td>
-<td>-288.32</td>
-</tr>
-<tr>
-<td><code>08_dobefore_doafter</code></td>
-<td>A_urine_counter</td>
-<td>FOCE-ELS</td>
-<td>3385.36</td>
-</tr>
-<tr>
-<td><code>09_output_tables</code></td>
-<td>A_tables</td>
-<td>FOCE-ELS</td>
-<td>3385.36</td>
-</tr>
-<tr>
-<td><code>10_closed_form</code></td>
-<td>A_1cmt_cfMicro</td>
-<td>FOCE-ELS</td>
-<td>-44.76</td>
-</tr>
-<tr>
-<td><code>10_closed_form</code></td>
-<td>B_2cmt_cfMicro</td>
-<td>FOCE-ELS</td>
-<td>2615.25</td>
-</tr>
-<tr>
-<td><code>11_markov_2states</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>1595.44</td>
-</tr>
-<tr>
-<td><code>11b_markov_dropout</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>1679.51</td>
-</tr>
-<tr>
-<td><code>11c_markov_4states</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>7808.31</td>
-</tr>
-<tr>
-<td><code>12_markov_pk_drug_eta</code></td>
-<td>A_fit</td>
-<td>Laplacian</td>
-<td>3625.13</td>
-</tr>
-<tr>
-<td><code>13_irt_3items</code></td>
-<td>A_irt</td>
-<td>Laplacian</td>
-<td>25359.09</td>
-</tr>
-<tr>
-<td><code>13b_irt_demo_pk_drug</code></td>
-<td>A_irt_pk_drug</td>
-<td>Laplacian</td>
-<td>86108.46</td>
-</tr>
-<tr>
-<td><code>14_tte_severity</code></td>
-<td>A_graded_event</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>15_bootstrap</code></td>
-<td>A_1cmt_oral</td>
-<td>FOCE-ELS</td>
-<td>997.13</td>
-</tr>
-<tr>
-<td><code>16_cov_scenarios</code></td>
-<td>A_base</td>
-<td>FOCE-ELS</td>
-<td>4444.05</td>
-</tr>
-<tr>
-<td><code>16_cov_scenarios</code></td>
-<td>B_S2_WT_CRCL</td>
-<td>FOCE-ELS</td>
-<td>4422.21</td>
-</tr>
-<tr>
-<td><code>17_initial_condition</code></td>
-<td>A_init_CPRE</td>
-<td>FOCE-ELS</td>
-<td>1180.78</td>
-</tr>
-<tr>
-<td><code>18_nca_offer</code></td>
-<td>A_1cmt_oral_from_NCA</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>18_nca_offer</code></td>
-<td>B_2cmt_oral_from_NCA</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>19_scm_sign</code></td>
-<td>A_base</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>19_scm_sign</code></td>
-<td>B_scm_result</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>20_transit_absorption</code></td>
-<td>A_transit</td>
-<td>FOCE-ELS</td>
-<td>3785.72</td>
-</tr>
-<tr>
-<td><code>21_transit_multiple_dose</code></td>
-<td>A_transit_md</td>
-<td>FOCE-ELS</td>
-<td>8916.43</td>
-</tr>
-<tr>
-<td><code>22_double_weibull</code></td>
-<td>A_double_weibull</td>
-<td>FOCE-ELS</td>
-<td>6327.07</td>
-</tr>
-<tr>
-<td><code>23_triple_weibull</code></td>
-<td>A_triple_weibull</td>
-<td>FOCE-ELS</td>
-<td>6886.88</td>
-</tr>
-<tr>
-<td><code>24_split_absorption</code></td>
-<td>A_split_absorption</td>
-<td>FOCE-ELS</td>
-<td>3510.06</td>
-</tr>
-<tr>
-<td><code>25_linear_mm_iv_oral</code></td>
-<td>A_lin_mm</td>
-<td>FOCE-ELS</td>
-<td>1434.60</td>
-</tr>
-<tr>
-<td><code>25_linear_mm_iv_oral</code></td>
-<td>B_lin_mm_WT_SEX</td>
-<td>FOCE-ELS</td>
-<td>1442.24</td>
-</tr>
-<tr>
-<td><code>26_parent_metabolite</code></td>
-<td>A_parent_metabolite</td>
-<td>FOCE-ELS</td>
-<td>941.28</td>
-</tr>
-<tr>
-<td><code>27_parent_2met_parallel</code></td>
-<td>A_parent_2met_parallel</td>
-<td>FOCE-ELS</td>
-<td>-21.53</td>
-</tr>
-<tr>
-<td><code>28_parent_2met_series</code></td>
-<td>A_parent_2met_series</td>
-<td>FOCE-ELS</td>
-<td>-764.32</td>
-</tr>
-<tr>
-<td><code>29_occasions_iov</code></td>
-<td>A_parent_met_covs</td>
-<td>FOCE-ELS</td>
-<td>952.11</td>
-</tr>
-<tr>
-<td><code>29_occasions_iov</code></td>
-<td>B_WT_SEX_IOV</td>
-<td>FOCE-ELS</td>
-<td>844.33</td>
-</tr>
-<tr>
-<td><code>30_pkpd_indirect_response</code></td>
-<td>A_pk_idr1</td>
-<td>FOCE-ELS</td>
-<td>6898221.90</td>
-</tr>
-<tr>
-<td><code>31_pkpd_logistic_kill</code></td>
-<td>A_pk_logistic_kill</td>
-<td>FOCE-ELS</td>
-<td>10153.62</td>
-</tr>
-<tr>
-<td><code>32_zero_order_absorption</code></td>
-<td>A_zero_order</td>
-<td>FOCE-ELS</td>
-<td>2371.01</td>
-</tr>
-<tr>
-<td><code>33_iv_infusion</code></td>
-<td>A_iv_infusion</td>
-<td>FOCE-ELS</td>
-<td>2200.02</td>
-</tr>
-<tr>
-<td><code>34_pkpd_effect_compartment</code></td>
-<td>A_pk_ecomp_emax</td>
-<td>FOCE-ELS</td>
-<td>2516770.70</td>
-</tr>
-<tr>
-<td><code>35_weibull_release_md</code></td>
-<td>A_weibull_release</td>
-<td>FOCE-ELS</td>
-<td>3151.67</td>
-</tr>
-<tr>
-<td><code>36_ctmc_pk_severity_q3w</code></td>
-<td>A_ctmc_q3w</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>37_markov_replace_rate</code></td>
-<td>A_fit</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>38_markov_drawn_first</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>39_auto_iv_bolus_doses</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>63.37</td>
-</tr>
-<tr>
-<td><code>40_auto_iv_infusion</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>350.85</td>
-</tr>
-<tr>
-<td><code>41_auto_oral_actual_times</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>25.44</td>
-</tr>
-<tr>
-<td><code>42_auto_oral_multiple_dose</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>-96.18</td>
-</tr>
-<tr>
-<td><code>43_auto_oral_infusion</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>301.22</td>
-</tr>
-<tr>
-<td><code>44_auto_iv_oral_crossover</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>-646.76</td>
-</tr>
-<tr>
-<td><code>45_auto_cat_pk_emax</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2778.53</td>
-</tr>
-<tr>
-<td><code>46_auto_cat_dose_inhibition</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1769.91</td>
-</tr>
-<tr>
-<td><code>47_auto_cat_pk_hill</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1744.93</td>
-</tr>
-<tr>
-<td><code>48_auto_count_pk_poisson</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>4304.59</td>
-</tr>
-<tr>
-<td><code>49_auto_count_dose_nb</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2697.88</td>
-</tr>
-<tr>
-<td><code>50_auto_count_pk_zip</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>3172.19</td>
-</tr>
-<tr>
-<td><code>51_auto_markov_4states</code></td>
-<td>A_expected</td>
-<td>Naive-Pooled</td>
-<td>7802.50</td>
-</tr>
-<tr>
-<td><code>52_auto_markov_pk_drug</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2810.51</td>
-</tr>
-<tr>
-<td><code>53_auto_markov_dose</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2161.89</td>
-</tr>
-<tr>
-<td><code>54_auto_tte_dose_weibull</code></td>
-<td>A_expected</td>
-<td>Naive-Pooled</td>
-<td>2222.91</td>
-</tr>
-<tr>
-<td><code>55_auto_tte_pk_first_event</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1963.00</td>
-</tr>
-<tr>
-<td><code>56_auto_rtte_pk</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>4481.76</td>
-</tr>
-<tr>
-<td><code>57_auto_pkpd_indirect</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>10564.77</td>
-</tr>
-<tr>
-<td><code>58_auto_pkpd_effect_cmt</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>2568.13</td>
-</tr>
-<tr>
-<td><code>59_auto_pkpd_2cmt_sigmoid</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>2745.81</td>
-</tr>
-<tr>
-<td><code>60_sequential_pkpd</code></td>
-<td>A_pk_idr1</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>61_sequential_joint_3stages</code></td>
-<td>A_joint</td>
-<td>Laplacian</td>
-<td>not run</td>
+<td><strong>I-nn</strong></td>
+<td>information</td>
+<td>ADVAN / TRANS written as differential equations (same model)</td>
 </tr>
 </tbody>
 </table>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>File</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>testing_shiny/README.md</code></td>
-<td>How to test each case</td>
-</tr>
-<tr>
-<td><code>&lt;case&gt;/steps.txt</code></td>
-<td>The clicks (copied into the example chapters of this guide)</td>
-</tr>
-<tr>
-<td><code>&lt;case&gt;/*.mdl</code>, <code>*.mmdl</code></td>
-<td>The expected model (builder defaults, before the initial estimates)</td>
-</tr>
-<tr>
-<td><code>make_testing_cases.R</code></td>
-<td>Rebuilds every case from the builder’s own functions</td>
-</tr>
-<tr>
-<td><code>validate_cases.R</code></td>
-<td>Runs every expected <code>.mmdl</code> at its initial values and writes <code>validate_results.csv</code></td>
-</tr>
-<tr>
-<td><code>data_nonmem/TESTING_GUIDE_categorical_count_tte_joint.md</code></td>
-<td>The true values and the fit results of each dataset</td>
-</tr>
-</tbody>
-</table>
-<p>To compare your saved model with the expected one in PowerShell, leaving out the diagram line:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Compare-Object</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">.</span>\A_multi<span class="op">.</span><span class="fu">mdl</span><span class="op">)</span> <span class="op">((</span><span class="fu">Get-Content</span> <span class="st">&quot;&lt;your saved model&gt;.mdl&quot;</span><span class="op">)</span> <span class="op">-notmatch</span> <span class="st">&#39;# mg_model &#39;</span><span class="op">)</span></span></code></pre></div>
-<p>After a change of the builder, regenerate the cases, then validate them:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\make_testing_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\validate_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<div class="pn"><span><a href="ch45.html">&larr; 45. The scripts of steps 1 to 5, without the app</a></span><span><a href="ch47.html">47. How this guide is kept up to date &rarr;</a></span></div>
+<p><strong>What is translated.</strong> - NONMEM -&gt; RsNLME: ADVAN1-4, 11, 12 (all TRANS) and ADVAN6/13 <code>$DES</code>; <code>$PRED</code> models; IF / ELSE IF / ELSE blocks (as conditional expressions); ALAG / F / R / D of a compartment (tlag, bioavail, rate, duration); <code>A_0</code> (initial values in a <code>sequence</code> block); THETA bounds and FIX; OMEGA DIAG / BLOCK / SAME (inter-occasion variability), SD / CORR / CHOLESKY; additive, proportional, combined (two EPS or W = SQRT(…)) and exponential errors; M3 (F_FLAG + PHI); <code>-2LL</code> and likelihood (F_FLAG = 1/2) models; several responses (DVID). - RsNLME -&gt; NONMEM: <code>deriv</code>, closed forms (<code>cfMicro</code>), <code>transit()</code> (Savic gamma input in <code>$DES</code>), dose points with tlag / bioavail / rate / duration and their <code>dobefore</code> / <code>doafter</code> code, <code>sequence</code>, <code>observe</code> (all error forms, <code>bql</code>), <code>LL</code>, <code>multi</code> (ordered categories), <code>count</code> (Poisson, negative binomial, zero-inflated, cumulative), <code>event</code> (time to event, repeated), Markov models (the state reset after each observation: records EVID = 2 with CMT = -k then k, then AMT = 1 into the observed state), <code>stparm</code>, <code>fixef</code>, <code>ranef</code> (diag / block / same), <code>covariate</code> / <code>fcovariate</code>.</p>
+<p><strong>Checks.</strong> Every expected model of the examples (68 models) translates to NONMEM. Models translated RsNLME -&gt; NONMEM -&gt; RsNLME, with their datasets, give the same -2LL in the NLME engine as the originals (1-compartment oral, IV infusion, parent-metabolite with occasions and doses into 2 compartments, categorical, BLQ M3).</p>
+<p><strong>Example 65.</strong> <code>run1.ctl</code>: 1 compartment oral (ADVAN2 TRANS2), weight on CL with the exponent fixed at 0.75, proportional + additive error, FOCE-I, <code>$COVARIANCE</code>; <code>data.csv</code> is the simulated tutorial data in NONMEM format. The translation is <code>A_run1.mdl</code> (report: I-01 only); the way back gives <code>A_run1_back.ctl</code> and <code>A_run1_nonmem.csv</code>. <code>run2_not_in_rsnlme.ctl</code> shows the E codes ($MIX, $PRIOR, BAYES, Fortran, MIXNUM).</p>
+<p><strong>Notes.</strong> - NONMEM -&gt; RsNLME: a translated model is a starting point. Read the report, and check the names: THETA / ETA names come from the comments of <code>$THETA</code> / <code>$OMEGA</code> (e.g. <code>; CL</code> -&gt; <code>tvCL</code>), else from the variable they define. - RsNLME -&gt; NONMEM: NONMEM reads the dataset by position, so the dataset written by the translator has exactly the columns of <code>$INPUT</code>, in that order. - Population mixtures (<code>$MIX</code>) are an E code: RsNLME has no mixture for general models.</p>
+<p>Folder <a href="../examples/65_nonmem_translation/">example 65_nonmem_translation</a>: <code>A_run1.mdl</code>, <code>A_run1_back.ctl</code>, <code>A_run1_nonmem.csv</code>, <code>A_run1_rsnlme.csv</code>, <code>A_run1_translation_report.txt</code>, <code>A_run2_translation_report.txt</code>, <code>data.csv</code>, <code>README.md</code>, <code>run1.ctl</code>, <code>run2_not_in_rsnlme.ctl</code>, <code>steps.txt</code>.</p>
+<div class="pn"><span><a href="ch45.html">&larr; 45. The scripts of steps 1 to 5, without the app</a></span><span><a href="ch47.html">47. Testing and regenerating the examples &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
