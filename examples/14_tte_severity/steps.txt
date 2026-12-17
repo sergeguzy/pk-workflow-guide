@@ -1,0 +1,7 @@
+14_tte_severity  (data.csv = simulated by simulate_and_fit.R in this folder)
+
+1. Start empty. Data: load data.csv of this folder (id = ID, time = TIME). Covariates: DRUG, continuous.
+2. Responses > Time to event: column EVENT, drug factor exp(Beta*X), time factor Weibull, X = DRUG, statement event().
+3. Tick 'Each event has a severity level': column SEV (levels 0/1/2 on the 981 event rows), drug effect Linear, severity changes with time, link frequency and severity -> Add.
+4. Compare with A_graded_event.mdl (event() + multi(SEV, ...), block(na, nh0)); Run (Laplacian).
+5. Truth (simulate_and_fit.R): see fit_vs_truth.csv; hand-written reference model A_tte_severity.mdl gives -2LL 7970.3 at the estimates.

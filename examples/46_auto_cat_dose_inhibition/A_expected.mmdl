@@ -1,0 +1,39 @@
+##Description: 46_auto_cat_dose_inhibition A_expected - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME SCORE=SCORE DOSE=DOSE
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Tclock (amount)
+	# flows:
+	#   (input) -> Tclock : rate = 1
+	# responses: SCORE = categorical (driver DOSE)
+	deriv(Tclock = (1))
+	sequence {
+		Tclock = 0                  # initial value
+	}
+	covariate(DOSE)
+	# SCORE: ordered categorical, 4 levels coded 0 ... 3 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3); no residual error
+	#   logit P(SCORE = 3) = a - b * DOSE / (DOSE + ec50)
+	#   logit P(SCORE >= 2) = a - b * DOSE / (DOSE + ec50) + d
+	#   logit P(SCORE >= 1) = a - b * DOSE / (DOSE + ec50) + d + e
+	multi(SCORE, ilogit, a - b * DOSE / (DOSE + ec50) + d + e, a - b * DOSE / (DOSE + ec50) + d, a - b * DOSE / (DOSE + ec50))
+	stparm(a = tva + na)
+	stparm(b = tvb)
+	stparm(ec50 = tvec50)
+	stparm(d = tvd)
+	stparm(e = tve)
+	fixef(tva = c(, 1, ))
+	fixef(tvb = c(0, 3, ))
+	fixef(tvec50 = c(0, 40, ))
+	fixef(tvd = c(0, 1.2, ))
+	fixef(tve = c(0, 1.5, ))
+	ranef(diag(na) = c(0.8))
+}
+
+##ESTARGS
+sort=FALSE method=Laplacian numIterations=1000
+

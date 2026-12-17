@@ -1,0 +1,33 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: 
+	# responses: EVENT = time to event (driver DRUG), SEV = categorical (driver DRUG)
+	covariate(DRUG)
+	# EVENT: TIME-TO-EVENT response. Hazard = events per unit of time; survival = exp(- cumulative hazard)
+	#   EVENT = 1 event at that time, 0 no event since the previous record (censored), 2 at least one event since
+	#   the previous record (interval censored), -n exactly n events since the previous record (count likelihood)
+	hazard = h0 * gam * (t + 1e-6)^(gam - 1) * exp(Beta * DRUG)
+	event(EVENT, hazard)
+	# SEV: ordered categorical, 3 levels coded 0 ... 2 (data 0 -> 0, 1 -> 1, 2 -> 2); no residual error
+	#   logit P(SEV = 2) = a + bt * t + b * DRUG
+	#   logit P(SEV >= 1) = a + bt * t + b * DRUG + d
+	#   SEVERITY of each event of EVENT: SEV is observed only on the event rows (EVENT = 1), so this is
+	#   P(SEV = level | event). Joint likelihood = time to event x severity given the event (no Markov assumption:
+	#   the severity does not depend on the previous severity). "No event" is the survival part of the time to event.
+	multi(SEV, ilogit, a + bt * t + b * DRUG + d, a + bt * t + b * DRUG)
+	stparm(a = tva + na)
+	stparm(bt = tvbt)
+	stparm(b = tvb)
+	stparm(d = tvd)
+	stparm(h0 = tvh0 * exp(nh0))
+	stparm(gam = tvgam)
+	stparm(Beta = tvBeta)
+	fixef(tva = c(, 0, ))
+	fixef(tvbt = c(, 0, ))
+	fixef(tvb = c(, 1, ))
+	fixef(tvd = c(0, 1, ))
+	fixef(tvh0 = c(0, 0.0707, ))
+	fixef(tvgam = c(0, 1, ))
+	fixef(tvBeta = c(, 0.1, ))
+	ranef(block(na, nh0) = c(0.1, 0, 0.1))
+}

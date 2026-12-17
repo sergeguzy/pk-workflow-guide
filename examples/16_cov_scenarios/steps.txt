@@ -1,0 +1,8 @@
+16_cov_scenarios  (data.csv = data_nonmem/sim_1cmt_oral_covscen_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; covariates WT, AGE, SEX, CRCL.
+2. Covariates tab: WT, AGE, CRCL continuous (centre = median, as proposed), SEX categorical (0, 1). No relation (A_base.mdl).
+3. Run tab > Covariate scenarios: add S1 'WT' = Cl-WT, V-WT; S2 'WT+CRCL' = Cl-WT, V-WT, Cl-CRCL; S3 'WT+CRCL+SEX' = S2 + Cl-SEX; S4 'AGE' = Cl-AGE, V-WT.
+4. Keep 'Also fit the base model' ticked -> Run the scenarios (5 fits, tab 3).
+5. Expected: S2 has the lowest AIC (green row); S3 adds a SEX effect that is not significant (p > 0.05 against S2); S4 is worse than S2 (AGE acts through CRCL).
+6. Select S2 > Take this scenario into the model: the model is B_S2_WT_CRCL.mdl with the estimates of S2 as initial values. Then Run from here.

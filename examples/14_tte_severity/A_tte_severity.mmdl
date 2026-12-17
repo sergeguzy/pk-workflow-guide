@@ -1,0 +1,44 @@
+##Description: 14_tte_severity A_tte_severity - hand-written reference model (two-part likelihood; -2LL 7970.3 at the estimates)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME DRUG=DRUG EVENT=EVENT SEV=SEV
+
+##MODEL
+test(){
+	# Repeated time to event WITH a severity for each event (two-part likelihood, no Markov assumption)
+	#   Part 1  EVENT: when do events happen?            -> event()  (hazard, survival between events)
+	#   Part 2  SEV  : given an event, how severe is it?  -> multi()  (ordered categories, only on event rows)
+	#   Joint likelihood of a subject = product of both parts. Part 2 is a CONDITIONAL probability:
+	#   P(event at t AND severity k) = [hazard(t) * S(t | previous event)] * P(SEV = k | event at t)
+	#   "No event" is not a severity level: it is the survival part of the time-to-event likelihood.
+	#   Nothing depends on the previous state (severity of the last event), so no Markov property is assumed.
+	#   Both parts share the subject through correlated random effects (block): frequent events <-> severe events.
+	covariate(DRUG)                                   # 0 placebo, 1 active
+	# EVENT: 1 = event at that time, 0 = censored (end of follow-up)
+	hazard = Lam * Gam * (t + 0.001)^(Gam - 1) * exp(bDrug * DRUG)     # Weibull hazard in time since start
+	event(EVENT, hazard)
+	# SEV: severity of the event, 3 levels coded 0 mild, 1 moderate, 2 severe (missing on non-event rows)
+	#   logit P(SEV >= 1 | event) = Sev0 + bSevDrug * DRUG + bSevT * t
+	#   logit P(SEV >= 2 | event) = Sev0 + bSevDrug * DRUG + bSevT * t - dSev      (dSev > 0)
+	lsev = Sev0 + bSevDrug * DRUG + bSevT * t
+	multi(SEV, ilogit, lsev, lsev - dSev)
+	stparm(Lam      = tvLam * exp(nLam))
+	stparm(Gam      = tvGam)
+	stparm(bDrug    = tvbDrug)
+	stparm(Sev0     = tvSev0 + nSev0)
+	stparm(bSevDrug = tvbSevDrug)
+	stparm(bSevT    = tvbSevT)
+	stparm(dSev     = tvdSev)
+	fixef(tvLam      = c(0, 0.1, ))
+	fixef(tvGam      = c(0.2, 1, 5))
+	fixef(tvbDrug    = c(, 0, ))
+	fixef(tvSev0     = c(, 0, ))
+	fixef(tvbSevDrug = c(, 0, ))
+	fixef(tvbSevT    = c(, 0, ))
+	fixef(tvdSev     = c(0, 1, ))
+	ranef(block(nLam, nSev0) = c(0.1, 0, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=Laplacian numIterations=1000

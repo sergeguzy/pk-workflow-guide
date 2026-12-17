@@ -1,0 +1,12 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_double_weibull","tvV",52.13,1.23,50
+"A_double_weibull","tvCl",10.01,0.267,10
+"A_double_weibull","tvlogitF1",0.43,0.0311,0.4055
+"A_double_weibull","tvNtr1",1.008,0.0276,1
+"A_double_weibull","tvKtr1",2.045,0.0811,2
+"A_double_weibull","tvNtr2",3.084,0.157,3
+"A_double_weibull","tvKtr2",0.3922,0.0198,0.4
+"A_double_weibull","tvCMultStdev",0.09783,0.00211,0.1
+"A_double_weibull","CEps",0.003797,0.000271,0.005
+"A_double_weibull","-2LL",-2234.171,,
+"A_double_weibull","RetCode",2,,

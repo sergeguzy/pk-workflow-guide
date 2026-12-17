@@ -1,0 +1,33 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), Ae (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> Ae : clearance
+	#   A1 -> elimination : rate = Clnr * (1 + Ind * (nDose > 1)) * C
+	# responses: CObs = C, AeObs = Ae
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Clr * C - (Clnr * (1 + Ind * (nDose > 1)) * C))
+	deriv(Ae = Clr * C)
+	real(nDose)                  # variables set by the dobefore / doafter code
+	sequence {
+		nDose = 0                  # initial value (action variable)
+	}
+	dosepoint(Aa, dobefore = {nDose = nDose + 1})
+	error(CEps = 0.3)
+	observe(CObs = C * (1 + CEps))          # proportional error
+	error(AeEps = 0.3)
+	observe(AeObs = Ae * (1 + AeEps), doafter = {Ae = 0})          # proportional error; action code at each observation
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Clr = tvClr)
+	stparm(Clnr = tvClnr)
+	stparm(Ind = tvInd)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvClr = c(0, 1, ))
+	fixef(tvClnr = c(0, 1, ))
+	fixef(tvInd = c(0, 1, ))
+	ranef(diag(nV, nKa) = c(0.1, 0.1))
+}

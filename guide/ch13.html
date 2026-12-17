@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The model library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html" class="cur">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>13. The model library</h1>
+<p>The Library tab combines <strong>any PK model</strong> with <strong>any PD model</strong>: choose “1. PK model”, then “2. PD model” (or “No PD (PK only)”), then load. The lists below are read from the code of this version of the app.</p>
+<p><strong>PK models</strong></p>
+<p>45 PK models (read from the code of this version):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Group</th>
+<th>Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK - standard</td>
+<td>1 compartment, IV bolus; 1 compartment, IV infusion; 1 compartment, oral; 1 compartment, oral with lag time; 2 compartments, IV bolus; 2 compartments, oral; 2 compartments, oral with lag time; 2 compartments, IV infusion; 3 compartments, IV bolus; 3 compartments, IV infusion; 3 compartments, oral; 3 compartments, oral with lag time</td>
+</tr>
+<tr>
+<td>PK - absorption variants</td>
+<td>1 compartment, zero-order absorption (estimated duration D1); 1 compartment, first-order + zero-order absorption (2 dose points, fraction); oral, transit statement (Ntr, Ktr estimated); oral, 1 transit compartment + absorption; oral, 2 transit compartments + absorption; oral, Weibull absorption (Ntr, Ktr); oral, double Weibull absorption (same dose, 2 sites); oral, triple Weibull absorption (same dose, 3 sites); oral, 3 transit compartments; oral split over 2 absorption sites (fractions, lags); oral Weibull release (dose clock, multiple doses)</td>
+</tr>
+<tr>
+<td>PK - IV + oral</td>
+<td>1 compartment, IV bolus + oral (bioavailability F); 1 compartment, IV infusion + oral (bioavailability F); 1 compartment, IV bolus + oral with lag time (bioavailability F); 1 compartment, IV infusion + oral with lag time (bioavailability F); 2 compartments, IV bolus + oral (bioavailability F); 2 compartments, IV infusion + oral (bioavailability F); 2 compartments, IV bolus + oral with lag time (bioavailability F); 2 compartments, IV infusion + oral with lag time (bioavailability F); 3 compartments, IV bolus + oral (bioavailability F); 3 compartments, IV infusion + oral (bioavailability F); 3 compartments, IV bolus + oral with lag time (bioavailability F); 3 compartments, IV infusion + oral with lag time (bioavailability F)</td>
+</tr>
+<tr>
+<td>PK - nonlinear elimination</td>
+<td>1 compartment, oral, Michaelis-Menten; 2 compartments, oral, linear + Michaelis-Menten</td>
+</tr>
+<tr>
+<td>PK + urine</td>
+<td>PK + urine - IV infusion, renal clearance to urine</td>
+</tr>
+<tr>
+<td>Parent + metabolite</td>
+<td>Parent + metabolite (oral; metabolite volume NOT identifiable); Parent + metabolite (metabolite also dosed: identifiable); Parent + metabolite with first-pass formation; Parent + 2 metabolites in parallel (not dosed); Parent + 2 metabolites in parallel (metabolites dosed: identifiable); Parent + 2 metabolites in series (not dosed); Parent + 2 metabolites in series (metabolites dosed: identifiable)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PD models</strong> (added to the PK model chosen; the driving concentration, inhibition or stimulation, sigmoid shape and an optional effect compartment are options)</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>PD family</th>
+<th>Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct effect</td>
+<td>Linear: E = E0 + Slope x C; Log-linear: E = E0 + Slope x log(1 + C); Emax: E = E0 + Emax x C / (EC50 + C); Sigmoid Emax (Hill coefficient Gam)</td>
+</tr>
+<tr>
+<td>Indirect response</td>
+<td>Indirect response 1 - inhibition of production (Kin); Indirect response 2 - inhibition of loss (Kout); Indirect response 3 - stimulation of production (Kin); Indirect response 4 - stimulation of loss (Kout)</td>
+</tr>
+<tr>
+<td>Growth, tolerance, feedback</td>
+<td>Logistic growth (no drug): dE/dt = Kg x E x (1 - E/Ess), E(0) = Ebase; Logistic growth + kill: dE/dt = Kg x E x (1 - E/Ess) - Kdel x C/(C + ED50) (keep Kdel small: E must stay &gt; 0); Logistic growth + kill proportional to E: … - Kdel x C/(C + ED50) x E; Gompertz growth + kill: dE/dt = Kg x E x log(Ess/E) - Kdel x C/(C + ED50) x E; Exponential growth + kill: dE/dt = Kg x E - Kdel x C/(C + ED50) x E; Feedback (moderator): dR/dt = Kin x (1 - Imax x C/(IC50 + C)) - Kout x R x Mod/R0, dMod/dt = Ktol x (R - Mod); Tolerance compartment: E = E0 + Emax x C/(EC50 + C) x (1 - Ct/(T50 + Ct)), dCt/dt = Kt x (C - Ct); Precursor pool: dP/dt = Kin - Kp x (1 + Emax x C/(EC50 + C)) x P, dR/dt = Kp x (…) x P - Kout x R; Myelosuppression (Friberg): Prol -&gt; 3 transits -&gt; Circ, feedback (Circ0/Circ)^Gam, drug Slope x C</td>
+</tr>
+</tbody>
+</table>
+<p>How to choose: - Start from the simplest model the data support: the NCA (terminal phase, Tmax, dose proportionality) and the log-scale plot of the concentrations guide the number of compartments and the absorption. - A delay before the first measurable concentration: a lag time, or transit compartments if the rise is smooth. - A double peak: split absorption, double Weibull. - AUC rising more than in proportion to the dose: Michaelis-Menten elimination. - The libraries are a start: every box and arrow can then be changed in the Compartments, Flows and Doses tabs.</p>
+<p>Every example follows the same plan: - <strong>Question:</strong> the pharmacometric problem. - <strong>Data:</strong> the folder, its columns and the true values. - <strong>Build it:</strong> the clicks. - <strong>PML written:</strong> the lines that matter, explained line by line. - <strong>Initial estimates:</strong> the method for this type of data. - <strong>Results:</strong> what the fit and the VPC give. - <strong>Check:</strong> what to look at.</p>
+<p>The PK part of most datasets is the same: 1 compartment, first-order oral absorption, Ka = 1 /h, V = 20 L, Cl = 2 L/h, 30 % variability on V and Cl, 10 % proportional error. The library model “PK - 1 compartment, oral” writes it as:</p>
+<pre><code>C = A1 / V
+deriv(Aa = - Ka * Aa)
+deriv(A1 = Ka * Aa - Cl * C)
+dosepoint(Aa)
+error(CEps = 0.1)
+observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))
+stparm(V = tvV * exp(nV))</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C = A1 / V</code></td>
+<td>The concentration in the central compartment.</td>
+</tr>
+<tr>
+<td><code>deriv(Aa = - Ka * Aa)</code></td>
+<td>The depot (gut) empties at the rate Ka.</td>
+</tr>
+<tr>
+<td><code>deriv(A1 = Ka * Aa - Cl * C)</code></td>
+<td>The central compartment receives the absorbed drug and loses Cl × C.</td>
+</tr>
+<tr>
+<td><code>dosepoint(Aa)</code></td>
+<td>The doses (column mapped to Aa) go into the depot.</td>
+</tr>
+<tr>
+<td><code>error(CEps = 0.1)</code></td>
+<td>The additive residual error, standard deviation 0.1.</td>
+</tr>
+<tr>
+<td><code>observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))</code></td>
+<td>The combined additive + proportional error: SD² = CEps² + (CMultStdev × C)².</td>
+</tr>
+<tr>
+<td><code>stparm(V = tvV * exp(nV))</code></td>
+<td>V of a subject = typical value × exp(eta): log-normal between-subject variability.</td>
+</tr>
+</tbody>
+</table>
+<div class="pn"><span><a href="ch12.html">&larr; 12. Initial estimates: one method per type of data</a></span><span><a href="ch14.html">14. Ordered categorical response &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

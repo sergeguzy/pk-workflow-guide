@@ -1,0 +1,7 @@
+03_tte_first_event  (data.csv = data_nonmem/sim_1cmt_oral_tte_emax_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; Stratify by DOSE.
+3. Responses > Time to event: column EVENT, drug factor Emax with baseline, time factor Constant, driver C, statement event() -> Add (h0 = crude event rate).
+4. Variant B: statement LL().
+5. Compare with A_event.mdl / B_LL.mdl; then Initial estimates: Kaplan-Meier per DOSE.

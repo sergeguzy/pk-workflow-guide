@@ -1,0 +1,23 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.3)
+	observe(CObs = C + C^(CPower) * CEps, bql)      # power error: SD = CEps x prediction^CPower; BQL (M3): CObsBQL = 1 below the LLOQ (the LLOQ in the observation column)
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(CPower = tvCPower)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvCPower = c(0, 0.7, ))           # exponent of the power error of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

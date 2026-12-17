@@ -1,0 +1,8 @@
+21_transit_multiple_dose  (data.csv = data_nonmem/sim_1cmt_oral_transit_md_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - oral, transit statement (Ntr, Ktr estimated)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; id = ID, time = TIME, Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (the 10 extra doses every 12 h come from ADDL/II).
+3. Compare the PML with A_transit_md.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 5, V 50, Ka 2, Ktr 1, Ntr 4.5 (MTT 5.5 h); II 12 h, ADDL 10.

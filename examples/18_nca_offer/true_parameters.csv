@@ -1,0 +1,16 @@
+"parameter","value"
+"Ka",1
+"V",30
+"CL",4
+"V2",50
+"Q",6
+"WT_on_CL",0.75
+"WT_on_V",1
+"SEX_female_CL_factor",0.75
+"AGE_effect",0
+"CV_CL",0.3
+"CV_V",0.25
+"CV_Ka",0.4
+"prop_SD",0.12
+"add_SD",0.02
+"LLOQ",0.01

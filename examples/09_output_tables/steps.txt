@@ -1,0 +1,6 @@
+09_output_tables  (data.csv = data_nonmem/sim_1cmt_oral_urine_tables_rsnlme.csv)
+
+1. Build the model of 08 (or open 08's .mmdl); Covariates tab: declare WT (no relationship). Data: WT = WT.
+2. Run tab > Output tables: T_times.csv at times 0, 12, 24, 36, 48, 60, 72 with C, Ae, nDose, Clnr; T_obs.csv at each observation of CObs, AeObs with C, Ae + TAD, IRES, IWRES;
+3.   T_dose.csv at each dose into Aa with nDose, A1 + TAD; T_covr.csv when WT changes with V, Clr; T_keep.csv one row per record with C, Ae.
+4. Compare the saved .mmdl with A_tables.mmdl (##TABLES block).

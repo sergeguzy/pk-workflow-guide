@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>Worked examples</h1>
+<p>Each example has a simulated dataset with known true values, the expected model files, the clicks in order (<code>steps.txt</code>) and a walkthrough with pictures: the red arrows are numbered in the order of the clicks. Download the zip of an example, then follow its walkthrough in the app.</p>
+<table><tr><th>Example</th><th>What it tests</th><th>Files</th></tr>
+<tr><td><a href="00_tutorial_pk/">00</a></td><td>the whole workflow: step 2 conversion, NCA, builder, 1 → 2 compartments + lag, covariate search, report</td><td><a href="00_tutorial_pk/00_tutorial_pk.zip">zip</a></td></tr>
+<tr><td><a href="01_categorical_3levels/">01</a></td><td>ordered categorical, 3 levels, Emax drug effect</td><td><a href="01_categorical_3levels/01_categorical_3levels.zip">zip</a></td></tr>
+<tr><td><a href="02_count/">02</a></td><td>count, Emax with no baseline × exp(-k·t), multiple doses</td><td><a href="02_count/02_count.zip">zip</a></td></tr>
+<tr><td><a href="02b_count_cumulative/">02b</a></td><td>cumulative count (no reset)</td><td><a href="02b_count_cumulative/02b_count_cumulative.zip">zip</a></td></tr>
+<tr><td><a href="03_tte_first_event/">03</a></td><td>time to the first event, Emax on the hazard</td><td><a href="03_tte_first_event/03_tte_first_event.zip">zip</a></td></tr>
+<tr><td><a href="04_repeated_tte/">04</a></td><td>repeated time to event, your own time factor exp(-kt·t)</td><td><a href="04_repeated_tte/04_repeated_tte.zip">zip</a></td></tr>
+<tr><td><a href="05_joint_pk_cat_count_tte/">05</a></td><td>PK + categorical + count + TTE in one model</td><td><a href="05_joint_pk_cat_count_tte/05_joint_pk_cat_count_tte.zip">zip</a></td></tr>
+<tr><td><a href="06_power_error_bql/">06</a></td><td>power residual error, BQL (M3)</td><td><a href="06_power_error_bql/06_power_error_bql.zip">zip</a></td></tr>
+<tr><td><a href="07_reset_sort/">07</a></td><td>reset column (2 periods per subject), sort off</td><td><a href="07_reset_sort/07_reset_sort.zip">zip</a></td></tr>
+<tr><td><a href="08_dobefore_doafter/">08</a></td><td>action code: dose counter (dobefore), urine emptied (doafter)</td><td><a href="08_dobefore_doafter/08_dobefore_doafter.zip">zip</a></td></tr>
+<tr><td><a href="09_output_tables/">09</a></td><td>Phoenix output tables (5 kinds)</td><td><a href="09_output_tables/09_output_tables.zip">zip</a></td></tr>
+<tr><td><a href="10_closed_form/">10</a></td><td>cfMicro instead of deriv()</td><td><a href="10_closed_form/10_closed_form.zip">zip</a></td></tr>
+<tr><td><a href="11_markov_2states/">11</a></td><td>continuous-time Markov process, 2 states</td><td><a href="11_markov_2states/11_markov_2states.zip">zip</a></td></tr>
+<tr><td><a href="11b_markov_dropout/">11b</a></td><td>Markov, 3 states with absorbing dropout</td><td><a href="11b_markov_dropout/11b_markov_dropout.zip">zip</a></td></tr>
+<tr><td><a href="11c_markov_4states/">11c</a></td><td>Markov, 4 states all reversible (12 rates), subjects start in different states: start = observed first state</td><td><a href="11c_markov_4states/11c_markov_4states.zip">zip</a></td></tr>
+<tr><td><a href="12_markov_pk_drug_eta/">12</a></td><td>joint PK + Markov, Emax drug effect on one transition, eta on its rate</td><td><a href="12_markov_pk_drug_eta/12_markov_pk_drug_eta.zip">zip</a></td></tr>
+<tr><td><a href="13_irt_3items/">13</a></td><td>IRT: 3 items sharing D(t), no drug</td><td><a href="13_irt_3items/13_irt_3items.zip">zip</a></td></tr>
+<tr><td><a href="13b_irt_demo_pk_drug/">13b</a></td><td>IRT course demo: 2 items, PK, drug slows D</td><td><a href="13b_irt_demo_pk_drug/13b_irt_demo_pk_drug.zip">zip</a></td></tr>
+<tr><td><a href="14_tte_severity/">14</a></td><td>graded event: time to event × severity given the event</td><td><a href="14_tte_severity/14_tte_severity.zip">zip</a></td></tr>
+<tr><td><a href="15_bootstrap/">15</a></td><td>bootstrap of a fit whose standard errors failed (24 subjects)</td><td><a href="15_bootstrap/15_bootstrap.zip">zip</a></td></tr>
+<tr><td><a href="16_cov_scenarios/">16</a></td><td>covariate scenarios (WT, AGE, SEX, CRCL)</td><td><a href="16_cov_scenarios/16_cov_scenarios.zip">zip</a></td></tr>
+<tr><td><a href="17_initial_condition/">17</a></td><td>initial value of a compartment: `sequence { A1 = CPRE * V }`</td><td><a href="17_initial_condition/17_initial_condition.zip">zip</a></td></tr>
+<tr><td><a href="18_nca_offer/">18</a></td><td>step 3 NCA → builder; "Start from the NCA?" when a library model is built before any fit</td><td><a href="18_nca_offer/18_nca_offer.zip">zip</a></td></tr>
+<tr><td><a href="19_scm_sign/">19</a></td><td>covariate search (SCM) and "Take the SCM result into the model" (residual SDs taken positive)</td><td><a href="19_scm_sign/19_scm_sign.zip">zip</a></td></tr>
+<tr><td><a href="20_transit_absorption/">20</a></td><td>transit statement (Ntr, Ktr estimated), single dose</td><td><a href="20_transit_absorption/20_transit_absorption.zip">zip</a></td></tr>
+<tr><td><a href="21_transit_multiple_dose/">21</a></td><td>transit statement, 11 doses from ADDL / II</td><td><a href="21_transit_multiple_dose/21_transit_multiple_dose.zip">zip</a></td></tr>
+<tr><td><a href="22_double_weibull/">22</a></td><td>double Weibull absorption: one dose column, 2 sites, fraction F1</td><td><a href="22_double_weibull/22_double_weibull.zip">zip</a></td></tr>
+<tr><td><a href="23_triple_weibull/">23</a></td><td>triple Weibull absorption: 3 sites, F1, F2</td><td><a href="23_triple_weibull/23_triple_weibull.zip">zip</a></td></tr>
+<tr><td><a href="24_split_absorption/">24</a></td><td>oral dose split over 2 absorption sites (fractions, lags), single and multiple dose</td><td><a href="24_split_absorption/24_split_absorption.zip">zip</a></td></tr>
+<tr><td><a href="25_linear_mm_iv_oral/">25</a></td><td>2 compartments, IV bolus + oral (F), linear + Michaelis-Menten elimination (flow added in the Flows tab), WT / SEX</td><td><a href="25_linear_mm_iv_oral/25_linear_mm_iv_oral.zip">zip</a></td></tr>
+<tr><td><a href="26_parent_metabolite/">26</a></td><td>parent + metabolite, metabolite also dosed (volume identifiable)</td><td><a href="26_parent_metabolite/26_parent_metabolite.zip">zip</a></td></tr>
+<tr><td><a href="27_parent_2met_parallel/">27</a></td><td>parent + 2 metabolites in parallel, metabolites dosed</td><td><a href="27_parent_2met_parallel/27_parent_2met_parallel.zip">zip</a></td></tr>
+<tr><td><a href="28_parent_2met_series/">28</a></td><td>parent + 2 metabolites in series, metabolites dosed</td><td><a href="28_parent_2met_series/28_parent_2met_series.zip">zip</a></td></tr>
+<tr><td><a href="29_occasions_iov/">29</a></td><td>occasions: inter-occasion variability (IOV) on Clo, with WT and SEX, parent + metabolite</td><td><a href="29_occasions_iov/29_occasions_iov.zip">zip</a></td></tr>
+<tr><td><a href="30_pkpd_indirect_response/">30</a></td><td>PK/PD library: PK + indirect response I (inhibition of Kin), multiple doses</td><td><a href="30_pkpd_indirect_response/30_pkpd_indirect_response.zip">zip</a></td></tr>
+<tr><td><a href="31_pkpd_logistic_kill/">31</a></td><td>PK/PD library: PK + logistic growth + kill</td><td><a href="31_pkpd_logistic_kill/31_pkpd_logistic_kill.zip">zip</a></td></tr>
+<tr><td><a href="32_zero_order_absorption/">32</a></td><td>zero-order absorption of estimated duration D1</td><td><a href="32_zero_order_absorption/32_zero_order_absorption.zip">zip</a></td></tr>
+<tr><td><a href="33_iv_infusion/">33</a></td><td>2 compartments, IV infusion, duration from the dataset (Dur)</td><td><a href="33_iv_infusion/33_iv_infusion.zip">zip</a></td></tr>
+<tr><td><a href="34_pkpd_effect_compartment/">34</a></td><td>PK/PD library: IV bolus + effect compartment (ke0) + Emax</td><td><a href="34_pkpd_effect_compartment/34_pkpd_effect_compartment.zip">zip</a></td></tr>
+<tr><td><a href="35_weibull_release_md/">35</a></td><td>oral Weibull release on the dose clock (tad), 5 daily doses</td><td><a href="35_weibull_release_md/35_weibull_release_md.zip">zip</a></td></tr>
+<tr><td><a href="36_ctmc_pk_severity_q3w/">36</a></td><td>PK-driven continuous-time Markov model of adverse-event severity (states 0/1/2, neighbour moves, linear drug effect on worsening, exp(Beta*C) on recovery), 4 dose levels Q3W; folder also holds the fit outputs (GOF, VPCs, estimates) and the scripts that simulate, fit and plot</td><td><a href="36_ctmc_pk_severity_q3w/36_ctmc_pk_severity_q3w.zip">zip</a></td></tr>
+<tr><td><a href="37_markov_replace_rate/">37</a></td><td>joint PK + Markov, exposure effect the generic way: the rate kS0S1 replaced by your expression (Parameters tab); same model as 12</td><td><a href="37_markov_replace_rate/37_markov_replace_rate.zip">zip</a></td></tr>
+<tr><td><a href="38_markov_drawn_first/">38</a></td><td>'Kind of model' chosen first (Markov process); states Well / Ill / Drop drawn in the Compartments tab before any data; same model as 11b (-2LL 1679.509 both)</td><td><a href="38_markov_drawn_first/38_markov_drawn_first.zip">zip</a></td></tr>
+<tr><td><a href="39_auto_iv_bolus_doses/">39</a></td><td>Automatic tab, "Let the app find the best PK model": IV bolus, 3 dose levels (strata DOSE), nominal times</td><td><a href="39_auto_iv_bolus_doses/39_auto_iv_bolus_doses.zip">zip</a></td></tr>
+<tr><td><a href="40_auto_iv_infusion/">40</a></td><td>Automatic: IV infusion (duration column), strata DOSE</td><td><a href="40_auto_iv_infusion/40_auto_iv_infusion.zip">zip</a></td></tr>
+<tr><td><a href="41_auto_oral_actual_times/">41</a></td><td>Automatic: oral, actual (scattered) times -&gt; automatic binning, no strata</td><td><a href="41_auto_oral_actual_times/41_auto_oral_actual_times.zip">zip</a></td></tr>
+<tr><td><a href="42_auto_oral_multiple_dose/">42</a></td><td>Automatic: oral, 7 daily doses (ADDL / II), first-dose profile used</td><td><a href="42_auto_oral_multiple_dose/42_auto_oral_multiple_dose.zip">zip</a></td></tr>
+<tr><td><a href="43_auto_oral_infusion/">43</a></td><td>Automatic: oral infusion (zero-order input into the depot, Dur)</td><td><a href="43_auto_oral_infusion/43_auto_oral_infusion.zip">zip</a></td></tr>
+<tr><td><a href="44_auto_iv_oral_crossover/">44</a></td><td>Automatic: IV + oral crossover, IV = reference, F = ilogit(logitF)</td><td><a href="44_auto_iv_oral_crossover/44_auto_iv_oral_crossover.zip">zip</a></td></tr>
+<tr><td><a href="45_auto_cat_pk_emax/">45</a></td><td>Automatic categorical: PK + score 0/1/2, Emax raising, 4 doses</td><td><a href="45_auto_cat_pk_emax/45_auto_cat_pk_emax.zip">zip</a></td></tr>
+<tr><td><a href="46_auto_cat_dose_inhibition/">46</a></td><td>Automatic categorical: no PK, score 0-3 driven by DOSE, Emax lowering (inhibition)</td><td><a href="46_auto_cat_dose_inhibition/46_auto_cat_dose_inhibition.zip">zip</a></td></tr>
+<tr><td><a href="47_auto_cat_pk_hill/">47</a></td><td>Automatic categorical: PK + score 1/2/3 (recoded), sigmoid Emax (Hill), actual times (binned)</td><td><a href="47_auto_cat_pk_hill/47_auto_cat_pk_hill.zip">zip</a></td></tr>
+<tr><td><a href="48_auto_count_pk_poisson/">48</a></td><td>Automatic count: PK + Poisson counts, 14 daily doses, Emax without baseline, time factor exp(-k*t) tested</td><td><a href="48_auto_count_pk_poisson/48_auto_count_pk_poisson.zip">zip</a></td></tr>
+<tr><td><a href="49_auto_count_dose_nb/">49</a></td><td>Automatic count: no PK, weekly counts, inhibition by DOSE, negative binomial chosen</td><td><a href="49_auto_count_dose_nb/49_auto_count_dose_nb.zip">zip</a></td></tr>
+<tr><td><a href="50_auto_count_pk_zip/">50</a></td><td>Automatic count: PK + zero-inflated Poisson, Emax with baseline, actual times</td><td><a href="50_auto_count_pk_zip/50_auto_count_pk_zip.zip">zip</a></td></tr>
+<tr><td><a href="51_auto_markov_4states/">51</a></td><td>Automatic Markov: 4 grades, no drug, the 5 non-existent transitions removed by LRT</td><td><a href="51_auto_markov_4states/51_auto_markov_4states.zip">zip</a></td></tr>
+<tr><td><a href="52_auto_markov_pk_drug/">52</a></td><td>Automatic Markov: PK + NonResp / Resp / dropout, Emax of C on 0-&gt;1, eta, drug effect tested</td><td><a href="52_auto_markov_pk_drug/52_auto_markov_pk_drug.zip">zip</a></td></tr>
+<tr><td><a href="53_auto_markov_dose/">53</a></td><td>Automatic Markov: no PK, DOSE drives 0-&gt;1 (Emax), 5 dose groups, dropout, strata DOSE</td><td><a href="53_auto_markov_dose/53_auto_markov_dose.zip">zip</a></td></tr>
+<tr><td><a href="54_auto_tte_dose_weibull/">54</a></td><td>Automatic time to event: no PK, DOSE lowers a Weibull hazard (Imax), Kaplan-Meier search, time factor and drug effect tested</td><td><a href="54_auto_tte_dose_weibull/54_auto_tte_dose_weibull.zip">zip</a></td></tr>
+<tr><td><a href="55_auto_tte_pk_first_event/">55</a></td><td>Automatic time to event: PK (average PK: quick NCA + pre-fit) + first event, Emax of C, KM search, KM VPC</td><td><a href="55_auto_tte_pk_first_event/55_auto_tte_pk_first_event.zip">zip</a></td></tr>
+<tr><td><a href="56_auto_rtte_pk/">56</a></td><td>Automatic time to event: PK + repeated events, exp(-kt * t) time factor, eta on h0, KM VPC per event number</td><td><a href="56_auto_rtte_pk/56_auto_rtte_pk.zip">zip</a></td></tr>
+<tr><td><a href="57_auto_pkpd_indirect/">57</a></td><td>Automatic PK/PD: oral multiple doses + indirect response I (inhibition of Kin); average PK, PD starting values from the data, PD search, NLME, VPC</td><td><a href="57_auto_pkpd_indirect/57_auto_pkpd_indirect.zip">zip</a></td></tr>
+<tr><td><a href="58_auto_pkpd_effect_cmt/">58</a></td><td>Automatic PK/PD: IV bolus + direct Emax through an effect compartment (ke0); no PD value before the dose</td><td><a href="58_auto_pkpd_effect_cmt/58_auto_pkpd_effect_cmt.zip">zip</a></td></tr>
+<tr><td><a href="59_auto_pkpd_2cmt_sigmoid/">59</a></td><td>Automatic PK/PD: 2-compartment IV bolus + direct inhibitory sigmoid Imax; Hill coefficient tested (LRT) after a second PD search</td><td><a href="59_auto_pkpd_2cmt_sigmoid/59_auto_pkpd_2cmt_sigmoid.zip">zip</a></td></tr>
+<tr><td><a href="60_sequential_pkpd/">60</a></td><td>Fitting order SEQUENTIAL: PK (stage 1) then the indirect response with V, Ka, Cl fixed per subject at their post hoc values; Run tab, tab 3 questions and automatic PK/PD route</td><td><a href="60_sequential_pkpd/60_sequential_pkpd.zip">zip</a></td></tr>
+<tr><td><a href="61_sequential_joint_3stages/">61</a></td><td>Fitting order SEQUENTIAL in 3 stages, one mixed: PK, then categorical + count TOGETHER, then time to event (Naive-Pooled: no random effect left)</td><td><a href="61_sequential_joint_3stages/61_sequential_joint_3stages.zip">zip</a></td></tr>
+<tr><td><a href="62_submission_package/">62</a></td><td>the FDA submission package of a finished analysis</td><td><a href="62_submission_package/62_submission_package.zip">zip</a></td></tr>
+<tr><td><a href="63_covariate_search_audit/">63</a></td><td>does the covariate search prove what it says?</td><td><a href="63_covariate_search_audit/63_covariate_search_audit.zip">zip</a></td></tr>
+</table>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

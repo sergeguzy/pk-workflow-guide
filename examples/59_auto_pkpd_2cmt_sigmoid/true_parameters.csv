@@ -1,0 +1,15 @@
+"parameter","value"
+"CL",3
+"V",10
+"Q",2
+"V2",30
+"E0",80
+"Imax",0.9
+"IC50",2
+"Gam",2.5
+"CV_CL",0.25
+"CV_V",0.2
+"CV_E0",0.15
+"CV_IC50",0.3
+"PK_prop_SD",0.1
+"PD_add_SD",3

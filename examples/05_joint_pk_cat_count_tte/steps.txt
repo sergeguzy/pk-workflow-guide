@@ -1,0 +1,6 @@
+05_joint_pk_cat_count_tte  (data.csv = data_nonmem/sim_1cmt_oral_pk_cat_count_tte_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; Stratify by DOSE.
+3. Responses: Categorical CAT (Emax, C, multi) -> Add; Count COUNT (Poisson, Emax with baseline, time None, C, count) -> Add; Time to event EVENT (Emax with baseline, Constant, C, event) -> Add.
+4. Compare with A_joint.mdl (names get suffixes _CAT, _COUNT, _EVENT when several responses share a parameter name).

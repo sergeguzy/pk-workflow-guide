@@ -1,0 +1,12 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_split_absorption","tvV",49.66,1.58,50
+"A_split_absorption","tvKa1",1.877,0.0892,2
+"A_split_absorption","tvKa2",0.2448,0.0123,0.25
+"A_split_absorption","tvCl",10.35,0.279,10
+"A_split_absorption","tvTlag1",0.4993,0.000643,0.5
+"A_split_absorption","tvlogitF1",-0.393,0.0398,-0.4055
+"A_split_absorption","tvTlag2",2.009,0.018,2
+"A_split_absorption","tvCMultStdev",0.112,0.00329,0.1
+"A_split_absorption","CEps",0.003621,0.000384,0.005
+"A_split_absorption","-2LL",-3758.442,,
+"A_split_absorption","RetCode",3,,

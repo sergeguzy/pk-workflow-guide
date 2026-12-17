@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab 5 Report: does the covariate search prove what it says? - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html" class="cur">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>43. Tab 5 Report: does the covariate search prove what it says?</h1>
+<p>A stepwise covariate search (SCM) is the part of an analysis a reviewer reads most carefully, because it is the part where the computer chose. The search writes one row per fit into <code>scm_log.csv</code>: the relation it tried, the −2LL it got, the drop, the df, the p-value, and whether that relation was taken.</p>
+<p>Those rows look like a result. But a row only means something if two things are true, and neither is visible in the table:</p>
+<ul>
+<li>the fit behind the row <strong>really estimated</strong> that relation;</li>
+<li>the next step <strong>really started</strong> from the fit that was chosen.</li>
+</ul>
+<p><strong>Check the covariate search</strong> in the sidebar of tab 5 reads the rows, the fit folders they name and the settings of the search, and answers thirteen questions — one at a time, in words. Nothing is fitted again.</p>
+<h3 id="the-thirteen-questions">The thirteen questions</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>The question</th>
+<th>What a failure would mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Every candidate fit finished</td>
+<td>the step was decided on fewer models than the table shows</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Every −2LL in the log is the one in its fit folder</td>
+<td>the log and the fits no longer belong to each other</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No candidate fit ended with a minimization problem</td>
+<td>a −2LL from a fit that did not minimize cannot carry a p-value</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Every p-value matches its drop in −2LL and its df</td>
+<td>the test was not the one the table claims</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Every test added or removed at least one parameter</td>
+<td>a likelihood ratio test with df = 0 has no meaning</td>
+</tr>
+<tr>
+<td>6</td>
+<td>No −2LL moved the wrong way</td>
+<td>the fit stopped somewhere other than the optimum</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Every candidate changed the −2LL</td>
+<td>a drop of exactly 0 means the relation was never estimated</td>
+</tr>
+<tr>
+<td>8</td>
+<td>The chain of steps is unbroken</td>
+<td>a step tested something other than what the table says</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Every forward step tested every relation still outside the model</td>
+<td>a relation left out of a step cannot be reported as rejected</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Every decision follows the stated criterion</td>
+<td>the relation taken is not the one the criterion points at</td>
+</tr>
+<tr>
+<td>11</td>
+<td>No decision sits on the edge of the criterion</td>
+<td>a decision within 20 % of alpha is the one a reviewer will ask about</td>
+</tr>
+<tr>
+<td>12</td>
+<td>A relation held out of the search is held at “no effect”</td>
+<td>“off” hides an effect that is still in every model</td>
+</tr>
+<tr>
+<td>13</td>
+<td>The final model holds exactly the relations the trail kept</td>
+<td>the model reported is not the model the trail leads to</td>
+</tr>
+</tbody>
+</table>
+<p>Each answer is one of three words:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Result</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pass</code></td>
+<td>the check holds for every row of the search</td>
+</tr>
+<tr>
+<td><code>look</code></td>
+<td>it holds, but a reviewer will ask: write a sentence about it in the report</td>
+</tr>
+<tr>
+<td><code>PROBLEM</code></td>
+<td>the trail does not support what the table says: fix it before you report it</td>
+</tr>
+</tbody>
+</table>
+<p>Where a check marked rows, those rows are listed underneath with the reason, so you can go straight to the fit.</p>
+<h3 id="the-check-that-matters-most">The check that matters most</h3>
+<p>Number 12 catches the classic mistake, and it is worth understanding even if you never use the button.</p>
+<p>A search can keep a relation out of the model in two ways. It can leave the term out of the code — then “out” really means out. Or it can leave the term in and <strong>freeze its effect</strong> — and then “out” only means “no effect” when the frozen value is <strong>0</strong>.</p>
+<p>A weight effect frozen at <strong>1</strong> on a volume, or <strong>0.75</strong> on a clearance, is not “no effect”: it is <strong>allometric scaling</strong>, and it is carried by every single model of the search, the base model included. Doing that is perfectly respectable — most population analyses do it on purpose. Hiding it inside the word “off” is not. The check lists each frozen effect with its value, so the report can say plainly: <em>weight was scaled allometrically in every model and was therefore not tested</em>.</p>
+<h3 id="where-the-answers-end-up">Where the answers end up</h3>
+<p>The same table goes into <strong>section 6.3</strong> of the full report, right under the table of the search itself, with a sentence saying how many checks passed and the rows that were marked. So the audit is not a side tool you have to remember to run: whoever reads the report sees what the trail proves.</p>
+<h3 id="what-this-is-not">What this is not</h3>
+<p>It does not re-run the search and it does not second-guess the science. It never says a covariate <em>should</em> have been kept — only whether the numbers in the table are the numbers the fits produced, and whether the decisions follow the rule that was stated. Whether weight on clearance makes sense is still yours to argue.</p>
+<p><em>Steps, from <a href="../examples/63_covariate_search_audit/steps.txt"><code>steps.txt</code> of example 63_covariate_search_audit</a>:</em></p>
+<p>=========================================================================</p>
+<table>
+<thead>
+<tr>
+<th>What this example shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A stepwise covariate search writes one row per fit into scm_log.csv. The rows look like a</td>
+</tr>
+<tr>
+<td>result, but a row only means something if the fit behind it really estimated the relation,</td>
+</tr>
+<tr>
+<td>and if the next step really started from the fit that was chosen. The Report tab reads the</td>
+</tr>
+<tr>
+<td>rows, the fit folders they name and the settings of the search, and answers 13 questions.</td>
+</tr>
+</tbody>
+</table>
+<p>This example FITS NOTHING. It uses a search that is already finished, so it takes a few seconds.</p>
+<table>
+<thead>
+<tr>
+<th>Before you start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run prepare.ps1 once: it copies a finished covariate search into the demo workflow folder</td>
+</tr>
+<tr>
+<td>(C:_demo_home_search). With your own work you skip this: the search is</td>
+</tr>
+<tr>
+<td>already under the project folder the Report tab offers.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>The clicks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open tab “5 Report”.</td>
+</tr>
+<tr>
+<td>In “or another folder (paste its path)” paste</td>
+</tr>
+<tr>
+<td>C:_demo_home_search_1_compartment_oral</td>
+</tr>
+<tr>
+<td>(or choose your own project in “Project folder (the runs of …)”).</td>
+</tr>
+<tr>
+<td>Click “Find the runs”.</td>
+</tr>
+<tr>
+<td>-&gt; The model development table fills: every fit of the analysis, the fits of the search</td>
+</tr>
+<tr>
+<td>included.</td>
+</tr>
+<tr>
+<td>Click “Check the covariate search”.</td>
+</tr>
+<tr>
+<td>-&gt; The app says how many checks passed, how many did not, how many points are worth a</td>
+</tr>
+<tr>
+<td>sentence in the report, and which relations the search kept.</td>
+</tr>
+<tr>
+<td>Click “Show the findings”.</td>
+</tr>
+<tr>
+<td>-&gt; One row per question, with the answer in words. If a check marked rows of the search,</td>
+</tr>
+<tr>
+<td>they are listed underneath with the reason.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>The 13 questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Every candidate fit finished</td>
+</tr>
+<tr>
+<td>2 Every -2LL in the log is the one in its fit folder</td>
+</tr>
+<tr>
+<td>3 No candidate fit ended with a minimization problem</td>
+</tr>
+<tr>
+<td>4 Every p-value matches its drop in -2LL and its df</td>
+</tr>
+<tr>
+<td>5 Every test added or removed at least one parameter</td>
+</tr>
+<tr>
+<td>6 No -2LL moved the wrong way</td>
+</tr>
+<tr>
+<td>7 Every candidate changed the -2LL</td>
+</tr>
+<tr>
+<td>8 The chain of steps is unbroken</td>
+</tr>
+<tr>
+<td>9 Every forward step tested every relation still outside the model</td>
+</tr>
+<tr>
+<td>10 Every decision follows the stated criterion</td>
+</tr>
+<tr>
+<td>11 No decision sits on the edge of the criterion</td>
+</tr>
+<tr>
+<td>12 A relation held out of the search is held at “no effect”</td>
+</tr>
+<tr>
+<td>13 The final model holds exactly the relations the trail kept</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>What the three results mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pass the check holds for every row of the search</td>
+</tr>
+<tr>
+<td>look it holds, but a reviewer will ask about it: write a sentence in the report</td>
+</tr>
+<tr>
+<td>PROBLEM the trail does not support what the table says: fix it before reporting</td>
+</tr>
+</tbody>
+</table>
+<p>Check 12 is the one that catches the classic mistake. A relation can be kept out of a search by freezing its effect - but “off” only means “no effect” when the frozen value is 0. A weight effect frozen at 1 on a volume, or 0.75 on a clearance, is allometric scaling carried by every model of the search, the base model included. The check makes you say so in the report.</p>
+<table>
+<thead>
+<tr>
+<th>Where it ends up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same table goes into section 6.3 of the full report (Tab 5 -&gt; “Create full report”),</td>
+</tr>
+<tr>
+<td>with the rows a check marked and why.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Expected result of this example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One search, 29 candidate fits, forward p &lt; 0.05 and backward p &gt; 0.01, the model keeping</td>
+</tr>
+<tr>
+<td>Cl-CRCL, V-WT and Cl-WT, and all 13 checks “pass”.</td>
+</tr>
+</tbody>
+</table>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/63_covariate_search_audit/">the walkthrough of example 63_covariate_search_audit</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_63</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>The runs of a covariate search</strong></p>
+<p>A stepwise covariate search writes one row per fit into scm_log.csv. The rows look like a result, but a row only means something if the fit behind it really estimated the relation, and if the next step really started from the fit that was chosen. The Report tab reads those rows and the fit folders behind them. Point it at the folder of the search.</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_03.webp" /></p>
+<ol type="1">
+<li>Open the Report tab</li>
+</ol>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_04.webp" /></p>
+<ol type="1">
+<li>Paste the folder of the analysis</li>
+<li>Click “Find the runs”</li>
+</ol>
+<p><strong>Check the search</strong></p>
+<p>Every fit of the search is one row of the table, and the search log is found beside them. One button checks the whole trail. Nothing is fitted again.</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_05.webp" /></p>
+<ol type="1">
+<li>Click “Check the covariate search”</li>
+</ol>
+<p>The app says how many checks passed, how many did not, and how many points are worth a sentence in the report. “pass” means the check holds for every row of the search; “look” means it holds, but a reviewer will ask about it; “PROBLEM” means the trail does not support what the table says.</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_06.webp" /></p>
+<ol type="1">
+<li>How many checks passed, and what the search kept</li>
+<li>The checks, one question at a time</li>
+</ol>
+<p><strong>What the trail proves</strong></p>
+<p>Each row of this table is one question asked of the log and of the fits behind it: did every candidate really get fitted, is every -2LL the one in the fit folder beside it, does every p-value follow from its own drop in -2LL and its df, did each step start from the model chosen before it, was every relation still outside the model tested in every step, and does the final model hold exactly what the trail kept.</p>
+<p><img loading="lazy" src="../img/63_covariate_search_audit_07.webp" /></p>
+<ol type="1">
+<li>One question per row, and the answer in words</li>
+</ol>
+<div class="pn"><span><a href="ch42.html">&larr; 42. Tab 5 Report: the FDA submission package</a></span><span><a href="ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

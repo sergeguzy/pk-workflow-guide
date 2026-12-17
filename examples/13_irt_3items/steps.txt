@@ -1,0 +1,6 @@
+13_irt_3items  (data.csv = data_nonmem/sim_irt_3items_rsnlme.csv)
+
+1. Library: Start empty. Data: id = ID, time = TIME.
+2. Responses > IRT: items ITEM1, ITEM2, ITEM3 (proposed; TOTAL not), D in time Linear, drug effect None -> 'Build / rebuild the IRT model'.
+3. Compare with A_irt.mdl (deriv(Dtime = 1), D = Dint + Dslope * t, 3 multi(), Dint / Dslope frozen).
+4. Then Parameters tab 'B. Fit the logits' (item by item), write the values, Run (Laplacian); step 3 VPC per item + total score.

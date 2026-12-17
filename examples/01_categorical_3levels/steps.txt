@@ -1,0 +1,7 @@
+01_categorical_3levels  (data.csv = data_nonmem/sim_1cmt_oral_cat3_emax_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data: load data.csv; id = ID, time = TIME, Aa = AMT, CObs = CONC; Stratify by DOSE.
+3. Responses > Categorical: column CAT (levels 0/1/2), effect Emax, driver C, PML form multi() -> Add.
+4. Variant B: the same with PML form LL().
+5. Compare the PML tab with A_multi.mdl / B_LL.mdl.

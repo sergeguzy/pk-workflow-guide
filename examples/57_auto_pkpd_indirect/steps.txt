@@ -1,0 +1,11 @@
+57_auto_pkpd_indirect  (data.csv = data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv)
+
+1. Library: 'PK - 1 compartment, oral' (PD 'No PD') -> Build.
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = Aa, ADDL = ADDL, II = II, CObs = CObs.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': PK/PD. PD column RObs, driving concentration C; Indirect response; Inhibit; on the production Kin; shape 'Emax without the Hill coefficient'; strata DOSE; ask me for help ticked.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the PK/PD automatically'.
+5. Tab 3: baseline R0 = 96.4 (median first value); AVERAGE PK: quick NCA (oral, by DOSE) Cl 4.55, V 47.3, Ka 0.83 -> typical curves V 49.5, Ka 0.96, Cl 4.99 (fixed); PD starting values R0 96.4, IC50 1.67 (median concentration), Imax 0.675 (logitImax 0.73), Kout 0.013 (ln 2 / delay).
+6. PD_FIT/pd_fit.png (grey = data, red = the average PK and the PD with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND (r2 of the stratum x time means >= 0.6).
+7. When asked: VPC 'VPC', stratification as proposed, 200 replicates.
+8. Expected: PD search r2 0.41 -> 0.99, GOOD REGION (IC50 3.63, Kout 0.093, R0 99.6, logitImax 1.57). NLME: V 48.6, Ka 0.92, Cl 4.78, IC50 3.16, Kout 0.105, logitImax 1.385 (Imax 0.80), R0 99.7 (truth 50, 1, 5, 3, 0.1, 0.8, 100). VPC of CObs and RObs by DOSE inside the bands.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_pd_search_vs_nlme.csv (starting values vs NLME estimates).

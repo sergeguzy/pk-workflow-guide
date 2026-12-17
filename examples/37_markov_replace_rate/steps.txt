@@ -1,0 +1,9 @@
+37_markov_replace_rate  (data.csv = data_nonmem/sim_markov_pk_drug_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC.
+2. Model builder, 'Kind of model' (top): Both (a standard model that drives a Markov process) - after opening the PK model.
+3. Responses > Markov: column STATE; 'Create the state compartments' (S2 absorbing); 'Add / update the Markov response'. The transitions are plain first-order rates: deriv(S0 = - kS0S1 * S0 ...).
+4. Parameters tab > box 'Replace a parameter by an expression': Parameter = kS0S1, expression = kS0S1_0 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) -> 'Replace by the expression'.
+5.   You should see: arrow S0 -> S1 labelled 'kS0S1 = f(x)'; PML line 'kS0S1 = ... # replaces the structural parameter kS0S1'; deriv(S0 = - kS0S1 * S0 ...) UNCHANGED;
+6.   kS0S1_0 (with the eta of kS0S1), EmaxS0S1, EC50S0S1 in the Parameters table. Set EmaxS0S1 = 1, EC50S0S1 = median CONC (2.2) -> Laplacian.
+7. Compare with A_fit.mdl / A_fit_SIMULATION.pml. Same model as case 12 (Markov drug-effect option): same -2LL at the same values (check_result.csv).

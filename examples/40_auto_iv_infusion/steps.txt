@@ -1,0 +1,9 @@
+40_auto_iv_infusion  (data.csv = data_nonmem/sim_2cmt_iv_infusion_rsnlme.csv)
+
+1. Model builder > tab Automatic. 'The PK model': Let the app find the best PK model.
+2. 'How is the drug given?': IV infusion -> 'Use this route: start from the 1-compartment model' (the builder now holds that model).
+3. Data tab: data.csv -> Load. A1 = A1, Dur = DUR (infusion duration), CObs = CObs.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run everything automatically'.
+5.   The window 'Initial estimates found for you (quick NCA of the data)' shows the descriptive statistics: strata DOSE (50 / 100 / 200), nominal times, CL about 3. Try the Strata box: remove / add a stratum -> 'Recompute with these strata'. Then 'Use these values and run'.
+6. Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments (3 compartments rejected, p = 0.078): V 20.7, V2 40.3, Cl 2.99, Cl2 5.08 (truth 20, 40, 3, 5).
+7. Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).

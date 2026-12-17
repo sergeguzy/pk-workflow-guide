@@ -1,0 +1,43 @@
+##Description: 34_pkpd_effect_compartment A_pk_ecomp_emax - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME A1=A1 CObs=CObs EObs=EObs
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V), Ce (amount)
+	# flows:
+	#   A1 -> elimination : clearance
+	#   (input) -> Ce : rate = ke0 * (C - Ce)
+	# responses: CObs = C, EObs = E
+	C = A1 / V
+	E = E0 + Emax * Ce / (EC50 + Ce)
+	deriv(A1 = - Cl * C)
+	deriv(Ce = (ke0 * (C - Ce)))
+	dosepoint(A1)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	error(EEps = 0.1)
+	observe(EObs = E + EEps)                # additive error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(ke0 = tvke0 * exp(nke0))
+	stparm(E0 = tvE0 * exp(nE0))
+	stparm(Emax = tvEmax)
+	stparm(EC50 = tvEC50 * exp(nEC50))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvke0 = c(0, 0.3, ))
+	fixef(tvE0 = c(0, 1, ))
+	fixef(tvEmax = c(0, 1, ))
+	fixef(tvEC50 = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nCl, nke0, nE0, nEC50) = c(0.1, 0.1, 0.1, 0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+

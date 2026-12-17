@@ -1,0 +1,7 @@
+"parameter","value"
+"h0",0.005
+"gam",1.5
+"Imax",0.7
+"IC50",50
+"dropout",0.001
+"follow_up",180

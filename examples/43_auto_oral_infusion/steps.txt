@@ -1,0 +1,9 @@
+43_auto_oral_infusion  (data.csv = data_nonmem/sim_auto_oral_infusion_rsnlme.csv)
+
+1. Model builder > tab Automatic. 'The PK model': Let the app find the best PK model.
+2. 'How is the drug given?': Oral infusion (zero-order input) -> 'Use this route: start from the 1-compartment model' (the builder now holds that model).
+3. Data tab: data.csv -> Load. Aa = Aa, Dur = Dur (duration of the zero-order input, 2 or 4 h), CObs = CObs.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run everything automatically'.
+5.   The window 'Initial estimates found for you (quick NCA of the data)' shows the descriptive statistics: all subjects together, nominal times (11); Ka from Tmax is too low (the input duration delays Tmax): rough values are fine. Try the Strata box: remove / add a stratum -> 'Recompute with these strata'. Then 'Use these values and run'.
+6. Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 1 compartment (lag time and 2 compartments rejected): V 24.3, Ka 1.48, Cl 2.03 (truth 25, 1.5, 2).
+7. Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).

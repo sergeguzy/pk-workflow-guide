@@ -1,0 +1,11 @@
+49_auto_count_dose_nb  (data.csv = data_nonmem/sim_auto_cnt_dose_nb_rsnlme.csv)
+
+1. Start empty: no PK model.
+2. Data tab: data.csv -> Load. id = ID, time = TIME.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': Count data. Count column COUNT; driven by a column of the dataset: DOSE; drug effect 'Inhibition'; time None; distribution 'Let the app decide'; strata DOSE.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the count data automatically'.
+5. Tab 3, step 1: variance / mean 2.79, zeros 29.7 % observed vs 18.4 % Poisson -> the four distributions are fitted.
+6. Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).
+7. When asked: VPC 'VPC', stratify by DOSE, 200 replicates.
+8. Expected: negative binomial kept (vs Poisson p = 4e-45; zero-inflated Poisson worse on AIC; zero-inflated NB p = 0.98). Rate fit h0 0.523, Imax 0.734, IC50 35.4; NB model h0 0.453, Imax 0.777, IC50 57.8, beta -0.635 (truth 0.5, 0.8, 50, -0.69). VPC: mean count and zeros 86 % of the bins inside.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).

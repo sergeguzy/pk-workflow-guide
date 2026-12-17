@@ -1,0 +1,4 @@
+02b_count_cumulative  (data.csv = data_nonmem/sim_1cmt_oral_cumcount_time_emax_md_rsnlme.csv)
+
+1. As 02 with data.csv of this folder; Responses > Count: column CUMCOUNT, same settings, and UNTICK the reset (cumulative count) -> Add.
+2. Compare with A_count_noreset.mdl (count(..., noreset)).

@@ -1,0 +1,10 @@
+47_auto_cat_pk_hill  (data.csv = data_nonmem/sim_auto_cat_pk_hill_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral; Responses tab: CObs error 'proportional' (the data have a proportional error only; the expected model uses it).
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': A categorical score. Score column SCORE (levels 1, 2, 3: recoded 0, 1, 2 for the fit, CATEGORY_MAP.csv); driven by C; shape 'Sigmoid Emax (Hill): raises the score'; strata DOSE; random effect on a ticked.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the categorical score automatically'.
+5. Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.
+6. When asked: VPC 'VPC', stratify by DOSE, 200 replicates.
+7. Expected: times binned (25 bins per dose, 150 logit points). Logit fit a -2.11, b 2.97, gam 2.59, ec50 3.13, d 1.33 (PK pre-fit V 9.95, Ka 1.10, Cl 1.08); categorical model a -3.10, b 6.58, gam 2.10, ec50 4.76, d 1.97, omega(a) 0.50 (truth -3, 5, 3, 4, 2, 0.5); VPC 98 % inside. No standard errors: the additive error CEps of the PK goes to ~0 (the data have a proportional error only) - remove it (proportional error) to get them.
+8. Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).

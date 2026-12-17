@@ -1,0 +1,11 @@
+58_auto_pkpd_effect_cmt  (data.csv = data_nonmem/sim_pkpd_effect_cmt_emax_rsnlme.csv)
+
+1. Library: 'PK - 1 compartment, IV bolus' (PD 'No PD') -> Build.
+2. Data tab: data.csv -> Load. id = ID, time = TIME, A1 = A1, CObs = CObs.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': PK/PD. PD column EObs, driving concentration C; Direct effect; Enhance; tick 'Through an effect compartment'; shape 'Emax without the Hill coefficient'; strata DOSE.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the PK/PD automatically'.
+5. Tab 3: no PD value before the dose (the log says so: the first value already carries some effect, E0 starts at 16.4); AVERAGE PK: NCA Cl 1.95, V 21.1 -> V 19.5, Cl 2.16; PD starting values E0 16.4, EC50 0.70, Emax 24.1, ke0 0.17.
+6. PD_FIT/pd_fit.png (grey = data, red = the average PK and the PD with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND (r2 of the stratum x time means >= 0.6).
+7. When asked: VPC 'VPC', stratification as proposed, 200 replicates.
+8. Expected: PD search r2 0.71 -> 0.99, GOOD REGION (E0 11.7, Emax 44.4, EC50 1.88, ke0 0.48). NLME: V 19.3, Cl 2.03, ke0 0.47, E0 9.9, Emax 48.6, EC50 1.85 (truth 20, 2, 0.5, 10, 50, 2).
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_pd_search_vs_nlme.csv (starting values vs NLME estimates).

@@ -1,0 +1,9 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_iv_infusion","tvV",20.71,0.599,20
+"A_iv_infusion","tvV2",40.31,0.628,40
+"A_iv_infusion","tvCl2",5.075,0.0759,5
+"A_iv_infusion","tvCl",2.992,0.111,3
+"A_iv_infusion","tvCMultStdev",0.09891,0.00299,0.1
+"A_iv_infusion","CEps",0.01357,0.00273,0.01
+"A_iv_infusion","-2LL",-550.7889,,
+"A_iv_infusion","RetCode",1,,

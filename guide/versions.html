@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html" class="cur">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>50. Version history of this guide</h1>
+<p>The version goes up automatically each time a chapter, the model library or an example changes. The previous versions are kept in <code>user_guide/versions/</code>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>App version</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.33</td>
+<td>2026-12-16 20:02</td>
+<td>2026-12-16 19:51</td>
+<td>Tab 5 Report: “Check the covariate search” - 13 checks on what a stepwise search proves (every candidate fitted, every p-value matching its own drop in -2LL and df, the chain of steps unbroken, nothing frozen at a value that is not “no effect”); the same table goes into section 6.3 of the report. New chapter 52c and example 63. (chapters: Tab 5 Report: does the covariate search prove what it says?)</td>
+</tr>
+<tr>
+<td>1.32</td>
+<td>2026-12-16 18:00</td>
+<td>2026-12-16 17:54</td>
+<td>New: the FDA submission package (tab 5 Report). One button builds the eCTD m5 analysis folder from the runs marked Base and Final: the dataset as SAS XPORT, the model file and a listing of every run, the program a reviewer runs to fit them again, and the data definition and reviewer’s guide. It checks that the package holds what was run (same model code, same records, XPORT read back identical) and fits nothing. New chapter 52b and example 62_submission_package. (chapters: Tab 5 Report: the FDA submission package)</td>
+</tr>
+<tr>
+<td>1.31</td>
+<td>2026-12-16 11:50</td>
+<td>2026-12-15 10:15</td>
+<td>Tutorial: a complete population PK analysis, step by step; Ordered categorical response; Count response, and the cumulative count; Time to the first event; Repeated time to event; Graded event: time to event × severity given the event; Joint model: PK + categorical + count + time to event; Power residual error and BQL data; Reset column (two periods) and the sort option; Action code: dobefore and doafter; Output tables; Closed form (cfMicro); Continuous-time Markov process; Markov process with PK, drug effect and random effect; Item response theory (IRT); Initial value of a compartment (sequence); Covariate scenarios (as in Phoenix); Bootstrap: confidence intervals when the standard errors fail; Fitting order: simultaneous or sequential; More worked examples</td>
+</tr>
+<tr>
+<td>1.30</td>
+<td>2026-12-16 07:55</td>
+<td>2026-12-15 10:15</td>
+<td>Automatic route: let the app find the best PK model; Automatic route: a categorical score; Automatic route: count data; Automatic route: continuous-time Markov process; Automatic route: time to event; Automatic route: PK/PD (Emax and indirect response)</td>
+</tr>
+<tr>
+<td>1.29</td>
+<td>2026-12-15 10:15</td>
+<td>2026-12-15 10:15</td>
+<td>Fitting order: simultaneous or sequential</td>
+</tr>
+<tr>
+<td>1.28</td>
+<td>2026-12-15 10:03</td>
+<td>2026-12-15 10:03</td>
+<td>New chapter <em>Fitting order: simultaneous or sequential</em>: any number of responses of any type, stages chosen freely (PK first then PD + AE together, fully sequential …), in the Run tab, in tab 3 (step 3 asks) and in every automatic response route (Fitting order question). (chapters: Automatic route: PK/PD (Emax and indirect response); Fitting order: simultaneous or sequential; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.27</td>
+<td>2026-12-14 17:11</td>
+<td>2026-12-14 17:11</td>
+<td>The automatic examples 39 - 59 (PK, categorical, count, Markov, time to event, PK/PD) now show their files and clicks in their chapters and are in the checklist of the examples with their -2LL at the initial values / Testing cases: 47 reads a recoded copy of its scores (data_recoded.csv, 0/1/2) with a proportional PK error; 57 - 59 start the residual errors at their true values (chapters: Automatic route: let the app find the best PK model; Automatic route: a categorical score; Automatic route: count data; Automatic route: continuous-time Markov process; Automatic route: time to event; Automatic route: PK/PD (Emax and indirect response); Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.26</td>
+<td>2026-12-14 16:45</td>
+<td>2026-12-14 16:45</td>
+<td>New chapter “Automatic route: PK/PD”: direct Emax (enhance / inhibit, optional effect compartment) or indirect response I - IV on top of any PK model; average PK, PD starting values from the data, PD search with the PK fixed (r2), PK + PD in NLME, Hill coefficient tested, the app asks for help when it gets stuck; examples 57 - 59. / Average PK section (time to event chapter), builder tour and initial estimates chapters link to the PK/PD route. (chapters: A tour of the interface; Initial estimates: one method per type of data; Automatic route: time to event; Automatic route: PK/PD (Emax and indirect response); Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.25</td>
+<td>2026-12-14 15:04</td>
+<td>2026-12-14 15:04</td>
+<td>New chapter “Automatic route: time to event”: hazard model, Kaplan-Meier search of the starting values (good region or “play yourself with the initial estimates”), event() fit, time factor and drug effect tested by LRT, Kaplan-Meier VPC; examples 54 - 56. / The average PK (quick NCA, then the typical curve of each group fixed) now starts every automatic response route with a PK model: categorical, count, Markov, time to event. / Kaplan-Meier VPC: a patient whose last record is an event is simulated until the end of the study (the longest follow-up of the group), not stopped at the observed event. / Report of the response routes: the event / count / categorical column is no longer listed as a subject variable. (chapters: A tour of the interface; Initial estimates: one method per type of data; Automatic route: a categorical score; Automatic route: count data; Automatic route: continuous-time Markov process; Automatic route: time to event; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.24</td>
+<td>2026-12-14 14:34</td>
+<td>2026-12-14 14:34</td>
+<td>Automatic tab: fourth choice “A continuous-time Markov process” - states from the data (absorbing = dropout), starting rates from the transition matrix, fit of the population transition proportions (PK pre-fitted), Markov model in NLME, very small rates removed (LRT), drug effect tested (LRT), Markov VPC by stratum, report. New chapter with three examples (testing_shiny 51 - 53). / Time to event: “Fit the hazard to the Kaplan-Meier” first searches the good region (each parameter x 0.001 … x 1000, two sweeps), then fits; if the predicted survival still does not follow the Kaplan-Meier (distance &gt; 0.08) it says “No good region found - play yourself with the initial estimates”. / Report of the automatic categorical / count / Markov routes: the title says what was modelled (no longer “pharmacokinetic”). (chapters: A tour of the interface; Initial estimates: one method per type of data; Time to the first event; Automatic route: continuous-time Markov process; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.23</td>
+<td>2026-12-14 14:00</td>
+<td>2026-12-14 14:00</td>
+<td>Automatic tab: third choice “Count data” - empirical rates (count / interval at the midpoint, pooled per stratum x time) -&gt; continuous fit of the hazard (Poisson deviance of the pooled counts, PK pre-fitted) -&gt; count models Poisson / negative binomial / zero-inflated compared by LRT or AIC -&gt; time factor tested (k = 0) -&gt; count VPC -&gt; report. New chapter with three examples (testing_shiny 48 - 50). (chapters: A tour of the interface; Automatic route: count data; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.22</td>
+<td>2026-12-14 13:11</td>
+<td>2026-12-14 13:11</td>
+<td>Automatic tab: new first question “What do you want the app to do automatically?” - the PK model or a categorical score. / Automatic categorical score: empirical logits per stratum x time -&gt; continuous fit of the logits (PK pre-fitted, then fixed) -&gt; true categorical model multi() from those values -&gt; categorical VPC by stratum -&gt; report. New chapter with three examples (testing_shiny 45 - 47). / Categorical response: new drug-effect shapes - Emax raising / lowering (inhibition) with Emax &gt; 0, sigmoid Emax (Hill) raising / lowering; starting values Emax = 1, EC50 = the median exposure, Hill = 1. (chapters: A tour of the interface; Automatic route: a categorical score; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.21</td>
+<td>2026-12-14 12:46</td>
+<td>2026-12-14 12:46</td>
+<td>Automatic route: optional precision check (reject a bigger model whose new parameters have RSE above a limit; the LRT stays the default); once the model is found, tab 3 asks for the GOF plots and which VPC (VPC, pcVPC, both, none; strata, y axis, replicates). / Prediction-corrected VPC (pcVPC) available in the automatic route. / Automatic route chapter rewritten step by step in simple language, one example per way of giving the drug (testing_shiny 39 - 44). (chapters: Automatic route: let the app find the best PK model)</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>2026-12-14 12:39</td>
+<td>2026-12-14 12:39</td>
+<td>Automatic tab: questions first (let the app find the best PK model / I choose it; how the drug is given: IV bolus, IV infusion, oral, oral infusion, IV and oral together with F in the logit domain); new chapter with 6 worked examples (testing_shiny 39 - 44). / Quick NCA of the automatic route: first-dose profile by default, strata asked (none = all subjects), dose-normalised, nominal times or automatic binning. (chapters: A tour of the interface; Automatic route: let the app find the best PK model; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.19</td>
+<td>2026-12-14 11:55</td>
+<td>2026-12-14 11:55</td>
+<td>A tour of the interface; Continuous-time Markov process; Markov process with PK, drug effect and random effect; Testing and regenerating the examples</td>
+</tr>
+<tr>
+<td>1.18</td>
+<td>2026-12-14 11:49</td>
+<td>2026-12-14 11:49</td>
+<td>Diagram: Markov states drawn as teal rounded boxes with P(State = code), teal transition arrows, a dashed frame per Markov process; the two labels of a two-way pair of arrows no longer overlap. (chapters: A tour of the interface)</td>
+</tr>
+<tr>
+<td>1.17</td>
+<td>2026-12-14 11:46</td>
+<td>2026-12-14 11:46</td>
+<td>Live curve: expressions with the PML conditional <code>cond ? a : b</code> (nested, <code>&amp;&amp;</code>, <code>\|\|</code>) are drawn by the fast curve (before: the slower engine curve). (chapters: A tour of the interface)</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>2026-12-14 11:43</td>
+<td>2026-12-14 11:43</td>
+<td>Model builder: any structural parameter (the Cl or Q of a flow, a volume, Ka, Tlag, F, a PD parameter) can be REPLACED by your own expression: an expression with the same name as the parameter replaces it (Parameters tab “Replace by the expression”, or the Expressions tab); the new names in the expression become the parameters; “back to estimated” undoes it. (chapters: A tour of the interface; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>2026-12-13 10:53</td>
+<td>2026-12-13 10:53</td>
+<td>VPC of a finished fit without fitting again: Model builder &gt; Run &gt; “VPC of a finished fit” (any RsNLME fit folder, also Pirana / run_metamodel) and My work &gt; “VPC of the selected fit”. (chapters: Tutorial: a complete population PK analysis, step by step; Step 3: fit, goodness of fit and VPC; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>2026-12-10 16:25</td>
+<td>2026-12-10 16:25</td>
+<td>Model builder, Covariates: the column selected first in the list now gets its proposed kind and centre at once (it used to get no centre, shown as “center 1”); editing a row no longer blocks the proposal for the next column. / Model builder, Initial estimates: the “A. Pre-fit the PK” text says it can take up to 10 minutes for a large ODE model with many strata (Michaelis-Menten with IV + oral took about 10 minutes). / Testing: 16 new feature cases in testing_shiny (20-35: transit, double / triple Weibull, split, zero-order absorption, IV infusion, linear + Michaelis-Menten IV + oral, parent + metabolite(s), occasions with IOV, indirect response, logistic growth + kill, effect compartment + Emax, Weibull release on the dose clock), each with data, expected models, deck, README, true values and a reference fit (reference_fits.R). (chapters: Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>2026-12-10 14:15</td>
+<td>2026-12-10 14:15</td>
+<td>Library “Build the PK/PD model” keeps the declared covariates (as opening a file already did) and offers the starting values: the NCA before any fit, then the final estimates of the latest fit of another model (V2 = V, Cl2 = Cl proposed). / Step 3 results folder: after Back and another answer to “Save the results next to the dataset?”, the EDA, NCA and models go to the new folder (they stayed in the first one). / Testing cases 18 (the “Start from the NCA?” offer) and 19 (covariate search and its result taken into the model); case 00 now has its expected models; every case folder holds its true parameters when the simulation has them. / VPC strata of a model edited as text (e.g. an IRT .mmdl opened in the builder): its responses (ITEM1 …) and dose points are no longer offered as strata. (chapters: Tutorial: a complete population PK analysis, step by step; Tab 3 Model: exploration, NCA and the automatic model development; Count response, and the cumulative count; Time to the first event; Repeated time to event; Graded event: time to event × severity given the event; Joint model: PK + categorical + count + time to event; Power residual error and BQL data; Closed form (cfMicro); Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>2026-12-10 13:10</td>
+<td>2026-12-10 13:10</td>
+<td>A. Pre-fit the PK: works with a lag time (predictions of 0 before Tlag were rejecting every trial value: SSE stayed 1e+10); residual SDs and covariate effects are no longer estimated by it. / Cumulative-count detection: record columns (ID, CMT, DVID, EVID, MDV …) and columns with fewer than 4 values are ignored. (chapters: Initial estimates: one method per type of data)</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>2026-12-10 13:03</td>
+<td>2026-12-10 13:03</td>
+<td>Builder Data tab: the concentration response (CObs) is mapped by itself to a CONC / CP / CONCENTRATION / DV column when no column has its name. / Builder: a declared covariate can be chosen as X of a drug effect (categorical, count, time-to-event); a categorical one is then declared continuous (e.g. DRUG 0/1). / Builder: “A. Pre-fit the PK” also for PK-only models (under the sliders). / Builder: opening a library model keeps the covariates declared before (e.g. by step 3), without relations. / Step 2: a single response is proposed as CObs (was Obs<CMT>); the RsNLME dataset is proposed in the current project folder (data_rsnlme.csv). / Step 3: “Use the dataset of step 2: …?” proposes the newest step-2 dataset of the project. / Taking estimates of an earlier fit / the SCM result: residual SDs taken as absolute values (sign not identified). / VPC: with 15 or fewer distinct times, one bin per time (the last time, e.g. 72 h, is no longer merged into the previous bin). / Run while step 3 is busy: new choice “Start it when step 3 is done” (the run starts by itself after the questions of the previous run); a finished run no longer counts as busy. / VPC strata: outcomes derived from the observations (e.g. TOTAL = sum of the IRT items, or a score / total that changes within subjects) are not offered. / Count response: a column that never decreases within subjects is detected as cumulative and set to noreset. (chapters: Tutorial: a complete population PK analysis, step by step; Initial estimates: one method per type of data; Ordered categorical response; Count response, and the cumulative count; Time to the first event; Graded event: time to event × severity given the event; Markov process with PK, drug effect and random effect; Item response theory (IRT); Initial value of a compartment (sequence); Covariate scenarios (as in Phoenix); Bootstrap: confidence intervals when the standard errors fail)</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>2026-12-10 10:10</td>
+<td>2026-12-10 10:10</td>
+<td>Markov: with the start state “Observed at the first record of each subject”, the simulation PML now declares covariate(STATENow) and the Markov VPC keeps that mapping, so the VPC runs (it failed with “STATENow is undefined”) (chapters: Tutorial: a complete population PK analysis, step by step; Ordered categorical response; Count response, and the cumulative count; Time to the first event; Repeated time to event; Graded event: time to event × severity given the event; Joint model: PK + categorical + count + time to event; Power residual error and BQL data; Reset column (two periods) and the sort option; Action code: dobefore and doafter; Output tables; Closed form (cfMicro); Continuous-time Markov process; Markov process with PK, drug effect and random effect; Item response theory (IRT); Initial value of a compartment (sequence); Covariate scenarios (as in Phoenix); Bootstrap: confidence intervals when the standard errors fail)</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>2026-12-09 20:23</td>
+<td>2026-12-09 20:23</td>
+<td>Bootstrap: confidence intervals when the standard errors fail; Testing and regenerating the examples</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>2026-12-09 20:23</td>
+<td>2026-12-09 20:22</td>
+<td>New: covariate scenarios as in Phoenix (Run tab): chapter and example 16_cov_scenarios / New: bootstrap of a finished fit (Run tab): chapter and example 15_bootstrap, with the lag-time caution / New example chapter: initial value of a compartment (sequence), example 17_initial_condition; a covariate used in an initial value is now declared in the PML (chapters: Graded event: time to event × severity given the event; Initial value of a compartment (sequence); Covariate scenarios (as in Phoenix); Bootstrap: confidence intervals when the standard errors fail; Testing and regenerating the examples; Words used in this guide)</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>2026-12-09 17:40</td>
+<td>2026-12-09 17:40</td>
+<td>Graded event chapter: results of the builder’s model from the pre-fit start (-2LL 7958.9). (chapters: Graded event: time to event × severity given the event)</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>2026-12-09 17:39</td>
+<td>2026-12-09 17:36</td>
+<td>New chapter “Graded event: time to event x severity given the event” (two-part likelihood, no Markov assumption; Responses &gt; Time to event &gt; “Each event has a severity level”; test case 14_tte_severity). / Initial estimates table: row for the graded event. / Models with only event / count / categorical responses no longer need a compartment or a dose point. (chapters: Initial estimates: one method per type of data; Graded event: time to event × severity given the event)</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2026-12-09 17:36</td>
+<td>2026-12-09 17:36</td>
+<td>Testing and regenerating the examples</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>2026-12-09 16:24</td>
+<td>2026-12-09 16:24</td>
+<td>EDA plots leave out the records flagged BLQ / BQL / CENS = 1 (as the NCA); a column named BQL is now recognised / Report tab: note on the alpha of the likelihood ratio tests vs the alpha of step 3 / Checklist of the examples (EXAMPLES_CHECKLIST) written with the guide (chapters: Tab 3 Model: exploration, NCA and the automatic model development; Tab 5 Report: the model-development table and the report)</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2026-12-09 16:16</td>
+<td>2026-12-09 16:05</td>
+<td>Tutorial: a complete population PK analysis, step by step</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>2026-12-09 16:15</td>
+<td>2026-12-09 16:05</td>
+<td>Whole-workflow guide: chapters for installation, projects, dataset, EDA/NCA, model, report, my work, categorical tab; end-to-end tutorial (chapters: What the PK workflow is; Installation, launch and projects; The order of work; Tutorial: a complete population PK analysis, step by step; Tab 1 Setup: is the computer ready?; Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset; Tab 3 Model: exploration, NCA and the automatic model development; Step 3: fit, goodness of fit and VPC; Tab 6 My work: every model and fit of the project; Tab 5 Report: the model-development table and the report; Tab 7 Categorical data: ordered levels on the logit scale; The scripts of steps 1 to 5, without the app; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>2026-12-09 16:06</td>
+<td>2026-12-09 16:05</td>
+<td>Markov: 4-state test case (11c); ‘State at time 0’ = observed first state of each subject (conditional likelihood); faster pre-fit (BFGS) (chapters: Continuous-time Markov process; Testing and regenerating the examples)</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2026-12-09 16:01</td>
+<td>2026-12-09 16:01</td>
+<td>first version</td>
+</tr>
+</tbody>
+</table>
+<div class="pn"><span><a href="ch49.html">&larr; 49. Words used in this guide</a></span><span></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

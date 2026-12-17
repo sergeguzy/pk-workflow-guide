@@ -1,0 +1,8 @@
+20_transit_absorption  (data.csv = data_nonmem/sim_1cmt_oral_transit_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - oral, transit statement (Ntr, Ktr estimated)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv of this folder -> Load; id = ID, time = TIME, Aa = Aa, CObs = CObs (automatic).
+3. Compare the PML with A_transit.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', then Write these values (the transit delay needs a start near MTT 2 h).
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 5, V 50, Ka 1.5, MTT 2 h, Ntr 4.3 (Ktr = (Ntr + 1) / MTT = 2.65).

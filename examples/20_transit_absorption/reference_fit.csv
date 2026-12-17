@@ -1,0 +1,10 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_transit","tvV",48.05,1.75,50
+"A_transit","tvKa",3.157,0.182,1.5
+"A_transit","tvCl",5.176,0.218,5
+"A_transit","tvNtr",4.426,0.197,4.3
+"A_transit","tvKtr",2.587,0.174,2.65
+"A_transit","tvCMultStdev",0.1198,0.00467,0.1
+"A_transit","CEps",0.003529,0.000212,0.005
+"A_transit","-2LL",-1786.528,,
+"A_transit","RetCode",2,,

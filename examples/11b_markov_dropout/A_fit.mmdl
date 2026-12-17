@@ -1,0 +1,44 @@
+##Description: 11b_markov_dropout A_fit - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME STATE=STATE STATENow=STATE
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: S0 (amount), S1 (amount), S2 (amount)
+	# flows:
+	#   S0 -> S1 : first-order rate
+	#   S0 -> S2 : first-order rate
+	#   S1 -> S0 : first-order rate
+	#   S1 -> S2 : first-order rate
+	# responses: STATE = continuous-time Markov process
+	deriv(S0 = - kS0S1 * S0 - kS0S2 * S0 + kS1S0 * S1)
+	deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1S2 * S1)
+	deriv(S2 = kS0S2 * S0 + kS1S2 * S1)
+	sequence {
+		S0 = 1                  # initial value
+		S1 = 0                  # initial value
+		S2 = 0                  # initial value
+	}
+	# STATE: continuous-time MARKOV process - states S0 = 0, S1 = 1, S2 = 2 (the compartments hold the state probabilities, sum = 1)
+	#   absorbing (no way back, e.g. dropout): S2
+	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   FIT version: the observed state is read from the data (STATENow = the same column as STATE)
+	covariate(STATENow)
+	LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2),
+	   doafter = {S0 = (STATENow == 0); S1 = (STATENow == 1); S2 = (STATENow == 2)})
+	stparm(kS0S1 = tvkS0S1)
+	stparm(kS0S2 = tvkS0S2)
+	stparm(kS1S0 = tvkS1S0)
+	stparm(kS1S2 = tvkS1S2)
+	fixef(tvkS0S1 = c(0, 0.211, ))
+	fixef(tvkS0S2 = c(0, 0.0354, ))
+	fixef(tvkS1S0 = c(0, 0.0695, ))
+	fixef(tvkS1S2 = c(0, 0.00626, ))
+}
+
+##ESTARGS
+sort=FALSE method=Naive-Pooled numIterations=1000
+

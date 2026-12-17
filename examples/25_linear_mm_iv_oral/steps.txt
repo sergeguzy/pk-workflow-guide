@@ -1,0 +1,10 @@
+25_linear_mm_iv_oral  (data.csv = data_nonmem/sim_2cmt_lin_mm_sex_wt_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - 2 compartments, IV bolus + oral (bioavailability F)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Flows tab: add a flow from A1 to elimination, type Michaelis-Menten (Vmax, Km) - the linear clearance stays: linear + saturable.
+3. Data: data.csv -> Load; Aa = Aa (oral, ROUTE 2), A1 = A1 (IV bolus, ROUTE 1), CObs = CObs; stratify by ROUTE and DOSE.
+4. Covariates: WT, AGE (continuous), SEX (categorical) as proposed, no relation = A_lin_mm.mdl.
+5. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+6. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+7. Covariates tab: WT on Cl and V (power), SEX on Cl and V (categorical) = B_lin_mm_WT_SEX.mdl (values aside); Run.
+8. Truth: CL 2 x (WT/70)^0.75 x exp(-0.35 SEX), V 20 x (WT/70) x exp(0.3 SEX), Ka 1, Q 5, V2 40, Vmax 10, Km 2, F 0.6; AGE no effect.

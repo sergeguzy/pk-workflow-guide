@@ -1,0 +1,36 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, COUNT = count (driver C)
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	# COUNT: COUNT response, negative binomial. Hazard = events per unit of time; expected count of an interval = integral of the hazard
+	#   since the previous count observation (restarted at 0 after each count observation)
+	#   negative binomial: variance = mean * (1 + exp(beta) * mean); beta -> -infinity gives back the Poisson
+	hazard = h0 * exp(-k * t) * C / (C + EC50)
+	count(COUNT, hazard, beta = beta, power = 1)
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(h0 = tvh0 * exp(nh0))
+	stparm(k = tvk)
+	stparm(EC50 = tvEC50)
+	stparm(beta = tvbeta)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvh0 = c(0, 1, ))
+	fixef(tvk = c(, 0.001, ))
+	fixef(tvEC50 = c(0, 1, ))
+	fixef(tvbeta = c(, -1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl, nh0) = c(0.1, 0.1, 0.1, 0.1))
+}

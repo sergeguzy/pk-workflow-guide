@@ -1,0 +1,9 @@
+29_occasions_iov  (data.csv = data_nonmem/sim_cov_occ_parent_met_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'Parent + metabolite (metabolite also dosed: identifiable)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; Aa = Aa, M1 = M1, CpObs = CpObs, CmObs = CmObs; stratify by ARM.
+3. Covariates: WT (continuous), SEX (categorical), OCC (kind: occasion, levels 1,2,3), no relation = A_parent_met_covs.mdl.
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Covariates tab: WT on Clo and V (power), SEX on Clo (categorical), OCC on Clo (IOV: one eta per occasion) = B_WT_SEX_IOV.mdl (values aside); Run.
+7. Truth: Clo 3 x (WT/70)^0.75 x 0.75 if SEX = 1, V 50 x (WT/70); IOV variance on Clo 0.04; Ka 1, Clf 2, VM 20, Clm 4.

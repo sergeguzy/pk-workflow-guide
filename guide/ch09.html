@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the Model builder is - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html" class="cur">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>9. What the Model builder is</h1>
+<p>A population model can be written in three equivalent ways:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it is</th>
+<th>Who uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>diagram</strong></td>
+<td>boxes (compartments) and arrows (flows, doses, observations)</td>
+<td>the modeller thinking about the system</td>
+</tr>
+<tr>
+<td>The <strong>PML</strong></td>
+<td>Phoenix Modeling Language: the model as text (<code>deriv</code>, <code>observe</code>, <code>stparm</code> …)</td>
+<td>the NLME engine</td>
+</tr>
+<tr>
+<td>The <strong>fit</strong></td>
+<td>estimates, standard errors, diagnostics, VPC</td>
+<td>the decision</td>
+</tr>
+</tbody>
+</table>
+<p>The Model builder keeps the three together: - You draw the model, or pick it from a library, or open an existing <code>.mdl</code> / <code>.mmdl</code> file. - The PML is written automatically as you click. Each click shows its new PML lines in green, so you always see what a graphical change means in code. - The same model is computed at once in R, the <strong>live curve</strong>, so you can choose good starting values before the engine runs. - The model is then fitted by the NLME engine (RsNLME), and step 3 produces the goodness-of-fit plots and the VPC.</p>
+<p>What makes it more than an interface is the pharmacometric method built into each step: - <strong>Every type of data has its own route to initial estimates.</strong> - Continuous data: a quick PK pre-fit. - Categorical data: empirical logits. - Counts: event rates. - Time to event: the Kaplan-Meier curve. - Markov states: transition proportions. - IRT: an item-by-item fit of the logits. - <strong>Every special Phoenix construct is written for you:</strong> <code>multi()</code>, <code>count()</code>, <code>event()</code>, <code>LL()</code> with its simulation block, <code>dobefore</code> / <code>doafter</code>, <code>reset</code>, BQL, output tables, <code>cfMicro</code>. - <strong>The checks a modeller would do by hand are done automatically:</strong> - the estimation method is chosen to suit the data (Laplacian for discrete data, Naive-Pooled without random effects); - frozen parameters are never moved by a pre-fit; - the stratum of each subject follows its dose group; - the VPC chosen suits the response (percentiles, categorical, count, Kaplan-Meier, Markov, total score).</p>
+<div class="pn"><span><a href="ch08.html">&larr; 8. Tab 3 Model: exploration, NCA and the automatic model development</a></span><span><a href="ch10.html">10. A tour of the interface &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

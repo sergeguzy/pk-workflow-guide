@@ -1,0 +1,38 @@
+##Description: 35_weibull_release_md A_weibull_release - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME Aa=Aa CObs=CObs
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : rate = h * Aa
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	C = A1 / V
+	h = (Wb / Wa) * (max(tad_Aa, 1e-6) / Wa)^(Wb - 1)
+	deriv(tad_Aa = 1)                 # time since the last dose reached Aa
+	deriv(Aa = - (h * Aa))
+	deriv(A1 = (h * Aa) - Cl * C)
+	dosepoint(Aa, doafter = {tad_Aa = 0})
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Wb = tvWb)
+	stparm(Wa = tvWa)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvWb = c(0, 1.5, ))
+	fixef(tvWa = c(0, 2, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nCl) = c(0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+

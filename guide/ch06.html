@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How tabs 2 and 3 work: questions and answers - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html" class="cur">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>6. How tabs 2 and 3 work: questions and answers</h1>
+<p>Tabs 2 and 3 run the step 2 and step 3 scripts in the background and show their questions one at a time.</p>
+<p><strong>Buttons at the top:</strong> Start; Restart; Stop; and “Stop fit early” while a fit runs (the engine stops at its next iteration and keeps what it has). The status line says “Not started”, “Working …”, “Waiting for your answer”, “Finished” or “Stopped”.</p>
+<p><strong>The question card</strong> adapts to the question:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Question</th>
+<th>Controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A choice</td>
+<td>Radio buttons, “Answer”, “Back”</td>
+</tr>
+<tr>
+<td>Yes / no</td>
+<td>“Yes”, “No”; strata questions also have “No more”</td>
+</tr>
+<tr>
+<td>A value</td>
+<td>A field (Enter answers), “Answer”, “Default (x)”</td>
+</tr>
+<tr>
+<td>A file or folder</td>
+<td>“Browse …” (the Windows Open dialog), then “Use this file” / “Use this folder”</td>
+</tr>
+<tr>
+<td>Initial estimates</td>
+<td>Sliders with the live curve: “Accept the new estimates”, “Back to the start values”; plot options log axis, individuals or mean, panels, dose groups shown</td>
+</tr>
+<tr>
+<td>Edit the model</td>
+<td>An editable box: “Fit the edited code”, “Open in RStudio”, “Fit the file as saved”, “Cancel”</td>
+</tr>
+<tr>
+<td>Parameters</td>
+<td>A table of the fixed effects (lower, initial, upper, freeze), the random effects and the omega structure (diagonal, full, blocks), then “Apply and fit”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Back</strong> returns to the previous question (in tab 2 the script restarts and replays your answers except the last).</p>
+<p><strong>The panes on the right:</strong> Plots (‹ › to page), Results (the estimates, files, GOF and VPC of the final model; it can also show any earlier folder: paste a <code>models_...</code> or <code>FINAL_MODEL</code> path), Initial estimates, Code (the files written, “Follow the newest file”, “Open folder”) and Console (the full text output).</p>
+<div class="pn"><span><a href="ch05.html">&larr; 5. Tab 1 Setup: is the computer ready?</a></span><span><a href="ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

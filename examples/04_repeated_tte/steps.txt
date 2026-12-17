@@ -1,0 +1,4 @@
+04_repeated_tte  (data.csv = data_nonmem/sim_1cmt_oral_rtte_emax_rsnlme.csv)
+
+1. As 03 with this data.csv; Responses > Time to event: time factor 'Your expression': exp(-kt * t) -> Add.
+2. Compare with A_rtte_event.mdl; Initial estimates: KM per event number (drop-down event 1, 2, 3 ...), 'Simulate: Kaplan-Meier VPC'.

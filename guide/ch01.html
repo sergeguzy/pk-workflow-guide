@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the PK workflow is - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html" class="cur">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>1. What the PK workflow is</h1>
+<p>The PK workflow takes a population pharmacokinetic (PK) or PK/PD analysis from the raw dataset to the report. It runs the NLME engine of Phoenix through the R package Certara.RsNLME, and it can be used two ways:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Way</th>
+<th>What you use</th>
+<th>For whom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The app</strong> (Interactive PK workflow)</td>
+<td>A browser interface with 7 tabs</td>
+<td>Most users: every step is guided, with plots and buttons</td>
+</tr>
+<tr>
+<td><strong>The scripts</strong> (steps 1 to 5)</td>
+<td>R scripts that ask their questions in the RStudio Console</td>
+<td>Batch work, servers, or users who prefer the console</td>
+</tr>
+</tbody>
+</table>
+<p>The app does not replace the scripts: tabs 2 and 3 run the same scripts (steps 2 and 3) in the background, and show their questions as buttons and their plots in the app. So the answers, the files written and the results are the same whichever way you work.</p>
+<p><strong>The automation.</strong> The workflow writes the files a modeller would otherwise write by hand: - the RsNLME dataset and its column mapping (from a NONMEM dataset); - the descriptive statistics, plots and NCA (non-compartmental analysis); - the model (<code>.mdl</code>) and the run file (<code>.mmdl</code>), the run, the goodness-of-fit plots and the VPC; - the model-development steps (1 → 2 → 3 compartments, absorption, elimination), each tested; - the covariate search; - the report in Word and HTML, with the model-development table and full traceability (checksums).</p>
+<p>Every question has a default (press Enter, or “Default”), and every answer is saved, so a run can be replayed or continued later.</p>
+<p><strong>The seven tabs of the app</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it does</th>
+<th>Step script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Setup</td>
+<td>Checks that R, the packages, the NLME engine and MPI are ready; installs what is missing</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>2 Dataset</td>
+<td>Converts a NONMEM dataset to an RsNLME dataset, with quality checks</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>3 Model</td>
+<td>Exploratory analysis (EDA), NCA, then a model built step by step, its fit, diagnostics, covariate search</td>
+<td>step 3</td>
+</tr>
+<tr>
+<td>4 Model builder</td>
+<td>Draw or pick any model, see it as PML, choose initial estimates with sliders, fit, diagnose</td>
+<td>(uses step 3)</td>
+</tr>
+<tr>
+<td>5 Report</td>
+<td>Model-development table and the full report (Word + HTML)</td>
+<td></td>
+</tr>
+<tr>
+<td>6 My work</td>
+<td>Every model and fit of the project, how they relate, reopen or report them</td>
+<td></td>
+</tr>
+<tr>
+<td>7 Categorical data</td>
+<td>Ordered categorical data on the logit scale: proportions, empirical logits, starting values</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Words used throughout: PML is the Phoenix Modeling Language (the text of a model); a <code>.mdl</code> file holds the PML; a <code>.mmdl</code> file holds the PML plus the dataset, the column mapping and the estimation settings, and is what RsNLME runs. See the glossary for the other terms.</p>
+<div class="pn"><span></span><span><a href="ch02.html">2. Installation, launch and projects &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

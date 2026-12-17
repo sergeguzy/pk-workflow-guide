@@ -1,0 +1,46 @@
+##Description: 47_auto_cat_pk_hill A_expected - expected model of the Model builder (testing_shiny)
+
+##DATA data_recoded.csv
+
+##MAP  id=ID time=TIME Aa=AMT CObs=CONC SCORE=SCORE
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, SCORE = categorical (driver C)
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.15)
+	observe(CObs = C * (1 + CEps))          # proportional error
+	# SCORE: ordered categorical, 3 levels coded 0 ... 2 (data 1 -> 0, 2 -> 1, 3 -> 2); no residual error
+	#   logit P(SCORE = 3) = a + b * C^gam / (C^gam + ec50^gam)
+	#   logit P(SCORE >= 2) = a + b * C^gam / (C^gam + ec50^gam) + d
+	multi(SCORE, ilogit, a + b * C^gam / (C^gam + ec50^gam) + d, a + b * C^gam / (C^gam + ec50^gam))
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(a = tva + na)
+	stparm(b = tvb)
+	stparm(gam = tvgam)
+	stparm(ec50 = tvec50)
+	stparm(d = tvd)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tva = c(, -3, ))
+	fixef(tvb = c(0, 5, ))
+	fixef(tvgam = c(0, 3, ))
+	fixef(tvec50 = c(0, 4, ))
+	fixef(tvd = c(0, 2, ))
+	ranef(diag(nV, nKa, nCl, na) = c(0.1, 0.1, 0.1, 0.5))
+}
+
+##ESTARGS
+sort=FALSE method=Laplacian numIterations=1000
+

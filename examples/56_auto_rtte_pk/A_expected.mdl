@@ -1,0 +1,34 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, EVENT = time to event (driver C)
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.3)
+	observe(CObs = C * (1 + CEps))          # proportional error
+	# EVENT: TIME-TO-EVENT response. Hazard = events per unit of time; survival = exp(- cumulative hazard)
+	#   EVENT = 1 event at that time, 0 no event since the previous record (censored), 2 at least one event since
+	#   the previous record (interval censored), -n exactly n events since the previous record (count likelihood)
+	hazard = h0 * (exp(-kt * t)) * (1 + Emax * C / (C + EC50))
+	event(EVENT, hazard)
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(h0 = tvh0 * exp(nh0))
+	stparm(kt = tvkt)
+	stparm(Emax = tvEmax)
+	stparm(EC50 = tvEC50)
+	fixef(tvV = c(0, 20, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 2, ))
+	fixef(tvh0 = c(0, 0.004, ))
+	fixef(tvkt = c(, 0.003, ))
+	fixef(tvEmax = c(0, 3, ))
+	fixef(tvEC50 = c(0, 2, ))
+	ranef(diag(nV, nKa, nCl, nh0) = c(0.1, 0.1, 0.1, 0.3))
+}

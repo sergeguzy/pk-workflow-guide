@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graded event: time to event × severity given the event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html" class="cur">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>18. Graded event: time to event × severity given the event</h1>
+<p><strong>Question.</strong> An event repeats (pain, bleed, seizure), and every event also has a <strong>severity</strong>: mild, moderate, severe. Does the drug make the events rarer, milder, or both?</p>
+<p>A continuous-time Markov model (chapter <a href="ch25.html">chapter 25</a>) is one answer, but it assumes the Markov property: the next state depends on the current state. Here we do <strong>not</strong> assume that. The likelihood is the product of two parts:</p>
+<p>L = L(when the events happen) × Π over the events P(severity of the event | an event happened)</p>
+<ul>
+<li><strong>When</strong> = the repeated time to event of <a href="ch17.html">chapter 17</a>: hazard, survival, event rows and censoring.</li>
+<li><strong>How severe</strong> = an ordered categorical response (<a href="ch14.html">chapter 14</a>), observed <strong>only on the event rows</strong>.</li>
+<li>“No event” is not a severity level: it is the survival part of the time to event.</li>
+<li>The severity of an event does not depend on the severity of the previous event (no Markov chain). A dependence between frequency and severity of a subject comes from correlated random effects (option “Link frequency and severity”).</li>
+</ul>
+<p><strong>Data.</strong> <code>14_tte_severity/data.csv</code>, simulated by <code>simulate_and_fit.R</code> in the same folder (no PK: the drug is a 0/1 column): - 300 subjects, 28 days, half on drug (DRUG = 1). EVENT = 1 at each event, 0 at the end of follow-up; 981 events. - SEV = 0, 1 or 2 on the event rows; <strong>missing (“.”) on all other rows</strong>. - Truth, time to event: hazard = λ·γ·t^(γ−1)·exp(β·DRUG), λ = 0.05 (30 % variability), γ = 1.3, β = −0.7. - Truth, severity: logit P(SEV ≥ 1) = 0.5 + 0.04·t − 1·DRUG + η, logit P(SEV = 2) = the same − 2; variance of η 0.5, correlation with the η of λ 0.5. - The simulation uses the hazard (by inversion of the cumulative hazard) and the conditional probabilities directly; it does not use the PML. A fit that finds the true values back therefore checks the likelihood written by the builder.</p>
+<p><strong>Build it.</strong> 1. Start empty. Data tab: load the data (id = ID, time = TIME). Covariates: DRUG, continuous. 2. Responses &gt; Time to event: column EVENT, drug factor exp(Beta·X), time factor Weibull, X = DRUG, statement <code>event()</code>. 3. Tick <strong>Each event has a severity level</strong>. The builder proposes the severity column (whole numbers, 2 to 8 levels; names like SEV, GRADE, SCORE first) and shows the levels found on the event rows, e.g. “0 (298), 1 (386), 2 (297)”. 4. Choose the drug effect on the severity (none, linear, Emax), keep <strong>Severity changes with time</strong> and <strong>Link frequency and severity</strong> ticked → <strong>Add</strong>.</p>
+<p>The builder refuses the severity when a row has a severity but no event (it must be missing there), or when fewer than 2 levels are found. Events without a severity count for the time to event only.</p>
+<p><strong>PML written.</strong></p>
+<pre><code>covariate(DRUG)
+hazard = h0 * gam * (t + 1e-6)^(gam - 1) * exp(Beta * DRUG)
+event(EVENT, hazard)
+multi(SEV, ilogit, a + bt * t + b * DRUG + d, a + bt * t + b * DRUG)
+stparm(a = tva + na)
+stparm(h0 = tvh0 * exp(nh0))
+ranef(block(na, nh0) = c(0.1, 0, 0.1))</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event(EVENT, hazard)</code></td>
+<td>The time-to-event part: survival between the rows, hazard × survival at an event. The clock of the cumulative hazard restarts at each event.</td>
+</tr>
+<tr>
+<td><code>multi(SEV, ilogit, ...)</code></td>
+<td>The severity part. It counts only on the rows where SEV is not missing, i.e. the event rows: P(SEV = level | event).</td>
+</tr>
+<tr>
+<td><code>a + bt * t + b * DRUG + d</code></td>
+<td>logit P(SEV ≥ 1). The arguments of <code>multi()</code> go from the lowest cumulative level to the highest.</td>
+</tr>
+<tr>
+<td><code>a + bt * t + b * DRUG</code></td>
+<td>logit P(SEV = 2), the most severe level; d &gt; 0 is the distance between the two cut-points.</td>
+</tr>
+<tr>
+<td><code>bt * t</code></td>
+<td>The severity may change with time since the start (option “Severity changes with time”).</td>
+</tr>
+<tr>
+<td><code>block(na, nh0)</code></td>
+<td>Subjects with more events may also have more severe events: the random effects of the frequency (h0) and of the severity (a) are correlated.</td>
+</tr>
+</tbody>
+</table>
+<p>The two parts share no parameter, so the product of the likelihoods is exactly the joint likelihood when the random effects are independent; with the block they are linked through the correlation only.</p>
+<p><strong>Initial estimates.</strong> Stratify by DRUG (Data tab), then on the Parameters tab: - <strong>Fit the hazard to the Kaplan-Meier</strong>: h0, gam, Beta (example: 0.087, 1.13, −0.84). - <strong>B. Fit the logits</strong>: a, bt, b, d from the empirical logits of the severity on the event rows (example: −1.18, 0.040, −0.79, 1.60; truth −1.5, 0.04, −1, 2). - Write these values into the model, then Run (Laplacian). Without the stratification the drug effects stay at their default start, and the fit can end in a local minimum with the wrong sign of Beta.</p>
+<p><strong>Results.</strong> The model of the builder, run from the pre-fit values above (Laplacian, converged, −2LL 7958.9; true values in brackets):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>h0</th>
+<th>gam</th>
+<th>Beta</th>
+<th>a</th>
+<th>bt</th>
+<th>b</th>
+<th>d</th>
+<th>ω² na</th>
+<th>ω² nh0</th>
+<th>cov</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.056 (0.05)</td>
+<td>1.29 (1.3)</td>
+<td>−0.91 (−0.7)</td>
+<td>−1.57 (−1.5)</td>
+<td>0.051 (0.04)</td>
+<td>−1.10 (−1)</td>
+<td>1.96 (2)</td>
+<td>0.42 (0.5)</td>
+<td>0.25 (0.25)</td>
+<td>0.13 (0.18)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>At the same parameter values the builder’s model and the hand-written model <code>A_tte_severity.mdl</code> give the same −2LL (7970.3), so they are the same likelihood.</li>
+<li>The hand-written model run from its default start stopped at 7970.3, a worse point than the builder’s model from the pre-fit start (7958.9): good initial estimates matter here.</li>
+<li>20 simulated replicates (<code>replicates_bias.csv</code>, hand-written model): bias of the fixed effects −18 % to +15 %, γ −0.4 %. The variance of the severity η and its covariance are underestimated (−39 %, −31 %). There are only about 3 events per subject to estimate each subject’s severity, and Laplacian is an approximation.</li>
+</ul>
+<p><strong>Check.</strong> - Kaplan-Meier VPC of the time to event, per event number and per DRUG. - The proportion of mild / moderate / severe among the events, per DRUG and per time window, observed vs simulated. - If the severity of an event clearly depends on the severity of the previous event, the Markov model is the better choice.</p>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/14_tte_severity/">example 14_tte_severity</a>: <code>14_tte_severity_test_steps.pptx</code>, <code>A_graded_event.mdl</code>, <code>A_graded_event.mmdl</code>, <code>A_tte_severity.mdl</code>, <code>A_tte_severity.mmdl</code>, <code>data.csv</code>, <code>fit_builder_model_from_prefit.R</code>, <code>fit_vs_truth.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>replicates_all.csv</code>, <code>replicates_bias.csv</code>, <code>simulate_and_fit.R</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>steps_phoenix.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
+<p><em>Steps, from <a href="../examples/14_tte_severity/steps.txt"><code>steps.txt</code> of example 14_tte_severity</a>:</em></p>
+<ol type="1">
+<li>Start empty. Data: load data.csv of this folder (id = ID, time = TIME). Covariates: DRUG, continuous.</li>
+<li>Responses &gt; Time to event: column EVENT, drug factor exp(Beta*X), time factor Weibull, X = DRUG, statement event().</li>
+<li>Tick ‘Each event has a severity level’: column SEV (levels 0/1/2 on the 981 event rows), drug effect Linear, severity changes with time, link frequency and severity -&gt; Add.</li>
+<li>Compare with A_graded_event.mdl (event() + multi(SEV, …), block(na, nh0)); Run (Laplacian).</li>
+<li>Truth (simulate_and_fit.R): see fit_vs_truth.csv; hand-written reference model A_tte_severity.mdl gives -2LL 7970.3 at the estimates.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/14_tte_severity/">the walkthrough of example 14_tte_severity</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_14</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/14_tte_severity_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_04.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_05.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_06.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Covariates</strong></p>
+<p>Covariates tab: declare the covariates one at a time (Add).</p>
+<p><img loading="lazy" src="../img/14_tte_severity_07.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_08.webp" /></p>
+<ol type="1">
+<li>Covariate: DRUG</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><strong>The response: Time to event</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_09.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_10.webp" /></p>
+<ol type="1">
+<li>Choose Time to event</li>
+</ol>
+<p>The event column EVENT, drug factor exp(Beta*X) with X = DRUG, time factor Weibull, statement event().</p>
+<p><img loading="lazy" src="../img/14_tte_severity_11.webp" /></p>
+<ol type="1">
+<li>Events in EVENT</li>
+<li>Drug factor: exp(Beta*X)</li>
+<li>X = DRUG</li>
+<li>Time factor: Weibull</li>
+<li>PML statement: event()</li>
+</ol>
+<p>Tick “Each event has a severity level”: column SEV (levels 0/1/2 on the event rows), drug effect Linear, severity changes with time, link frequency and severity; then Add.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_12.webp" /></p>
+<ol type="1">
+<li>Tick Each event has a severity level</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_13.webp" /></p>
+<ol type="1">
+<li>Severity in SEV</li>
+<li>Drug effect on the severity: Linear</li>
+<li>Tick Severity changes with time</li>
+<li>Tick Link frequency and severity</li>
+<li>Click Add / update the time-to-event response</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_graded_event.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_14.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_graded_event.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/14_tte_severity_15.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_16.webp" /></p>
+<ol type="1">
+<li>Estimation method: Laplacian</li>
+</ol>
+<p><img loading="lazy" src="../img/14_tte_severity_17.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<div class="pn"><span><a href="ch17.html">&larr; 17. Repeated time to event</a></span><span><a href="ch19.html">19. Joint model: PK + categorical + count + time to event &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

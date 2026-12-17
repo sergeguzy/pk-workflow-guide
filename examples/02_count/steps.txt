@@ -1,0 +1,7 @@
+02_count  (data.csv = data_nonmem/sim_1cmt_oral_count_time_emax_md_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; Stratify by DOSE.
+3. Responses > Count: column COUNT, distribution Poisson, drug factor 'Emax, no baseline', time factor 'Exponential exp(-k*t)', driver C, statement count() -> Add.
+4. Variant B: statement LL() (lpois). Variant C: negative binomial with count().
+5. Compare with A_count_poisson.mdl, B_LL_poisson.mdl, C_count_negbin.mdl.

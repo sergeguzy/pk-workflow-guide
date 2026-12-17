@@ -1,0 +1,9 @@
+42_auto_oral_multiple_dose  (data.csv = data_nonmem/sim_auto_oral_md_rsnlme.csv)
+
+1. Model builder > tab Automatic. 'The PK model': Let the app find the best PK model.
+2. 'How is the drug given?': Oral -> 'Use this route: start from the 1-compartment model' (the builder now holds that model).
+3. Data tab: data.csv -> Load. Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (7 daily doses written on one row).
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run everything automatically'.
+5.   The window 'Initial estimates found for you (quick NCA of the data)' shows the descriptive statistics: strata DOSE (50 / 100), nominal times (9) of the FIRST dose, AUCinf 20 - 23 % extrapolated. Try the Strata box: remove / add a stratum -> 'Recompute with these strata'. Then 'Use these values and run'.
+6. Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments without lag time: V 15.0, V2 25.3, Ka 0.95, Cl 2.52, Cl2 3.14 (truth 15, 25, 1, 2.5, 3).
+7. Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).

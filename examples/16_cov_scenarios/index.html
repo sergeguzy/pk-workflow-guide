@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>covariate scenarios (WT, AGE, SEX, CRCL) - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../../guide/ch03.html">3. The order of work</a>
+<a href="../../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../../guide/ch09.html">9. What the Model builder is</a>
+<a href="../../guide/ch10.html">10. A tour of the interface</a>
+<a href="../../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../../guide/ch16.html">16. Time to the first event</a>
+<a href="../../guide/ch17.html">17. Repeated time to event</a>
+<a href="../../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../../guide/ch23.html">23. Output tables</a>
+<a href="../../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../../guide/ch39.html">39. More worked examples</a>
+<a href="../../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../../guide/ch49.html">49. Words used in this guide</a>
+<a href="../../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>Example 16</h1><p><b>covariate scenarios (WT, AGE, SEX, CRCL)</b></p>
+<p class="files"><b>Files:</b> <a href="A_base.mdl">A_base.mdl</a> <a href="A_base.mmdl">A_base.mmdl</a> <a href="B_S2_WT_CRCL.mdl">B_S2_WT_CRCL.mdl</a> <a href="B_S2_WT_CRCL.mmdl">B_S2_WT_CRCL.mmdl</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="16_cov_scenarios.zip"><b>Download all (16_cov_scenarios.zip)</b></a></p>
+<p>Pictures made automatically from the app on 2026-12-16 (tools.ps1); they are made again when the app changes.</p>
+<p>Each picture shows the app as you will see it. The red arrows are numbered in the order of the clicks: do 1, then 2, then 3 … The list under each picture says what each number does.</p>
+<h2 id="in-pictures">In pictures</h2>
+<h3 id="step-0---open-a-project-for-this-example">Step 0 - Open a project for this example</h3>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_16</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<h3 id="step-1---the-pk-model-from-the-library">Step 1 - The PK model from the library</h3>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<h3 id="step-2---the-dataset">Step 2 - The dataset</h3>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<h3 id="covariates">Covariates</h3>
+<p>Covariates tab: declare the covariates one at a time (Add); continuous ones are centred on the median, as proposed.</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_08.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_09.webp" /></p>
+<ol type="1">
+<li>Covariate: WT</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_10.webp" /></p>
+<ol type="1">
+<li>Covariate: AGE</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_11.webp" /></p>
+<ol type="1">
+<li>Covariate: CRCL</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_12.webp" /></p>
+<ol type="1">
+<li>Covariate: SEX</li>
+<li>Kind: Categorical</li>
+<li>Click Add</li>
+</ol>
+<h3 id="covariate-scenarios">Covariate scenarios</h3>
+<p>Run tab, Covariate scenarios: give each scenario a name and its relations (S1 WT: Cl-WT, V-WT; S2 WT+CRCL; S3 WT+CRCL+SEX; S4 AGE), Add the scenario; keep “Also fit the base model” ticked; then Run the scenarios (5 fits in tab 3).</p>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_13.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/16_cov_scenarios_14.webp" /></p>
+<ol type="1">
+<li>Scenario name, e.g. WT</li>
+<li>Click Add the scenario (once per scenario)</li>
+<li>Click Run the scenarios</li>
+</ol>
+<h2 id="after-run-what-you-get-tab-3-and-what-to-expect">After Run: what you get (tab 3) and what to expect</h2>
+<ol start="4" type="1">
+<li>Keep ‘Also fit the base model’ ticked -&gt; Run the scenarios (5 fits, tab 3).</li>
+<li>Expected: S2 has the lowest AIC (green row); S3 adds a SEX effect that is not significant (p &gt; 0.05 against S2); S4 is worse than S2 (AGE acts through CRCL).</li>
+</ol>
+<h2 id="everything-to-reconstruct-the-fit-and-the-simulations">Everything to reconstruct the fit and the simulations</h2>
+<p>All files are in this folder:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>16_cov_scenarios_test_steps.pptx</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>A_base.mdl</code></td>
+<td>the PML of the model the app must find (true structure, true values)</td>
+</tr>
+<tr>
+<td><code>A_base.mmdl</code></td>
+<td>the model ready to run: PML + ##DATA, ##MAP, ##COLDEF, ##ESTARGS (RsNLME / Pirana: fit it as it is)</td>
+</tr>
+<tr>
+<td><code>B_S2_WT_CRCL.mdl</code></td>
+<td>the PML of the model the app must find (true structure, true values)</td>
+</tr>
+<tr>
+<td><code>B_S2_WT_CRCL.mmdl</code></td>
+<td>the model ready to run: PML + ##DATA, ##MAP, ##COLDEF, ##ESTARGS (RsNLME / Pirana: fit it as it is)</td>
+</tr>
+<tr>
+<td><code>data.csv</code></td>
+<td>the dataset to load in the app (simulated, known true values)</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>description of the case</td>
+</tr>
+<tr>
+<td><code>steps.txt</code></td>
+<td>the clicks in short form</td>
+</tr>
+<tr>
+<td><code>true_parameters.csv</code></td>
+<td>the true values used to simulate data.csv (compare the estimates; simulate again with them)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Fit again without the app:</strong> open <code>A_base.mmdl</code> in Pirana or RsNLME and run it (data, mapping and estimation settings are inside).</li>
+<li><strong>Simulate again:</strong> use the true values of <code>true_parameters.csv</code> (or the <code>*_SIMULATION.pml</code>) with the same design as <code>data.csv</code>.</li>
+<li><strong>Check:</strong> the estimates of the app’s final model (<code>FINAL_MODEL</code> folder of the run) should be near <code>true_parameters.csv</code>.</li>
+</ul>
+</main></div>
+<script src="../../search.js"></script>
+</body></html>

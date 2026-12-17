@@ -1,0 +1,5 @@
+11b_markov_dropout  (data.csv = data_nonmem/sim_markov_dropout_rsnlme.csv)
+
+1. Model builder, 'Kind of model' (top): Continuous-time Markov process.
+2. As 11 with this data.csv: 'Create the state compartments' makes S2 ABSORBING (nobody leaves code 2 in the data: one-way flows into it).
+3. 'Add / update the Markov response'. Compare with A_fit.mdl / A_fit_SIMULATION.pml.

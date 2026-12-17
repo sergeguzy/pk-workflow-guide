@@ -1,0 +1,12 @@
+38_markov_drawn_first  (data.csv = data_nonmem/sim_markov_dropout_rsnlme.csv)
+
+1. Library: Start empty.
+2. Model builder, 'Kind of model' (top): Continuous-time Markov process.
+3.   The Compartments tab shows the teal box 'Markov process: states and transitions' (the PK quick-add buttons are hidden);
+4.   the Flows tab offers only 'Transition rate (k x P(from))' and 'Your own rate expression'.
+5. Compartments tab > Markov process: Observed state = STATE, States = Well, Ill, Drop, Codes blank (= 0, 1, 2), Absorbing = Drop, Code at time 0 blank -> 'Create the Markov process'.
+6.   You should see: 3 teal rounded states P(STATE = 0/1/2), Drop 'absorbing', 4 teal transitions (Well <-> Ill both ways, Well -> Drop, Ill -> Drop), the dashed frame 'Markov process STATE: ...'.
+7. Try 'Kind of model' = Standard: refused (the model has a Markov process).
+8. Data: data.csv -> Load; id = ID, time = TIME (STATE and STATENow = STATE mapped automatically).
+9. Responses > Markov: column STATE (the states are already assigned) -> 'Add / update the Markov response': the initial rates come from the observed transitions.
+10. Compare with A_fit.mdl / A_fit_SIMULATION.pml: same model as 11b, other state names (Well/Ill/Drop instead of S0/S1/S2).

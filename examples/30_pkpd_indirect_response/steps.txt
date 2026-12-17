@@ -1,0 +1,8 @@
+30_pkpd_indirect_response  (data.csv = data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library PK 'PK - 1 compartment, oral', PD 'Indirect response 1 - inhibition of production (Kin)', start at steady state -> Build.
+2. Data: data.csv -> Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs.
+3. Compare the PML with A_pk_idr1.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK' then the PD sliders (R0 near the baseline 100, Kout 0.1), Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 5, V 50, Ka 1; R0 100, Kout 0.1 (Kin = R0 x Kout = 10), Imax 0.8 (logitImax 1.386), IC50 3; PD additive SD 4.

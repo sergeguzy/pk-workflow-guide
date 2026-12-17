@@ -1,0 +1,7 @@
+17_initial_condition  (data.csv = data_nonmem/sim_1cmt_iv_carryover_rsnlme.csv)
+
+1. Library: PK - 1 compartment, IV bolus. Data: id = ID, time = TIME, A1 = AMT, CObs = CONC; covariate CPRE (pre-dose concentration, carry-over).
+2. Covariates tab: declare CPRE, continuous, no relation.
+3. Compartments: click A1, 'Initial value at time 0' = CPRE * V -> Update. The PML gets sequence { A1 = CPRE * V } and covariate(CPRE).
+4. Compare with A_init_CPRE.mdl; Run from here: V about 20, Cl about 2 (true_parameters.csv); the pre-dose observation at time 0 is fitted (A1 = CPRE * V before the dose).
+5. Other initial values: a constant (2.5), a new name (A0 -> estimated parameter), any expression (e.g. exp(lA0) * WT).

@@ -1,0 +1,8 @@
+31_pkpd_logistic_kill  (data.csv = data_nonmem/sim_1cmt_oral_logistic_kill_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library PK 'PK - 1 compartment, oral', PD 'Logistic growth + kill: dE/dt = ...' (not 'proportional to E') -> Build.
+2. Data: data.csv -> Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, EObs = EObs.
+3. Compare the PML with A_pk_logistic_kill.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK' then the PD sliders, Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 5, V 50, Ka 1; Ebase 10, Kg 0.02, Ess 100, Kdel 0.15, ED50 2; PD additive SD 2.

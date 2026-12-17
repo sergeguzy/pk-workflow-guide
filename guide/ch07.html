@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html" class="cur">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</h1>
+<p>RsNLME does not need NONMEM’s EVID/CMT coding: each dose point and each response gets its own column (e.g. <code>Aa</code> for the doses into the depot, <code>CObs</code> for the concentrations). Tab 2 converts the dataset and checks it.</p>
+<p><strong>The questions, in order</strong> 1. “Which dataset do you have?” - “A NONMEM dataset -&gt; convert it to an RsNLME dataset”; - “An RsNLME dataset that is ready to use -&gt; no conversion”: pick it, and go to tab 3. 2. The NONMEM file. If a column flags records to ignore (NONMEM IGNORE, e.g. <code>C</code>): “Exclude these records?”. 3. The columns: ID, TIME, EVID, CMT, AMT, DV, MDV, DVID, RATE, DUR are proposed from their names. A missing EVID, MDV or CMT is derived. 4. <strong>Dosing.</strong> A table shows the compartments that receive doses; name the dose point of each: <strong>Aa</strong> for a depot (oral), <strong>A1</strong> for the central compartment (IV). With RATE &gt; 0 (infusions), choose “Duration column (recommended)” or “Rate column”. 5. <strong>Responses.</strong> Name the response of each CMT / DVID, e.g. CObs for the parent concentration, MObs for a metabolite. If CMT and DVID disagree, you choose which one identifies the response. 6. “Set MDV = 1 (exclude from fit) for:” observations at TIME = 0 (default: a pre-dose zero carries no information and can bias the residuals), at or before each subject’s first dose, or nothing. Then whether to remove the records with MDV = 1 (default: keep them) and the other events (EVID 2 and 3). 7. The QC checks (PASS / FAIL for each), then the file name (default <code>rsnlme_dataset.csv</code>, next to the input).</p>
+<p><strong>Written</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;name&gt;.csv</code></td>
+<td>The RsNLME dataset</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_mapping.rds</code></td>
+<td>The column mapping and all your answers: step 3 reads it, and step 2 can replay it</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_QC_log.txt</code></td>
+<td>The checks and their results</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Check:</strong> the number of subjects, doses and observations in the QC log against the study design.</p>
+<div class="pn"><span><a href="ch06.html">&larr; 6. How tabs 2 and 3 work: questions and answers</a></span><span><a href="ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

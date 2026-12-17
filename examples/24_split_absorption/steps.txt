@@ -1,0 +1,8 @@
+24_split_absorption  (data.csv = data_nonmem/sim_1cmt_oral_split_absorption_md_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - oral split over 2 absorption sites (fractions, lags)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; Aa = Aa (one dose column, 2 sites), CObs = CObs; stratify by REGIMEN (SD single dose, MD 3 daily doses).
+3. Compare the PML with A_split_absorption.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 10, V 50, Ka1 2, Ka2 0.25, Tlag1 0.5, site 2 starts at Tlag1 + Tlag2 = 2.5 h, F1 0.4.

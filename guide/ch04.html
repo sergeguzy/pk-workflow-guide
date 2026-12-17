@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html" class="cur">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>4. Tutorial: a complete population PK analysis, step by step</h1>
+<p>This tutorial takes one dataset through the whole workflow in the app. Do it once before your own data: every later chapter details one of its steps.</p>
+<p><strong>The study</strong> (simulated, so the truth is known): - 72 subjects in 3 arms of 24: one oral dose of 50, 100 or 200 mg at time 0. - Plasma concentrations at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48 and 72 h. - Covariates: body weight WT (kg), SEX (0 = male, 1 = female), AGE (years), and the design variables DOSE and ARM.</p>
+<p><strong>The truth</strong> that the analysis should find:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>True value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structure</td>
+<td>2 compartments, first-order absorption after a lag time</td>
+</tr>
+<tr>
+<td>Ka, Tlag</td>
+<td>1.5 /h, 0.4 h</td>
+</tr>
+<tr>
+<td>V, CL, V2, Q</td>
+<td>30 L, 4 L/h, 50 L, 6 L/h</td>
+</tr>
+<tr>
+<td>Covariates on CL</td>
+<td>× (WT/70)^0.75; × 0.70 for females; AGE has <strong>no</strong> effect</td>
+</tr>
+<tr>
+<td>Between-subject variability</td>
+<td>CL 30 %, V 25 %, Ka 40 %; correlation of CL and V 0.5</td>
+</tr>
+<tr>
+<td>Residual error</td>
+<td>12 % proportional + 0.02 mg/L additive</td>
+</tr>
+</tbody>
+</table>
+<p>Folder <a href="../examples/00_tutorial_pk/">example 00_tutorial_pk</a>: <code>00_tutorial_pk_test_steps.pptx</code>, <code>A_1cmt_oral.mdl</code>, <code>A_1cmt_oral.mmdl</code>, <code>B_2cmt_tlag.mdl</code>, <code>B_2cmt_tlag.mmdl</code>, <code>C_final_WT_SEX_on_Cl.mdl</code>, <code>C_final_WT_SEX_on_Cl.mmdl</code>, <code>data.csv</code>, <code>data_nonmem.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_2cmt_tlag_wt_sex_rsnlme.csv</code>.</p>
+<h3 id="step-1.-check-the-computer-tab-1-setup">Step 1. Check the computer (tab 1 Setup)</h3>
+<p>Open tab <strong>1 Setup</strong>. Every row of “Is this laptop ready?” must be green. If one is red, use “Install missing R packages” or “Install / update workshop tools (step 1)”, then “Check again”. “Cores on this computer” tells how many cores a fit can use (more than one needs MPI).</p>
+<h3 id="step-2.-create-the-project">Step 2. Create the project</h3>
+<p>In the “Which project?” window, under New project, type <code>TUTORIAL</code>, choose where to save it, and click “Create and open”. Everything below is written into this project.</p>
+<h3 id="step-3.-convert-the-dataset-tab-2-dataset">Step 3. Convert the dataset (tab 2 Dataset)</h3>
+<p>The NONMEM version of the data is <code>data_nonmem.csv</code> (columns ID, TIME, AMT, DV, EVID, MDV, CMT, DVID, WT, SEX, AGE, DOSE, ARM; CMT 1 = depot, CMT 2 = central).</p>
+<ol type="1">
+<li>Click <strong>Start</strong>. Answer “Which dataset do you have?” with “A NONMEM dataset -&gt; convert it to an RsNLME dataset”, and pick <code>data_nonmem.csv</code> with “Browse …”, then “Use this file”.</li>
+<li>The standard columns are recognised (ID, TIME, EVID, CMT, AMT, DV, MDV, DVID): accept them.</li>
+<li>Dosing: the doses are in CMT 1, a depot. Accept the proposed dose-point name <strong>Aa</strong>.</li>
+<li>Responses: the observations are in CMT 2. The proposed name is <strong>CObs</strong> (one response: the name the PK models of the library observe); accept it.</li>
+<li>“Set MDV = 1 (exclude from fit) for:” keep “observations at TIME = 0”.</li>
+<li>Read the QC checks (all PASS), and save: the proposed file is <code>data_rsnlme.csv</code> in the project folder. You get the RsNLME dataset, its <code>_mapping.rds</code> (used by step 3) and a <code>_QC_log.txt</code>.</li>
+</ol>
+<p><code>data.csv</code> in the example folder is the same data already converted: you can use it directly in the next step.</p>
+<h3 id="step-4.-explore-the-data-and-run-the-nca-tab-3-model">Step 4. Explore the data and run the NCA (tab 3 Model)</h3>
+<ol type="1">
+<li>Click <strong>Start</strong>. “Do you already have a model file (.mdl)?” <strong>No</strong>. “How do you want to build it?” <strong>R</strong>.</li>
+<li>“Use the dataset of step 2: …/data_rsnlme.csv?” <strong>Yes</strong> (the newest dataset step 2 wrote into the project is proposed). Subject ID = ID, Time = TIME, Response = CObs. The mapping of step 2 is read automatically. The covariates are detected: WT and AGE continuous; SEX and DOSE categorical (ARM, a text column, is used only as a stratum).</li>
+<li>“Use the Model builder (graphical interface)?” <strong>Yes</strong>. Step 3 then runs the NCA:
+<ul>
+<li>“NCA on which doses?” First dose only; administration <strong>Extravascular</strong>;</li>
+<li>stratify by <strong>DOSE</strong>.</li>
+</ul></li>
+<li>Look at the NCA (Plots and Results panes): AUC rising in proportion to the dose means linear PK; the terminal half-life and the apparent clearance CL/F give the scale of the model.</li>
+<li>The <strong>Model builder</strong> (tab 4) opens with the dataset loaded, the columns mapped, the covariates declared and CL, V and Ka taken from the NCA.</li>
+</ol>
+<p>To also get the descriptive statistics and plots (summary tables by dose, profiles on linear and log scale, individual profiles), answer No to “Use the Model builder?” once: step 3 then runs the full EDA, as described in chapter 8.</p>
+<h3 id="step-5.-a-first-model-1-compartment-tab-4-model-builder">Step 5. A first model: 1 compartment (tab 4 Model builder)</h3>
+<ol type="1">
+<li>Guided step <strong>2 Structure</strong>: Library, “1. PK model” = “PK - 1 compartment, oral”, “2. PD model” = “No PD (PK only)”, “Build the PK/PD model”. The diagram shows Aa → A1 → elimination; the PML is written under it.</li>
+<li>Guided step <strong>3 Initial estimates</strong>: the live curve shows the data (points) and the model (lines) for each dose group. Tick the log scale: a 1-compartment model gives a straight terminal line; here the data bend (a fast then a slow phase), the first sign of a second compartment.</li>
+<li>Opening the library model asks “Start from the NCA?”: <strong>Yes, take them</strong>. The covariates declared by step 3 stay declared (Covariates tab). Then click <strong>A. Pre-fit the PK</strong> (under the sliders), then <strong>Write these values into the model</strong>.</li>
+<li>Guided step <strong>5 Fit, GOF, VPC</strong>: Run. FOCE-ELS is the method for continuous data. Step 3 then asks for the parameter table and the VPC (stratify by DOSE): answer before the next Run. A Run clicked while step 3 still waits offers “Start it when step 3 is done”. Note the −2LL.</li>
+</ol>
+<h3 id="step-6.-a-better-structure-2-compartments-with-a-lag-time">Step 6. A better structure: 2 compartments with a lag time</h3>
+<ol type="1">
+<li>Library: “PK - 2 compartments, oral with lag time”, build it. “Start from the final estimates of the previous model?” <strong>Yes</strong> (V2 = V and Cl2 = Cl proposed; Tlag keeps its default).</li>
+<li>Initial estimates: the live curve now follows both phases and the delayed rise. “A. Pre-fit the PK”, “Write these values into the model”, then Run.</li>
+<li>Compare in tab <strong>6 My work</strong>: the −2LL drops by far more than 3.84 per added parameter (the 5 % likelihood ratio test for one parameter), so the 2-compartment model with lag time is kept. The GOF plots (observed vs predicted, residuals vs time) lose the trends the 1-compartment model had.</li>
+</ol>
+<p>Why step by step: each parameter added (V2, Q, Tlag) must improve the fit significantly. The alternative route of step 3 (“Use the Model builder?” No) does exactly this sequence automatically, with a likelihood ratio test at each step.</p>
+<h3 id="step-7.-covariates">Step 7. Covariates</h3>
+<ol type="1">
+<li>Guided step <strong>4 Covariates</strong> shows the covariates declared from the dataset.</li>
+<li>Guided step <strong>6 Covariate search</strong>: test WT, SEX and AGE on Cl and V. DOSE and ARM are design variables, not patient characteristics: do not test them. WT is a body weight: the allometric exponents (0.75 on clearances, 1 on volumes) are proposed as starting values.</li>
+<li>Expected result: WT and SEX on Cl are selected; AGE is not (it has no effect in the truth).</li>
+</ol>
+<h3 id="step-8.-final-model-diagnostics-and-report">Step 8. Final model, diagnostics and report</h3>
+<ol type="1">
+<li>Guided step <strong>7 Final model</strong>: the final fit, its GOF plots and the VPC stratified by DOSE. In the VPC, the observed 5th, 50th and 95th percentiles should lie within the simulated bands.</li>
+<li>Compare the estimates with the truth table above: CL near 4 L/h for a 70 kg male, the female factor near 0.7.</li>
+<li>Tab <strong>6 My work</strong>: the models are listed with the one each was made from; select the final fit and click “Report on these runs”.</li>
+<li>Tab <strong>5 Report</strong>: in the model-development table set the roles Base and Final, fill the title, compound and study, and click “Create full report (Word + HTML)”.</li>
+</ol>
+<p><em>The clicks, as tested (the expected results of the covariate search refer to the truth of the simulation):</em></p>
+<p><em>Steps, from <a href="../examples/00_tutorial_pk/steps.txt"><code>steps.txt</code> of example 00_tutorial_pk</a>:</em></p>
+<ol type="1">
+<li>Tab 1 Setup: every row green (‘Check again’). Project window: New project, ‘Create and open’.</li>
+<li>Tab 2 Dataset: Start; ‘A NONMEM dataset -&gt; convert it’; data_nonmem.csv of this folder; columns ID TIME EVID CMT AMT DV MDV DVID proposed; CMT 1 -&gt; Aa; CMT 2 -&gt; CObs (proposed); save: the proposed <project>/data_rsnlme.csv.</li>
+<li>Tab 3 Model: Start; .mdl? No; R; ‘Use the dataset of step 2: …?’ Yes; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.</li>
+<li>‘Use the Model builder?’ Yes; NCA: first dose, extravascular, stratum DOSE -&gt; the Model builder opens with the data, the mapping, the covariates and CL, V, Ka of the NCA.</li>
+<li>Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the NCA?’ Yes; covariates kept) = A_1cmt_oral.mdl (values aside); 3 Initial estimates: ‘A. Pre-fit the PK’, Write these values; Run (FOCE-ELS); answer step 3 (SE, VPC by DOSE).</li>
+<li>Library: PK model ‘PK - 2 compartments, oral with lag time’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the final estimates of the previous model?’ Yes: V2 = V, Cl2 = Cl) = B_2cmt_tlag.mdl (values aside); Run - a Run while step 3 still asks: ‘Start it when step 3 is done’. -2LL far lower than 1 compartment.</li>
+<li>6 Covariate search: WT, SEX, AGE on Cl and V (not DOSE, ARM); expected WT and SEX on Cl, not AGE; Take the SCM result = C_final_WT_SEX_on_Cl.mdl (values aside; residual SDs positive).</li>
+<li>7 Final model: GOF, VPC by DOSE (one bin per time, 72 h included); tab 6 My work ‘Report on these runs’; tab 5 Report: Base / Final, ‘Create full report (Word + HTML)’.</li>
+<li>Truth: true_parameters.csv (Ka 1.5, Tlag 0.4, V 30, CL 4, V2 50, Q 6; CL x (WT/70)^0.75 x 0.70 for SEX = 1; AGE no effect).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/00_tutorial_pk/">the walkthrough of example 00_tutorial_pk</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_00</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Tab 2 - the dataset (NONMEM -&gt; RsNLME)</strong></p>
+<p>Tab 2 asks questions one at a time (the answer box is under the question; the Console on the right shows what the script does). Click Start.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_03.webp" /></p>
+<ol type="1">
+<li>Click the tab 2 Dataset</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_04.webp" /></p>
+<ol type="1">
+<li>Click Start</li>
+</ol>
+<p>First question: which dataset do you have? A NONMEM dataset: it is converted.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_05.webp" /></p>
+<ol type="1">
+<li>Choose A NONMEM dataset -&gt; convert it</li>
+<li>Click Answer</li>
+</ol>
+<p>The file: data_nonmem.csv of the example folder (type the full path, or Browse …).</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data_nonmem.csv</li>
+<li>Click Use this file</li>
+</ol>
+<p>The NONMEM columns are proposed one by one (ID, TIME, EVID, CMT, AMT, DV, MDV, DVID; RATE and DUR none): the proposed column is already in the box, click Answer for each.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_07.webp" /></p>
+<ol type="1">
+<li>The proposed column (ID)</li>
+<li>Click Answer (the same for TIME, EVID, CMT, AMT, DV, MDV, DVID, RATE, DUR)</li>
+</ol>
+<p>Dosing: CMT 1 has no observation, so it is proposed as an absorption depot Aa (oral). Keep Aa.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_08.webp" /></p>
+<ol type="1">
+<li>Dose point of CMT 1: Aa</li>
+<li>Click Answer</li>
+</ol>
+<p>Observations: CMT 2 is proposed as the response CObs. Keep CObs.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_09.webp" /></p>
+<ol type="1">
+<li>Response of CMT 2: CObs</li>
+<li>Click Answer</li>
+</ol>
+<p>Observation rules: nothing to exclude here (no observation at time 0 or before the first dose). Click Answer.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_10.webp" /></p>
+<ol type="1">
+<li>Click Answer</li>
+</ol>
+<p>Keep the MDV = 1 records flagged: No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_11.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>Save the RsNLME dataset: the proposed path is data_rsnlme.csv in the project folder. Click Answer.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_12.webp" /></p>
+<ol type="1">
+<li>The proposed path (project folder)</li>
+<li>Click Answer</li>
+</ol>
+<p><strong>Tab 3 - the model: questions</strong></p>
+<p>Tab 3 asks its questions one at a time too. Click Start.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_13.webp" /></p>
+<ol type="1">
+<li>Click the tab 3 Model</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_14.webp" /></p>
+<ol type="1">
+<li>Click Start</li>
+</ol>
+<p>No model file (.mdl) yet: No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_15.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>R: the exploratory data analysis (plots, statistics) here, then the model.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_16.webp" /></p>
+<ol type="1">
+<li>Choose R</li>
+<li>Click Answer</li>
+</ol>
+<p>The dataset converted in tab 2 is proposed: Yes.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_17.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>The columns of the dataset are proposed (ID, TIME, the response CObs): Answer for each.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_18.webp" /></p>
+<ol type="1">
+<li>The proposed column (ID)</li>
+<li>Click Answer (the same for TIME and CObs)</li>
+</ol>
+<p>The dosing mapping of tab 2 (Aa) is kept: Yes.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_19.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: Yes (the project folder)</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_20.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_21.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_22.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>NCA strata, one question per column: SEX No, DOSE Yes, ARM No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_23.webp" /></p>
+<ol type="1">
+<li>SEX: click No</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_24.webp" /></p>
+<ol type="1">
+<li>DOSE: click Yes</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_25.webp" /></p>
+<ol type="1">
+<li>ARM: click No</li>
+</ol>
+<p>The profile after the first dose only (no accumulation).</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_26.webp" /></p>
+<ol type="1">
+<li>Choose First dose only</li>
+<li>Click Answer</li>
+</ol>
+<p>Aa is an oral (extravascular) dose.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_27.webp" /></p>
+<ol type="1">
+<li>Choose Extravascular</li>
+<li>Click Answer</li>
+</ol>
+<p>All the levels (Enter = all): Answer with the box empty.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_28.webp" /></p>
+<ol type="1">
+<li>Click Answer</li>
+</ol>
+<p><strong>The Model builder, with the NCA values</strong></p>
+<p>The Model builder opens with the dataset, the mapping, the covariates (no relation yet) and Cl, V, Ka of the NCA. Library tab: choose the PK model, PD No PD, then Build.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_29.webp" /></p>
+<ol type="1">
+<li>Click the Library tab</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_30.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>PD model: No PD</li>
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>A window asks “Start from the NCA?” with the NCA values (V2 = V, Cl2 = Cl proposed for a second compartment): take them.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_31.webp" /></p>
+<ol type="1">
+<li>Click Yes, take them</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_1cmt_oral.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_32.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_1cmt_oral.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_33.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_34.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_35.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_36.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/00_tutorial_pk_37.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<div class="pn"><span><a href="ch03.html">&larr; 3. The order of work</a></span><span><a href="ch05.html">5. Tab 1 Setup: is the computer ready? &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

@@ -1,0 +1,14 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_pk_logistic_kill","tvV",50.28,2.09,50
+"A_pk_logistic_kill","tvKa",1.02,0.0376,1
+"A_pk_logistic_kill","tvCl",5.738,0.238,5
+"A_pk_logistic_kill","tvKg",0.01991,0.000544,0.02
+"A_pk_logistic_kill","tvEss",100,0.157,100
+"A_pk_logistic_kill","tvKdel",0.1296,0.00796,0.15
+"A_pk_logistic_kill","tvED50",1.228,0.283,2
+"A_pk_logistic_kill","tvEbase",9.863,0.311,10
+"A_pk_logistic_kill","tvCMultStdev",0.09693,0.00246,0.1
+"A_pk_logistic_kill","CEps",0.009055,0.000967,0.01
+"A_pk_logistic_kill","EEps",1.915,0.0413,2
+"A_pk_logistic_kill","-2LL",4670.627,,
+"A_pk_logistic_kill","RetCode",2,,

@@ -1,0 +1,13 @@
+"Parameter","Value"
+"V",20
+"Cl",3
+"V2",40
+"Q",5
+"Ka",1.2
+"Tlag",0.4
+"F",0.6
+"CV_V",0.2
+"CV_Cl",0.25
+"CV_Ka",0.3
+"prop_SD",0.1
+"add_SD",0.01

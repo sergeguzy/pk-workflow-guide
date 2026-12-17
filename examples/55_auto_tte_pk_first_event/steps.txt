@@ -1,0 +1,11 @@
+55_auto_tte_pk_first_event  (data.csv = data_nonmem/sim_1cmt_oral_tte_emax_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral; Responses tab: CObs error 'proportional'.
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': Time to event. Event column EVENT; driven by C; drug effect 'Emax with baseline'; test the drug effect; time factor 'Constant hazard'; strata DOSE; random effect 'Let the app decide'.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the time to event automatically'.
+5. Tab 3, step 1: 150 subjects, one event at most; AVERAGE PK: quick NCA by DOSE -> Cl 1.92, V 20.7, Ka 1.48, then the PK pre-fit V 18.9, Ka 0.98, Cl 2.07 (fixed for the search).
+6. Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.
+7. When asked: VPC 'VPC', stratification as proposed, 100 replicates.
+8. Expected: search 0.085 -> 0.052, GOOD REGION (h0 0.0011, Emax 1.68, EC50 0.45). Drug effect needed (-2LL + 17.0, p = 2e-4). Estimates V 19.3, Ka 1.01, Cl 1.94, h0 0.00108, Emax 1.82, EC50 0.46 (truth 20, 1, 2, 0.001, 3, 2: 103 events only, Emax and EC50 poorly defined, RSE 50 % / 120 %). Kaplan-Meier VPC: 99 % inside.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).

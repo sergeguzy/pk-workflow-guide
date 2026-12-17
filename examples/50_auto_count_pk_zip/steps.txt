@@ -1,0 +1,11 @@
+50_auto_count_pk_zip  (data.csv = data_nonmem/sim_auto_cnt_pk_zip_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral; Responses tab: CObs error 'proportional' (the data have a proportional error only).
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': Count data. Count column COUNT; driven by C; drug effect 'Emax with baseline'; time None; distribution 'Let the app decide'; strata DOSE.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the count data automatically'.
+5. Tab 3, step 1: variance / mean 6.1, zeros 43.5 % observed vs 17.6 % Poisson; each subject counts at its own times -> binned midpoints.
+6. Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).
+7. When asked: VPC 'VPC', stratify by DOSE, 200 replicates.
+8. Expected: rate fit h0 0.459, Emax 2.28, EC50 6.1. Zero-inflated Poisson kept (NB beats Poisson p = 2e-63, ZIP better on AIC, ZINB p = 0.09). Estimates h0 0.511, Emax 2.78, EC50 5.5, logitZ -1.091 = 25 % extra zeros (truth 0.5, 2, 3, -1.099); PK V 9.69, Ka 1.01, Cl 1.00. VPC: mean count 90 %, zeros 100 % inside.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).

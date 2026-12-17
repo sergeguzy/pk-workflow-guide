@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic route: a categorical score - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html" class="cur">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>30. Automatic route: a categorical score</h1>
+<p><strong>What it does.</strong> Your data have a score with a few ordered levels: 0/1/2, or none/mild/moderate/severe coded 1/2/3/4. The app builds the model of that score, finds good starting values by itself, fits it, checks it with a VPC and writes the report. You answer five questions.</p>
+<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>A categorical score</strong>.</p>
+<h3 id="the-idea-in-plain-words">The idea in plain words</h3>
+<p>A score cannot be fitted like a concentration: it jumps between levels. But the <em>proportion</em> of patients at a level or above changes smoothly with the drug. The app uses this, in four steps:</p>
+<ol type="1">
+<li><strong>From scores to numbers.</strong> For each group (for example each dose) and each time, it counts the patients at level 1 or above, at level 2 or above, and so on. Each proportion p becomes a <em>logit</em>, log(p / (1 - p)), a number that can go from minus to plus infinity. (With a small correction, log((y + 0.5) / (n - y + 0.5)), so 0 % and 100 % still give a number.) These <em>empirical logits</em> are an approximate continuous response.</li>
+<li><strong>A quick continuous fit.</strong> It fits a smooth model to these logits: logit P(top level) = a + drug effect; each lower level adds a positive shift (d, then d + e …), so the levels stay in order. When there is a PK model, the PK is fitted first and then kept fixed (<strong>the average PK</strong>: see the time-to-event chapter).</li>
+<li><strong>The true categorical model.</strong> The values of step 2 are the starting values of the real model of the score (PML <code>multi()</code>, the probability of each observed level), fitted in NLME.</li>
+<li><strong>Check and report.</strong> A categorical VPC: for each level, the observed fraction of patients against what the model simulates, per group. Then the Word and HTML report.</li>
+</ol>
+<p>Why both steps 2 and 3? Step 2 is fast and needs no starting values, but it works on averages: it underestimates the size of the effects when patients differ. Step 3 is the correct model but needs good starting values. Step 2 gives them.</p>
+<h3 id="the-questions">The questions</h3>
+<ol type="1">
+<li><strong>Which column holds the score?</strong> The app lists the columns with 2 to 10 whole-number values. Levels that are not 0, 1, 2 … (for example 1, 2, 3) are recoded for the fit and reported back with their own names.</li>
+<li><strong>What drives the score?</strong>
+<ul>
+<li><em>The concentration of the PK model in the builder</em>: the PK model stays; its concentrations (if mapped) are fitted together with the score. Tip: first find the PK model with the PK automatic route.</li>
+<li><em>A column of the dataset</em>: for example <code>DOSE</code> or an exposure like <code>AUC</code>.</li>
+<li><em>Nothing</em>: the score changes with time and between patients only (placebo, disease).</li>
+</ul></li>
+<li><strong>Shape of the drug effect</strong> (on the logit):
+<ul>
+<li><em>Emax, raises the score</em>: more drug, more of the high levels; the effect levels off (saturates).</li>
+<li><em>Emax, lowers the score (inhibition)</em>.</li>
+<li><em>Sigmoid Emax (Hill)</em>, raising or lowering: an S-shaped curve, steeper than Emax.</li>
+<li><em>Linear</em>.</li>
+</ul>
+Starting values: Emax = 1, EC50 = the middle (median) of the exposure in the data, Hill coefficient = 1.</li>
+<li><strong>Strata</strong>: one set of logits per value of the column (the dose group is proposed). The same strata split the VPC. Times: the nominal times when the patients share them, else automatic time bins (at most 25 per stratum).</li>
+<li><strong>Random effect on the baseline</strong>: ticked = patients differ in their baseline score (method Laplacian); unticked = no random effect (Naive-Pooled).</li>
+</ol>
+<p>Click <strong>Run the categorical score automatically</strong>. When the model is fitted, tab 3 asks how to split the VPC and how many replicates to simulate (untick the last box to use the defaults).</p>
+<h3 id="what-you-get-run-folder-auto_cat_date">What you get (run folder <code>auto_cat_&lt;date&gt;</code>)</h3>
+<ul>
+<li><code>LOGIT_FIT/logit_fit.png</code>: the empirical logits (points, size = number of patients) and the fitted continuous model (line), one panel per stratum and level. <code>logit_fit_estimates.csv</code>: start and estimate of each parameter.</li>
+<li><code>auto_logit_vs_categorical.csv</code>: the starting values (from the logits) next to the estimates of the categorical model.</li>
+<li><code>VPC_*/VPC_&lt;score&gt;_categorical.png</code>: the categorical VPC; <code>CATEGORY_MAP.csv</code>: data level and model code.</li>
+<li><code>FINAL_MODEL</code> and the report (<code>REPORT_*</code>).</li>
+</ul>
+<h3 id="three-examples">Three examples</h3>
+<p>The data are simulated, so the true values are known (<code>true_parameters.csv</code> in each folder).</p>
+<p><strong>Example 45 - PK and a score 0/1/2, the drug raises the score.</strong> 120 patients, doses 0, 25, 50, 100, PK and score at the same nominal times.</p>
+<ol type="1">
+<li>Library: <em>PK - 1 compartment, oral</em> (or the result of the PK automatic route).</li>
+<li>Data tab: <a href="../examples/45_auto_cat_pk_emax/data.csv"><code>data.csv</code> of example 45_auto_cat_pk_emax</a> &gt; <strong>Load</strong>. Map <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
+<li>Automatic tab: <em>A categorical score</em>. Score column <code>SCORE</code>; driven by <em>the concentration of the PK model</em> (<code>C</code>); shape <em>Emax, raises the score</em>; strata <code>DOSE</code>; random effect ticked.</li>
+<li><strong>Run the categorical score automatically</strong>. In tab 3: VPC split by <code>DOSE</code>, 200 replicates.</li>
+<li>What you should see: in <code>logit_fit.png</code> the logits rise and fall with the concentration at the higher doses and stay flat at dose 0. Estimates: a -2.33, Emax 4.84, EC50 4.6, d 1.52, random effect variance 0.98 (truth -2.5, 4, 3, 1.5, 1). The logit fit gave a = -1.66 (flatter, as explained above), and the categorical model corrected it. VPC: 94 % of the observed fractions inside the simulated 90 % interval.</li>
+</ol>
+<p><strong>Example 46 - no PK: the dose lowers the score 0/1/2/3.</strong> 125 patients, doses 0 to 300, scores once a week.</p>
+<ol type="1">
+<li>Start empty (no PK model needed). Data tab: <code>46_auto_cat_dose_inhibition/data.csv</code> &gt; <strong>Load</strong> (ID and TIME map by themselves).</li>
+<li>Automatic tab: <em>A categorical score</em>. Score column <code>SCORE</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; shape <em>Emax, lowers the score (inhibition)</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run the categorical score automatically</strong>.</li>
+<li>Expected: a 0.82, Emax 3.28, ED50 59, d 1.19, e 1.59, random effect variance 0.79 (truth 1, 3, 40, 1.2, 1.5, 0.8). ED50 is the least precise: with doses 0, 10, 30, 100, 300 the curve is well defined only around its middle.</li>
+</ol>
+<p><strong>Example 47 - PK and a score 1/2/3, sigmoid (Hill), every patient at different times.</strong> 120 patients, doses 20, 40, 80, 8 samples per patient at random times.</p>
+<ol type="1">
+<li>Library: <em>PK - 1 compartment, oral</em>. Data: <code>47_auto_cat_pk_hill/data.csv</code>; <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
+<li>Automatic tab: score <code>SCORE</code> (levels 1, 2, 3: recoded 0, 1, 2 for the fit); driven by <code>C</code>; shape <em>Sigmoid Emax (Hill), raises</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>. The times differ between patients: the app puts them in time bins for the logits (step 2).</li>
+<li>Expected: a -3.10, Emax 6.58, Hill 2.10, EC50 4.76, d 1.97, random effect variance 0.50 (truth -3, 5, 3, 4, 2, 0.5). The logit fit started them at a -2.11, Emax 2.97, Hill 2.59, EC50 3.13. VPC: 98 % inside.</li>
+</ol>
+<p><strong>Note (examples 45 and 47): no standard errors.</strong> The PK model of the library has an additive + proportional error. These simulated data have a proportional error only, so the additive part goes to zero and the covariance step fails. Remove the additive error (Responses tab: proportional error) and run again to get the standard errors. This comes from the PK part, not from the score.</p>
+<p><strong>Note (example 46): no PK model.</strong> The app adds a clock (<code>deriv(Tclock = 1)</code>) to the model. Without anything that changes with time, the engine treats the model as time-free, and the VPC would lose the time axis. The clock changes nothing in the fit.</p>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/45_auto_cat_pk_emax/">example 45_auto_cat_pk_emax</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_pk_emax_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2778.53.</p>
+<p><em>Steps, from <a href="../examples/45_auto_cat_pk_emax/steps.txt"><code>steps.txt</code> of example 45_auto_cat_pk_emax</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral (or the final model of the PK automatic route).</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE; ‘What drives the score?’ the concentration of the PK model (C); shape ‘Emax: the drug raises the score’; strata DOSE; random effect on a ticked.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
+<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: logits flat at dose 0, rising and falling with C at 25 / 50 / 100. Logit fit a -1.66, b 4.50, ec50 7.28, d 1.14 (PK pre-fit V 10.5, Ka 1.01, Cl 1.14); categorical model (Laplacian) a -2.33, b 4.84, ec50 4.62, d 1.52, omega(a) 0.98 (truth -2.5, 4, 3, 1.5, 1); VPC 94 % of bins x levels inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/45_auto_cat_pk_emax/">the walkthrough of example 45_auto_cat_pk_emax</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_45</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_08.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_09.webp" /></p>
+<ol type="1">
+<li><p>Choose A categorical score</p></li>
+<li><p>The score column; 2. what drives the score.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_10.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The score is in SCORE</p></li>
+<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
+<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_11.webp" /></p>
+<ol type="1">
+<li>Question 3: Emax: the drug raises the score</li>
+<li>Question 4: Strata: DOSE</li>
+<li>Random effect on a: ticked</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_12.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the categorical score automatically</li>
+</ol>
+<p>Folder <a href="../examples/46_auto_cat_dose_inhibition/">example 46_auto_cat_dose_inhibition</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_dose_inhib_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 1769.91.</p>
+<p><em>Steps, from <a href="../examples/46_auto_cat_dose_inhibition/steps.txt"><code>steps.txt</code> of example 46_auto_cat_dose_inhibition</a>:</em></p>
+<ol type="1">
+<li>Start empty: no PK model.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE; ‘What drives the score?’ a column of the dataset: DOSE; shape ‘Emax: the drug lowers the score (inhibition)’; strata DOSE; random effect on a ticked.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
+<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: the model gets a clock state Tclock (deriv = 1) so that the engine keeps the time course in the VPC. Logit fit a 0.60, b 2.56, ec50 66.7, d 0.91, e 1.20; categorical model a 0.82, b 3.28, ec50 59.0, d 1.19, e 1.59, omega(a) 0.79 (truth 1, 3, 40, 1.2, 1.5, 0.8).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/46_auto_cat_dose_inhibition/">the walkthrough of example 46_auto_cat_dose_inhibition</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_46</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_04.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_05.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_06.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_07.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_08.webp" /></p>
+<ol type="1">
+<li><p>Choose A categorical score</p></li>
+<li><p>The score column; 2. what drives the score.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_09.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The score is in SCORE</p></li>
+<li><p>Question 2: Driven by a column of the dataset</p></li>
+<li><p>Exposure column: DOSE</p></li>
+<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_10.webp" /></p>
+<ol type="1">
+<li>Question 3: Emax: the drug lowers the score (inhibition)</li>
+<li>Question 4: Strata: DOSE</li>
+<li>Random effect on a: ticked</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_11.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the categorical score automatically</li>
+</ol>
+<p>Folder <a href="../examples/47_auto_cat_pk_hill/">example 47_auto_cat_pk_hill</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>data_recoded.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_pk_hill_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 1744.93.</p>
+<p><em>Steps, from <a href="../examples/47_auto_cat_pk_hill/steps.txt"><code>steps.txt</code> of example 47_auto_cat_pk_hill</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’ (the data have a proportional error only; the expected model uses it).</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE (levels 1, 2, 3: recoded 0, 1, 2 for the fit, CATEGORY_MAP.csv); driven by C; shape ‘Sigmoid Emax (Hill): raises the score’; strata DOSE; random effect on a ticked.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
+<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: times binned (25 bins per dose, 150 logit points). Logit fit a -2.11, b 2.97, gam 2.59, ec50 3.13, d 1.33 (PK pre-fit V 9.95, Ka 1.10, Cl 1.08); categorical model a -3.10, b 6.58, gam 2.10, ec50 4.76, d 1.97, omega(a) 0.50 (truth -3, 5, 3, 4, 2, 0.5); VPC 98 % inside. No standard errors: the additive error CEps of the PK goes to ~0 (the data have a proportional error only) - remove it (proportional error) to get them.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/47_auto_cat_pk_hill/">the walkthrough of example 47_auto_cat_pk_hill</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_47</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_05.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_06.webp" /></p>
+<ol type="1">
+<li>Click the pencil of CObs (edit)</li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_07.webp" /></p>
+<ol type="1">
+<li>Residual error: choose Proportional</li>
+<li>Click Update</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_08.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_09.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_10.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_11.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_12.webp" /></p>
+<ol type="1">
+<li><p>Choose A categorical score</p></li>
+<li><p>The score column; 2. what drives the score.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_13.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The score is in SCORE</p></li>
+<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
+<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_14.webp" /></p>
+<ol type="1">
+<li>Question 3: Sigmoid Emax (Hill): raises the score</li>
+<li>Question 4: Strata: DOSE</li>
+<li>Random effect on a: ticked</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_15.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the categorical score automatically</li>
+</ol>
+<div class="pn"><span><a href="ch29.html">&larr; 29. Automatic route: let the app find the best PK model</a></span><span><a href="ch31.html">31. Automatic route: count data &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

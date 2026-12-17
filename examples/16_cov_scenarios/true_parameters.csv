@@ -1,0 +1,14 @@
+"Parameter","True"
+"tvKa",1.2
+"tvV",50
+"tvCl",5
+"dVdWT (power, WT/70)",1
+"dCldWT (power, WT/70)",0.75
+"dCldCRCL (power, CRCL/90)",0.5
+"AGE effect",0
+"SEX effect",0
+"omega_Ka",0.16
+"omega_V",0.09
+"omega_Cl",0.09
+"prop_SD",0.15
+"add_SD",0.02

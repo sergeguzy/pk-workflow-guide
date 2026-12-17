@@ -1,0 +1,11 @@
+48_auto_count_pk_poisson  (data.csv = data_nonmem/sim_1cmt_oral_count_time_emax_md_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': Count data. Count column COUNT; driven by C; drug effect 'Emax, no baseline: X/(X + EC50)'; time 'Exponential: exp(-k*t)', test the time factor ticked; distribution 'Let the app decide'; strata DOSE.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the count data automatically'.
+5. Tab 3, step 1: variance / mean 1.42, zeros 46 % vs 44 % Poisson -> Poisson and negative binomial fitted.
+6. Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).
+7. When asked: VPC 'VPC', stratify by DOSE, 200 replicates.
+8. Expected: rate fit h0 0.355, EC50 1.38, k 0.0027. Poisson kept (negative binomial p = 1); the time factor is needed (-2LL + 264 without it, p = 2e-59). Estimates h0 0.399, k 0.0030, EC50 2.09; PK V 52, Cl 5.00, Ka 1.03 (truth 0.4, 0.003, 2; 50, 5, 1). VPC: mean count 92 %, zeros 95 % of the bins inside.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).

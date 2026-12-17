@@ -1,0 +1,12 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_pk_ecomp_emax","tvV",19.34,0.577,20
+"A_pk_ecomp_emax","tvCl",2.032,0.0714,2
+"A_pk_ecomp_emax","tvke0",0.4733,0.0241,0.5
+"A_pk_ecomp_emax","tvE0",9.9,0.467,10
+"A_pk_ecomp_emax","tvEmax",48.67,0.745,50
+"A_pk_ecomp_emax","tvEC50",1.855,0.12,2
+"A_pk_ecomp_emax","tvCMultStdev",0.1005,0.00373,0.1
+"A_pk_ecomp_emax","CEps",0.009908,0.0019,0.01
+"A_pk_ecomp_emax","EEps",1.862,0.0659,2
+"A_pk_ecomp_emax","-2LL",2536.777,,
+"A_pk_ecomp_emax","RetCode",2,,

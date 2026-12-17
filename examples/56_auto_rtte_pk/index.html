@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic time to event: PK + repeated events, exp(-kt * t) time factor, eta on h0, KM VPC per event number - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../../guide/ch03.html">3. The order of work</a>
+<a href="../../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../../guide/ch09.html">9. What the Model builder is</a>
+<a href="../../guide/ch10.html">10. A tour of the interface</a>
+<a href="../../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../../guide/ch16.html">16. Time to the first event</a>
+<a href="../../guide/ch17.html">17. Repeated time to event</a>
+<a href="../../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../../guide/ch23.html">23. Output tables</a>
+<a href="../../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../../guide/ch39.html">39. More worked examples</a>
+<a href="../../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../../guide/ch49.html">49. Words used in this guide</a>
+<a href="../../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>Example 56</h1><p><b>Automatic time to event: PK + repeated events, exp(-kt * t) time factor, eta on h0, KM VPC per event number</b></p>
+<p class="files"><b>Files:</b> <a href="A_expected.mdl">A_expected.mdl</a> <a href="A_expected.mmdl">A_expected.mmdl</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="56_auto_rtte_pk.zip"><b>Download all (56_auto_rtte_pk.zip)</b></a></p>
+<p>Pictures made automatically from the app on 2026-12-16 (tools.ps1); they are made again when the app changes.</p>
+<p>Each picture shows the app as you will see it. The red arrows are numbered in the order of the clicks: do 1, then 2, then 3 … The list under each picture says what each number does.</p>
+<h2 id="in-pictures">In pictures</h2>
+<h3 id="step-0---open-a-project-for-this-example">Step 0 - Open a project for this example</h3>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_56</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<h3 id="step-1---the-pk-model-from-the-library">Step 1 - The PK model from the library</h3>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_05.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_06.webp" /></p>
+<ol type="1">
+<li>Click the pencil of CObs (edit)</li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_07.webp" /></p>
+<ol type="1">
+<li>Residual error: choose Proportional</li>
+<li>Click Update</li>
+</ol>
+<h3 id="step-2---the-dataset">Step 2 - The dataset</h3>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_08.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_09.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_10.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<h3 id="step-3---automatic-tab-time-to-event">Step 3 - Automatic tab: Time to event</h3>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_11.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_12.webp" /></p>
+<ol type="1">
+<li><p>Choose Time to event</p></li>
+<li><p>The event column; 2. what drives the hazard.</p></li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_13.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The events are in EVENT</p></li>
+<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
+<li><p>The drug effect on the hazard (tested at the end); 4. does the hazard change with time?</p></li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_14.webp" /></p>
+<ol type="1">
+<li>Question 3: Emax with baseline</li>
+<li>Test the drug effect: ticked</li>
+<li>Question 4: Your expression</li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_15.webp" /></p>
+<ol type="1">
+<li><p>Time factor: exp(-kt * t)</p></li>
+<li><p>Test the time factor: ticked</p></li>
+<li><p>The strata (one Kaplan-Meier per value); 6. the random effect on h0: the app decides (yes with repeated events, no with one event per subject).</p></li>
+</ol>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_16.webp" /></p>
+<ol type="1">
+<li>Question 5: Strata: DOSE</li>
+<li>Question 6: Let the app decide</li>
+</ol>
+<h3 id="step-4---run">Step 4 - Run</h3>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../../img/56_auto_rtte_pk_17.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the time to event automatically</li>
+</ol>
+<h2 id="after-run-what-you-get-tab-3-and-what-to-expect">After Run: what you get (tab 3) and what to expect</h2>
+<ol start="5" type="1">
+<li>Tab 3, step 1: 150 subjects, 317 events (up to 8 per subject), follow-up 672 h; average PK: NCA Cl 2.02, V 21, Ka 1.46 -&gt; pre-fit V 19.7, Ka 0.99, Cl 2.18.</li>
+<li>Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
+<li>Expected: search 0.186 -&gt; 0.054, GOOD REGION. Time factor needed (constant hazard: -2LL + 127.7, p = 1e-29); drug effect needed (-2LL + 52.5, p = 4e-12). Estimates V 20.0, Ka 1.02, Cl 2.05, h0 0.0052, kt 0.0035, Emax 2.93, EC50 3.3 (truth 20, 1, 2, 0.004, 0.003, 3, 2). Kaplan-Meier VPC events 1 - 8: 89 - 100 % inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).</li>
+</ol>
+<h2 id="everything-to-reconstruct-the-fit-and-the-simulations">Everything to reconstruct the fit and the simulations</h2>
+<p>All files are in this folder:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A_expected.mdl</code></td>
+<td>the PML of the model the app must find (true structure, true values)</td>
+</tr>
+<tr>
+<td><code>A_expected.mmdl</code></td>
+<td>the model ready to run: PML + ##DATA, ##MAP, ##COLDEF, ##ESTARGS (RsNLME / Pirana: fit it as it is)</td>
+</tr>
+<tr>
+<td><code>data.csv</code></td>
+<td>the dataset to load in the app (simulated, known true values)</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>description of the case</td>
+</tr>
+<tr>
+<td><code>steps.txt</code></td>
+<td>the clicks in short form</td>
+</tr>
+<tr>
+<td><code>true_parameters.csv</code></td>
+<td>the true values used to simulate data.csv (compare the estimates; simulate again with them)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Fit again without the app:</strong> open <code>A_expected.mmdl</code> in Pirana or RsNLME and run it (data, mapping and estimation settings are inside).</li>
+<li><strong>Simulate again:</strong> use the true values of <code>true_parameters.csv</code> (or the <code>*_SIMULATION.pml</code>) with the same design as <code>data.csv</code>.</li>
+<li><strong>Check:</strong> the estimates of the app’s final model (<code>FINAL_MODEL</code> folder of the run) should be near <code>true_parameters.csv</code>.</li>
+</ul>
+</main></div>
+<script src="../../search.js"></script>
+</body></html>

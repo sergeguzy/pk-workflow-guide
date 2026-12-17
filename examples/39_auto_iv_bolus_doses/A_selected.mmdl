@@ -1,0 +1,37 @@
+##Description: 39_auto_iv_bolus_doses A_selected - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME A1=A1 CObs=CObs
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V), A2 (volume V2)
+	# flows:
+	#   A1 -> A2 : distribution, both ways
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	C = A1 / V
+	C2 = A2 / V2
+	deriv(A1 = - Cl2 * (C - C2) - Cl * C)
+	deriv(A2 = Cl2 * (C - C2))
+	dosepoint(A1)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvV2 = c(0, 30, ))
+	fixef(tvCl2 = c(0, 4, ))
+	fixef(tvCl = c(0, 2, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nCl) = c(0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+

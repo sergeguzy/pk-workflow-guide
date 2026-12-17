@@ -1,0 +1,56 @@
+##Description: 13_irt_3items A_irt - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME ITEM1=ITEM1 ITEM2=ITEM2 ITEM3=ITEM3
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: 
+	# responses: ITEM1 = categorical (driver D), ITEM2 = categorical (driver D), ITEM3 = categorical (driver D)
+	D = Dint + Dslope * t
+	deriv(Dtime = 1)                  # no compartment: one differential equation makes the model time t available
+	# ITEM1: ordered categorical, 5 levels coded 0 ... 4 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3, 4 -> 4); no residual error
+	#   logit P(ITEM1 = 4) = a_ITEM1 + b_ITEM1 * D
+	#   logit P(ITEM1 >= 3) = a_ITEM1 + b_ITEM1 * D + d_ITEM1
+	#   logit P(ITEM1 >= 2) = a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1
+	#   logit P(ITEM1 >= 1) = a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1 + f_ITEM1
+	multi(ITEM1, ilogit, a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1 + f_ITEM1, a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1, a_ITEM1 + b_ITEM1 * D + d_ITEM1, a_ITEM1 + b_ITEM1 * D)
+	# ITEM2: ordered categorical, 3 levels coded 0 ... 2 (data 0 -> 0, 1 -> 1, 2 -> 2); no residual error
+	#   logit P(ITEM2 = 2) = a_ITEM2 + b_ITEM2 * D
+	#   logit P(ITEM2 >= 1) = a_ITEM2 + b_ITEM2 * D + d_ITEM2
+	multi(ITEM2, ilogit, a_ITEM2 + b_ITEM2 * D + d_ITEM2, a_ITEM2 + b_ITEM2 * D)
+	# ITEM3: ordered categorical, 2 levels coded 0 ... 1 (data 0 -> 0, 1 -> 1); no residual error
+	#   logit P(ITEM3 = 1) = a_ITEM3 + b_ITEM3 * D
+	multi(ITEM3, ilogit, a_ITEM3 + b_ITEM3 * D)
+	stparm(Dint = tvDint + nDint)
+	stparm(Dslope = tvDslope * exp(nDslope))
+	stparm(a_ITEM1 = tva_ITEM1)
+	stparm(b_ITEM1 = tvb_ITEM1)
+	stparm(d_ITEM1 = tvd_ITEM1)
+	stparm(e_ITEM1 = tve_ITEM1)
+	stparm(f_ITEM1 = tvf_ITEM1)
+	stparm(a_ITEM2 = tva_ITEM2)
+	stparm(b_ITEM2 = tvb_ITEM2)
+	stparm(d_ITEM2 = tvd_ITEM2)
+	stparm(a_ITEM3 = tva_ITEM3)
+	stparm(b_ITEM3 = tvb_ITEM3)
+	fixef(tvDint(freeze) = c(, 0, ))
+	fixef(tvDslope(freeze) = c(0, 0.1, ))
+	fixef(tva_ITEM1 = c(, 0, ))
+	fixef(tvb_ITEM1 = c(, 1, ))
+	fixef(tvd_ITEM1 = c(0.0001, 0.2, ))
+	fixef(tve_ITEM1 = c(0.0001, 0.2, ))
+	fixef(tvf_ITEM1 = c(0.0001, 0.2, ))
+	fixef(tva_ITEM2 = c(, 0, ))
+	fixef(tvb_ITEM2 = c(, 1, ))
+	fixef(tvd_ITEM2 = c(0.0001, 0.2, ))
+	fixef(tva_ITEM3 = c(, 0, ))
+	fixef(tvb_ITEM3 = c(, 1, ))
+	ranef(diag(nDint, nDslope) = c(0.3, 0.3))
+}
+
+##ESTARGS
+sort=FALSE method=Laplacian numIterations=1000
+

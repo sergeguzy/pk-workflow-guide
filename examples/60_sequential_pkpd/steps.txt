@@ -1,0 +1,21 @@
+﻿60_sequential_pkpd  (data.csv = case 30: data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv) - FITTING ORDER: sequential PK then PD
+
+A. Model builder, Run tab
+1. Model builder: Library PK 'PK - 1 compartment, oral', PD 'Indirect response 1 - inhibition of production (Kin)', start at steady state -> Build.
+2. Data: data.csv -> Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Initial estimates as in case 30 (pre-fit the PK, then R0 100, Kout 0.1).
+3. Run tab: Fitting order -> 'Sequential: in stages'. CObs = stage 1, RObs = stage 2 (the defaults).
+   The preview must say: Stage 1: CObs - estimated: V, Ka, Cl, CMultStdev; Stage 2: RObs - estimated: IC50, Kout, logitImax, R0; fixed per subject (post hoc): V, Ka, Cl.
+4. Run from here. Tab 3 runs stage 1 then stage 2 (standard errors Yes, VPC as you like for each stage).
+5. Expected: stage 1 -2LL 1495.2, V 48.6, Ka 0.92, Cl 4.78; stage 2 -2LL 8989.6, IC50 3.16, Kout 0.105, logitImax 1.38 (Imax 0.80), R0 99.7, REps 4.04.
+   Sum 10484.8 = about the simultaneous fit of case 30 (10484.5). Files: pkidr_stage1/2.mmdl, _stageK_data.csv (V, Ka, Cl columns), <model>_SEQUENTIAL_SUMMARY.csv.
+6. Variant: tick 'Stage 1 is already fitted' and choose the stage-1 fit of step 4: only stage 2 runs, same result.
+
+B. Tab 3 (step 3) with the .mmdl
+7. Tab 3: model = A_pk_idr1.mmdl of this folder (or the saved builder model), run it. Step 3 asks 'Fit the responses simultaneously or sequentially?' -> 2;
+   'Stage 1: which response(s) are fitted FIRST?' -> CObs. Stage 2 = RObs (the last one, not asked). Same results as step 5.
+
+C. Automatic PK/PD route (case 57 data works the same)
+8. Library PK 'PK - 1 compartment, oral', PD 'No PD' -> Build; Data: data.csv (Aa, ADDL, II, CObs).
+9. Automatic tab: PK/PD; Fitting order -> Sequential. PD column RObs, driving C, Indirect response, Inhibit, Production Kin, shape Emax, strata DOSE -> Run.
+10. Log: 'SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME' (-2LL 1495.2), then 'sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)'; final -2LL 8989.6.
+    Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, <data>_ipp_<model>.csv for each response fit.

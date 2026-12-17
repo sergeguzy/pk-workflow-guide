@@ -1,0 +1,12 @@
+"parameter","value"
+"Ka",1
+"V",20
+"Cl",2
+"CV_V",0.3
+"CV_Cl",0.3
+"PK_prop_SD",0.1
+"h0",0.001
+"Emax",3
+"EC50",2
+"dropout_hazard",2e-04
+"study_end_h",672

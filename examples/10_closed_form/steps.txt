@@ -1,0 +1,5 @@
+10_closed_form  (data.csv = data_nonmem/sim_1cmt_oral_power_bql_rsnlme.csv)
+
+1. A: Library PK - 1 compartment, oral; data.csv; CObs = CONC_TRUE; Run tab: tick 'Closed form (cfMicro)'.
+2. B: Library PK - 2 compartments, oral; data_2cmt.csv (Aa = Aa, CObs = CObs); tick 'Closed form'.
+3. Compare with A_1cmt_cfMicro.mdl / B_2cmt_cfMicro.mdl; untick to get deriv() back (same fit).

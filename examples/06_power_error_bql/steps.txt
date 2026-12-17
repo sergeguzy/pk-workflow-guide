@@ -1,0 +1,7 @@
+06_power_error_bql  (data.csv = data_nonmem/sim_1cmt_oral_power_bql_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral.
+2. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; Stratify by DOSE.
+3. Responses > CObs: Residual error Power, exponent 0.7; BQL 'flag column' -> the Data tab maps 'BQL flag of CObs' = BQL (automatic) -> A.
+4. B: tick 'Estimate the exponent'. C: BQL 'One fixed LLOQ' 0.05 with CObs = CONC_FIX (exponent estimated).
+5. The method becomes Laplacian automatically. Compare with A/B/C .mdl.

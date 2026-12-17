@@ -1,0 +1,8 @@
+12_markov_pk_drug_eta  (data.csv = data_nonmem/sim_markov_pk_drug_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral (or PK/PD composer: PK 1 compartment oral, PD none). Data: id = ID, time = TIME, Aa = AMT, CObs = CONC.
+2. Model builder, 'Kind of model' (top): Both (a standard model that drives a Markov process) - after opening the PK model.
+3. Responses > Markov: column STATE; 'Create the state compartments' (S2 absorbing); 'Add / update the Markov response'.
+4. 'Drug effect and random effects on the rates': transition S0 -> S1, drug factor Emax, X = C, 'Set the drug effect' (EC50 = median CONC);
+5.   tick kS0S1, 'Set the random effects' -> Laplacian.
+6. Compare with A_fit.mdl / A_fit_SIMULATION.pml.

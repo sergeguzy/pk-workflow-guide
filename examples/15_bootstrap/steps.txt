@@ -1,0 +1,7 @@
+15_bootstrap  (data.csv = data_nonmem/sim_1cmt_oral_small_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects).
+2. Run tab: FOCE-ELS, Standard errors Fisher-Score -> Run from here. Look at theta.csv / the Results: are the standard errors there and sensible?
+3. Run tab > Bootstrap: 'The fit to bootstrap' = this fit; Replicates 100 (20 for a quick test), Seed 1234, Confidence 95 %, Retries 2, At a time = your cores - 1.
+4. Run the bootstrap (tab 3 shows the progress). The table under the button: fit estimate, RSE of the fit (or 'none'), bootstrap median, RSE, 95 % CI.
+5. Files in runs/<model>/boot_<fit>/: BOOT_SUMMARY.csv, BOOT_HISTOGRAMS.pdf, BootThetaStacked.csv. True values: true_parameters.csv.

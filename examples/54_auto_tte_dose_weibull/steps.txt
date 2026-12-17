@@ -1,0 +1,11 @@
+54_auto_tte_dose_weibull  (data.csv = data_nonmem/sim_auto_tte_dose_weib_rsnlme.csv)
+
+1. Start empty (no PK model).
+2. Data tab: data.csv -> Load. id = ID, time = TIME.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': Time to event. Event column EVENT; drives the hazard: a column of the dataset, DOSE; drug effect 'Inhibition'; test the drug effect; time factor 'Weibull'; test the time factor; strata DOSE; random effect 'Let the app decide' (one event per subject -> none, Naive-Pooled).
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the time to event automatically'.
+5. Tab 3, step 1: 250 subjects, 241 events (one per subject), median follow-up 33.5 days, crude rate 0.023 / day; hazard h0 * gam * t^(gam - 1) * (1 - Imax * DOSE / (DOSE + IC50)).
+6. Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.
+7. When asked: VPC 'VPC', stratification as proposed, 100 replicates.
+8. Expected: search: distance to the Kaplan-Meier 0.101 -> 0.063, GOOD REGION (h0 0.0054, gam 1.52, Imax 0.78, IC50 30). Weibull needed (constant hazard: -2LL + 60.7, p = 7e-15); drug effect needed (-2LL + 30.8, p = 2e-7). Estimates h0 0.0048, gam 1.55, Imax 0.77, IC50 33 (truth 0.005, 1.5, 0.7, 50). Kaplan-Meier VPC: 91 % of the times inside.
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).

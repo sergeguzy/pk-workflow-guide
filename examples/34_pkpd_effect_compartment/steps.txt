@@ -1,0 +1,8 @@
+34_pkpd_effect_compartment  (data.csv = data_nonmem/sim_pkpd_effect_cmt_emax_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library PK 'PK - 1 compartment, IV bolus', PD 'Emax', '2. Effect compartment?' Yes -> Build.
+2. Data: data.csv -> Load; A1 = A1, CObs = CObs, EObs = EObs; stratify by DOSE.
+3. Compare the PML with A_pk_ecomp_emax.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK' then the PD sliders (E0 near 10, Emax near 50), Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: V 20, CL 2; ke0 0.5 /h (effect delayed: hysteresis), E0 10, Emax 50, EC50 2; PD additive SD 2.

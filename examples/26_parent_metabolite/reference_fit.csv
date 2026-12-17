@@ -1,0 +1,13 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_parent_metabolite","tvV",50.15,1.41,50
+"A_parent_metabolite","tvVM1",19.27,0.794,20
+"A_parent_metabolite","tvKa",1.007,0.0408,1
+"A_parent_metabolite","tvClo",3.449,0.219,3
+"A_parent_metabolite","tvClf",2.009,0.134,2
+"A_parent_metabolite","tvClm",3.944,0.18,4
+"A_parent_metabolite","tvCpMultStdev",0.1144,0.00544,0.1
+"A_parent_metabolite","tvCmMultStdev",0.1899,0.0147,0.12
+"A_parent_metabolite","CpEps",0.008312,0.000761,0.01
+"A_parent_metabolite","CmEps",0.004952,0.000405,0.005
+"A_parent_metabolite","-2LL",-3047.317,,
+"A_parent_metabolite","RetCode",1,,

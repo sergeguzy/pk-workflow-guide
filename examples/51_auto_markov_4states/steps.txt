@@ -1,0 +1,11 @@
+51_auto_markov_4states  (data.csv = data_nonmem/sim_markov_4state_rsnlme.csv)
+
+1. Start empty (no PK model).
+2. Data tab: data.csv -> Load. id = ID, time = TIME.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': A continuous-time Markov process. State column STATE; drives the transitions: Nothing; remove the very small rates ticked; no strata; untick 'Subjects differ' (Naive-Pooled).
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the Markov process automatically'.
+5. Tab 3, step 1: 4 states S0 - S3, 12 transitions, none absorbing; start = the first observed state (the subjects start in different states).
+6. Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.
+7. When asked: VPC 'VPC', stratification as proposed, 100 replicates.
+8. Expected: proportions fitted 97 % -> 96 % of the cells within 2 SE; rates 0->3, 1->3, 2->0, 3->0, 3->1 very small and removed (-2LL + 1.9, p = 0.86). Rates 0->1 0.195, 1->0 0.288, 1->2 0.138, 2->1 0.246, 2->3 0.084, 3->2 0.190, 0->2 0.032 (truth 0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03).
+9. Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).

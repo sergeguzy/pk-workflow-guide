@@ -1,0 +1,10 @@
+45_auto_cat_pk_emax  (data.csv = data_nonmem/sim_auto_cat_pk_emax_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral (or the final model of the PK automatic route).
+2. Data tab: data.csv -> Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.
+3. Model builder > tab Automatic > 'What do you want the app to do automatically?': A categorical score. Score column SCORE; 'What drives the score?' the concentration of the PK model (C); shape 'Emax: the drug raises the score'; strata DOSE; random effect on a ticked.
+4. Run tab: Cores 4 (optional). Automatic tab: 'Run the categorical score automatically'.
+5. Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.
+6. When asked: VPC 'VPC', stratify by DOSE, 200 replicates.
+7. Expected: logits flat at dose 0, rising and falling with C at 25 / 50 / 100. Logit fit a -1.66, b 4.50, ec50 7.28, d 1.14 (PK pre-fit V 10.5, Ka 1.01, Cl 1.14); categorical model (Laplacian) a -2.33, b 4.84, ec50 4.62, d 1.52, omega(a) 0.98 (truth -2.5, 4, 3, 1.5, 1); VPC 94 % of bins x levels inside.
+8. Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).

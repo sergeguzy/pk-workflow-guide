@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time to the first event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html" class="cur">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>16. Time to the first event</h1>
+<p><strong>Question.</strong> How does exposure change the risk of an event (an adverse event, a relapse)?</p>
+<p><strong>Data.</strong> <code>03_tte_first_event/data.csv</code>: - 150 subjects; daily oral doses of 0, 10, 30, 100 or 300 mg for 28 days; follow-up 672 h. - Each subject stops at its first event. - EVENT coding: 1 = event at that time, 0 = censored (end of follow-up, or dropout without event). - Truth: hazard = h0·(1 + Emax·C/(C + EC50)), with h0 = 0.001 /h, Emax = 3, EC50 = 2.</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; stratify by DOSE. 3. Responses &gt; Time to event: column EVENT, drug factor Emax with baseline, time factor Constant, driver C, statement <code>event()</code>, then Add. - h0 starts at the <strong>crude event rate</strong> of the data: events / total follow-up time.</p>
+<p><strong>PML written.</strong></p>
+<pre><code>hazard = h0 * (1 + Emax * C / (C + EC50))
+event(EVENT, hazard)</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event(EVENT, hazard)</code></td>
+<td>The survival between two records = exp(−integral of the hazard). A record with 1 adds the hazard at that time (the event); a record with 0 only the survival.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variant B, <code>LL()</code>.</strong> It handles the codes 1 (event), 0 (censored), 2 (at least one event in the interval) and −n (n events in the interval):</p>
+<pre><code>deriv(cumhaz = hazard)
+LL(EVENT, (EVENT == 1) * (log(hazard + (EVENT != 1)) - cumhaz) + (EVENT == 0) * (- cumhaz)
+        + (EVENT == 2) * log(1 - exp(- cumhaz) + (EVENT != 2)) + (EVENT &lt; 0) * lpois(cumhaz, (EVENT &lt; 0) * (- EVENT)),
+   doafter = {cumhaz = 0},
+   simulate = {u_EVENT = unif()
+               EVENT = (u_EVENT &lt; 1 - exp(- cumhaz))})</code></pre>
+<p>The <code>+ (EVENT != 1)</code> inside <code>log()</code> keeps the log finite on the rows where that term is multiplied by 0. Same −2LL as <code>event()</code>: 3346.27.</p>
+<p><strong>Initial estimates.</strong> - The live curve shows the observed <strong>Kaplan-Meier</strong> of the first event per stratum (black step) against the predicted population survival (coloured line). - The prediction is the mean of exp(−H) over subjects drawn from the omegas, so the PK variability is included. - <strong>Fit the hazard to the Kaplan-Meier</strong> fits h0, Emax and EC50, with the PK fixed. It first searches the good region (each parameter × 0.001 to × 1000, two sweeps), so it works from any start: from the builder default, from h0 1e-6 or from h0 1, it ends at h0 0.00108, Emax 1.68, EC50 0.45. When it finds no good region, it says so: then move the sliders yourself (see “Initial estimates: one method per type of data”).</p>
+<p><strong>Results.</strong> After the fit, step 3 writes one Kaplan-Meier VPC per event number. The engine does not simulate <code>event()</code>, so the Kaplan-Meier VPC is simulated in R from the fitted model.</p>
+<p><strong>Check.</strong> The predicted survival separates the dose groups as the Kaplan-Meier does.</p>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/03_tte_first_event/">example 03_tte_first_event</a>: <code>03_tte_first_event_test_steps.pptx</code>, <code>A_event.mdl</code>, <code>A_event.mmdl</code>, <code>B_LL.mdl</code>, <code>B_LL.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_tte_emax_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_event -2LL 3346.27; B_LL -2LL 3346.27.</p>
+<p><em>Steps, from <a href="../examples/03_tte_first_event/steps.txt"><code>steps.txt</code> of example 03_tte_first_event</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; Stratify by DOSE.</li>
+<li>Responses &gt; Time to event: column EVENT, drug factor Emax with baseline, time factor Constant, driver C, statement event() -&gt; Add (h0 = crude event rate).</li>
+<li>Variant B: statement LL().</li>
+<li>Compare with A_event.mdl / B_LL.mdl; then Initial estimates: Kaplan-Meier per DOSE.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/03_tte_first_event/">the walkthrough of example 03_tte_first_event</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_03</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/03_tte_first_event_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>The response: Time to event</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_09.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/03_tte_first_event_10.webp" /></p>
+<ol type="1">
+<li>Choose Time to event</li>
+</ol>
+<p>The event column, the drug factor, what drives it (C), the time factor (constant hazard) and the PML statement event().</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_11.webp" /></p>
+<ol type="1">
+<li>Events in EVENT</li>
+<li>Drug factor: Emax with baseline</li>
+<li>X = C</li>
+<li>Time factor: Constant hazard</li>
+<li>PML statement: event()</li>
+</ol>
+<p><img loading="lazy" src="../img/03_tte_first_event_12.webp" /></p>
+<ol type="1">
+<li>Click Add / update the time-to-event response</li>
+</ol>
+<p>Variant B: statement LL() (B_LL.mdl).</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_13.webp" /></p>
+<ol type="1">
+<li>Variant B: LL() written out, then Add / update</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_event.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_14.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_event.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/03_tte_first_event_15.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/03_tte_first_event_16.webp" /></p>
+<ol type="1">
+<li>Estimation method: Laplacian</li>
+</ol>
+<p><img loading="lazy" src="../img/03_tte_first_event_17.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<div class="pn"><span><a href="ch15.html">&larr; 15. Count response, and the cumulative count</a></span><span><a href="ch17.html">17. Repeated time to event &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

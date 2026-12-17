@@ -1,0 +1,8 @@
+28_parent_2met_series  (data.csv = data_nonmem/sim_parent_2met_series_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'Parent + 2 metabolites in series (metabolites dosed: identifiable)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; Aa = Aa (parent, oral), M1 = M1, M2 = M2 (IV metabolite doses of arms C, D), CpObs, Cm1Obs, Cm2Obs; stratify by ARM.
+3. Compare the PML with A_parent_2met_series.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: Ka 1, V 50, Clo 3; parent -> M1: Clf1 2, VM1 20, Clm1 4; M1 -> M2: Clf2 1.5, VM2 30, Clm2 2.5.

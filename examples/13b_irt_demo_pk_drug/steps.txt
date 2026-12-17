@@ -1,0 +1,5 @@
+13b_irt_demo_pk_drug  (data.csv = data_nonmem/irt_demo_rsnlme.csv)
+
+1. Library: PK - 1 compartment, oral. Data: id = id, time = time, Aa = Aa, ADDL = addl, II = ii, CObs = CObs; Stratify by dosing.
+2. Responses > IRT: items item1, item2; Linear; drug effect 'slows the progression', X = C -> Build (DEC50 = median CObs).
+3. Compare with A_irt_pk_drug.mdl. Then A. Pre-fit the PK, B. Fit the logits, Run (Laplacian; slow with PK etas).

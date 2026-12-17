@@ -1,0 +1,8 @@
+22_double_weibull  (data.csv = data_nonmem/sim_1cmt_oral_double_weibull_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - oral, double Weibull absorption (same dose, 2 sites)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; Aa = Aa (ONE dose column feeds both sites: Aa and AaW2), CObs = CObs.
+3. Compare the PML with A_double_weibull.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), site 1 Ntr1 1 Ktr1 2, site 2 Ntr2 3 Ktr2 0.4.

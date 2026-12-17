@@ -1,0 +1,13 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_pk_idr1","tvV",48.63,1.4,50
+"A_pk_idr1","tvKa",0.9223,0.0295,1
+"A_pk_idr1","tvCl",4.782,0.164,5
+"A_pk_idr1","tvIC50",3.168,0.177,3
+"A_pk_idr1","tvKout",0.1046,0.00321,0.1
+"A_pk_idr1","tvlogitImax",1.387,0.0518,1.386
+"A_pk_idr1","tvR0",99.69,2.18,100
+"A_pk_idr1","tvCMultStdev",0.0978,0.00163,0.1
+"A_pk_idr1","CEps",0.009627,0.00101,0.01
+"A_pk_idr1","REps",4.038,0.0853,4
+"A_pk_idr1","-2LL",10484.49,,
+"A_pk_idr1","RetCode",1,,

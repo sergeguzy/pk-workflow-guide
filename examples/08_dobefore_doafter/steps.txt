@@ -1,0 +1,8 @@
+08_dobefore_doafter  (data.csv = data_nonmem/sim_1cmt_oral_urine_doafter_rsnlme.csv)
+
+1. Library: Start empty. Compartments: Aa (amount), A1 (volume V), Ae (amount, urine).
+2. Flows: Aa -> A1 first-order (Ka); A1 -> Ae clearance, parameter name Clr; A1 -> elimination 'your own expression': Clnr * (1 + Ind * (nDose > 1)) * C.
+3. Doses: Aa; 'Action code at each dose', Before each dose: nDose = nDose + 1.
+4. Responses: CObs = C (proportional); AeObs = Ae (proportional), After each observation: Ae = 0.
+5. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC, AeObs = UAE.
+6. Compare with A_urine_counter.mdl.

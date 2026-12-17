@@ -1,0 +1,8 @@
+26_parent_metabolite  (data.csv = data_nonmem/sim_parent_metabolite_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'Parent + metabolite (metabolite also dosed: identifiable)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; Aa = Aa (parent, oral), M1 = M1 (the IV metabolite doses of arm C), CpObs = CpObs, CmObs = CmObs; stratify by ARM.
+3. Compare the PML with A_parent_metabolite.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: Ka 1, V 50, Clo 3 (other routes), Clf 2 (formation), VM1 20, Clm 4. Arm C (metabolite dosed) makes VM1 identifiable.

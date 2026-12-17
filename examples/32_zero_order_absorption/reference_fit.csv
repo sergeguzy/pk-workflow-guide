@@ -1,0 +1,8 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_zero_order","tvV",40.79,0.835,40
+"A_zero_order","tvCl",3.886,0.0825,4
+"A_zero_order","tvD1",3.061,0.0705,3
+"A_zero_order","tvCMultStdev",0.1023,0.00438,0.1
+"A_zero_order","CEps",0.01767,0.00577,0.02
+"A_zero_order","-2LL",-392.9304,,
+"A_zero_order","RetCode",2,,

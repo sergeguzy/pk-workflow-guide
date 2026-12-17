@@ -1,0 +1,7 @@
+11c_markov_4states  (data.csv = data_nonmem/sim_markov_4state_rsnlme.csv)
+
+1. Model builder, 'Kind of model' (top): Continuous-time Markov process.
+2. As 11 with this data.csv: 4 states 0 1 2 3, all reversible (everybody leaves every state in the data): 'Create the state compartments' makes S0..S3 and 12 transitions (both ways between every pair).
+3. 'Add / update the Markov response' (12 initial rates from the matrix logarithm of the observed transitions). Method Naive-Pooled.
+4. Truth per day: 0->1 0.20, 1->0 0.30, 1->2 0.15, 2->1 0.25, 2->3 0.10, 3->2 0.20, 0->2 0.03, the 5 other transitions 0.
+5. Compare with A_fit.mdl / A_fit_SIMULATION.pml.

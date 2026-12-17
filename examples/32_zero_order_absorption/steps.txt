@@ -1,0 +1,8 @@
+32_zero_order_absorption  (data.csv = data_nonmem/sim_1cmt_zero_order_rsnlme.csv)
+
+1. Open the ready project test_NN_... (Which project?). Model builder: Library: PK model 'PK - 1 compartment, zero-order absorption (estimated duration D1)', PD 'No PD' -> 'Build the PK/PD model'.
+2. Data: data.csv -> Load; A1 = A1 (the dose enters A1 at a constant rate over D1), CObs = CObs; stratify by DOSE.
+3. Compare the PML with A_zero_order.mdl (identical before the initial estimates).
+4. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+5. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+6. Truth: V 40, CL 4, D1 3 h (CV 25 %, 25 %, 30 %).

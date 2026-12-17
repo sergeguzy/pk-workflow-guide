@@ -1,0 +1,34 @@
+##Description: 17_initial_condition A_init_CPRE - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME A1=AMT CObs=CONC CPRE=CPRE
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V)
+	# flows:
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	C = A1 / V
+	deriv(A1 = - Cl * C)
+	sequence {
+		A1 = CPRE * V                  # initial value
+	}
+	dosepoint(A1)
+	covariate(CPRE)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nCl) = c(0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+

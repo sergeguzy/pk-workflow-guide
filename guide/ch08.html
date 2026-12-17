@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html" class="cur">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>8. Tab 3 Model: exploration, NCA and the automatic model development</h1>
+<p>Tab 3 runs step 3. Its first questions decide the route: - If you ran it before: “Start from scratch” or “Continue where I stopped” (your answers are saved). - “Do you already have a model file (.mdl)?” - <strong>Yes:</strong> the model is run as it is (see “If you already have a model” below). - <strong>No:</strong> “How do you want to build it?” Pirana (step 3 stops) or <strong>R</strong>: the exploratory data analysis starts.</p>
+<h3 id="exploratory-data-analysis-eda">Exploratory data analysis (EDA)</h3>
+<ol type="1">
+<li>The dataset: the RsNLME dataset of tab 2 (its <code>_mapping.rds</code> is read automatically) or a NONMEM dataset.</li>
+<li>“Subject ID column”, “Time column”, “Response column(s)” (several: a comma list). Without a mapping, the MDV and EVID columns. One DV column with several DVID or CMT values is split into one response per value.</li>
+<li>The dosing: keep the mapping, or say how the doses are coded (dose-point columns, or AMT + CMT).</li>
+<li>The covariates are detected: <strong>categorical</strong> = 2 to 12 levels with a value for every subject (SEX, DOSE, ARM); <strong>continuous</strong> = more than 12 values, constant within a subject (WT, AGE).</li>
+<li>“Save the results next to the dataset?” (or choose a folder): the folder <code>eda_&lt;dataset&gt;_NN</code>. Changed your mind with Back? The EDA, NCA and models go to the folder of your LAST answer (an empty folder left at the first place is removed).</li>
+<li><strong>App only:</strong> “Use the Model builder (graphical interface)?” Yes runs the NCA and opens tab 4 with everything loaded (the route of the tutorial). No continues here.</li>
+<li>For each response: “Descriptive statistics only”, “Plots only” or “Both”. The <strong>strata</strong>: each categorical covariate is offered in turn (“Stratify … by DOSE? [y/N/q]”: y = yes, Enter = no, q = no more).</li>
+<li>Plots: the y axis Linear, Log or Both, and the individual profiles (one panel per subject).</li>
+</ol>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Output (in <code>eda_&lt;dataset&gt;_NN/&lt;response&gt;/</code>)</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>descriptive_statistics/overview.txt</code></td>
+<td>Numbers of observations and subjects, time range, values ≤ 0, BLQ count</td>
+</tr>
+<tr>
+<td><code>&lt;resp&gt;_summary_overall.csv</code>, <code>&lt;resp&gt;_summary_by_&lt;stratum&gt;.csv</code></td>
+<td>N subjects, N, mean, SD, CV %, geometric mean, median, min, max</td>
+</tr>
+<tr>
+<td><code>&lt;resp&gt;_summary_by_&lt;nominal time&gt;[_and_&lt;stratum&gt;].csv</code></td>
+<td>The same per nominal time (NTIME, NTAD … or the actual time if it has 30 values or fewer)</td>
+</tr>
+<tr>
+<td>covariate tables</td>
+<td>One row per subject, categorical and continuous</td>
+</tr>
+<tr>
+<td><code>plots/&lt;resp&gt;_vs_time(_log).png</code>, <code>_vs_TAD</code>, <code>_by_&lt;stratum&gt;</code></td>
+<td>Concentration–time plots, with the median per nominal time</td>
+</tr>
+<tr>
+<td><code>plots/&lt;resp&gt;_individual_by_ID.pdf</code></td>
+<td>Individual profiles, 16 per page</td>
+</tr>
+</tbody>
+</table>
+<p>Records flagged below the limit of quantification (a column BLQ, BQL or CENS = 1) are counted in <code>overview.txt</code> and left out of the plots and of the NCA: their value is the LLOQ (or 0), not a measured concentration.</p>
+<p><strong>What to look for:</strong> the dose groups in proportion (dose-normalised profiles overlap if the PK is linear); one or two phases on the log scale (number of compartments); a delay before the rise (lag time or transit); double peaks; outliers; differences between covariate groups.</p>
+<h3 id="nca-non-compartmental-analysis">NCA (non-compartmental analysis)</h3>
+<ol type="1">
+<li>“Do you want an NCA?”; the strata (those of the EDA are proposed).</li>
+<li>“NCA on which doses?”: first dose only (default) or all doses; the route (dose point); “Administration type”: IV bolus, IV infusion or Extravascular; the levels to analyse.</li>
+</ol>
+<p>The method: AUC by the linear-up / log-down rule; the terminal slope λz by the best adjusted R² with at least 3 points after Cmax; C0 back-extrapolated for an IV bolus; CL = Dose / AUC∞ and Vz = CL / λz (CL/F and Vz/F after an extravascular dose). Records flagged BLQ, BQL or CENS = 1 are excluded. Sparse sampling (median below 4 samples per profile, or λz in less than half of the profiles) is flagged, and the naive pooled NCA (one profile of the means) is recommended.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Output (in <code>eda_&lt;dataset&gt;_NN/NCA/&lt;response&gt;/</code>)</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NCA_&lt;resp&gt;_individual.csv</code></td>
+<td>Per subject: Cmax, Tmax, C0, Clast, Tlast, AUClast, λz, R², half-life, AUC∞, % extrapolated, CL, Vz, dose-normalised values</td>
+</tr>
+<tr>
+<td><code>NCA_&lt;resp&gt;_summary.csv</code></td>
+<td>Statistics by stratum</td>
+</tr>
+<tr>
+<td><code>NCA_&lt;resp&gt;_naive_pooled.csv</code>, <code>NCA_&lt;resp&gt;_mean_profile(_log).png</code></td>
+<td>Naive pooled NCA and mean profiles</td>
+</tr>
+<tr>
+<td><code>NCA_settings.txt</code></td>
+<td>The choices made</td>
+</tr>
+</tbody>
+</table>
+<p>The NCA gives the starting values of the model (CL, V, and Ka from Tmax) and a check of linearity: AUC/Dose should not change with the dose.</p>
+<h3 id="the-automatic-model-development-route-use-the-model-builder-no">The automatic model development (route “Use the Model builder?” No)</h3>
+<p>The folder is <code>models_&lt;dataset&gt;_NN</code>. 1. “Build a model now?”; which response is the parent; from which NCA stratum to take CL and V. 2. “How do you want to build the model?”: <strong>step by step from the NCA: 1 → 2 → 3 compartments</strong>, or a model drawn in the Model builder (or any PML file), optionally started from the NCA. 3. The residual error: Mixed (default: additive SD = 10th percentile of the data, proportional 0.3), Proportional or Additive. 4. The initial estimates: sliders with the live curve (in the app) or a preview plot (“Accept these initial estimates?”). 5. The estimation settings and the number of cores, then the fit and its GOF plots. 6. “Number of compartments - what next?”: add a compartment, keep, or stop. Each addition is tested with a likelihood ratio test at α = 0.001; the suggested choice is marked “&lt;- SUGGESTED”. 7. The absorption (oral dose): lag time, chain of transit compartments, transit statement, Weibull (1, 2 or 3), split first-order absorption. Then the elimination: linear, linear + Michaelis-Menten, Michaelis-Menten only. 8. Between fits you can change the parameters (“Parameter settings before fitting”) or edit the code (“Edit the code of this model (.mmdl) and fit it again?”).</p>
+<p><strong>The final model</strong> goes to <code>FINAL_MODEL/</code>: the final <code>.mdl</code> and <code>.mmdl</code> (initial values = final estimates), the dataset, <code>final_parameter_estimates.csv</code>, <code>final_random_effects.csv</code>, the fit results, the GOF plots, the VPC and a <code>README_FINAL.txt</code>.</p>
+<p><strong>The covariate search (SCM, stepwise covariate modelling)</strong> 1. “Start the covariate analysis on the final base model?”; the covariates to test (design variables such as DOSE, ROUTE and ARM are proposed not to be tested). 2. For each covariate: continuous or categorical; for a continuous one the centre of the power model (median, mean, your value); for a categorical one the reference level; the parameters to test; whether it is a body weight (allometric starting values) and whether the dose is per kg; tested or frozen. 3. Forward inclusion at p = 0.05, backward elimination at p = 0.01. 4. “Final covariate model:” accept the selected model, choose your own, or stop.</p>
+<p>Written: <code>scm_log.csv</code>, <code>scm_final_covariate_effects.csv</code> and the final covariate model folder.</p>
+<p>Note: the automatic development tests structure at α = 0.001, while the Report tab uses α = 0.05 by default for its likelihood ratio tests (the note under its alpha field says so); set the Report’s alpha to 0.001 to judge the structural steps the same way.</p>
+<p><strong>Another response</strong> (“Do you have another response to analyze (e.g. a metabolite)?”): the parent model is extended (formation, elimination, residual error, optional peripheral compartment) and fitted jointly or with the parent fixed; the result goes to <code>FINAL_MODEL_&lt;response&gt;</code>.</p>
+<p><strong>At the end</strong> step 3 writes <code>RESULTS_INDEX.txt</code> (where everything is) and <code>step3_rerun_all_answers.R</code> (replays the whole session without questions).</p>
+<h3 id="if-you-already-have-a-model">If you already have a model</h3>
+<p>Answer Yes to “Do you already have a model file (.mdl)?”: 1. The <code>.mdl</code> and the dataset; “Run type”: Fitting or Simulation; the number of cores. 2. The column mapping (“Accept this mapping?”). 3. The estimation settings. Defaults: FOCE-ELS, 1000 iterations, matrix-exponent ODE solver, standard errors by Fisher score. A simulation asks the number of replicates (100) and the seed. 4. Optional output tables (TAD, IRES, IWRES …; at least one for a simulation). 5. The <code>.mmdl</code> file name. Step 3 writes <code>&lt;name&gt;.mmdl</code>, <code>&lt;name&gt;_nlme_host.json</code> and <code>RUN_&lt;name&gt;.bat</code>, checks the file, and offers “Run it now (results, GOF, parameter estimates with SE, VPC)?”.</p>
+<div class="pn"><span><a href="ch07.html">&larr; 7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a></span><span><a href="ch09.html">9. What the Model builder is &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

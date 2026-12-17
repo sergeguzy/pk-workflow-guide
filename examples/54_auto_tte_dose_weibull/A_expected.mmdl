@@ -1,0 +1,36 @@
+##Description: 54_auto_tte_dose_weibull A_expected - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME EVENT=EVENT DOSE=DOSE
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Tclock (amount)
+	# flows:
+	#   (input) -> Tclock : rate = 1
+	# responses: EVENT = time to event (driver DOSE)
+	deriv(Tclock = (1))
+	sequence {
+		Tclock = 0                  # initial value
+	}
+	covariate(DOSE)
+	# EVENT: TIME-TO-EVENT response. Hazard = events per unit of time; survival = exp(- cumulative hazard)
+	#   EVENT = 1 event at that time, 0 no event since the previous record (censored), 2 at least one event since
+	#   the previous record (interval censored), -n exactly n events since the previous record (count likelihood)
+	hazard = h0 * gam * (t + 1e-6)^(gam - 1) * (1 - Imax * DOSE / (DOSE + IC50))
+	event(EVENT, hazard)
+	stparm(h0 = tvh0)
+	stparm(gam = tvgam)
+	stparm(Imax = tvImax)
+	stparm(IC50 = tvIC50)
+	fixef(tvh0 = c(0, 0.005, ))
+	fixef(tvgam = c(0, 1.5, ))
+	fixef(tvImax = c(0, 0.7, 1))
+	fixef(tvIC50 = c(0, 50, ))
+}
+
+##ESTARGS
+sort=FALSE method=Naive-Pooled numIterations=1000
+

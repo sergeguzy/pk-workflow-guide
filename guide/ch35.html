@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 3: fit, goodness of fit and VPC - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html" class="cur">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch39.html">39. More worked examples</a>
+<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch46.html">46. Testing and regenerating the examples</a>
+<a href="../guide/ch47.html">47. How this guide is kept up to date</a>
+<a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
+<a href="../guide/ch49.html">49. Words used in this guide</a>
+<a href="../guide/versions.html">50. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>35. Step 3: fit, goodness of fit and VPC</h1>
+<p>Save the model, then run step 3. Answer its first questions (dataset, NCA), then choose <strong>Use a model from the library / the Model builder</strong>. Step 3 reads the type of each response and adapts:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Response</th>
+<th>Output after the fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concentration</td>
+<td>GOF plots, <code>VPC_CObs.png</code> (percentiles)</td>
+</tr>
+<tr>
+<td>Categorical</td>
+<td><code>VPC_&lt;obs&gt;_categorical.png</code>: observed fraction per level vs simulated</td>
+</tr>
+<tr>
+<td>Count</td>
+<td><code>VPC_&lt;obs&gt;_count.png</code>: mean count and fraction of zeros</td>
+</tr>
+<tr>
+<td>Time to event</td>
+<td><code>VPC_&lt;obs&gt;_KM_event1.png</code>, <code>_event2.png</code> …, and the events per subject</td>
+</tr>
+<tr>
+<td>Markov</td>
+<td>No standard VPC (it would use the fitted, not the simulation, PML): answer No, and use the Markov VPC of the builder</td>
+</tr>
+<tr>
+<td>IRT</td>
+<td>One categorical VPC per item + <code>VPC_total_score.png</code></td>
+</tr>
+</tbody>
+</table>
+<p>When the standard errors fail, step 3 points to the parameters most likely responsible. Parameters that did not move (e.g. frozen ones) are not named.</p>
+<h3 id="vpc-of-a-finished-fit-no-new-fit">VPC of a finished fit (no new fit)</h3>
+<p>You do not have to fit again to get a VPC, or a VPC with other strata or more replicates.</p>
+<ul>
+<li><strong>Model builder &gt; Run &gt; VPC of a finished fit</strong>: pick the fit, set the number of replicates (default 200; the Cores box of the Run tab is used), click <strong>Make the VPC</strong>. Tab 3 asks the strata (the model’s categorical covariates first), then simulates the fit with its final estimates.</li>
+<li><strong>Other fit folder …</strong> takes any finished RsNLME fit, also one made outside the app (Pirana, <code>run_metamodel</code>): a folder with a <code>fitmodel_*.rds</code> and <code>dmp.txt</code>. Choosing the folder of the .mmdl takes its newest finished fit. A fit that was stopped or failed has no <code>dmp.txt</code> and is refused.</li>
+<li><strong>My work &gt; VPC of the selected fit</strong>: the same with 200 replicates and 1 core.</li>
+</ul>
+<p>The model, dataset and mapping (ADDL / II included) come from the fit itself. The plots go to <code>VPC_&lt;fit folder&gt;[_by_&lt;strata&gt;]</code> next to the fit, with <code>READ_ME_VPC.txt</code> (fit, replicates, seed, strata).</p>
+<div class="pn"><span><a href="ch34.html">&larr; 34. Automatic route: PK/PD (Emax and indirect response)</a></span><span><a href="ch36.html">36. Covariate scenarios (as in Phoenix) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

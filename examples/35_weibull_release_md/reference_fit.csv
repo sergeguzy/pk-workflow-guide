@@ -1,0 +1,9 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_weibull_release","tvV",49.29,1.92,50
+"A_weibull_release","tvCl",4.9,0.165,5
+"A_weibull_release","tvWb",1.993,0.0125,2
+"A_weibull_release","tvWa",2.994,0.0253,3
+"A_weibull_release","tvCMultStdev",0.09869,0.00262,0.1
+"A_weibull_release","CEps",0.01087,0.0013,0.01
+"A_weibull_release","-2LL",-1756.42,,
+"A_weibull_release","RetCode",1,,
