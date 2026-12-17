@@ -13,9 +13,13 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_pk_idr1.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `data_nonmem.csv` | the same data in NONMEM format |
+| `pictures` |  |
+| `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
-| `README.md` | this file |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -45,7 +49,7 @@ C. Automatic PK/PD route (case 57 data works the same)
 8. Library PK 'PK - 1 compartment, oral', PD 'No PD' -> Build; Data: data.csv (Aa, ADDL, II, CObs).
 9. Automatic tab: PK/PD; Fitting order -> Sequential. PD column RObs, driving C, Indirect response, Inhibit, Production Kin, shape Emax, strata DOSE -> Run.
 10. Log: 'SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME' (-2LL 1495.2), then 'sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)'; final -2LL 8989.6.
-    Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, *_ipp.csv in each response fit.
+    Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, <data>_ipp_<model>.csv for each response fit.
 ```
 
 3. Compare the PML of the app with the expected `.mdl`: identical before the initial estimates
@@ -92,4 +96,4 @@ True parameters (`true_parameters.csv`):
 | ADDL | 10.00 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

@@ -14,8 +14,12 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_fit.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `A_fit_SIMULATION.pml` | expected PML of the simulation (button 'PML of the simulation') |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
+| `pictures` |  |
 | `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 `slides_img/` holds the diagram of the model used in the PowerPoint.
 
@@ -136,4 +140,4 @@ What this test found and changed:
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

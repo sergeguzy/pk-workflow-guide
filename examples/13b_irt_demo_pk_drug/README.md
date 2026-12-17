@@ -13,8 +13,12 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_irt_pk_drug.mdl` | expected PML: what the graph must write, before the initial estimates |
 | `A_irt_pk_drug.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
+| `pictures` |  |
 | `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 `slides_img/` holds the diagram of the model used in the PowerPoint.
 
@@ -59,7 +63,7 @@ The categorical algorithm (empirical logits -> continuous fit of the logits -> m
 
 | | |
 |---|---|
-| Builder | Responses > **IRT: items sharing one disease progression**. Item columns (the integer columns with 2-11 levels named item / q1 / score are proposed; TOTAL is not), disease progression in time, drug effect on D, X. "Build / rebuild the IRT model" writes D (Expressions tab) and one categorical response per item. "Change only the disease progression" keeps the items and their values |
+| Builder | Responses > **IRT: items driven by disease progression(s)**. Item columns (the integer columns with 2-11 levels named item / q1 / score are proposed; TOTAL is not), disease progression in time, drug effect on D, X. "Build / rebuild the IRT model" writes D (Expressions tab) and one categorical response per item. "Change only the disease progression" keeps the items and their values |
 | D in time | Linear `Dint + Dslope*t`; saturating `Dint + Dslope*t/(DT50 + t)`; exponential `Dint + exp(Dslope*t) - 1`; or your own time term |
 | Drug effect on D | none; slows the progression `time term * (1 - X/(X + DEC50))` (course deck); offset `- DEmax*X/(X + DEC50)`. DEC50 starts at the median observed concentration |
 | Parameters | Dint = 0 and Dslope = 0.1 **frozen** (location and unit of D), additive eta on Dint, log-normal etas on Dslope and DEC50 (omega^2 0.3); items a = 0, b = 1, shifts 0.2 (> 0.0001) and no eta |
@@ -88,4 +92,4 @@ App run on irt_demo with the library PK free (A. PK pre-fit: V 1.14, Ka 1.15, Cl
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

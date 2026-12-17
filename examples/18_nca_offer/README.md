@@ -15,9 +15,13 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `B_2cmt_oral_from_NCA.mdl` | expected PML: what the graph must write, before the initial estimates |
 | `B_2cmt_oral_from_NCA.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
+| `pictures` |  |
 | `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -80,4 +84,4 @@ True parameters (`true_parameters.csv`):
 | LLOQ | 0.01 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

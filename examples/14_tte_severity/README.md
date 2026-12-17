@@ -17,12 +17,16 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `fit_builder_model_from_prefit.R` | R script used to prepare / check this case (not needed to test) |
 | `fit_vs_truth.csv` | results of the check script (for reference) |
+| `pictures` |  |
 | `README.md` | this file |
 | `replicates_all.csv` | results of the check script (for reference) |
 | `replicates_bias.csv` | results of the check script (for reference) |
 | `simulate_and_fit.R` | R script used to prepare / check this case (not needed to test) |
 | `steps.txt` | what to click, in order (short form) |
 | `steps_phoenix.txt` | the same model built in Phoenix |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 `slides_img/` holds the diagram of the model used in the PowerPoint.
 
@@ -64,4 +68,4 @@ The project folder is `Documents\PK_workflow\projects\<project name>` (names are
 Not in the testing guide: `steps.txt` above and the files of this folder (`true_parameters.csv` when present) describe the case.
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

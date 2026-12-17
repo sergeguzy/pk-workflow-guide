@@ -15,10 +15,14 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_ctmc_q3w_SIMULATION.pml` | expected PML of the simulation (button 'PML of the simulation') |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `fit_results_and_scripts` | **the complete analysis**: fit outputs (estimates, GOF, VPCs, tables) and the R scripts that simulate the data, fit the model and draw every figure (see below) |
+| `pictures` |  |
 | `README.md` | this file |
 | `reference_fit.csv` | the fit your run should reach: each expected model fitted from starting values away from or near the truth (-2LL, estimates, SE) |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -134,4 +138,4 @@ Figures to compare with your run in the app: `figures/fig8_gof_pk.png` (PK GOF),
 (state VPC) and `figures/fig7_vpc_transitions.png` (transition VPC). The same example is section 6.6 of the DITTO analysis plan v0.2.
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

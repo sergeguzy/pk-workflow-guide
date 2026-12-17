@@ -13,8 +13,12 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_reset.mdl` | expected PML: what the graph must write, before the initial estimates |
 | `A_reset.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
+| `pictures` |  |
 | `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 `slides_img/` holds the diagram of the model used in the PowerPoint.
 
@@ -77,4 +81,4 @@ The same reset fit started from the app: -1381.32.
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

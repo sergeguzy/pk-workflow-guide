@@ -103,6 +103,8 @@ sim_demo_transit_oral_true_parameters.csv
 sim_demo_transit35_oral_nonmem.csv
 sim_demo_transit35_oral_rsnlme.csv
 sim_demo_transit35_oral_true_parameters.csv
+sim_irt_2d_rsnlme.csv
+sim_irt_2d_true_parameters.csv
 sim_irt_3items_rsnlme.csv
 sim_markov_2state_rsnlme.csv
 sim_markov_4state_rsnlme.csv

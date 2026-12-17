@@ -1,0 +1,8 @@
+64_irt_2_disease_functions  (data.csv = data_nonmem/sim_irt_2d_rsnlme.csv)
+
+1. Library: Start empty. Data: id = ID, time = TIME.
+2. Responses > IRT: the items M1, M2, M3, N1, N2, N3 (MOTOR and NONMOTOR are recognised as sums, not items).
+3. "How many disease-progression functions?" = 2. D1: Linear, no drug effect. D2: Linear, no drug effect.
+4. Map each item: M1, M2, M3 -> D1; N1, N2, N3 -> D2 (the proposed mapping) -> 'Build / rebuild the IRT model'.
+5. Compare with A_irt_2d.mdl (D1 = D1int + D1slope * t, D2 = D2int + D2slope * t, 6 multi(), D1int / D1slope / D2int / D2slope frozen, 4 etas).
+6. Then Parameters tab 'B. Fit the logits' (item by item, each on its own D), write the values, Run (Laplacian); step 3 VPC per item, total score and one subscore per D.

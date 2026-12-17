@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Item response theory (IRT) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.34</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.35</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -64,7 +64,7 @@
 </div></aside>
 <main>
 <h1>27. Item response theory (IRT)</h1>
-<p><strong>Question.</strong> - A questionnaire has several items, each scored 0 to K. - All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. - How do the patients progress, and how does each item relate to D?</p>
+<p><strong>Question.</strong> - A questionnaire has several items, each scored 0 to K. - All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. (Items that follow different progressions, such as motor and non-motor symptoms: see “Several disease progressions” below.) - How do the patients progress, and how does each item relate to D?</p>
 <p><strong>The model</strong> (the course deck’s algorithm, a direct extension of the categorical algorithm): - <strong>One latent disease progression D(t) per patient</strong>, shared by every item. - <strong>Item j:</strong> logit P(item = highest level) = a_j + b_j·D. Each lower cumulative logit adds a positive shift (d_j, e_j, …). - <strong>Between-patient variability only in D:</strong> an additive eta on Dint, log-normal etas on Dslope and DEC50. - <strong>Dint = 0 and Dslope = 0.1 are frozen.</strong> They set the origin and the unit of D; otherwise D and the items’ a and b could trade off without limit.</p>
 <p><strong>Data.</strong> - <code>13_irt_3items/data.csv</code>: - 200 patients, months 0 to 24, no drug; ITEM1 0–4, ITEM2 0–2, ITEM3 0/1; TOTAL. - Truth: D = 0 + η(ω² 0.25) + 0.1·exp(η(ω² 0.3))·t. - Items: item1 a −2, b 1.5, shifts 0.6 / 0.5 / 0.8; item2 a −1, b 2.5, shift 1; item3 a 0.5, b 1. - <code>13b_irt_demo_pk_drug/data.csv</code>: the course demo; 500 patients, 5 dose groups, 2 items 0–3, PK.</p>
 <p><strong>Build it (13).</strong> 1. Library: Start empty. Data: id = ID, time = TIME. 2. Responses &gt; IRT: - item columns ITEM1, ITEM2, ITEM3. Integer columns with 2 to 11 levels named item / q / score are proposed; TOTAL is not. - D in time Linear; drug effect None. - <strong>Build / rebuild the IRT model</strong>.</p>
@@ -387,6 +387,120 @@ ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
 <li>Estimation method: Laplacian</li>
 </ol>
 <p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_15.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="several-disease-progressions-64">Several disease progressions (64)</h3>
+<p><strong>Question.</strong> - Not every item follows the same disease. In Parkinson, the motor items (tremor, rigidity, gait) can get worse at one pace and the non-motor items (sleep, mood, memory) at another. - A patient can progress quickly in one group and slowly in the other.</p>
+<p><strong>The model.</strong> - <strong>Two or more disease progressions D1, D2 …</strong> (up to 6), each with its own form, drug effect and variability. - <strong>Each item is driven by one of them:</strong> logit P(item j = highest level) = a_j + b_j·D_k, with k the function of item j. - Each function has the same rules as D, with its own prefix: D1int = 0 and D1slope = 0.1 frozen, D2int = 0 and D2slope = 0.1 frozen, D2T50, D2EC50 … The etas of different functions are independent.</p>
+<p><strong>What the app asks</strong> (Responses &gt; IRT, after the dataset is loaded): 1. <strong>The item columns.</strong> They are read from the data. A column that is the sum of other columns (MOTOR = M1 + M2 + M3, TOTAL) is recognised as a total and not proposed. The line under the list counts the items. 2. <strong>How many disease-progression functions?</strong> - <strong>1:</strong> one D for all the items. Nothing more to answer; the model is the one above. - <strong>2 or more:</strong> the form and drug effect of D1 (the controls above), then one block for D2, D3 … 3. <strong>Map each item to its disease progression</strong> (only with 2 or more): one choice per item. Proposed: the items in order, split into equal groups. 4. <strong>Build / rebuild the IRT model.</strong> Every function needs at least one item; otherwise a message says which one has none.</p>
+<p>“Change only the disease progression” changes the form of each D and keeps the items. To change the number of functions or the mapping, Build / rebuild.</p>
+<p><strong>PML written (64).</strong></p>
+<pre><code>D1 = D1int + D1slope * t
+D2 = D2int + D2slope * t
+deriv(Dtime = 1)
+multi(M1, ilogit, ..., a_M1 + b_M1 * D1)
+...
+multi(N3, ilogit, a_N3 + b_N3 * D2)
+fixef(tvD1int(freeze) = c(, 0, ))
+fixef(tvD1slope(freeze) = c(0, 0.1, ))
+fixef(tvD2int(freeze) = c(, 0, ))
+fixef(tvD2slope(freeze) = c(0, 0.1, ))
+ranef(diag(nD1int, nD1slope, nD2int, nD2slope) = c(0.3, 0.3, 0.3, 0.3))</code></pre>
+<p><strong>Data (64).</strong> 250 patients, visits every 2 months, no drug. M1 0–4, M2 0–4, M3 0–2 on D1 (motor); N1 0–3, N2 0–2, N3 0/1 on D2 (non-motor). True ω²: D1int 0.25, D1slope 0.30, D2int 0.40, D2slope 0.15.</p>
+<p><strong>Initial estimates.</strong> “B. Fit the logits” works item by item, each item against its own D. On this dataset: M1 a −1.59, b 1.26 (truth −2, 1.5); N2 a −0.51, b 1.40 (truth −0.8, 2.5). As before, b is flattened by this step and recovered by the IRT fit.</p>
+<p><strong>VPC.</strong> Per item, the total score of all the items, and <strong>one subscore VPC per function</strong>: <code>VPC_subscore_D1.png</code> (motor items), <code>VPC_subscore_D2.png</code> (non-motor items), with their <code>vpc_subscore_D1_stats.csv</code> …</p>
+<p>Folder <a href="../examples/64_irt_2_disease_functions/">example 64_irt_2_disease_functions</a>: <code>A_irt_2d.mdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_irt_2d_rsnlme.csv</code>.</p>
+<p><em>Steps, from <a href="../examples/64_irt_2_disease_functions/steps.txt"><code>steps.txt</code> of example 64_irt_2_disease_functions</a>:</em></p>
+<ol type="1">
+<li>Library: Start empty. Data: id = ID, time = TIME.</li>
+<li>Responses &gt; IRT: the items M1, M2, M3, N1, N2, N3 (MOTOR and NONMOTOR are recognised as sums, not items).</li>
+<li>“How many disease-progression functions?” = 2. D1: Linear, no drug effect. D2: Linear, no drug effect.</li>
+<li>Map each item: M1, M2, M3 -&gt; D1; N1, N2, N3 -&gt; D2 (the proposed mapping) -&gt; ‘Build / rebuild the IRT model’.</li>
+<li>Compare with A_irt_2d.mdl (D1 = D1int + D1slope * t, D2 = D2int + D2slope * t, 6 multi(), D1int / D1slope / D2int / D2slope frozen, 4 etas).</li>
+<li>Then Parameters tab ‘B. Fit the logits’ (item by item, each on its own D), write the values, Run (Laplacian); step 3 VPC per item, total score and one subscore per D.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/64_irt_2_disease_functions/">the walkthrough of example 64_irt_2_disease_functions</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_64</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_04.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_05.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_06.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>The response: IRT</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_07.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_08.webp" /></p>
+<ol type="1">
+<li>Choose IRT</li>
+</ol>
+<p>The item columns M1, M2, M3, N1, N2, N3 (MOTOR and NONMOTOR are sums of items: not proposed as items).</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_09.webp" /></p>
+<ol type="1">
+<li>Items: M1, M2, M3, N1, N2, N3</li>
+<li>How many disease-progression functions? 2</li>
+</ol>
+<p><strong>Two disease progressions and the mapping</strong></p>
+<p>D1 (motor) and D2 (non-motor), both linear, no drug effect. Then map each item to its function: M1-M3 on D1, N1-N3 on D2.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_10.webp" /></p>
+<ol type="1">
+<li>D1: Linear</li>
+<li>D2: Linear</li>
+<li>M1 on D1</li>
+</ol>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_11.webp" /></p>
+<ol type="1">
+<li>N1 on D2</li>
+<li>Click Build / rebuild the IRT model</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_irt_2d.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_12.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_irt_2d.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_13.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_14.webp" /></p>
+<ol type="1">
+<li>Estimation method: Laplacian</li>
+</ol>
+<p><img loading="lazy" src="../img/64_irt_2_disease_functions_15.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>

@@ -13,9 +13,13 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_expected.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `data_recoded.csv` | results of the check script (for reference) |
+| `pictures` |  |
 | `README.md` | this file |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -73,4 +77,4 @@ True parameters (`true_parameters.csv`):
 | prop_err | 0.15 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

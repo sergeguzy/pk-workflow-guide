@@ -14,10 +14,14 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_pk_ecomp_emax.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `data_nonmem.csv` | the same data in NONMEM format |
+| `pictures` |  |
 | `README.md` | this file |
 | `reference_fit.csv` | the fit your run should reach: each expected model fitted from starting values away from or near the truth (-2LL, estimates, SE) |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -94,4 +98,4 @@ Your fit in the app should end at about the same -2LL; a clearly higher -2LL mea
 | A_pk_ecomp_emax | RetCode | 2.000000 |  |  |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-15.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-17.

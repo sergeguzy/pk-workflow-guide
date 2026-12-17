@@ -1,0 +1,89 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: 
+	# responses: M1 = categorical (driver D1), M2 = categorical (driver D1), M3 = categorical (driver D1), N1 = categorical (driver D2), N2 = categorical (driver D2), N3 = categorical (driver D2)
+	D1 = D1int + D1slope * t
+	D2 = D2int + D2slope * t
+	deriv(Dtime = 1)                  # no compartment: one differential equation makes the model time t available
+	# M1: ordered categorical, 5 levels coded 0 ... 4 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3, 4 -> 4); no residual error
+	#   logit P(M1 = 4) = a_M1 + b_M1 * D1
+	#   logit P(M1 >= 3) = a_M1 + b_M1 * D1 + d_M1
+	#   logit P(M1 >= 2) = a_M1 + b_M1 * D1 + d_M1 + e_M1
+	#   logit P(M1 >= 1) = a_M1 + b_M1 * D1 + d_M1 + e_M1 + f_M1
+	multi(M1, ilogit, a_M1 + b_M1 * D1 + d_M1 + e_M1 + f_M1, a_M1 + b_M1 * D1 + d_M1 + e_M1, a_M1 + b_M1 * D1 + d_M1, a_M1 + b_M1 * D1)
+	# M2: ordered categorical, 5 levels coded 0 ... 4 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3, 4 -> 4); no residual error
+	#   logit P(M2 = 4) = a_M2 + b_M2 * D1
+	#   logit P(M2 >= 3) = a_M2 + b_M2 * D1 + d_M2
+	#   logit P(M2 >= 2) = a_M2 + b_M2 * D1 + d_M2 + e_M2
+	#   logit P(M2 >= 1) = a_M2 + b_M2 * D1 + d_M2 + e_M2 + f_M2
+	multi(M2, ilogit, a_M2 + b_M2 * D1 + d_M2 + e_M2 + f_M2, a_M2 + b_M2 * D1 + d_M2 + e_M2, a_M2 + b_M2 * D1 + d_M2, a_M2 + b_M2 * D1)
+	# M3: ordered categorical, 3 levels coded 0 ... 2 (data 0 -> 0, 1 -> 1, 2 -> 2); no residual error
+	#   logit P(M3 = 2) = a_M3 + b_M3 * D1
+	#   logit P(M3 >= 1) = a_M3 + b_M3 * D1 + d_M3
+	multi(M3, ilogit, a_M3 + b_M3 * D1 + d_M3, a_M3 + b_M3 * D1)
+	# N1: ordered categorical, 4 levels coded 0 ... 3 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3); no residual error
+	#   logit P(N1 = 3) = a_N1 + b_N1 * D2
+	#   logit P(N1 >= 2) = a_N1 + b_N1 * D2 + d_N1
+	#   logit P(N1 >= 1) = a_N1 + b_N1 * D2 + d_N1 + e_N1
+	multi(N1, ilogit, a_N1 + b_N1 * D2 + d_N1 + e_N1, a_N1 + b_N1 * D2 + d_N1, a_N1 + b_N1 * D2)
+	# N2: ordered categorical, 3 levels coded 0 ... 2 (data 0 -> 0, 1 -> 1, 2 -> 2); no residual error
+	#   logit P(N2 = 2) = a_N2 + b_N2 * D2
+	#   logit P(N2 >= 1) = a_N2 + b_N2 * D2 + d_N2
+	multi(N2, ilogit, a_N2 + b_N2 * D2 + d_N2, a_N2 + b_N2 * D2)
+	# N3: ordered categorical, 2 levels coded 0 ... 1 (data 0 -> 0, 1 -> 1); no residual error
+	#   logit P(N3 = 1) = a_N3 + b_N3 * D2
+	multi(N3, ilogit, a_N3 + b_N3 * D2)
+	stparm(D1int = tvD1int + nD1int)
+	stparm(D1slope = tvD1slope * exp(nD1slope))
+	stparm(D2int = tvD2int + nD2int)
+	stparm(D2slope = tvD2slope * exp(nD2slope))
+	stparm(a_M1 = tva_M1)
+	stparm(b_M1 = tvb_M1)
+	stparm(d_M1 = tvd_M1)
+	stparm(e_M1 = tve_M1)
+	stparm(f_M1 = tvf_M1)
+	stparm(a_M2 = tva_M2)
+	stparm(b_M2 = tvb_M2)
+	stparm(d_M2 = tvd_M2)
+	stparm(e_M2 = tve_M2)
+	stparm(f_M2 = tvf_M2)
+	stparm(a_M3 = tva_M3)
+	stparm(b_M3 = tvb_M3)
+	stparm(d_M3 = tvd_M3)
+	stparm(a_N1 = tva_N1)
+	stparm(b_N1 = tvb_N1)
+	stparm(d_N1 = tvd_N1)
+	stparm(e_N1 = tve_N1)
+	stparm(a_N2 = tva_N2)
+	stparm(b_N2 = tvb_N2)
+	stparm(d_N2 = tvd_N2)
+	stparm(a_N3 = tva_N3)
+	stparm(b_N3 = tvb_N3)
+	fixef(tvD1int(freeze) = c(, 0, ))
+	fixef(tvD1slope(freeze) = c(0, 0.1, ))
+	fixef(tvD2int(freeze) = c(, 0, ))
+	fixef(tvD2slope(freeze) = c(0, 0.1, ))
+	fixef(tva_M1 = c(, 0, ))
+	fixef(tvb_M1 = c(, 1, ))
+	fixef(tvd_M1 = c(0.0001, 0.2, ))
+	fixef(tve_M1 = c(0.0001, 0.2, ))
+	fixef(tvf_M1 = c(0.0001, 0.2, ))
+	fixef(tva_M2 = c(, 0, ))
+	fixef(tvb_M2 = c(, 1, ))
+	fixef(tvd_M2 = c(0.0001, 0.2, ))
+	fixef(tve_M2 = c(0.0001, 0.2, ))
+	fixef(tvf_M2 = c(0.0001, 0.2, ))
+	fixef(tva_M3 = c(, 0, ))
+	fixef(tvb_M3 = c(, 1, ))
+	fixef(tvd_M3 = c(0.0001, 0.2, ))
+	fixef(tva_N1 = c(, 0, ))
+	fixef(tvb_N1 = c(, 1, ))
+	fixef(tvd_N1 = c(0.0001, 0.2, ))
+	fixef(tve_N1 = c(0.0001, 0.2, ))
+	fixef(tva_N2 = c(, 0, ))
+	fixef(tvb_N2 = c(, 1, ))
+	fixef(tvd_N2 = c(0.0001, 0.2, ))
+	fixef(tva_N3 = c(, 0, ))
+	fixef(tvb_N3 = c(, 1, ))
+	ranef(diag(nD1int, nD1slope, nD2int, nD2slope) = c(0.3, 0.3, 0.3, 0.3))
+}
