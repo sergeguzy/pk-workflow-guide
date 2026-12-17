@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Installation, launch and projects - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.33</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.34</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -60,13 +60,13 @@
 <a href="../guide/ch48.html">48. Troubleshooting and known limits</a>
 <a href="../guide/ch49.html">49. Words used in this guide</a>
 <a href="../guide/versions.html">50. Version history of this guide</a>
-<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../movies/">Demo movies</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
 <h1>2. Installation, launch and projects</h1>
 <p><strong>What you need</strong> - R 4.1 or later and RStudio. - Certara.RsNLME with the NLME engine (Phoenix NLME licence). - For more than one core: MPI (the Certara MPI found through <code>PhoenixMSMPIDir</code>, or Microsoft MPI). - Optional: Pirana.</p>
 <p><strong>Install and start: the one-file launcher (recommended)</strong> 1. Open <code>PK_workflow_app.R</code> in RStudio and click <strong>Source</strong>. 2. The first time, the Console asks “WHERE SHOULD THE PK WORKFLOW BE INSTALLED?”: Desktop, Documents, or “Another folder … (choose it)”. A folder <code>PK_workflow</code> is created there; the choice is remembered. - To be asked again, set <code>PKWF_FOLDER &lt;- "ask"</code> at the top of the file; to fix a folder, <code>PKWF_FOLDER &lt;- "D:/..."</code>. 3. The launcher installs or updates the app’s packages (shiny, bslib, DT, officer, flextable …), unpacks the workflow when its version changed, installs the step 1 tools, and opens the app in your browser. 4. To stop: close the browser tab, then click the red Stop sign in the RStudio Console.</p>
-<p>The launcher contains everything: the app, the step 1 to 5 scripts, the documents (including this guide) and the example datasets. A new version of the file unpacks itself the next time you source it.</p>
+<p>The launcher contains the app and the step 1 to 5 scripts, nothing else, so it stays small. This user guide, the worked examples, the practice datasets and the demo movies are online only (free, no login): the address is at the top of <code>PK_workflow_app.R</code> and behind the <strong>User guide</strong> link at the top right of the app. In the Model builder, the list “… or an example dataset” downloads a practice dataset when you pick it. A new version of the file unpacks itself the next time you source it.</p>
 <p><strong>Other ways to start</strong> - From the workshop or consultant kit folder: open <code>06_shiny_app/run_app.R</code> and click <strong>Source</strong>. - The step 1 tools alone: double-click <code>01_install_tools/step1_INSTALL_mmdl_tools.bat</code> once per computer (<code>step1_INSTALL_mmdl_tools.bat uninstall</code> removes them).</p>
 <p><strong>Projects</strong></p>
 <p>All the work of one study is kept in one <strong>project</strong>: a folder <code>PK_workflow/projects/&lt;project&gt;/</code> with</p>

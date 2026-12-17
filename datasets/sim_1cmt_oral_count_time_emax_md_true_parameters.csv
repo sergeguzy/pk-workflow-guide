@@ -1,0 +1,16 @@
+"parameter","value"
+"CL",5
+"V",50
+"Ka",1
+"h0",0.4
+"k",0.003
+"EC50",2
+"CV_CL",0.3
+"CV_V",0.25
+"CV_Ka",0.3
+"CV_h0",0.3
+"CV_EC50",0.3
+"PK_prop_SD",0.1
+"PK_add_SD",0.01
+"II",24
+"ADDL",13

@@ -1,0 +1,7 @@
+column,description,units,values,mapping in the app (model builder Data tab)
+ID,subject identifier,,1 to 80,id = ID
+TIME,time since the dose (the dose is at TIME 0),h,0 0.5 1 2 4 8 12 24,time = TIME
+AMT,oral dose amount on the dosing row (TIME 0); missing (.) on the observation rows and for placebo,mg,10 / 30 / 100,dose point Aa = AMT
+CONC,observed plasma concentration (1-compartment oral model + 10 % proportional error); missing (.) on the dose row and for placebo,mg/L,,response CObs = CONC
+CAT,observed ordered categorical response (3 levels) at the same times as CONC; missing (.) on the dose row,,0 = none / 1 = moderate / 2 = severe,categorical response CAT = CAT
+DOSE,dose group of the subject (constant within the subject; for stratification only),mg,0 (placebo) / 10 / 30 / 100,Stratify by = DOSE

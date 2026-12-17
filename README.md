@@ -34,4 +34,4 @@ Open it in RStudio and click **Source**: it installs what it needs and opens in 
 It needs R, RStudio, and the Certara NLME engine with Certara.RsNLME (your own Certara licence).
 
 This repository holds only the pages of the guide and the example files (simulated data). The guide is rebuilt
-from the app at every new version. This is guide version 1.33.
+from the app at every new version. This is guide version 1.34.
