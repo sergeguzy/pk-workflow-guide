@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A tour of the interface - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.42</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.43</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -92,7 +92,7 @@
 </tr>
 <tr>
 <td>Data</td>
-<td>Choose the dataset (path, Browse, Load) and map each model name to a column: Subject ID, Time, each dose point, each response, and the optional MDV, ADDL, II, SS and Reset columns. Choose the stratification: “Stratify the curves by”.</td>
+<td>Choose the dataset (path, Browse, Load) and map each model name to a column: Subject ID, Time, each dose point, each response, and the optional MDV, ADDL, II, SS and Reset columns. The names are mapped automatically as a first guess: change any of them (e.g. Time = TAFD even when the file also has TIME; the first guess is TIME, then TAFD, never TAD, which restarts at each dose). If the time column has negative values (pre-dose samples), a yellow note says how many: Phoenix NLME sets them to 0; to leave them out of the fit, map MDV to a column with 1 on them. Choose the stratification: “Stratify the curves by”.</td>
 </tr>
 <tr>
 <td>Compartments</td>
