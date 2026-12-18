@@ -1,0 +1,14 @@
+72_tafd_negative_times  (data.csv = data_nonmem/sim_2cmt_oral_tafd_rsnlme.csv)
+
+1. Data: data_nonmem.csv = a NONMEM file (ID TIME TAFD AMT DV CMT EVID MDV DOSE), 200 subjects, 10 000 rows: oral doses of 50, 100 or 200 mg every 12 h (0 to 60 h), 42 concentrations to 108 h.
+2. TIME and TAFD are the same numbers here; both are NEGATIVE before the first dose (-1 and -0.5 h, DV empty = no observation). The test: Time mapped to TAFD, negative times, VPC by DOSE.
+3. New project. Model builder (tab 4) > Library: PK model 'PK - 1 compartment, oral', PD 'No PD (PK only)' -> 'Build the PK/PD model' (the starting model).
+4. Data tab: data_nonmem.csv -> Load. Mapping: Time = TAFD (choose it: the first guess is TIME); Aa = AMT_CMT1 and CObs = DV_CMT2 are filled in by themselves.
+5. A yellow note says: 400 records of TAFD are below 0 (lowest -1). Fine here: their DV is empty, so they are not observations (8400 observations are used).
+6. Automatic tab: The PK model; Let the app find the best PK model; Oral. Leave DOSE unticked in the covariates (linear PK: dose is not a covariate). Cores 8. 'Run everything automatically'.
+7. If the window 'Initial estimates found for you' opens: 'Use these values and run'. Tab 3 runs the models one after the other (about 25 s each with 8 cores).
+8. When asked (tab 3): GOF 'Standard GOF plots + by stratum' -> DOSE; VPC 'VPC and pcVPC' -> strata DOSE.
+9. Expected (-2LL): 1 compartment 11044; 1 compartment + lag 10979; 2 compartments 2376.6 (CHOSEN); 2 compartments + lag 2376.5 (not significant); 3 compartments 2375.9 (not significant).
+10. Expected estimates: Ka 1.17, V 19.98, Cl 4.05, Q (Cl2) 1.98, V2 47.6, proportional error 0.156 (truth 1.2, 20, 4, 2, 50, 0.15); CV % V 23, Ka 28.5, Cl 25.1 (truth 25, 30, 25).
+11. Compare: GOF CWRES mean 0.01, SD 1.00; VPC by DOSE: 3 panels (50, 100, 200 mg) and no 'DOSE = NA' panel; observed percentiles inside the simulated intervals in 96 to 100 % of the bins.
+12. VPC again without a new fit: Model builder > Run tab > 'VPC of a finished fit (no new fit)': pick auto_final -> Make the VPC (set Cores in the Run tab first); strata DOSE in tab 3.

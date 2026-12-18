@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bootstrap: confidence intervals when the standard errors fail - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.44</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Covariate scenarios (as in Phoenix) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -32,278 +32,257 @@
 <a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
 <a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Output tables</a>
-<a href="../guide/ch25.html">25. Closed form (cfMicro)</a>
-<a href="../guide/ch26.html">26. Continuous-time Markov process</a>
-<a href="../guide/ch27.html">27. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch28.html">28. Item response theory (IRT)</a>
-<a href="../guide/ch29.html">29. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch30.html">30. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch31.html">31. Automatic route: a categorical score</a>
-<a href="../guide/ch32.html">32. Automatic route: count data</a>
-<a href="../guide/ch33.html">33. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch34.html">34. Automatic route: time to event</a>
-<a href="../guide/ch35.html">35. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch36.html">36. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch37.html">37. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch38.html" class="cur">38. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch39.html">39. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch40.html">40. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch41.html">41. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch42.html">42. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch43.html">43. More worked examples</a>
-<a href="../guide/ch44.html">44. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch49.html">49. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch50.html">50. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch51.html">51. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html" class="cur">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch52.html">52. Testing and regenerating the examples</a>
-<a href="../guide/ch53.html">53. How this guide is kept up to date</a>
-<a href="../guide/ch54.html">54. Troubleshooting and known limits</a>
-<a href="../guide/ch55.html">55. Words used in this guide</a>
-<a href="../guide/versions.html">56. Version history of this guide</a>
+<a href="../guide/ch53.html">53. Testing and regenerating the examples</a>
+<a href="../guide/ch54.html">54. How this guide is kept up to date</a>
+<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
+<a href="../guide/ch56.html">56. Words used in this guide</a>
+<a href="../guide/versions.html">57. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>38. Bootstrap: confidence intervals when the standard errors fail</h1>
-<p><strong>What it is.</strong> A <em>bootstrap</em> makes many new datasets (the <em>replicates</em>) by drawing subjects from your dataset at random, <strong>with replacement</strong>: a replicate has as many subjects as your data, some of them twice or more and some not at all. The model is refitted on every replicate. The spread of the estimates over the replicates measures their uncertainty: the 2.5th and 97.5th percentiles give the 95 % confidence interval (CI).</p>
-<p><strong>When to use it.</strong> - The <strong>standard errors failed</strong>: no Stderr in <code>theta.csv</code>, a condition number of NA, or a message that the Fisher score / Hessian matrix is not positive definite (the engine could not invert the matrix of second derivatives). - The standard errors look <strong>doubtful</strong>: a relative standard error (RSE) far too small or too large. - To give the <strong>final model</strong> confidence intervals that do not assume a normal distribution of the estimates.</p>
-<p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Bootstrap (uncertainty of the estimates)</strong>, at the bottom.</p>
-<p><strong>How.</strong> 1. Fit the model first (<strong>Run from here</strong>). 2. <strong>The fit to bootstrap</strong>: every finished fit of the project is listed, newest first (the last fit of this model is chosen). 3. Settings:</p>
+<h1>38. Covariate scenarios (as in Phoenix)</h1>
+<p><strong>What a scenario is.</strong> A <em>scenario</em> is one set of parameter - covariate relationships that you choose, for example “weight on clearance and volume”. Each scenario is fitted as its own model: the base model plus its relationships. The scenarios are then compared. This is the Phoenix <em>scenarios</em> feature.</p>
+<p><strong>When to use it instead of the covariate search.</strong> The stepwise covariate search (SCM) tests every candidate relationship at every step: with many covariates it fits dozens of models. When you already know the few covariate models worth testing (from the ETA-versus-covariate plots, the literature or the protocol), fit only those as scenarios: 4 scenarios = 5 fits.</p>
+<p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Covariate scenarios (as in Phoenix)</strong>, under the covariate search.</p>
+<p><strong>How.</strong> 1. Declare the covariates in the Covariates tab (continuous: power model centred on the median; categorical: one effect per level other than the reference). You do not need to put them on parameters. 2. For each scenario: type its <strong>name</strong>, tick its <strong>relationships</strong> (parameter - covariate), click <strong>Add the scenario</strong>. The list shows the scenarios; × removes one. The scenarios are saved with the run folder of the model. 3. Keep <strong>Also fit the base model</strong> ticked: the base model is the model without any relationship used by the scenarios; every scenario is compared with it by the likelihood ratio test. 4. Click <strong>Run the scenarios</strong>. Tab 3 shows the fits, one after the other (an identical earlier fit is reused). They use the estimation settings of the Run tab (method, cores …). 5. The table under the button lists the scenarios sorted by AIC; the row with the lowest AIC is green. 6. Choose a scenario and click <strong>Take this scenario into the model</strong>: the model gets its relationships, and its estimates become the initial values. Then <strong>Run from here</strong> for the VPC and the FINAL folder.</p>
+<p><strong>The results table.</strong></p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
-<th>Setting</th>
+<th>Column</th>
 <th>Meaning</th>
-<th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Replicates</td>
-<td>number of resampled datasets; 20 for a quick look, 200 to 1000 for a report</td>
-<td>100</td>
+<td>−2LL</td>
+<td>minus twice the log-likelihood of the fit (lower = better fit)</td>
 </tr>
 <tr>
-<td>Seed</td>
-<td>starting point of the random draws: the same seed gives the same replicates</td>
-<td>1234</td>
+<td>NPar</td>
+<td>number of estimated parameters</td>
 </tr>
 <tr>
-<td>Confidence %</td>
-<td>the level of the intervals</td>
-<td>95</td>
+<td>dOFV, df, p</td>
+<td>change in −2LL against the base model, the number of added parameters, and the p-value of the likelihood ratio test (chi-square with df degrees of freedom)</td>
 </tr>
 <tr>
-<td>Retries</td>
-<td>a replicate that fails is restarted from perturbed initial values this many times</td>
-<td>2</td>
+<td>AIC = −2LL + 2 NPar</td>
+<td>compares models that are not nested; lower = better</td>
 </tr>
 <tr>
-<td>At a time (cores)</td>
-<td>replicates fitted in parallel</td>
-<td>cores of the computer − 1</td>
+<td>BIC = −2LL + NPar log(number of observations)</td>
+<td>like AIC, with a larger penalty per parameter</td>
 </tr>
 <tr>
-<td>Stratify by</td>
-<td>resample within each group of this column (e.g. study, dose group) so every replicate keeps the same mix</td>
-<td>none</td>
+<td>RetCode, Cond.</td>
+<td>return code of the engine (1 to 3 = converged) and condition number (above 1000 = unstable)</td>
 </tr>
 </tbody>
 </table>
-<ol start="4" type="1">
-<li>Click <strong>Run the bootstrap</strong>. Tab 3 shows the progress. Every replicate starts from the <strong>final estimates</strong> of the fit, and computes no standard errors (not needed, and faster).</li>
-<li>The table under the button shows, for every parameter: the estimate of the fit, its RSE from the fit (or “none”), the bootstrap median, the bootstrap RSE (standard deviation of the replicates / their mean) and the confidence interval. The line above the table gives how many replicates converged (fewer than 80 % = look at the model first).</li>
-</ol>
-<p><strong>Reading it.</strong> - A parameter whose interval is wide is poorly determined by the data. - <strong>0 - no spread</strong> (in red): the parameter has the same value in every replicate. It is on a bound or not estimable, for example an additive SD going to 0. Remove it or fix it; it is often the reason why the standard errors failed. - If many replicates end exactly at their starting values, the optimizer could not move: see the lag-time note below.</p>
-<p><strong>Files</strong> (<code>runs/&lt;model&gt;/boot_&lt;fit folder&gt;/</code>): <code>BOOT_SUMMARY.csv</code> (the table), <code>BOOT_HISTOGRAMS.pdf</code> (one histogram per parameter, the fit estimate in red, the interval dashed), <code>BootThetaStacked.csv</code> (every replicate), <code>BootOverall.csv</code> (return code and log-likelihood of every replicate) and the other <code>Boot*.csv</code> files of RsNLME.</p>
-<p><strong>Example.</strong> <code>15_bootstrap/data.csv</code>: a small study, 24 subjects, one oral dose of 100 mg, 1 compartment. True values Ka = 1.5 /h, V = 40 L, Cl = 4 L/h (<code>true_parameters.csv</code>). - The fit (FOCE-ELS, Fisher score) converged but gave <strong>no standard errors</strong>: the additive SD went to its bound (0.001). - Bootstrap, 100 replicates, 23 at a time: all 100 converged in 0.7 minute.</p>
+<p>Two scenarios that are nested (one has all the relationships of the other plus some) can be compared directly: the difference in −2LL follows a chi-square with the difference in NPar as degrees of freedom.</p>
+<p>Relationships that are in the model but in <strong>no</strong> scenario stay in every fit. Inter-occasion variability (IOV) always stays.</p>
+<p><strong>Files</strong> (<code>runs/&lt;model&gt;/scenarios/</code>): <code>SCENARIOS_RESULTS.csv</code> (the table), <code>sc_&lt;scenario&gt;.mmdl</code> and its <code>fitmodel_sc_&lt;scenario&gt;_NN</code> folder for every scenario.</p>
+<p><strong>Example.</strong> <code>16_cov_scenarios/data.csv</code>: 100 subjects, 1 compartment oral, covariates WT (kg), AGE (years), SEX (0 male, 1 female) and CRCL (creatinine clearance, mL/min, computed from age, weight and sex). True model: Cl = 5 × (WT/70)^0.75 × (CRCL/90)^0.5, V = 50 × (WT/70); AGE and SEX have no effect of their own.</p>
 <table style="width:100%;">
 <colgroup>
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
 </colgroup>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Estimate</th>
-<th>RSE (fit)</th>
-<th>Bootstrap median</th>
-<th>RSE (bootstrap)</th>
-<th>95 % CI</th>
-<th>True</th>
+<th>Scenario</th>
+<th>Relationships</th>
+<th>−2LL</th>
+<th>NPar</th>
+<th>AIC</th>
+<th>p vs base</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>tvV</td>
-<td>42.33</td>
-<td>none</td>
-<td>42.31</td>
-<td>6.1 %</td>
-<td>37.8 to 47.3</td>
-<td>40</td>
+<td>WT+CRCL</td>
+<td>V-WT, Cl-WT, Cl-CRCL</td>
+<td>−199.35</td>
+<td>11</td>
+<td><strong>−177.35</strong> (lowest)</td>
+<td>5.0e-20</td>
 </tr>
 <tr>
-<td>tvKa</td>
-<td>1.586</td>
-<td>none</td>
-<td>1.580</td>
-<td>6.5 %</td>
-<td>1.42 to 1.81</td>
-<td>1.5</td>
+<td>WT+CRCL+SEX</td>
+<td>WT+CRCL and Cl-SEX</td>
+<td>−199.57</td>
+<td>12</td>
+<td>−175.57</td>
+<td>2.8e-19</td>
 </tr>
 <tr>
-<td>tvCl</td>
-<td>4.400</td>
-<td>none</td>
-<td>4.444</td>
-<td>6.2 %</td>
-<td>3.92 to 4.96</td>
-<td>4</td>
+<td>WT</td>
+<td>V-WT, Cl-WT</td>
+<td>−187.18</td>
+<td>10</td>
+<td>−167.18</td>
+<td>2.8e-18</td>
 </tr>
 <tr>
-<td>proportional SD</td>
-<td>0.124</td>
-<td>none</td>
-<td>0.125</td>
-<td>4.8 %</td>
-<td>0.113 to 0.134</td>
-<td>0.12</td>
+<td>AGE</td>
+<td>V-WT, Cl-AGE</td>
+<td>−144.76</td>
+<td>10</td>
+<td>−124.76</td>
+<td>4.6e-9</td>
 </tr>
 <tr>
-<td>additive SD (CEps)</td>
-<td>0.001</td>
+<td>(base)</td>
 <td>none</td>
-<td>0.001</td>
-<td>0 - no spread</td>
+<td>−106.37</td>
+<td>8</td>
+<td>−90.37</td>
 <td></td>
-<td>0.02</td>
-</tr>
-<tr>
-<td>omega V</td>
-<td>0.068</td>
-<td>none</td>
-<td>0.063</td>
-<td>23.6 %</td>
-<td>0.033 to 0.096</td>
-<td>0.09</td>
-</tr>
-<tr>
-<td>omega Ka</td>
-<td>0.079</td>
-<td>none</td>
-<td>0.073</td>
-<td>37.4 %</td>
-<td>0.034 to 0.139</td>
-<td>0.16</td>
-</tr>
-<tr>
-<td>omega Cl</td>
-<td>0.106</td>
-<td>none</td>
-<td>0.097</td>
-<td>29.2 %</td>
-<td>0.053 to 0.174</td>
-<td>0.09</td>
 </tr>
 </tbody>
 </table>
-<p>The true values are inside the intervals; CEps has no spread: it is not estimable here, which is why the standard errors failed.</p>
-<p>The likelihood profile of the same fit gives nearly the same intervals without resampling (<a href="ch39.html">chapter 39</a>, example 68).</p>
-<p><strong>Lag time: a caution.</strong> With a lag-time model (<code>dosepoint(Aa, tlag = Tlag)</code>) the likelihood is not smooth in Tlag when samples are close to it: the optimizer may not move away from its starting values. In a test (24 subjects, Tlag 0.5 h, samples at 0.25, 0.5, 0.75 h …) the fit gave Tlag an RSE of 0.2 % (far too small), and half of the bootstrap replicates ended exactly at their starting values, with Fast optimization on or off. Look at <code>BootThetaStacked.csv</code> or the histograms: a spike at the estimate of the fit means the replicates did not move. Prefer a transit absorption model, or check the estimates with a few fits from different initial values.</p>
+<ul>
+<li>WT+CRCL is the best. Adding SEX lowers −2LL by only 0.22 for one more parameter: p = 0.64 against WT+CRCL, not significant.</li>
+<li>AGE looks significant against the base model only because CRCL falls with age: once CRCL is in, AGE is not needed.</li>
+<li>The estimates of WT+CRCL are close to the truth: Cl-WT exponent 0.73 (true 0.75), Cl-CRCL 0.54 (0.5), V-WT 1.10 (1).</li>
+</ul>
+<p>(Fits of 2026-12-09 in the app, FOCE-ELS; 5 fits in about 1 minute.)</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/15_bootstrap/">example 15_bootstrap</a>: <code>15_bootstrap_test_steps.pptx</code>, <code>A_1cmt_oral.mdl</code>, <code>A_1cmt_oral.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_1cmt_oral -2LL 997.13.</p>
-<p><em>Steps, from <a href="../examples/15_bootstrap/steps.txt"><code>steps.txt</code> of example 15_bootstrap</a>:</em></p>
+<p>Folder <a href="../examples/16_cov_scenarios/">example 16_cov_scenarios</a>: <code>16_cov_scenarios_test_steps.pptx</code>, <code>A_base.mdl</code>, <code>A_base.mmdl</code>, <code>B_S2_WT_CRCL.mdl</code>, <code>B_S2_WT_CRCL.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_covscen_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_base -2LL 4444.05; B_S2_WT_CRCL -2LL 4422.21.</p>
+<p><em>Steps, from <a href="../examples/16_cov_scenarios/steps.txt"><code>steps.txt</code> of example 16_cov_scenarios</a>:</em></p>
 <ol type="1">
-<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects).</li>
-<li>Run tab: FOCE-ELS, Standard errors Fisher-Score -&gt; Run from here. Look at theta.csv / the Results: are the standard errors there and sensible?</li>
-<li>Run tab &gt; Bootstrap: ‘The fit to bootstrap’ = this fit; Replicates 100 (20 for a quick test), Seed 1234, Confidence 95 %, Retries 2, At a time = your cores - 1.</li>
-<li>Run the bootstrap (tab 3 shows the progress). The table under the button: fit estimate, RSE of the fit (or ‘none’), bootstrap median, RSE, 95 % CI.</li>
-<li>Files in runs/<model>/boot_<fit>/: BOOT_SUMMARY.csv, BOOT_HISTOGRAMS.pdf, BootThetaStacked.csv. True values: true_parameters.csv.</li>
+<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; covariates WT, AGE, SEX, CRCL.</li>
+<li>Covariates tab: WT, AGE, CRCL continuous (centre = median, as proposed), SEX categorical (0, 1). No relation (A_base.mdl).</li>
+<li>Run tab &gt; Covariate scenarios: add S1 ‘WT’ = Cl-WT, V-WT; S2 ‘WT+CRCL’ = Cl-WT, V-WT, Cl-CRCL; S3 ‘WT+CRCL+SEX’ = S2 + Cl-SEX; S4 ‘AGE’ = Cl-AGE, V-WT.</li>
+<li>Keep ‘Also fit the base model’ ticked -&gt; Run the scenarios (5 fits, tab 3).</li>
+<li>Expected: S2 has the lowest AIC (green row); S3 adds a SEX effect that is not significant (p &gt; 0.05 against S2); S4 is worse than S2 (AGE acts through CRCL).</li>
+<li>Select S2 &gt; Take this scenario into the model: the model is B_S2_WT_CRCL.mdl with the estimates of S2 as initial values. Then Run from here.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/15_bootstrap/">the walkthrough of example 15_bootstrap</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/16_cov_scenarios/">the walkthrough of example 16_cov_scenarios</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_01.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_15</li>
+<li>Type a project name, e.g. demo_16</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/15_bootstrap_02.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - The PK model from the library</strong></p>
 <p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_03.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_03.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>Choose No PD (PK only)</li>
 </ol>
 <p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_04.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_04.webp" /></p>
 <ol type="1">
 <li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_05.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/15_bootstrap_06.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC (24 subjects). Check it.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>The fit, then the bootstrap</strong></p>
-<p>Run tab: FOCE-ELS, standard errors Fisher-Score, then Run from here.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_08.webp" /></p>
+<p><strong>Covariates</strong></p>
+<p>Covariates tab: declare the covariates one at a time (Add); continuous ones are centred on the median, as proposed.</p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_08.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../img/16_cov_scenarios_09.webp" /></p>
+<ol type="1">
+<li>Covariate: WT</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/16_cov_scenarios_10.webp" /></p>
+<ol type="1">
+<li>Covariate: AGE</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/16_cov_scenarios_11.webp" /></p>
+<ol type="1">
+<li>Covariate: CRCL</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/16_cov_scenarios_12.webp" /></p>
+<ol type="1">
+<li>Covariate: SEX</li>
+<li>Kind: Categorical</li>
+<li>Click Add</li>
+</ol>
+<p><strong>Covariate scenarios</strong></p>
+<p>Run tab, Covariate scenarios: give each scenario a name and its relations (S1 WT: Cl-WT, V-WT; S2 WT+CRCL; S3 WT+CRCL+SEX; S4 AGE), Add the scenario; keep “Also fit the base model” ticked; then Run the scenarios (5 fits in tab 3).</p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_13.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/15_bootstrap_09.webp" /></p>
+<p><img loading="lazy" src="../img/16_cov_scenarios_14.webp" /></p>
 <ol type="1">
-<li>Estimation method: FOCE-ELS</li>
-<li>Standard errors: Fisher-Score</li>
+<li>Scenario name, e.g. WT</li>
+<li>Click Add the scenario (once per scenario)</li>
+<li>Click Run the scenarios</li>
 </ol>
-<p><img loading="lazy" src="../img/15_bootstrap_10.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<p>Bootstrap (same tab, lower): the fit to bootstrap = this fit; replicates 100 (20 for a quick test), seed 1234, confidence 95 %, retries 2.</p>
-<p><img loading="lazy" src="../img/15_bootstrap_11.webp" /></p>
-<ol type="1">
-<li>Replicates: 100</li>
-<li>Seed: 1234</li>
-<li>Confidence: 95 %</li>
-<li>Retries: 2</li>
-<li>Click Run the bootstrap</li>
-</ol>
-<div class="pn"><span><a href="ch37.html">&larr; 37. Covariate scenarios (as in Phoenix)</a></span><span><a href="ch39.html">39. Likelihood profile: confidence intervals from the −2LL &rarr;</a></span></div>
+<div class="pn"><span><a href="ch37.html">&larr; 37. Step 3: fit, goodness of fit and VPC</a></span><span><a href="ch39.html">39. Bootstrap: confidence intervals when the standard errors fail &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

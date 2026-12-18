@@ -10,4 +10,4 @@
 "omega_Q (CV)",0.2,""
 "omega_V2 (CV)",0.2,""
 "proportional SD",0.15,""
-"pre-dose samples",NA,"TIME = TAFD = -1 and -0.5 h, DV = 0, MDV = 0 (Phoenix NLME sets negative times to 0)"
+"pre-dose samples",NA,"TIME = TAFD = -1 and -0.5 h, DV empty (no observation); the NLME engine starts its clock at the first record"

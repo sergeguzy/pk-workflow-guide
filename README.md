@@ -10,7 +10,7 @@ Free and open to everyone: no account, no login, no Certara access needed. It wo
   exploration and the NCA, the graphical Model builder, initial estimates, the automatic model development,
   the fit, goodness of fit, VPC, covariate search and the report.
 - **A tutorial**: a complete population PK analysis, step by step.
-- **71 worked examples**, one per feature or type of data (PK, PK/PD, categorical, count, time to event,
+- **72 worked examples**, one per feature or type of data (PK, PK/PD, categorical, count, time to event,
   Markov ...). Each has a simulated dataset with known true values, the expected model files, the clicks in order
   and a walkthrough with pictures of the app. The red arrows are numbered in the order of the clicks. Each example
   can be downloaded as a zip.
@@ -34,4 +34,4 @@ Open it in RStudio and click **Source**: it installs what it needs and opens in 
 It needs R, RStudio, and the Certara NLME engine with Certara.RsNLME (your own Certara licence).
 
 This repository holds only the pages of the guide and the example files (simulated data). The guide is rebuilt
-from the app at every new version. This is guide version 1.44.
+from the app at every new version. This is guide version 1.45.

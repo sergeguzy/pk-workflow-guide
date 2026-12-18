@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 3: fit, goodness of fit and VPC - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.44</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Automatic route: PK/PD (Emax and indirect response) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -32,94 +32,437 @@
 <a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
 <a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Output tables</a>
-<a href="../guide/ch25.html">25. Closed form (cfMicro)</a>
-<a href="../guide/ch26.html">26. Continuous-time Markov process</a>
-<a href="../guide/ch27.html">27. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch28.html">28. Item response theory (IRT)</a>
-<a href="../guide/ch29.html">29. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch30.html">30. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch31.html">31. Automatic route: a categorical score</a>
-<a href="../guide/ch32.html">32. Automatic route: count data</a>
-<a href="../guide/ch33.html">33. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch34.html">34. Automatic route: time to event</a>
-<a href="../guide/ch35.html">35. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html" class="cur">36. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch36.html" class="cur">36. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch37.html">37. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch38.html">38. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch39.html">39. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch40.html">40. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch41.html">41. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch42.html">42. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch43.html">43. More worked examples</a>
-<a href="../guide/ch44.html">44. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch49.html">49. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch50.html">50. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch51.html">51. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch52.html">52. Testing and regenerating the examples</a>
-<a href="../guide/ch53.html">53. How this guide is kept up to date</a>
-<a href="../guide/ch54.html">54. Troubleshooting and known limits</a>
-<a href="../guide/ch55.html">55. Words used in this guide</a>
-<a href="../guide/versions.html">56. Version history of this guide</a>
+<a href="../guide/ch53.html">53. Testing and regenerating the examples</a>
+<a href="../guide/ch54.html">54. How this guide is kept up to date</a>
+<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
+<a href="../guide/ch56.html">56. Words used in this guide</a>
+<a href="../guide/versions.html">57. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>36. Step 3: fit, goodness of fit and VPC</h1>
-<p>Save the model, then run step 3. Answer its first questions (dataset, NCA), then choose <strong>Use a model from the library / the Model builder</strong>. Step 3 reads the type of each response and adapts:</p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Response</th>
-<th>Output after the fit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Concentration</td>
-<td>GOF plots, <code>VPC_CObs.png</code> (percentiles)</td>
-</tr>
-<tr>
-<td>Categorical</td>
-<td><code>VPC_&lt;obs&gt;_categorical.png</code>: observed fraction per level vs simulated</td>
-</tr>
-<tr>
-<td>Count</td>
-<td><code>VPC_&lt;obs&gt;_count.png</code>: mean count and fraction of zeros</td>
-</tr>
-<tr>
-<td>Time to event</td>
-<td><code>VPC_&lt;obs&gt;_KM_event1.png</code>, <code>_event2.png</code> …, and the events per subject</td>
-</tr>
-<tr>
-<td>Markov</td>
-<td>No standard VPC (it would use the fitted, not the simulation, PML): answer No, and use the Markov VPC of the builder</td>
-</tr>
-<tr>
-<td>IRT</td>
-<td>One categorical VPC per item + <code>VPC_total_score.png</code></td>
-</tr>
-</tbody>
-</table>
-<p>When the standard errors fail, step 3 points to the parameters most likely responsible. Parameters that did not move (e.g. frozen ones) are not named.</p>
-<h3 id="vpc-of-a-finished-fit-no-new-fit">VPC of a finished fit (no new fit)</h3>
-<p>You do not have to fit again to get a VPC, or a VPC with other strata or more replicates.</p>
+<h1>36. Automatic route: PK/PD (Emax and indirect response)</h1>
+<p><strong>What it does.</strong> You have concentrations and a continuous response (a biomarker, blood pressure, a score measured on a scale …). The app takes the <strong>PK model in the builder</strong>, adds the PD model you choose, <strong>finds the starting values for you</strong>, fits PK and PD together, checks the model with a VPC and writes the report. If the automatic search gets stuck, it <strong>asks you for help</strong> instead of failing silently.</p>
+<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>PK/PD</strong>.</p>
+<p><strong>Before you start.</strong> Have the PK model in the builder, with its doses and its concentrations mapped in the Data tab. Any PK model the automatic PK route handles works: IV bolus or infusion, oral, IV + oral, oral infusion, 1 to 3 compartments, with or without a lag time. Tip: run the automatic PK route first, open its final model, then start the PK/PD route from it.</p>
+<p><strong>Two traps in the data:</strong></p>
 <ul>
-<li><strong>Model builder &gt; Run &gt; VPC of a finished fit</strong>: pick the fit, set the number of replicates (default 200; the Cores box of the Run tab is used), click <strong>Make the VPC</strong>. Tab 3 asks the strata (the model’s categorical covariates first), then simulates the fit with its final estimates.</li>
-<li><strong>Other fit folder …</strong> takes any finished RsNLME fit, also one made outside the app (Pirana, <code>run_metamodel</code>): a folder with a <code>fitmodel_*.rds</code> and <code>dmp.txt</code>. Choosing the folder of the .mmdl takes its newest finished fit. A fit that was stopped or failed has no <code>dmp.txt</code> and is refused.</li>
-<li><strong>My work &gt; VPC of the selected fit</strong>: the same with 200 replicates and 1 core.</li>
+<li><strong>A baseline written at the time of the dose.</strong> The model reads a sample at the dose time <strong>after</strong> the dose. After an IV bolus the concentration is already high, so a pre-dose baseline at that time looks like a full drug effect and drags Emax / Imax down. Give the baseline a time just before the dose (for example baseline at 0, dose at 0.5). The log warns when it finds PD values at the time of an IV bolus.</li>
+<li><strong>The PK error model.</strong> If the concentrations have a proportional error only, choose <em>proportional</em> for the PK response (Responses tab). With <em>additive + proportional</em>, the additive part goes to 0 and the standard errors cannot be computed.</li>
 </ul>
-<p>The model, dataset and mapping (ADDL / II included) come from the fit itself. The plots go to <code>VPC_&lt;fit folder&gt;[_by_&lt;strata&gt;]</code> next to the fit, with <code>READ_ME_VPC.txt</code> (fit, replicates, seed, strata).</p>
-<div class="pn"><span><a href="ch35.html">&larr; 35. Automatic route: PK/PD (Emax and indirect response)</a></span><span><a href="ch37.html">37. Covariate scenarios (as in Phoenix) &rarr;</a></span></div>
+<h3 id="the-idea-in-plain-words">The idea in plain words</h3>
+<p>The PK tells how much drug is there (the concentration C). The PD tells what the drug does to the response.</p>
+<ul>
+<li><strong>Direct effect (Emax).</strong> The effect follows the concentration at once, like a thermometer:
+<ul>
+<li>enhance: E = E0 + Emax·C/(EC50 + C);</li>
+<li>inhibit: E = E0·(1 - Imax·C/(IC50 + C)), Imax between 0 and 1.</li>
+<li>E0 = the response without drug (baseline). Emax = the largest possible change. EC50 = the concentration that gives half of it.</li>
+<li><strong>Effect compartment</strong> (optional): the effect lags behind the concentration (a delay, a loop in the plot of effect against concentration). Ce follows C with the rate constant ke0, and Ce drives the effect.</li>
+</ul></li>
+<li><strong>Indirect response.</strong> The drug does not act on the response itself but on how it is <strong>made</strong> (production Kin) or <strong>removed</strong> (loss Kout), like a bathtub where the drug turns the tap or the drain:
+<ul>
+<li>I: inhibits the production; II: inhibits the loss; III: stimulates the production; IV: stimulates the loss;</li>
+<li>dR/dt = Kin × (drug on Kin) - Kout × (drug on Kout) × R, starting at the baseline R0 with Kin = R0 × Kout (the response is stable before the first dose).</li>
+<li>The response changes slowly even when the concentration changes fast: 1/Kout sets the delay.</li>
+</ul></li>
+<li><strong>Hill coefficient Gam</strong> (sigmoid Emax): C<sup>Gam/(EC50</sup>Gam + C^Gam). Gam = 1 is the plain Emax curve; a larger Gam makes the curve steeper (an on/off switch).</li>
+</ul>
+<h3 id="the-steps">The steps</h3>
+<ol type="1">
+<li><strong>The PK/PD model.</strong> Your PK model + the PD model you chose.</li>
+<li><strong>The average PK.</strong> Exactly as in the other automatic response routes (see <em>Automatic route: time to event</em>, section <em>The average PK</em>): a quick NCA gives the PK starting values, then the typical curve of each group (for example each dose) is fitted to the concentrations and <strong>fixed</strong>.</li>
+<li><strong>The PD starting values, from the data and the average PK:</strong>
+<ul>
+<li><strong>E0 / R0</strong> = the first observed PD value of each patient (at or before the first dose), the median over the patients;</li>
+<li><strong>Emax / Imax</strong> = the maximum effect seen in the group means (for an inhibition: the largest fall relative to the baseline);</li>
+<li><strong>EC50 / IC50</strong>, from the average PK:
+<ul>
+<li>direct effect: the concentration where the mean effect is half the maximum effect. For every group × time mean between 20 % and 80 % of the maximum effect, the app reads the concentration of the average PK at that time and turns it into an EC50 (C × (1 - f)/f, f = the fraction of the maximum effect); it takes their geometric mean;</li>
+<li>indirect response or effect compartment (the effect lags behind C, so this reading does not work): the median concentration of the average PK;</li>
+</ul></li>
+<li><strong>Kout</strong> (indirect response) and <strong>ke0</strong> (effect compartment) = ln 2 / the delay between the peak of the concentration and the peak of the effect;</li>
+<li><strong>Gam</strong> = 1.</li>
+</ul>
+Then the PD part is fitted to the data with the PK fixed: each PD parameter is tried at its value × 0.01 … × 100, then a local fit polishes the best point. The quality is <strong>r²</strong> of the group × time means: how much of the change of the mean response the curve explains. <strong>r² ≥ 0.6: GOOD REGION FOUND.</strong></li>
+<li><strong>PK and PD together in NLME</strong>, from these values.
+<ul>
+<li>If the fit fails or does not converge, the app tries again with random effects only on the PK and the PD baseline.</li>
+<li>Shape <em>Let the app decide</em>: the plain Emax first, then the Hill coefficient is added and kept only if the likelihood ratio test says it is needed (p &lt; 0.05).</li>
+</ul></li>
+<li><strong>VPC</strong> of the PK and the PD, then the Word and HTML report.</li>
+</ol>
+<h3 id="when-the-app-needs-your-help">When the app needs your help</h3>
+<p>With <strong>If the automatic search finds no good region or the fit fails, ask me</strong> ticked (the default), tab 3 stops and asks:</p>
+<ul>
+<li>after step 3 when r² &lt; 0.6: <em>Give other initial values for the PD parameters</em>, <em>Continue with the best values found</em> or <em>Stop the route</em>. With the first choice it asks one value per PD parameter (the current value is the default: press Enter to keep it), searches again from there and shows the new r². Look at <code>PD_FIT/pd_fit.png</code> to choose: the red curve should follow the grey points.</li>
+<li>after step 4 when the NLME fit still fails: the same choice for the NLME starting values.</li>
+</ul>
+<p>Untick the box to let the route go on alone: it then continues from the best values found and writes <strong>NO GOOD REGION FOUND: play yourself with the initial estimates</strong> in the log.</p>
+<h3 id="the-questions">The questions</h3>
+<ol type="1">
+<li><strong>Which column holds the PD response?</strong> and the <strong>driving concentration</strong> (C of the PK model).</li>
+<li><strong>Direct or indirect effect?</strong></li>
+<li><strong>Enhance or inhibit?</strong></li>
+<li>Indirect: on the <strong>production</strong> (Kin) or the <strong>loss</strong> (Kout)? Direct: through an <strong>effect compartment</strong>?</li>
+<li><strong>Shape</strong>: Emax, sigmoid Emax, or <em>Let the app decide</em> (tests the Hill coefficient).</li>
+<li><strong>Strata</strong>: one average PK and one mean PD per value (the dose group is proposed). The same strata split the VPC.</li>
+<li><strong>Fitting order</strong> (all the automatic response routes): <em>Simultaneous</em> (PK and PD estimated together, the default) or <em>Sequential</em> (the PK alone first, then the PD with the PK of each subject fixed at its post hoc values). See chapter 43.</li>
+</ol>
+<p>Click <strong>Run the PK/PD automatically</strong>.</p>
+<h3 id="what-you-get-run-folder-auto_pkpd_date">What you get (run folder <code>auto_pkpd_&lt;date&gt;</code>)</h3>
+<ul>
+<li><code>PD_FIT/pd_fit.png</code>: one column per group, one row per response (PK on top, PD below). Grey = data, red = the typical curve with the average PK and the searched PD values. The subtitle gives r² and <em>good region found</em> or not.</li>
+<li><code>PD_FIT/pd_fit_estimates.csv</code>: the average PK and, for every PD parameter, the start, the value after the scan and after the local fit. <code>pd_fit_quality.txt</code>: r², and how many times you helped.</li>
+<li><code>auto_structural_models.csv</code>: the models fitted (and the Hill test).</li>
+<li><code>auto_pd_search_vs_nlme.csv</code>: the starting values next to the NLME estimates.</li>
+<li><code>VPC_*</code>, <code>FINAL_MODEL</code> and the report.</li>
+</ul>
+<h3 id="examples">Examples</h3>
+<p><strong>Example 57 - oral multiple doses, the drug inhibits the production of the response (indirect response I).</strong> 60 patients, 100 / 300 / 1000 mg every 12 h for 5 days, PK and response samples up to 240 h.</p>
+<ol type="1">
+<li>Library: <em>PK - 1 compartment, oral</em>, PD <em>No PD</em> &gt; Build. Data: <a href="../examples/57_auto_pkpd_indirect/data.csv"><code>data.csv</code> of example 57_auto_pkpd_indirect</a> &gt; <strong>Load</strong> (the columns map themselves: Aa, ADDL, II, CObs).</li>
+<li>Automatic tab: <em>PK/PD</em>. PD column <code>RObs</code>, driving concentration <code>C</code>; <em>Indirect response</em>; <em>Inhibit</em>; <em>Production Kin</em>; shape <em>Emax without the Hill coefficient</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>. In tab 3:
+<ul>
+<li><strong>Average PK</strong>: quick NCA Cl 4.55, V 47.3, Ka 0.83, then the typical curves V 49.5, Ka 0.96, Cl 4.99 (fixed).</li>
+<li><strong>PD starting values</strong>: R0 96.4 (first value), IC50 1.67 (median concentration), Imax 0.68 (largest fall relative to the baseline), Kout 0.013 (from the delay).</li>
+<li><strong>PD search</strong>: r² 0.41 → 0.99, <em>good region found</em> (IC50 3.6, Kout 0.093, Imax 0.83, R0 99.6).</li>
+</ul></li>
+<li>Expected NLME estimates: V 48.6, Ka 0.92, Cl 4.78, IC50 3.16, Kout 0.105, Imax 0.80, R0 99.7 (truth 50, 1, 5, 3, 0.1, 0.8, 100). The VPC of CObs and RObs by dose stays inside the bands.</li>
+</ol>
+<p><strong>Example 58 - IV bolus, the effect lags behind the concentration (effect compartment).</strong> 60 patients, 25 / 50 / 100 mg, PK and effect 0.25 - 24 h.</p>
+<ol type="1">
+<li>Library: <em>PK - 1 compartment, IV bolus</em> &gt; Build. Data: <code>58_auto_pkpd_effect_cmt/data.csv</code> (A1, CObs).</li>
+<li>Automatic tab: <em>PK/PD</em>. PD column <code>EObs</code>; <em>Direct effect</em>; <em>Enhance</em>; tick <em>Through an effect compartment</em>; shape <em>Emax without the Hill coefficient</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>. The log says there is <strong>no PD value before the dose</strong>: E0 starts at the first value, 16.4, which already carries some effect. The search corrects it: r² 0.71 → 0.99 (E0 11.7, Emax 44, EC50 1.9, ke0 0.48).</li>
+<li>Expected: V 19.3, Cl 2.03, ke0 0.47, E0 9.9, Emax 48.6, EC50 1.85 (truth 20, 2, 0.5, 10, 50, 2).</li>
+</ol>
+<p><strong>Example 59 - 2 compartments, a steep inhibition (Hill coefficient tested).</strong> 60 patients, 10 / 30 / 100 / 300 mg IV bolus at 0.5 h, a baseline sample at time 0.</p>
+<ol type="1">
+<li>Library: <em>PK - 2 compartments, IV bolus</em> &gt; Build; Responses tab: CObs error <em>proportional</em>. Data: <code>59_auto_pkpd_2cmt_sigmoid/data.csv</code>; A1 = AMT, CObs = CONC.</li>
+<li>Automatic tab: <em>PK/PD</em>. PD column <code>EFFECT</code>; <em>Direct effect</em>; <em>Inhibit</em>; shape <em>Let the app decide</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>:
+<ul>
+<li><strong>Average PK</strong>: the NCA gives the terminal volume (V 91.7), and the typical curves split it into V 9.9 and V2 30.5.</li>
+<li><strong>PD starting values</strong>: E0 78.5, IC50 1.97 (the average-PK concentration at half the maximum effect), Imax 0.90.</li>
+<li>Emax model: r² 0.91 → 0.95, -2LL 3836.7.</li>
+<li>Hill model: the PD is searched again with Gam free (r² 0.95 → 0.996); -2LL 2657.6. The Hill coefficient is needed (p = 2e-258).</li>
+</ul></li>
+<li>Expected: V 9.9, V2 29.5, Cl 3.27, Cl2 2.02, E0 78.7, Imax 0.89, IC50 1.92, Gam 2.56, PD residual SD 2.96 (truth 10, 30, 3, 2, 80, 0.9, 2, 2.5, 3), all RSE below 4 %.</li>
+</ol>
+<p><strong>Seeing the help questions.</strong> Run example 57 again with the wrong model: <em>Enhance</em> instead of <em>Inhibit</em>. A stimulation cannot make the response fall, so r² stays near 0 and tab 3 asks for help. Choose <em>Give other initial values</em>: it asks Emax, EC50, Kout and R0 one after the other (Enter keeps the value shown), then searches again. Choose <em>Stop the route</em> to end it.</p>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/57_auto_pkpd_indirect/">example 57_auto_pkpd_indirect</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 10564.77.</p>
+<p><em>Steps, from <a href="../examples/57_auto_pkpd_indirect/steps.txt"><code>steps.txt</code> of example 57_auto_pkpd_indirect</a>:</em></p>
+<ol type="1">
+<li>Library: ‘PK - 1 compartment, oral’ (PD ‘No PD’) -&gt; Build.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = Aa, ADDL = ADDL, II = II, CObs = CObs.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: PK/PD. PD column RObs, driving concentration C; Indirect response; Inhibit; on the production Kin; shape ‘Emax without the Hill coefficient’; strata DOSE; ask me for help ticked.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the PK/PD automatically’.</li>
+<li>Tab 3: baseline R0 = 96.4 (median first value); AVERAGE PK: quick NCA (oral, by DOSE) Cl 4.55, V 47.3, Ka 0.83 -&gt; typical curves V 49.5, Ka 0.96, Cl 4.99 (fixed); PD starting values R0 96.4, IC50 1.67 (median concentration), Imax 0.675 (logitImax 0.73), Kout 0.013 (ln 2 / delay).</li>
+<li>PD_FIT/pd_fit.png (grey = data, red = the average PK and the PD with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND (r2 of the stratum x time means &gt;= 0.6).</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 200 replicates.</li>
+<li>Expected: PD search r2 0.41 -&gt; 0.99, GOOD REGION (IC50 3.63, Kout 0.093, R0 99.6, logitImax 1.57). NLME: V 48.6, Ka 0.92, Cl 4.78, IC50 3.16, Kout 0.105, logitImax 1.385 (Imax 0.80), R0 99.7 (truth 50, 1, 5, 3, 0.1, 0.8, 100). VPC of CObs and RObs by DOSE inside the bands.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_pd_search_vs_nlme.csv (starting values vs NLME estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/57_auto_pkpd_indirect/">the walkthrough of example 57_auto_pkpd_indirect</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_57</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = Aa, ADDL = ADDL, II = II, CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: PK/PD</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_08.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_09.webp" /></p>
+<ol type="1">
+<li><p>Choose PK/PD</p></li>
+<li><p>The PD column and the concentration that drives it; 2. direct or indirect effect.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_10.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The PD response is in RObs</p></li>
+<li><p>Driving concentration: C</p></li>
+<li><p>Question 2: Indirect response</p></li>
+<li><p>Enhance or inhibit; 4. where the drug acts; 5. the shape of the Emax curve; 6. the strata.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_11.webp" /></p>
+<ol type="1">
+<li>Question 3: Inhibit</li>
+<li>Question 4: On the Production Kin</li>
+<li>Question 5: Emax without the Hill coefficient</li>
+<li>Question 6: Strata: DOSE</li>
+</ol>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_12.webp" /></p>
+<ol type="1">
+<li>Ask me for help if no good region is found: ticked</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/57_auto_pkpd_indirect_13.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the PK/PD automatically</li>
+</ol>
+<p>Folder <a href="../examples/58_auto_pkpd_effect_cmt/">example 58_auto_pkpd_effect_cmt</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_pkpd_effect_cmt_emax_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2568.13.</p>
+<p><em>Steps, from <a href="../examples/58_auto_pkpd_effect_cmt/steps.txt"><code>steps.txt</code> of example 58_auto_pkpd_effect_cmt</a>:</em></p>
+<ol type="1">
+<li>Library: ‘PK - 1 compartment, IV bolus’ (PD ‘No PD’) -&gt; Build.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, A1 = A1, CObs = CObs.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: PK/PD. PD column EObs, driving concentration C; Direct effect; Enhance; tick ‘Through an effect compartment’; shape ‘Emax without the Hill coefficient’; strata DOSE.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the PK/PD automatically’.</li>
+<li>Tab 3: no PD value before the dose (the log says so: the first value already carries some effect, E0 starts at 16.4); AVERAGE PK: NCA Cl 1.95, V 21.1 -&gt; V 19.5, Cl 2.16; PD starting values E0 16.4, EC50 0.70, Emax 24.1, ke0 0.17.</li>
+<li>PD_FIT/pd_fit.png (grey = data, red = the average PK and the PD with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND (r2 of the stratum x time means &gt;= 0.6).</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 200 replicates.</li>
+<li>Expected: PD search r2 0.71 -&gt; 0.99, GOOD REGION (E0 11.7, Emax 44.4, EC50 1.88, ke0 0.48). NLME: V 19.3, Cl 2.03, ke0 0.47, E0 9.9, Emax 48.6, EC50 1.85 (truth 20, 2, 0.5, 10, 50, 2).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_pd_search_vs_nlme.csv (starting values vs NLME estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/58_auto_pkpd_effect_cmt/">the walkthrough of example 58_auto_pkpd_effect_cmt</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_58</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, IV bolus</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, A1 = A1, CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: PK/PD</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_08.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_09.webp" /></p>
+<ol type="1">
+<li><p>Choose PK/PD</p></li>
+<li><p>The PD column and the concentration that drives it; 2. direct or indirect effect.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_10.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The PD response is in EObs</p></li>
+<li><p>Driving concentration: C</p></li>
+<li><p>Question 2: Direct effect</p></li>
+<li><p>Enhance or inhibit; 4. where the drug acts; 5. the shape of the Emax curve; 6. the strata.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_11.webp" /></p>
+<ol type="1">
+<li>Question 3: Enhance</li>
+<li>Question 4: Effect compartment: ticked</li>
+<li>Question 5: Emax without the Hill coefficient</li>
+<li>Question 6: Strata: DOSE</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/58_auto_pkpd_effect_cmt_12.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the PK/PD automatically</li>
+</ol>
+<p>Folder <a href="../examples/59_auto_pkpd_2cmt_sigmoid/">example 59_auto_pkpd_2cmt_sigmoid</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_pkpd_2cmt_iv_sigimax_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2745.81.</p>
+<p><em>Steps, from <a href="../examples/59_auto_pkpd_2cmt_sigmoid/steps.txt"><code>steps.txt</code> of example 59_auto_pkpd_2cmt_sigmoid</a>:</em></p>
+<ol type="1">
+<li>Library: ‘PK - 2 compartments, IV bolus’ (PD ‘No PD’) -&gt; Build; Responses tab: CObs error ‘proportional’ (the data have a proportional error only).</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, A1 = AMT, CObs = CONC. (Baseline sample at time 0, the dose at 0.5 h: a sample at the dose time would be seen after the bolus.)</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: PK/PD. PD column EFFECT, driving concentration C; Direct effect; Inhibit; no effect compartment; shape ‘Let the app decide’ (Emax first, then the Hill coefficient tested); strata DOSE.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the PK/PD automatically’.</li>
+<li>Tab 3: baseline E0 78.5 (all measured before the dose); AVERAGE PK: quick NCA Cl 3.4, V 91.7 (the terminal volume) -&gt; typical curves V 9.9, V2 30.5, Cl 3.35, Cl2 2.15; PD starting values E0 78.5, IC50 1.97 (the average-PK concentration at half the maximum effect), Imax 0.90 (logitImax 2.18).</li>
+<li>PD_FIT/pd_fit.png (grey = data, red = the average PK and the PD with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND (r2 of the stratum x time means &gt;= 0.6).</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 200 replicates.</li>
+<li>Expected: Emax model: PD search r2 0.91 -&gt; 0.95, GOOD REGION, -2LL 3836.7. Hill model: PD searched again (Gam free) r2 0.95 -&gt; 0.996; -2LL 2657.6, Hill coefficient needed (p = 2e-258). NLME: V 9.90, V2 29.5, Cl 3.27, Cl2 2.02, E0 78.7, logitImax 2.13 (Imax 0.89), IC50 1.92, Gam 2.56, PD SD 2.96 (truth 10, 30, 3, 2, 80, 0.9, 2, 2.5, 3), RSE 1 - 3.5 %. VPC of EObs by DOSE inside the bands.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_pd_search_vs_nlme.csv (starting values vs NLME estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/59_auto_pkpd_2cmt_sigmoid/">the walkthrough of example 59_auto_pkpd_2cmt_sigmoid</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_59</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 2 compartments, IV bolus</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_05.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_06.webp" /></p>
+<ol type="1">
+<li>Click the pencil of CObs (edit)</li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_07.webp" /></p>
+<ol type="1">
+<li>Residual error: choose Proportional</li>
+<li>Click Update</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_08.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_09.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, A1 = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_10.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: PK/PD</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_11.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_12.webp" /></p>
+<ol type="1">
+<li><p>Choose PK/PD</p></li>
+<li><p>The PD column and the concentration that drives it; 2. direct or indirect effect.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_13.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The PD response is in EFFECT</p></li>
+<li><p>Driving concentration: C</p></li>
+<li><p>Question 2: Direct effect</p></li>
+<li><p>Enhance or inhibit; 4. where the drug acts; 5. the shape of the Emax curve; 6. the strata.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_14.webp" /></p>
+<ol type="1">
+<li>Question 3: Inhibit</li>
+<li>Question 4: No effect compartment</li>
+<li>Question 5: Let the app decide</li>
+<li>Question 6: Strata: DOSE</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/59_auto_pkpd_2cmt_sigmoid_15.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the PK/PD automatically</li>
+</ol>
+<div class="pn"><span><a href="ch35.html">&larr; 35. Automatic route: time to event</a></span><span><a href="ch37.html">37. Step 3: fit, goodness of fit and VPC &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -61,6 +61,8 @@ sim_2cmt_ivpo_crossover_rsnlme.csv
 sim_2cmt_ivpo_crossover_true_parameters.csv
 sim_2cmt_lin_mm_sex_wt_nonmem.csv
 sim_2cmt_lin_mm_sex_wt_rsnlme.csv
+sim_2cmt_oral_tafd_nonmem.csv
+sim_2cmt_oral_tafd_rsnlme.csv
 sim_2cmt_oral_tafd_true_parameters.csv
 sim_2cmt_tlag_wt_sex_nonmem.csv
 sim_2cmt_tlag_wt_sex_rsnlme.csv

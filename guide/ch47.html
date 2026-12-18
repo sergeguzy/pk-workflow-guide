@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 5 Report: does the covariate search prove what it says? - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.44</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Tab 5 Report: the FDA submission package - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -32,171 +32,152 @@
 <a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
 <a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Output tables</a>
-<a href="../guide/ch25.html">25. Closed form (cfMicro)</a>
-<a href="../guide/ch26.html">26. Continuous-time Markov process</a>
-<a href="../guide/ch27.html">27. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch28.html">28. Item response theory (IRT)</a>
-<a href="../guide/ch29.html">29. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch30.html">30. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch31.html">31. Automatic route: a categorical score</a>
-<a href="../guide/ch32.html">32. Automatic route: count data</a>
-<a href="../guide/ch33.html">33. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch34.html">34. Automatic route: time to event</a>
-<a href="../guide/ch35.html">35. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch36.html">36. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch37.html">37. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch38.html">38. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch39.html">39. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch40.html">40. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch41.html">41. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch42.html">42. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch43.html">43. More worked examples</a>
-<a href="../guide/ch44.html">44. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch47.html" class="cur">47. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch49.html">49. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch50.html">50. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch51.html">51. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html" class="cur">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch52.html">52. Testing and regenerating the examples</a>
-<a href="../guide/ch53.html">53. How this guide is kept up to date</a>
-<a href="../guide/ch54.html">54. Troubleshooting and known limits</a>
-<a href="../guide/ch55.html">55. Words used in this guide</a>
-<a href="../guide/versions.html">56. Version history of this guide</a>
+<a href="../guide/ch53.html">53. Testing and regenerating the examples</a>
+<a href="../guide/ch54.html">54. How this guide is kept up to date</a>
+<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
+<a href="../guide/ch56.html">56. Words used in this guide</a>
+<a href="../guide/versions.html">57. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>47. Tab 5 Report: does the covariate search prove what it says?</h1>
-<p>A stepwise covariate search (SCM) is the part of an analysis a reviewer reads most carefully, because it is the part where the computer chose. The search writes one row per fit into <code>scm_log.csv</code>: the relation it tried, the −2LL it got, the drop, the df, the p-value, and whether that relation was taken.</p>
-<p>Those rows look like a result. But a row only means something if two things are true, and neither is visible in the table:</p>
+<h1>47. Tab 5 Report: the FDA submission package</h1>
+<p>The report is what people read. The <strong>submission package</strong> is what an agency receives: a folder of the electronic submission (eCTD module 5) holding the analysis dataset, the model files that were run, a listing of every run, a program a reviewer runs to fit the models again, and two documents that describe all of it.</p>
+<p>The app builds that folder from runs you already have. <strong>Nothing is fitted again</strong>, and nothing in your analysis folder is changed: the package is a copy, plus a description, plus a check that the copy is faithful.</p>
+<h3 id="what-goes-in-it">What goes in it</h3>
+<p>Two runs: the one marked <strong>Base</strong> and the one marked <strong>Final</strong> in the Role column of the model-development table. Those two are the models a report defends, so those two are the models an agency gets. (The app marks them for you; double-click the Role cell to change them.)</p>
+<h3 id="how-to-build-it">How to build it</h3>
+<ol type="1">
+<li>Open tab <strong>5 Report</strong> and click <strong>Find the runs</strong> (or paste another folder first).</li>
+<li>Check the <strong>Role</strong> column: one run <code>Base</code>, one run <code>Final</code>.</li>
+<li>Fill in <strong>Compound</strong>, <strong>Study</strong> and <strong>Author</strong> in the sidebar: they are written into the documents.</li>
+<li>Click <strong>Build the FDA submission package</strong>.</li>
+<li>Click <strong>Show the checks</strong> and read the table: every row must say <code>TRUE</code>.</li>
+</ol>
+<p>It takes seconds, because no model is fitted.</p>
+<h3 id="what-is-written">What is written</h3>
+<p><code>SUBMISSION_&lt;date_time&gt;/</code> next to the runs:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README_FIRST.txt</code></td>
+<td>what this folder is, and what was <em>not</em> done</td>
+</tr>
+<tr>
+<td><code>check-report.csv</code></td>
+<td>the sponsor’s own check. <strong>Not submitted</strong></td>
+</tr>
+<tr>
+<td><code>m5/datasets/&lt;stem&gt;/analysis/legacy/datasets/&lt;stem&gt;.xpt</code></td>
+<td>the analysis dataset, SAS XPORT version 5</td>
+</tr>
+<tr>
+<td><code>…/datasets/define.docx</code> and <code>.html</code></td>
+<td>the data definition: every variable, its label, type, length, values and how many records are missing</td>
+</tr>
+<tr>
+<td><code>…/datasets/reviewers-guide.docx</code> and <code>.html</code></td>
+<td>what is in the package, the models and their results, and how to run them again</td>
+</tr>
+<tr>
+<td><code>…/programs/&lt;model&gt;-mmdl.txt</code></td>
+<td>the model file that was run. Only <code>## DATA</code>, <code>## MAP</code> and <code>## Author</code> are rewritten, so the model code is the code that was run</td>
+</tr>
+<tr>
+<td><code>…/programs/&lt;model&gt;-listing.txt</code></td>
+<td>the results of that run: fit statistics, estimates with standard errors, random effects, the model code, and the MD5 checksum of every file the numbers came from</td>
+</tr>
+<tr>
+<td><code>…/programs/&lt;stem&gt;-run.r</code></td>
+<td>the program a reviewer runs</td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;stem&gt;</code> is a short name made from your dataset file name (lower case, at most 8 characters), because that is how dataset folders are named in a submission.</p>
+<h3 id="why-the-column-names-change">Why the column names change</h3>
+<p>SAS XPORT version 5 allows variable names of at most 8 characters, upper case, letters digits and <code>_</code> only. Your <code>BodyWeight</code> becomes <code>BODYWEIG</code>, your <code>Act_Time</code> becomes <code>ACT_TIME</code>. The app renames every column, writes the original name as the variable <strong>label</strong> (so nothing is lost), and rewrites the <code>## MAP</code> line of each model file to the new names. The data definition document lists both names side by side.</p>
+<p>A text column with no value is written as empty, because SAS XPORT has no missing value for text.</p>
+<h3 id="the-checks-does-the-package-hold-what-was-run">The checks: does the package hold what was run?</h3>
+<p>This is the part that matters, and the part that is easy to get wrong by hand. Before the package is finished the app compares, <strong>from the files only</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it compares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model_code_identical</code></td>
+<td>the <code>## MODEL</code> block of the package model file against the <code>## MODEL</code> block of the model that was actually run</td>
+</tr>
+<tr>
+<td><code>data_identical</code></td>
+<td>the doses, observations and covariates the package model reads from the package dataset through its <code>## MAP</code>, against the same records as the run itself read them — the engine keeps its own copy of the data in the fit folder (<code>data1.txt</code>), and that copy is what is compared</td>
+</tr>
+<tr>
+<td>the XPORT round trip</td>
+<td>the <code>.xpt</code> file is read back in and compared value by value with the data that went in</td>
+</tr>
+</tbody>
+</table>
+<p><code>pass</code> is <code>TRUE</code> only when all of them are. <strong>If one row is not <code>TRUE</code>, the package does not hold what was run: do not send it.</strong> The commonest cause is a model whose dataset has changed since the fit.</p>
+<h3 id="what-a-reviewer-does-with-it">What a reviewer does with it</h3>
+<p>With the Certara NLME engine and a licence, in R:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">RERUN_EXECUTE =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;&lt;the package&gt;/programs/&lt;stem&gt;-run.r&quot;</span>)</span></code></pre></div>
+<p>The program reads the dataset out of the XPORT file, writes it as a <code>.csv</code> (which is what the engine reads), fits every model in the package, and writes <code>&lt;model&gt;-rerun-listing.txt</code> next to the sponsor’s <code>&lt;model&gt;-listing.txt</code>. The reviewer compares the two −2 log likelihoods. Without <code>RERUN_EXECUTE</code> the program only writes the dataset and fits nothing, so it can be read and checked first. <code>RERUN_MODELS = "run008"</code> runs one model only.</p>
+<h3 id="what-the-app-does-not-do-for-you">What the app does not do for you</h3>
 <ul>
-<li>the fit behind the row <strong>really estimated</strong> that relation;</li>
-<li>the next step <strong>really started</strong> from the fit that was chosen.</li>
+<li>It does not write the define.xml of the ADaM standard: the two documents it writes are the legacy (define + reviewer’s guide) form.</li>
+<li>It writes the documents as <code>.docx</code> and <code>.html</code>, not as PDF. Open the <code>.docx</code>, replace the placeholder wording (compound, study, sponsor) with the real text, and save as PDF from Word.</li>
+<li>It does not decide anything: which runs are the base and the final model is your decision, made in the model-development table.</li>
 </ul>
-<p><strong>Check the covariate search</strong> in the sidebar of tab 5 reads the rows, the fit folders they name and the settings of the search, and answers thirteen questions — one at a time, in words. Nothing is fitted again.</p>
-<h3 id="the-thirteen-questions">The thirteen questions</h3>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr>
-<th>#</th>
-<th>The question</th>
-<th>What a failure would mean</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Every candidate fit finished</td>
-<td>the step was decided on fewer models than the table shows</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Every −2LL in the log is the one in its fit folder</td>
-<td>the log and the fits no longer belong to each other</td>
-</tr>
-<tr>
-<td>3</td>
-<td>No candidate fit ended with a minimization problem</td>
-<td>a −2LL from a fit that did not minimize cannot carry a p-value</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Every p-value matches its drop in −2LL and its df</td>
-<td>the test was not the one the table claims</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Every test added or removed at least one parameter</td>
-<td>a likelihood ratio test with df = 0 has no meaning</td>
-</tr>
-<tr>
-<td>6</td>
-<td>No −2LL moved the wrong way</td>
-<td>the fit stopped somewhere other than the optimum</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Every candidate changed the −2LL</td>
-<td>a drop of exactly 0 means the relation was never estimated</td>
-</tr>
-<tr>
-<td>8</td>
-<td>The chain of steps is unbroken</td>
-<td>a step tested something other than what the table says</td>
-</tr>
-<tr>
-<td>9</td>
-<td>Every forward step tested every relation still outside the model</td>
-<td>a relation left out of a step cannot be reported as rejected</td>
-</tr>
-<tr>
-<td>10</td>
-<td>Every decision follows the stated criterion</td>
-<td>the relation taken is not the one the criterion points at</td>
-</tr>
-<tr>
-<td>11</td>
-<td>No decision sits on the edge of the criterion</td>
-<td>a decision within 20 % of alpha is the one a reviewer will ask about</td>
-</tr>
-<tr>
-<td>12</td>
-<td>A relation held out of the search is held at “no effect”</td>
-<td>“off” hides an effect that is still in every model</td>
-</tr>
-<tr>
-<td>13</td>
-<td>The final model holds exactly the relations the trail kept</td>
-<td>the model reported is not the model the trail leads to</td>
-</tr>
-</tbody>
-</table>
-<p>Each answer is one of three words:</p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Result</th>
-<th>What to do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pass</code></td>
-<td>the check holds for every row of the search</td>
-</tr>
-<tr>
-<td><code>look</code></td>
-<td>it holds, but a reviewer will ask: write a sentence about it in the report</td>
-</tr>
-<tr>
-<td><code>PROBLEM</code></td>
-<td>the trail does not support what the table says: fix it before you report it</td>
-</tr>
-</tbody>
-</table>
-<p>Where a check marked rows, those rows are listed underneath with the reason, so you can go straight to the fit.</p>
-<h3 id="the-check-that-matters-most">The check that matters most</h3>
-<p>Number 12 catches the classic mistake, and it is worth understanding even if you never use the button.</p>
-<p>A search can keep a relation out of the model in two ways. It can leave the term out of the code — then “out” really means out. Or it can leave the term in and <strong>freeze its effect</strong> — and then “out” only means “no effect” when the frozen value is <strong>0</strong>.</p>
-<p>A weight effect frozen at <strong>1</strong> on a volume, or <strong>0.75</strong> on a clearance, is not “no effect”: it is <strong>allometric scaling</strong>, and it is carried by every single model of the search, the base model included. Doing that is perfectly respectable — most population analyses do it on purpose. Hiding it inside the word “off” is not. The check lists each frozen effect with its value, so the report can say plainly: <em>weight was scaled allometrically in every model and was therefore not tested</em>.</p>
-<h3 id="where-the-answers-end-up">Where the answers end up</h3>
-<p>The same table goes into <strong>section 6.3</strong> of the full report, right under the table of the search itself, with a sentence saying how many checks passed and the rows that were marked. So the audit is not a side tool you have to remember to run: whoever reads the report sees what the trail proves.</p>
-<h3 id="what-this-is-not">What this is not</h3>
-<p>It does not re-run the search and it does not second-guess the science. It never says a covariate <em>should</em> have been kept — only whether the numbers in the table are the numbers the fits produced, and whether the decisions follow the rule that was stated. Whether weight on clearance makes sense is still yours to argue.</p>
-<p><em>Steps, from <a href="../examples/63_covariate_search_audit/steps.txt"><code>steps.txt</code> of example 63_covariate_search_audit</a>:</em></p>
+<p><em>Steps, from <a href="../examples/62_submission_package/steps.txt"><code>steps.txt</code> of example 62_submission_package</a>:</em></p>
 <p>=========================================================================</p>
 <table>
 <thead>
@@ -206,20 +187,17 @@
 </thead>
 <tbody>
 <tr>
-<td>A stepwise covariate search writes one row per fit into scm_log.csv. The rows look like a</td>
+<td>The folder a sponsor sends to an agency: the analysis dataset in SAS XPORT format, the model</td>
 </tr>
 <tr>
-<td>result, but a row only means something if the fit behind it really estimated the relation,</td>
+<td>files that were run, a listing of every run, a program a reviewer runs to fit them again, and</td>
 </tr>
 <tr>
-<td>and if the next step really started from the fit that was chosen. The Report tab reads the</td>
-</tr>
-<tr>
-<td>rows, the fit folders they name and the settings of the search, and answers 13 questions.</td>
+<td>two documents (what every column of the dataset is, and what is in the package).</td>
 </tr>
 </tbody>
 </table>
-<p>This example FITS NOTHING. It uses a search that is already finished, so it takes a few seconds.</p>
+<p>This example FITS NOTHING. It uses runs that are already finished, so it takes a few seconds.</p>
 <table>
 <thead>
 <tr>
@@ -228,13 +206,13 @@
 </thead>
 <tbody>
 <tr>
-<td>Run prepare.ps1 once: it copies a finished covariate search into the demo workflow folder</td>
+<td>Run prepare.ps1 once: it copies the finished example runs into the demo workflow folder</td>
 </tr>
 <tr>
-<td>(C:_demo_home_search). With your own work you skip this: the search is</td>
+<td>(C:_demo_home_runs). With your own work you skip this: your runs are</td>
 </tr>
 <tr>
-<td>already under the project folder the Report tab offers.</td>
+<td>already in the “Project folder” list of the Report tab.</td>
 </tr>
 </tbody>
 </table>
@@ -252,7 +230,7 @@
 <td>In “or another folder (paste its path)” paste</td>
 </tr>
 <tr>
-<td>C:_demo_home_search_1_compartment_oral</td>
+<td>C:_demo_home_runs_rsnlme_dataset_01</td>
 </tr>
 <tr>
 <td>(or choose your own project in “Project folder (the runs of …)”).</td>
@@ -261,171 +239,164 @@
 <td>Click “Find the runs”.</td>
 </tr>
 <tr>
-<td>-&gt; The model development table fills: every fit of the analysis, the fits of the search</td>
+<td>-&gt; The model development table fills: one row per fit, with -2LL, AIC, the change from the</td>
 </tr>
 <tr>
-<td>included.</td>
+<td>run it was made from, and the decision in words.</td>
 </tr>
 <tr>
-<td>Click “Check the covariate search”.</td>
+<td>Look at the Role column: one run says Base and one says Final. These two go in the package.</td>
 </tr>
 <tr>
-<td>-&gt; The app says how many checks passed, how many did not, how many points are worth a</td>
+<td>To change them, double-click the Role cell and type Base or Final.</td>
 </tr>
 <tr>
-<td>sentence in the report, and which relations the search kept.</td>
+<td>In the sidebar, fill in Compound, Study and Author. They are written into the package</td>
 </tr>
 <tr>
-<td>Click “Show the findings”.</td>
+<td>documents.</td>
 </tr>
 <tr>
-<td>-&gt; One row per question, with the answer in words. If a check marked rows of the search,</td>
+<td>Click “Build the FDA submission package”.</td>
 </tr>
 <tr>
-<td>they are listed underneath with the reason.</td>
+<td>-&gt; The app writes SUBMISSION_<date_time> next to the runs and says what is in it.</td>
+</tr>
+<tr>
+<td>Click “Show the checks”.</td>
+</tr>
+<tr>
+<td>-&gt; One row per model. The last column must say TRUE for every row:</td>
+</tr>
+<tr>
+<td>model_code_identical the model file in the package is the model that was run</td>
+</tr>
+<tr>
+<td>data_identical the doses, observations and covariates the package model reads</td>
+</tr>
+<tr>
+<td>from the package dataset are the records the run itself read</td>
+</tr>
+<tr>
+<td>Click “Open the folder” to look at what was written, or “Open the reviewer’s guide”.</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>The 13 questions</th>
+<th>What is written</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 Every candidate fit finished</td>
+<td>SUBMISSION_<date_time>/</td>
 </tr>
 <tr>
-<td>2 Every -2LL in the log is the one in its fit folder</td>
+<td>README_FIRST.txt what this folder is, and what was not done</td>
 </tr>
 <tr>
-<td>3 No candidate fit ended with a minimization problem</td>
+<td>check-report.csv the sponsor’s own check (NOT submitted)</td>
 </tr>
 <tr>
-<td>4 Every p-value matches its drop in -2LL and its df</td>
+<td>m5/datasets/<stem>/analysis/legacy/</td>
 </tr>
 <tr>
-<td>5 Every test added or removed at least one parameter</td>
+<td>datasets/ <stem>.xpt the analysis dataset, SAS XPORT version 5</td>
 </tr>
 <tr>
-<td>6 No -2LL moved the wrong way</td>
+<td>define.docx / .html every variable: name, label, type, values, missing</td>
 </tr>
 <tr>
-<td>7 Every candidate changed the -2LL</td>
+<td>reviewers-guide.docx/.html what is in the package and how to run it</td>
 </tr>
 <tr>
-<td>8 The chain of steps is unbroken</td>
+<td>programs/ <model>-mmdl.txt the model file that was run, with the package column names</td>
 </tr>
 <tr>
-<td>9 Every forward step tested every relation still outside the model</td>
+<td><model>-listing.txt the results of the run (the counterpart of a NONMEM .lst)</td>
 </tr>
 <tr>
-<td>10 Every decision follows the stated criterion</td>
-</tr>
-<tr>
-<td>11 No decision sits on the edge of the criterion</td>
-</tr>
-<tr>
-<td>12 A relation held out of the search is held at “no effect”</td>
-</tr>
-<tr>
-<td>13 The final model holds exactly the relations the trail kept</td>
+<td><stem>-run.r the program a reviewer runs to fit the models again</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>What the three results mean</th>
+<th>What is checked</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>pass the check holds for every row of the search</td>
+<td>- the dataset is read back out of the XPORT file and compared value by value with what went in;</td>
 </tr>
 <tr>
-<td>look it holds, but a reviewer will ask about it: write a sentence in the report</td>
+<td>- the model code (## MODEL block) in the package is identical to the model code that was run;</td>
 </tr>
 <tr>
-<td>PROBLEM the trail does not support what the table says: fix it before reporting</td>
+<td>- the records each package model reads through its ## MAP are identical to the records the run</td>
+</tr>
+<tr>
+<td>read (the engine’s own copy of the data, data1.txt, in the fit folder).</td>
 </tr>
 </tbody>
 </table>
-<p>Check 12 is the one that catches the classic mistake. A relation can be kept out of a search by freezing its effect - but “off” only means “no effect” when the frozen value is 0. A weight effect frozen at 1 on a volume, or 0.75 on a clearance, is allometric scaling carried by every model of the search, the base model included. The check makes you say so in the report.</p>
-<table>
-<thead>
-<tr>
-<th>Where it ends up</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The same table goes into section 6.3 of the full report (Tab 5 -&gt; “Create full report”),</td>
-</tr>
-<tr>
-<td>with the rows a check marked and why.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>Expected result of this example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>One search, 29 candidate fits, forward p &lt; 0.05 and backward p &gt; 0.01, the model keeping</td>
-</tr>
-<tr>
-<td>Cl-CRCL, V-WT and Cl-WT, and all 13 checks “pass”.</td>
-</tr>
-</tbody>
-</table>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/63_covariate_search_audit/">the walkthrough of example 63_covariate_search_audit</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/62_submission_package/">the walkthrough of example 62_submission_package</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_01.webp" /></p>
+<p><img loading="lazy" src="../img/62_submission_package_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_63</li>
+<li>Type a project name, e.g. demo_62</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_02.webp" /></p>
+<p><img loading="lazy" src="../img/62_submission_package_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>The runs of a covariate search</strong></p>
-<p>A stepwise covariate search writes one row per fit into scm_log.csv. The rows look like a result, but a row only means something if the fit behind it really estimated the relation, and if the next step really started from the fit that was chosen. The Report tab reads those rows and the fit folders behind them. Point it at the folder of the search.</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_03.webp" /></p>
+<p><strong>The runs of the analysis</strong></p>
+<p>The submission package is built from runs that are already finished. Open the Report tab and point it at the folder that holds them: here the example runs copied into the demo workflow folder. Your own runs are in the list on the left (“Project folder”), so you normally choose them there instead of pasting a path.</p>
+<p><img loading="lazy" src="../img/62_submission_package_03.webp" /></p>
 <ol type="1">
 <li>Open the Report tab</li>
 </ol>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_04.webp" /></p>
+<p><img loading="lazy" src="../img/62_submission_package_04.webp" /></p>
 <ol type="1">
-<li>Paste the folder of the analysis</li>
+<li>Paste the folder that holds the runs</li>
 <li>Click “Find the runs”</li>
 </ol>
-<p><strong>Check the search</strong></p>
-<p>Every fit of the search is one row of the table, and the search log is found beside them. One button checks the whole trail. Nothing is fitted again.</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_05.webp" /></p>
+<p><strong>Which runs go in the package</strong></p>
+<p>Every fit found is one row. The package takes the two runs marked Base and Final in the Role column; the app marks them for you, and you can change them (double-click the cell). Nothing else of the table goes into the package.</p>
+<p><img loading="lazy" src="../img/62_submission_package_05.webp" /></p>
 <ol type="1">
-<li>Click “Check the covariate search”</li>
+<li>One row per fit: the Role column says which run is the base and which is the final model</li>
 </ol>
-<p>The app says how many checks passed, how many did not, and how many points are worth a sentence in the report. “pass” means the check holds for every row of the search; “look” means it holds, but a reviewer will ask about it; “PROBLEM” means the trail does not support what the table says.</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_06.webp" /></p>
+<p>The compound, the study and the author in the sidebar are written into the package documents. Fill them in before you build the package.</p>
+<p><img loading="lazy" src="../img/62_submission_package_06.webp" /></p>
 <ol type="1">
-<li>How many checks passed, and what the search kept</li>
-<li>The checks, one question at a time</li>
+<li>The compound name</li>
+<li>The study</li>
+<li>The author (the sponsor in the documents)</li>
 </ol>
-<p><strong>What the trail proves</strong></p>
-<p>Each row of this table is one question asked of the log and of the fits behind it: did every candidate really get fitted, is every -2LL the one in the fit folder beside it, does every p-value follow from its own drop in -2LL and its df, did each step start from the model chosen before it, was every relation still outside the model tested in every step, and does the final model hold exactly what the trail kept.</p>
-<p><img loading="lazy" src="../img/63_covariate_search_audit_07.webp" /></p>
+<p><strong>Build the package</strong></p>
+<p>One button builds the whole folder: the dataset as a SAS XPORT file, the model file of each run, a listing of each run, the program a reviewer runs to fit them again, and the two documents. No model is fitted again and nothing in your analysis folder is changed.</p>
+<p><img loading="lazy" src="../img/62_submission_package_07.webp" /></p>
 <ol type="1">
-<li>One question per row, and the answer in words</li>
+<li>Click “Build the FDA submission package”</li>
 </ol>
-<div class="pn"><span><a href="ch46.html">&larr; 46. Tab 5 Report: the FDA submission package</a></span><span><a href="ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale &rarr;</a></span></div>
+<p>When it is done the app says what it wrote and whether every check passed. The checks compare the model file in the package with the model that was run, and the records each model reads from the package dataset with the records the run itself read. If a check does not pass, the package does not hold what was run: do not send it.</p>
+<p><img loading="lazy" src="../img/62_submission_package_08.webp" /></p>
+<ol type="1">
+<li>What was written, and whether the checks passed</li>
+<li>The checks, model by model</li>
+</ol>
+<p>The check table: one row per model. The last column must say TRUE for every row.</p>
+<p><img loading="lazy" src="../img/62_submission_package_09.webp" /></p>
+<ol type="1">
+<li>Every row must say TRUE</li>
+</ol>
+<div class="pn"><span><a href="ch46.html">&larr; 46. Tab 5 Report: the model-development table and the report</a></span><span><a href="ch48.html">48. Tab 5 Report: does the covariate search prove what it says? &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

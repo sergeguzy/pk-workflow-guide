@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Troubleshooting and known limits - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.44</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>How this guide is kept up to date - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -32,96 +32,97 @@
 <a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
 <a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Output tables</a>
-<a href="../guide/ch25.html">25. Closed form (cfMicro)</a>
-<a href="../guide/ch26.html">26. Continuous-time Markov process</a>
-<a href="../guide/ch27.html">27. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch28.html">28. Item response theory (IRT)</a>
-<a href="../guide/ch29.html">29. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch30.html">30. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch31.html">31. Automatic route: a categorical score</a>
-<a href="../guide/ch32.html">32. Automatic route: count data</a>
-<a href="../guide/ch33.html">33. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch34.html">34. Automatic route: time to event</a>
-<a href="../guide/ch35.html">35. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch36.html">36. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch37.html">37. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch38.html">38. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch39.html">39. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch40.html">40. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch41.html">41. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch42.html">42. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch43.html">43. More worked examples</a>
-<a href="../guide/ch44.html">44. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch49.html">49. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch50.html">50. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch51.html">51. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch52.html">52. Testing and regenerating the examples</a>
-<a href="../guide/ch53.html">53. How this guide is kept up to date</a>
-<a href="../guide/ch54.html" class="cur">54. Troubleshooting and known limits</a>
-<a href="../guide/ch55.html">55. Words used in this guide</a>
-<a href="../guide/versions.html">56. Version history of this guide</a>
+<a href="../guide/ch53.html">53. Testing and regenerating the examples</a>
+<a href="../guide/ch54.html" class="cur">54. How this guide is kept up to date</a>
+<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
+<a href="../guide/ch56.html">56. Words used in this guide</a>
+<a href="../guide/versions.html">57. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>54. Troubleshooting and known limits</h1>
+<h1>54. How this guide is kept up to date</h1>
+<p>The guide is built from parts, so that it follows the app:</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause and remedy</th>
+<th>Part</th>
+<th>Where</th>
+<th>Updated</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>“Not mapped yet: response …”</td>
-<td>A model name has no dataset column: Data tab.</td>
+<td>The text</td>
+<td><code>user_guide/chapters/*.md</code>, one file per chapter, in file-name order</td>
+<td>by hand, with each new feature</td>
 </tr>
 <tr>
-<td>The live curve is drawn “by the NLME engine”</td>
-<td>The model has action code, a new variable, or a construct the fast R curve does not read. It is slower but correct.</td>
+<td>The model library</td>
+<td>read from <code>06_shiny_app/model_graph.R</code> and <code>model_builder.R</code></td>
+<td>automatically</td>
 </tr>
 <tr>
-<td>FOCE-ELS refused</td>
-<td>Categorical, count, time-to-event, Markov and BQL data need Laplacian; the builder switches automatically.</td>
+<td>The examples: files, clicks, expected −2LL</td>
+<td>read from <code>testing_shiny/</code></td>
+<td>automatically</td>
 </tr>
 <tr>
-<td>Laplacian refused</td>
-<td>No random effect: use Naive-Pooled (the builder switches).</td>
+<td>Chapter numbers, contents, cross-references</td>
+<td>computed</td>
+<td>automatically</td>
 </tr>
 <tr>
-<td>The fit stops at a different −2LL from another start</td>
-<td>Local minimum: use the pre-fits of step 3, or fit twice.</td>
-</tr>
-<tr>
-<td>No standard errors</td>
-<td>Two parameters trade off (e.g. Emax and EC50 with one dose level): freeze one, or add information (another dose level).</td>
-</tr>
-<tr>
-<td>A Markov rate goes very large in both directions</td>
-<td>The fast-switching ridge: use “B. Fit the transition proportions”, which starts on the data’s time scale.</td>
-</tr>
-<tr>
-<td>Time to event: no simulated events from the engine VPC</td>
-<td>Known: the engine does not simulate <code>event()</code>. The Kaplan-Meier VPC is simulated in R from the fitted model.</td>
-</tr>
-<tr>
-<td>A hand-written <code>LL()</code> other than the app’s forms</td>
-<td>No automatic simulation block: write <code>simulate = {...}</code> yourself.</td>
+<td>Version number and history</td>
+<td><code>user_guide/guide_versions.csv</code></td>
+<td>automatically, when anything above changed</td>
 </tr>
 </tbody>
 </table>
-<div class="pn"><span><a href="ch53.html">&larr; 53. How this guide is kept up to date</a></span><span><a href="ch55.html">55. Words used in this guide &rarr;</a></span></div>
+<ul>
+<li><code>06_shiny_app/build_single_file.R</code> runs <code>user_guide/build_user_guide.R</code> at the end of every app build.</li>
+<li>The guide is written as <code>user_guide/USER_GUIDE.md</code>, <code>.docx</code> and <code>.html</code>, with copies in <code>06_shiny_app/</code> and in the consultant kit.</li>
+<li>The version goes up (1.0 → 1.1 → …) only when the text changed. The history names the chapters that changed and the notes of <code>user_guide/CHANGES_PENDING.md</code>; that file is then emptied. Older versions are kept in <code>user_guide/versions/</code>.</li>
+</ul>
+<p>To document a new feature: 1. Edit the chapter it belongs to, or add a file in <code>chapters/</code> (its number in the file name sets its place). 2. Add one line per change in <code>CHANGES_PENDING.md</code>, starting with <code>-</code>. 3. If the feature has a test dataset, add its folder to <code>testing_shiny/</code> and refer to it with <code>{{EXAMPLE_FILES:&lt;folder&gt;}}</code> and <code>{{EXAMPLE_STEPS:&lt;folder&gt;}}</code>. 4. Rebuild the app, or run the guide alone:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Rscript user_guide\build_user_guide<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
+<p>To refer to another chapter, write two opening square brackets, <code>ch:</code>, the file name without <code>.md</code>, and two closing square brackets; it becomes “chapter N” with the right number.</p>
+<div class="pn"><span><a href="ch53.html">&larr; 53. Testing and regenerating the examples</a></span><span><a href="ch55.html">55. Troubleshooting and known limits &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
