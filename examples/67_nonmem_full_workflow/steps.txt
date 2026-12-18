@@ -1,0 +1,16 @@
+Case 67 - from NONMEM to an RsNLME fit: control stream + NONMEM dataset -> RsNLME dataset -> PML -> EDA, NCA -> mapping, sliders, parameter settings, fit, GOF, VPC -> back to NONMEM
+Data: the simulated tutorial data in NONMEM format (ID TIME AMT CMT EVID MDV DV WT SEX AGE); run1.ctl: 1 compartment oral (ADVAN2 TRANS2), WT on CL (exponent fixed 0.75), proportional + additive error, FOCE-I. The data come from a 2-compartment model with a lag time (true_parameters.csv): run1 (1 compartment) is a simple first model, and its VPC shows the misfit (5th percentile).
+1. Tab 3 (step 3), Start: "Do you already have a model file (.mdl)?" = No.
+2. "Do you have a NONMEM control stream you want to translate into RsNLME?" = Yes, then run1.ctl of this folder.
+3. The PML model and the translation report appear in the Console (I-01 only: ADVAN2 TRANS2 written as differential equations).
+4. "Translate the NONMEM dataset into an RsNLME dataset?" = Yes; "Use the dataset of $DATA: data.csv?" = Yes.
+5. "What do you want to do with the translated model?" = Full workflow.
+6. Mapping of the translated dataset: proposed (ID, TIME, CObs; dose point Aa): Answer / Yes; results next to the dataset = Yes; Model builder = No.
+7. EDA = Plots only (no strata, Y axis Both, individual profiles Yes); NCA = Yes (first dose, Aa extravascular): CL/F 3.4, V/F 95.
+8. "Build a model now?" = Yes; "How do you want to build the model?" = Use the model translated from NONMEM (run1.mdl).
+9. "Start tvV and tvCl from the NCA?" = Yes; sliders = Yes: tvV 60, tvKA 2 (the peaks follow the data), Accept.
+10. Fit settings: FOCE-ELS (proposed from $ESTIMATION), defaults for the rest.
+11. "Parameter settings ... Change them?" = Yes: tvCL_WT is frozen at 0.75 (0.75 FIX of the control stream); Apply and fit.
+12. After the fit: edit the code = No; all GOF plots = Yes; parameter estimates with SE = Yes; VPC = Yes (no strata).
+13. Covariate analysis = No (the model fits every response: no other response is asked).
+14. "Translate the final model (.mdl) into a NONMEM control stream?" = Yes (final estimates); the RsNLME dataset into a NONMEM dataset = Yes.

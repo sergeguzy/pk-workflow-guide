@@ -110,6 +110,8 @@ sim_markov_2state_rsnlme.csv
 sim_markov_4state_rsnlme.csv
 sim_markov_dropout_rsnlme.csv
 sim_markov_pk_drug_rsnlme.csv
+sim_mixture_pk.csv
+sim_mixture_pk_true_parameters.csv
 sim_parent_2met_parallel_nonmem.csv
 sim_parent_2met_parallel_rsnlme.csv
 sim_parent_2met_parallel_true_parameters.csv

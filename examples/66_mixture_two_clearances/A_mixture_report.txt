@@ -1,0 +1,35 @@
+
+Population mixture: model 1cmt_oral, K = 2 sub-populations, mixed parameter(s): CL
+-2LL 1035.597   parameters 10   AIC 1055.60   BIC 1085.70   (12 iterations)
+       parameter estimate      SE RSE_pct
+              p1  0.69920 0.03950    5.66
+              p2  0.30080 0.03950   13.10
+      CL (pop 1)  5.11300 0.16100    3.16
+      CL (pop 2)  1.56200 0.07960    5.09
+               V 29.27000 0.55400    1.89
+              KA  1.20700 0.04910    4.07
+      omega^2 CL  0.08604 0.01150   13.40
+       omega^2 V  0.04187 0.00597   14.20
+      omega^2 KA  0.19260 0.02870   14.90
+     additive SD  0.05335 0.00343    6.42
+ proportional SD  0.14580 0.00326    2.24
+
+Subjects assigned to each sub-population (highest probability): 105 / 45 
+Subjects with an uncertain assignment (highest probability < 0.9): 8 
+
+With ONE population:
+
+Population mixture: model 1cmt_oral, K = 1 sub-populations, mixed parameter(s): CL
+-2LL 1085.768   parameters 8   AIC 1101.77   BIC 1125.85   (13 iterations)
+       parameter estimate      SE RSE_pct
+              p1  1.00000 0.00000    0.00
+              CL  3.57800 0.18200    5.08
+               V 29.27000 0.55500    1.89
+              KA  1.20700 0.04910    4.07
+      omega^2 CL  0.38390 0.04500   11.70
+       omega^2 V  0.04187 0.00597   14.30
+      omega^2 KA  0.19260 0.02870   14.90
+     additive SD  0.05350 0.00344    6.44
+ proportional SD  0.14570 0.00326    2.24
+
+-2LL drop with the mixture: 50.17 for 2 more parameters (AIC 1101.77 -> 1055.60, BIC 1125.85 -> 1085.70)
