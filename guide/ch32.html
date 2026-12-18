@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automatic route: continuous-time Markov process - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.40</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Automatic route: count data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.41</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -30,413 +30,429 @@
 <a href="../guide/ch20.html">20. Power residual error and BQL data</a>
 <a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
 <a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Output tables</a>
-<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
-<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
-<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
-<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
-<a href="../guide/ch31.html">31. Automatic route: count data</a>
-<a href="../guide/ch32.html" class="cur">32. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch33.html">33. Automatic route: time to event</a>
-<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Output tables</a>
+<a href="../guide/ch25.html">25. Closed form (cfMicro)</a>
+<a href="../guide/ch26.html">26. Continuous-time Markov process</a>
+<a href="../guide/ch27.html">27. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch28.html">28. Item response theory (IRT)</a>
+<a href="../guide/ch29.html">29. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch30.html">30. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch31.html">31. Automatic route: a categorical score</a>
+<a href="../guide/ch32.html" class="cur">32. Automatic route: count data</a>
+<a href="../guide/ch33.html">33. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch34.html">34. Automatic route: time to event</a>
+<a href="../guide/ch35.html">35. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch40.html">40. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch41.html">41. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch42.html">42. More worked examples</a>
-<a href="../guide/ch43.html">43. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch44.html">44. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch47.html">47. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch48.html">48. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch49.html">49. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch50.html">50. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch36.html">36. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch37.html">37. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch38.html">38. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch39.html">39. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch40.html">40. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch41.html">41. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch42.html">42. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch43.html">43. More worked examples</a>
+<a href="../guide/ch44.html">44. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch48.html">48. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch49.html">49. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch50.html">50. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch51.html">51. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch51.html">51. Testing and regenerating the examples</a>
-<a href="../guide/ch52.html">52. How this guide is kept up to date</a>
-<a href="../guide/ch53.html">53. Troubleshooting and known limits</a>
-<a href="../guide/ch54.html">54. Words used in this guide</a>
-<a href="../guide/versions.html">55. Version history of this guide</a>
+<a href="../guide/ch52.html">52. Testing and regenerating the examples</a>
+<a href="../guide/ch53.html">53. How this guide is kept up to date</a>
+<a href="../guide/ch54.html">54. Troubleshooting and known limits</a>
+<a href="../guide/ch55.html">55. Words used in this guide</a>
+<a href="../guide/versions.html">56. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>32. Automatic route: continuous-time Markov process</h1>
-<p><strong>What it does.</strong> Your data record a state at each visit: non-responder / responder / dropped out, or a severity grade 0 to 3. Patients move between the states over time. The app builds the Markov model, finds the starting values from the data, fits it, removes the transitions that do not happen, tests the drug effect, checks the model with a VPC and writes the report.</p>
-<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>A continuous-time Markov process</strong>.</p>
+<h1>32. Automatic route: count data</h1>
+<p><strong>What it does.</strong> Your data count events: seizures per week, episodes since the last visit, number of vomiting events per day. The app builds the count model, finds the starting values from the data, chooses the distribution (Poisson, negative binomial, zero-inflated), tests whether the rate changes with time, checks the model with a VPC and writes the report.</p>
+<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>Count data</strong>.</p>
 <h3 id="the-idea-in-plain-words">The idea in plain words</h3>
-<p>A <strong>transition rate</strong> is like a rate constant in PK: the higher it is, the faster patients leave one state for another. With these rates, the model predicts, for a patient in state i today, the chance of being in each state at the next visit. The app compares these predictions with the data in four steps:</p>
+<p>A count depends on how long you counted: 6 seizures in a week is not the same as 6 in a day. So the app first turns each count into a <strong>rate</strong>:</p>
+<p><strong>rate = count / time since the previous count of the same patient</strong> (the first count: since the first dose).</p>
+<p>The rate is placed at the <strong>middle</strong> of that time interval. This rate is a continuous number, like a concentration. The app then works in four steps:</p>
 <ol type="1">
-<li><strong>The model from the data.</strong>
+<li><strong>Empirical rates.</strong> For each group (for example each dose) and each time, it pools the counts: (sum of the counts + 0.5) / (sum of the intervals). The + 0.5 keeps a group with no event from giving a rate of 0.</li>
+<li><strong>A quick continuous fit.</strong> It fits a smooth model of the rate, the <em>hazard</em>: <strong>hazard = h0 x time factor x drug factor</strong>.
 <ul>
-<li>One state per value of the column, with transitions both ways between the states.</li>
-<li>A state that nobody leaves in the data (dropout) becomes <strong>absorbing</strong>: arrows go into it, none come out.</li>
-<li>If the patients start in different states, the likelihood starts from each patient’s first observed state.</li>
-<li>Starting rates come from the observed transition matrix (its matrix logarithm), like the builder’s own starting values.</li>
-</ul></li>
-<li><strong>The population transition proportions.</strong> For each group (for example each dose), each state and each visit interval, the app counts the patients who were in state i at one visit and are in state j at the next. That gives the observed fraction, for example “15 % of the non-responders at week 3 were responders at week 4”. The model predicts the same fraction for the typical patient; with a drug effect, the rate follows that patient’s concentration. The app fits the rates (and the drug effect) so that the predicted fractions match the observed ones. This is the “B. Fit the transition proportions” button of the builder, run automatically. With a PK model, the PK is fitted first and then held fixed (<strong>the average PK</strong>: see the time-to-event chapter).</li>
-<li><strong>The Markov model in NLME.</strong> The fitted values start the real model. Then:
+<li>h0 is the baseline rate.</li>
+<li>The drug factor is, for example, 1 + Emax·C/(C + EC50).</li>
+<li>The time factor is, for example, exp(-k·t).</li>
+</ul>
+With a PK model, the PK is fitted first and then kept fixed (<strong>the average PK</strong>: see the time-to-event chapter): the app knows the concentration at each midpoint. The fit compares, for each point, the counts observed with the counts expected (rate x the time counted), as a Poisson model would. So a point counted longer weighs more, and points with no event at all (for example after the drug is gone) are fitted too. A small pull toward the starting values keeps what the data cannot tell apart (Emax and EC50 when the concentrations stay low) near its start.</li>
+<li><strong>The count models.</strong> The values of step 2 start the real count models, fitted in NLME. The expected count of an interval is the hazard summed (integrated) over that interval: PML <code>count()</code>. Then:
 <ul>
-<li><strong>Very small rates</strong> (below 5 % of the largest rate out of the same state) are removed if the likelihood ratio test allows it. These are usually transitions that do not exist, for example a direct jump from grade 0 to grade 3. Rates into an absorbing state (dropout) are never removed: dropout is small by nature but real.</li>
-<li>The <strong>drug effect</strong> is tested: the same model without it. If the fit is not significantly worse, it is removed.</li>
+<li>The app fits a <strong>Poisson</strong> model (variance = mean).</li>
+<li>If the counts vary more than a Poisson allows (variance / mean above 1.2), it also fits a <strong>negative binomial</strong> model (variance &gt; mean).</li>
+<li>If there are more zeros than a Poisson predicts, it also fits a <strong>zero-inflated</strong> model (some intervals have no event at all, for example days off the disease).</li>
+<li>Nested models are compared with the likelihood ratio test (LRT), the others with AIC.</li>
+<li>Finally it tests the time factor: the same model without it (k = 0). If the fit is not significantly worse, the time factor is removed.</li>
 </ul></li>
-<li><strong>Check and report.</strong> The Markov VPC: for each group and each state, the observed proportion of patients against what the model simulates (the NLME engine runs the simulation version of the model). Then the Word and HTML report.</li>
+<li><strong>Check and report.</strong> A count VPC per group: the observed mean count and fraction of zeros against what the model simulates. Then the Word and HTML report.</li>
 </ol>
 <h3 id="the-questions">The questions</h3>
 <ol type="1">
-<li><strong>Which column holds the state?</strong> Whole numbers, 2 to 10 values.</li>
-<li><strong>What drives the transitions?</strong> The concentration of the PK model in the builder, a column of the dataset (for example <code>DOSE</code>), or nothing.</li>
+<li><strong>Which column holds the counts?</strong> Whole numbers 0, 1, 2 …</li>
+<li><strong>What drives the rate?</strong> The concentration of the PK model in the builder, a column of the dataset (for example <code>DOSE</code>), or nothing.</li>
 <li><strong>Drug effect</strong>:
 <ul>
-<li><em>Emax (increase)</em>: 1 + Emax·X/(EC50 + X).</li>
-<li><em>Inhibition (decrease)</em>: 1 - Imax·X/(IC50 + X).</li>
-<li><em>Exponential</em>: exp(Beta·X).</li>
-<li><em>Linear</em>: 1 + Slope·X.</li>
+<li><em>Emax with baseline</em>: the drug raises the rate.</li>
+<li><em>Emax without baseline</em>: the events exist only with the drug (adverse events).</li>
+<li><em>Inhibition</em>: the drug lowers the rate.</li>
+<li><em>Linear</em>.</li>
 </ul>
-Then choose <strong>on which transitions</strong>, for example <code>0-&gt;1</code> (non-responder to responder). Leave <strong>Test the drug effect</strong> ticked.</li>
-<li><strong>Strata</strong>: one set of proportions per value (the dose group is proposed). The same strata split the VPC.</li>
-</ol>
-<p>Also: - <strong>Remove the very small rates</strong>: ticked by default. - <strong>Subjects differ</strong>: a random effect on the rate with the drug effect, or else on the first rate out of the start state. The method is then Laplacian; without it, Naive-Pooled.</p>
-<p>Click <strong>Run the Markov process automatically</strong>. When the model is found, tab 3 asks how to split the VPC.</p>
-<h3 id="what-you-get-run-folder-auto_mkv_date">What you get (run folder <code>auto_mkv_&lt;date&gt;</code>)</h3>
+Starting values: Emax = 1, EC50 / IC50 = the median exposure, Imax = 0.5. Then they are fitted to the rates.</li>
+<li><strong>Does the rate change with time?</strong>
 <ul>
-<li><code>TRANSITION_FIT/transition_fit.png</code>: one panel per group and starting state. Points = observed fraction of patients in each state at the next visit; lines = predicted with the fitted rates.</li>
-<li><code>TRANSITION_FIT/transition_fit_estimates.csv</code>: start and estimate of each rate.</li>
-<li><code>auto_structural_models.csv</code>: the Markov models compared (rates removed, drug effect tested).</li>
-<li><code>auto_transition_vs_markov.csv</code>: the values of step 2 next to the NLME estimates.</li>
-<li><code>VPC_*_markov/</code>: the VPC plot, the proportions, and the observed against simulated transition tables.</li>
-<li><code>FINAL_MODEL</code> and the report.</li>
+<li><em>None</em>.</li>
+<li><em>Exponential</em> exp(-k·t): k &gt; 0 = the rate goes down with time, k &lt; 0 = up.</li>
+<li><em>Placebo / disease</em> 1 + Pmax·(1 - exp(-kpl·t)).</li>
+</ul>
+Leave <strong>Test the time factor</strong> ticked: the app then checks with the LRT whether the time factor is needed.</li>
+<li><strong>Distribution</strong>: <em>Let the app decide</em> (recommended), or one fixed choice.</li>
+<li><strong>Strata</strong>: one set of rates per value (the dose group is proposed). The same strata split the VPC.</li>
+</ol>
+<p>Tick <strong>Subjects differ in their rate</strong> for a random effect on h0 (method Laplacian). Click <strong>Run the count data automatically</strong>. When the model is found, tab 3 asks how to split the VPC.</p>
+<h3 id="what-you-get-run-folder-auto_cnt_date">What you get (run folder <code>auto_cnt_&lt;date&gt;</code>)</h3>
+<ul>
+<li><code>RATE_FIT/empirical_rates.csv</code>: the pooled rates per group and time, with the mean, variance and zeros of the counts.</li>
+<li><code>RATE_FIT/rate_fit.png</code>: the rates (points) and the fitted hazard (line). <code>rate_fit_estimates.csv</code>: start and estimate of each parameter.</li>
+<li><code>auto_structural_models.csv</code>: the count models compared (test, p-value, decision).</li>
+<li><code>auto_rate_vs_count.csv</code>: the starting values (from the rates) next to the estimates of the final count model.</li>
+<li><code>VPC_*</code>: the count VPC. <code>FINAL_MODEL</code> and the report (<code>REPORT_*</code>).</li>
 </ul>
 <h3 id="three-examples">Three examples</h3>
-<p><strong>Example 51 - four severity grades, no drug, which transitions exist?</strong> 200 patients observed every day for 28 days. Severity 0 to 3, everybody can move both ways, patients start in different grades. In the truth, only 7 of the 12 possible transitions exist.</p>
+<p><strong>Example 48 - PK and Poisson counts, daily doses, the rate falls with time.</strong> 80 patients, doses 30 to 1000 mg once a day for 14 days, one count per day. Truth: hazard = h0·exp(-k·t)·C/(C + EC50) (events only with the drug).</p>
 <ol type="1">
-<li>Start empty. Data tab: <a href="../examples/51_auto_markov_4states/data.csv"><code>data.csv</code> of example 51_auto_markov_4states</a> &gt; <strong>Load</strong>.</li>
-<li>Automatic tab: <em>A continuous-time Markov process</em>. State column <code>STATE</code>; drives the transitions: <em>Nothing</em>; remove the very small rates ticked; no strata; untick <em>Subjects differ</em>.</li>
-<li><strong>Run</strong>. The app makes 4 states and 12 transitions. Everybody leaves every state, so none is absorbing. The patients start in different states, so each likelihood starts from the patient’s first observed state.</li>
+<li>Library: <em>PK - 1 compartment, oral</em>. Data tab: <a href="../examples/48_auto_count_pk_poisson/data.csv"><code>data.csv</code> of example 48_auto_count_pk_poisson</a> &gt; <strong>Load</strong>. Map <code>Aa</code> = AMT, <code>ADDL</code>, <code>II</code>, <code>CObs</code> = CONC.</li>
+<li>Automatic tab: <em>Count data</em>. Count column <code>COUNT</code>; driven by the concentration <code>C</code>; drug effect <em>Emax, no baseline</em>; time <em>Exponential</em>; test the time factor ticked; distribution <em>Let the app decide</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run the count data automatically</strong>.</li>
 <li>Expected:
 <ul>
-<li>The fit of the proportions brings 96 % of the cells within 2 binomial SE.</li>
-<li>Five rates are very small: 0-&gt;3, 1-&gt;3, 2-&gt;0, 3-&gt;0, 3-&gt;1. Removing them changes -2LL by only 1.9 (p = 0.86), so they are removed.</li>
-<li>The 7 rates left: 0-&gt;1 0.195, 1-&gt;0 0.288, 1-&gt;2 0.138, 2-&gt;1 0.246, 2-&gt;3 0.084, 3-&gt;2 0.190, 0-&gt;2 0.032 (truth 0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03).</li>
+<li>Variance / mean 1.42 and zeros as a Poisson predicts (46 % against 44 %): only Poisson and negative binomial are fitted.</li>
+<li>The rate fit gives h0 0.355, EC50 1.38, k 0.0027.</li>
+<li>The <strong>Poisson</strong> is kept: the negative binomial adds nothing (p = 1). The extra variance came from the differences between patients, which the random effect on h0 already covers.</li>
+<li>The time factor is needed: without it, -2LL rises by 264 (p = 2e-59).</li>
+<li>Estimates: h0 0.399, k 0.0030, EC50 2.09; PK V 52, Cl 5.00, Ka 1.03 (truth 0.4, 0.003, 2; 50, 5, 1).</li>
+<li>VPC: mean count inside the simulated interval in 92 % of the bins, zeros in 95 %.</li>
 </ul></li>
 </ol>
-<p><strong>Example 52 - PK + response with dropout, the drug drives the response.</strong> 100 patients, 100 mg at 0, 24 and 48 h, the state every 4 h: NonResp (0), Resp (1), Drop (2). The concentration raises NonResp -&gt; Resp (Emax).</p>
+<p><strong>Example 49 - no PK: weekly counts lowered by the dose, more variable than a Poisson.</strong> 120 patients, 6 doses (0 to 400), one count per week for 6 weeks.</p>
 <ol type="1">
-<li>Library: <em>PK - 1 compartment, oral</em>; Responses tab: CObs error <em>proportional</em>. Data: <code>52_auto_markov_pk_drug/data.csv</code>; <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
-<li>Automatic tab: <em>A continuous-time Markov process</em>. State <code>STATE</code>; driven by the concentration <code>C</code>; <em>Emax (increase)</em> on <code>0-&gt;1</code>; test the drug effect; remove the very small rates; no strata; <em>Subjects differ</em> ticked.</li>
-<li><strong>Run</strong>. State 2 is absorbing (dropout).</li>
+<li>Start empty. Data tab: <code>49_auto_count_dose_nb/data.csv</code> &gt; <strong>Load</strong> (ID and TIME map by themselves).</li>
+<li>Automatic tab: <em>Count data</em>. Count column <code>COUNT</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; drug effect <em>Inhibition</em>; time <em>None</em>; distribution <em>Let the app decide</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>. In tab 3: variance / mean = 2.79, and 29.7 % zeros against 18.4 % for a Poisson. So the app fits all four distributions.</li>
 <li>Expected:
 <ul>
-<li>The fit of the proportions brings 96 % of the cells within 2 binomial SE (91 % at the start).</li>
-<li>No rate is removed. The dropout from Resp (0.0017) is small, but it goes into the absorbing state, so it is kept.</li>
-<li>The drug effect is needed: without it, -2LL rises by 26.5 (p = 2e-6).</li>
-<li>Estimates:
-<ul>
-<li>PK: V 20.8, Ka 1.04, Cl 1.99 (truth 20, 1, 2).</li>
-<li>Rates: Resp -&gt; NonResp 0.161 (0.15); dropout 0.0027 and 0.0017 (0.004 and 0.002).</li>
-<li>NonResp -&gt; Resp: baseline 0.030 (0.03), Emax 11.6, EC50 11.0 (truth 5 and 3).</li>
-</ul></li>
-<li>With one dose level, Emax and EC50 trade off: only their ratio is well defined (11.6 / 11.0 = 1.06; truth 5 / 3 = 1.7, at concentrations of a few mg/L).</li>
-<li>VPC: 93 % of the points inside.</li>
+<li>The <strong>negative binomial</strong> is kept. It beats the Poisson (p = 4e-45).</li>
+<li>The zero-inflated Poisson is worse on AIC, and the zero-inflated negative binomial adds nothing (p = 0.98): the extra zeros were only the extra variability.</li>
+<li>The rate fit gives h0 0.523, Imax 0.734, IC50 35.</li>
+<li>Estimates: h0 0.453, Imax 0.777, IC50 58, beta -0.64 (truth 0.5, 0.8, 50, -0.69).</li>
+<li>VPC: mean count and zeros inside the simulated interval in 86 % of the bins.</li>
 </ul></li>
 </ol>
-<p><strong>Example 53 - the dose drives the response, five dose groups, dropout.</strong> 200 patients, doses 0, 25, 50, 100 and 200, one visit a week for 16 weeks.</p>
+<p><strong>Example 50 - PK and zero-inflated counts, every patient at different times.</strong> 120 patients, doses 20, 50, 100, 6 counts per patient at random times.</p>
 <ol type="1">
-<li>Start empty. Data: <code>53_auto_markov_dose/data.csv</code>.</li>
-<li>Automatic tab: <em>A continuous-time Markov process</em>. State <code>STATE</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; <em>Emax (increase)</em> on <code>0-&gt;1</code>; test the drug effect; remove the very small rates; strata <code>DOSE</code>; <em>Subjects differ</em> ticked.</li>
-<li><strong>Run</strong>.</li>
+<li>Library: <em>PK - 1 compartment, oral</em>. Responses tab: set the error of <code>CObs</code> to <em>proportional</em> (these data have no additive error; with it, the fit gives no standard errors). Data: <code>50_auto_count_pk_zip/data.csv</code>; <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
+<li>Automatic tab: <em>Count data</em>. Count <code>COUNT</code>; driven by <code>C</code>; <em>Emax with baseline</em>; time <em>None</em>; distribution <em>Let the app decide</em>; strata <code>DOSE</code>.</li>
+<li><strong>Run</strong>. The intervals differ between patients: the rates are put in time bins.</li>
 <li>Expected:
 <ul>
-<li>The drug effect is needed: without it, -2LL rises by 22.5 (p = 1e-5). No rate is very small.</li>
-<li>Estimates: baseline 0-&gt;1 0.053, Emax 2.35, ED50 6.8; 1-&gt;0 0.088; dropout 0.015 and 0.0045 (truth 0.05, 4, 50; 0.10; 0.02 and 0.005).</li>
-<li>Emax and ED50 trade off, because the doses mostly sit on the plateau of the curve. The rate on the plateau is right: 0.053 × (1 + 2.35) = 0.18 (truth 0.18 at dose 100).</li>
-<li>VPC: observed proportion inside the simulated interval in 97 % of the points.</li>
+<li>Variance / mean 6.1, and 43.5 % zeros against 17.6 % for a Poisson: all four distributions are fitted.</li>
+<li>The rate fit gives h0 0.459, Emax 2.28, EC50 6.1.</li>
+<li>The <strong>zero-inflated Poisson</strong> is kept. The negative binomial beats the Poisson (p = 2e-63), but the zero-inflated Poisson is better again (AIC). The zero-inflated negative binomial adds nothing (p = 0.09).</li>
+<li>Estimates: h0 0.511, Emax 2.78, EC50 5.5, logitZ -1.09, so 25 % extra zeros (truth 0.5, 2, 3, -1.10 = 25 %). Emax and EC50 trade off: with concentrations mostly below EC50, the data mainly fix Emax / EC50.</li>
+<li>VPC: mean count inside the simulated interval in 90 % of the bins, zeros in 100 %.</li>
 </ul></li>
 </ol>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/51_auto_markov_4states/">example 51_auto_markov_4states</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_4state_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 7802.50.</p>
-<p><em>Steps, from <a href="../examples/51_auto_markov_4states/steps.txt"><code>steps.txt</code> of example 51_auto_markov_4states</a>:</em></p>
+<p>Folder <a href="../examples/48_auto_count_pk_poisson/">example 48_auto_count_pk_poisson</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_count_time_emax_md_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 4304.59.</p>
+<p><em>Steps, from <a href="../examples/48_auto_count_pk_poisson/steps.txt"><code>steps.txt</code> of example 48_auto_count_pk_poisson</a>:</em></p>
 <ol type="1">
-<li>Start empty (no PK model).</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; drives the transitions: Nothing; remove the very small rates ticked; no strata; untick ‘Subjects differ’ (Naive-Pooled).</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
-<li>Tab 3, step 1: 4 states S0 - S3, 12 transitions, none absorbing; start = the first observed state (the subjects start in different states).</li>
-<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
-<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: proportions fitted 97 % -&gt; 96 % of the cells within 2 SE; rates 0-&gt;3, 1-&gt;3, 2-&gt;0, 3-&gt;0, 3-&gt;1 very small and removed (-2LL + 1.9, p = 0.86). Rates 0-&gt;1 0.195, 1-&gt;0 0.288, 1-&gt;2 0.138, 2-&gt;1 0.246, 2-&gt;3 0.084, 3-&gt;2 0.190, 0-&gt;2 0.032 (truth 0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03).</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Count data. Count column COUNT; driven by C; drug effect ‘Emax, no baseline: X/(X + EC50)’; time ’Exponential: exp(-k*t)‘, test the time factor ticked; distribution ’Let the app decide’; strata DOSE.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the count data automatically’.</li>
+<li>Tab 3, step 1: variance / mean 1.42, zeros 46 % vs 44 % Poisson -&gt; Poisson and negative binomial fitted.</li>
+<li>Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: rate fit h0 0.355, EC50 1.38, k 0.0027. Poisson kept (negative binomial p = 1); the time factor is needed (-2LL + 264 without it, p = 2e-59). Estimates h0 0.399, k 0.0030, EC50 2.09; PK V 52, Cl 5.00, Ka 1.03 (truth 0.4, 0.003, 2; 50, 5, 1). VPC: mean count 92 %, zeros 95 % of the bins inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/51_auto_markov_4states/">the walkthrough of example 51_auto_markov_4states</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/48_auto_count_pk_poisson/">the walkthrough of example 48_auto_count_pk_poisson</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_01.webp" /></p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_51</li>
+<li>Type a project name, e.g. demo_48</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_04.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_05.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_06.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_07.webp" /></p>
-<ol type="1">
-<li>Click the Automatic tab</li>
-</ol>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_08.webp" /></p>
-<ol type="1">
-<li><p>Choose A continuous-time Markov process</p></li>
-<li><p>The state column; 2. what drives the transitions.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_09.webp" /></p>
-<ol type="1">
-<li>Question 1: The states are in STATE</li>
-<li>Question 2: Nothing drives the transitions (no drug effect)</li>
-</ol>
-<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_10.webp" /></p>
-<ol type="1">
-<li>Remove the very small rates: ticked</li>
-<li>Question 4: Strata: none (all subjects together)</li>
-<li>Subjects differ: unticked (Naive-Pooled)</li>
-</ol>
-<p><strong>Step 4 - Run</strong></p>
-<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/51_auto_markov_4states_11.webp" /></p>
-<ol type="1">
-<li>Cores (optional)</li>
-<li>Click Run the Markov process automatically</li>
-</ol>
-<p>Folder <a href="../examples/52_auto_markov_pk_drug/">example 52_auto_markov_pk_drug</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_pk_drug_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2810.51.</p>
-<p><em>Steps, from <a href="../examples/52_auto_markov_pk_drug/steps.txt"><code>steps.txt</code> of example 52_auto_markov_pk_drug</a>:</em></p>
-<ol type="1">
-<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’.</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; driven by C; drug effect ‘Emax (increase)’ on 0-&gt;1; test the drug effect; remove the very small rates; no strata; ‘Subjects differ’ ticked (Laplacian).</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
-<li>Tab 3, step 1: 3 states, S2 absorbing (dropout: one-way flows into it); everybody starts in S0.</li>
-<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
-<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: proportions 91 % -&gt; 96 % of the cells within 2 SE; no rate removed (rates into the absorbing state are kept); drug effect needed (-2LL + 26.5, p = 2e-6). V 20.8, Ka 1.04, Cl 1.99; Resp-&gt;NonResp 0.161; dropout 0.0027 / 0.0017; NonResp-&gt;Resp baseline 0.030, Emax 11.6, EC50 11.0 (truth 20, 1, 2; 0.15; 0.004 / 0.002; 0.03, 5, 3: one dose level, Emax and EC50 trade off). VPC 93 % of the points inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/52_auto_markov_pk_drug/">the walkthrough of example 52_auto_markov_pk_drug</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_52</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_02.webp" /></p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - The PK model from the library</strong></p>
 <p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_03.webp" /></p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_03.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>Choose No PD (PK only)</li>
 </ol>
 <p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_04.webp" /></p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: Count data</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_08.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_09.webp" /></p>
+<ol type="1">
+<li><p>Choose Count data</p></li>
+<li><p>The count column; 2. what drives the rate of events.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_10.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The counts are in COUNT</p></li>
+<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
+<li><p>The drug effect on the rate; 4. does the rate change with time?</p></li>
+</ol>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_11.webp" /></p>
+<ol type="1">
+<li><p>Question 3: Emax, no baseline</p></li>
+<li><p>Question 4: Time: Exponential</p></li>
+<li><p>Test the time factor: ticked</p></li>
+<li><p>The distribution of the counts (the app tests Poisson, negative binomial and the zero-inflated ones); 6. the strata.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_12.webp" /></p>
+<ol type="1">
+<li>Question 5: Let the app decide</li>
+<li>Question 6: Strata: DOSE</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/48_auto_count_pk_poisson_13.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the count data automatically</li>
+</ol>
+<p>Folder <a href="../examples/49_auto_count_dose_nb/">example 49_auto_count_dose_nb</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cnt_dose_nb_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2697.88.</p>
+<p><em>Steps, from <a href="../examples/49_auto_count_dose_nb/steps.txt"><code>steps.txt</code> of example 49_auto_count_dose_nb</a>:</em></p>
+<ol type="1">
+<li>Start empty: no PK model.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Count data. Count column COUNT; driven by a column of the dataset: DOSE; drug effect ‘Inhibition’; time None; distribution ‘Let the app decide’; strata DOSE.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the count data automatically’.</li>
+<li>Tab 3, step 1: variance / mean 2.79, zeros 29.7 % observed vs 18.4 % Poisson -&gt; the four distributions are fitted.</li>
+<li>Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: negative binomial kept (vs Poisson p = 4e-45; zero-inflated Poisson worse on AIC; zero-inflated NB p = 0.98). Rate fit h0 0.523, Imax 0.734, IC50 35.4; NB model h0 0.453, Imax 0.777, IC50 57.8, beta -0.635 (truth 0.5, 0.8, 50, -0.69). VPC: mean count and zeros 86 % of the bins inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/49_auto_count_dose_nb/">the walkthrough of example 49_auto_count_dose_nb</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_49</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_04.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_05.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_06.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: Count data</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_07.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_08.webp" /></p>
+<ol type="1">
+<li><p>Choose Count data</p></li>
+<li><p>The count column; 2. what drives the rate of events.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_09.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The counts are in COUNT</p></li>
+<li><p>Question 2: Driven by a column of the dataset</p></li>
+<li><p>Exposure column: DOSE</p></li>
+<li><p>The drug effect on the rate; 4. does the rate change with time?</p></li>
+</ol>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_10.webp" /></p>
+<ol type="1">
+<li><p>Question 3: Inhibition</p></li>
+<li><p>Question 4: Time: None</p></li>
+<li><p>The distribution of the counts (the app tests Poisson, negative binomial and the zero-inflated ones); 6. the strata.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_11.webp" /></p>
+<ol type="1">
+<li>Question 5: Let the app decide</li>
+<li>Question 6: Strata: DOSE</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/49_auto_count_dose_nb_12.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the count data automatically</li>
+</ol>
+<p>Folder <a href="../examples/50_auto_count_pk_zip/">example 50_auto_count_pk_zip</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cnt_pk_zip_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 3172.19.</p>
+<p><em>Steps, from <a href="../examples/50_auto_count_pk_zip/steps.txt"><code>steps.txt</code> of example 50_auto_count_pk_zip</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’ (the data have a proportional error only).</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Count data. Count column COUNT; driven by C; drug effect ‘Emax with baseline’; time None; distribution ‘Let the app decide’; strata DOSE.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the count data automatically’.</li>
+<li>Tab 3, step 1: variance / mean 6.1, zeros 43.5 % observed vs 17.6 % Poisson; each subject counts at its own times -&gt; binned midpoints.</li>
+<li>Step 2: RATE_FIT/rate_fit.png (points = pooled rates per stratum x time at the interval midpoints, line = fitted hazard). Step 3: the count models compared (auto_structural_models.csv).</li>
+<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
+<li>Expected: rate fit h0 0.459, Emax 2.28, EC50 6.1. Zero-inflated Poisson kept (NB beats Poisson p = 2e-63, ZIP better on AIC, ZINB p = 0.09). Estimates h0 0.511, Emax 2.78, EC50 5.5, logitZ -1.091 = 25 % extra zeros (truth 0.5, 2, 3, -1.099); PK V 9.69, Ka 1.01, Cl 1.00. VPC: mean count 90 %, zeros 100 % inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_rate_vs_count.csv (rate fit vs count estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/50_auto_count_pk_zip/">the walkthrough of example 50_auto_count_pk_zip</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_50</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_04.webp" /></p>
 <ol type="1">
 <li>Click Build the PK/PD model</li>
 </ol>
 <p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_05.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_05.webp" /></p>
 <ol type="1">
 <li>Click the Responses tab</li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_06.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_06.webp" /></p>
 <ol type="1">
 <li>Click the pencil of CObs (edit)</li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_07.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_07.webp" /></p>
 <ol type="1">
 <li>Residual error: choose Proportional</li>
 <li>Click Update</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_08.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_08.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_09.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_09.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
 <p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_10.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_10.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
+<p><strong>Step 3 - Automatic tab: Count data</strong></p>
 <p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_11.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_11.webp" /></p>
 <ol type="1">
 <li>Click the Automatic tab</li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_12.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_12.webp" /></p>
 <ol type="1">
-<li><p>Choose A continuous-time Markov process</p></li>
-<li><p>The state column; 2. what drives the transitions.</p></li>
+<li><p>Choose Count data</p></li>
+<li><p>The count column; 2. what drives the rate of events.</p></li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_13.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_13.webp" /></p>
 <ol type="1">
-<li><p>Question 1: The states are in STATE</p></li>
+<li><p>Question 1: The counts are in COUNT</p></li>
 <li><p>Question 2: Driven by the concentration C of the PK model</p></li>
-<li><p>The drug effect and the transitions it acts on; test it at the end.</p></li>
+<li><p>The drug effect on the rate; 4. does the rate change with time?</p></li>
 </ol>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_14.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_14.webp" /></p>
 <ol type="1">
-<li>Question 3: Emax (increase)</li>
-<li>On the transition 0-&gt;1</li>
-<li>Test the drug effect: ticked</li>
+<li><p>Question 3: Emax with baseline</p></li>
+<li><p>Question 4: Time: None</p></li>
+<li><p>The distribution of the counts (the app tests Poisson, negative binomial and the zero-inflated ones); 6. the strata.</p></li>
 </ol>
-<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_15.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_15.webp" /></p>
 <ol type="1">
-<li>Remove the very small rates: ticked</li>
-<li>Question 4: Strata: none (all subjects together)</li>
-<li>Subjects differ: ticked (Laplacian)</li>
+<li>Question 5: Let the app decide</li>
+<li>Question 6: Strata: DOSE</li>
 </ol>
 <p><strong>Step 4 - Run</strong></p>
 <p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_16.webp" /></p>
+<p><img loading="lazy" src="../img/50_auto_count_pk_zip_16.webp" /></p>
 <ol type="1">
 <li>Cores (optional)</li>
-<li>Click Run the Markov process automatically</li>
+<li>Click Run the count data automatically</li>
 </ol>
-<p>Folder <a href="../examples/53_auto_markov_dose/">example 53_auto_markov_dose</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_mkv_dose_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2161.89.</p>
-<p><em>Steps, from <a href="../examples/53_auto_markov_dose/steps.txt"><code>steps.txt</code> of example 53_auto_markov_dose</a>:</em></p>
-<ol type="1">
-<li>Start empty (no PK model).</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; driven by a column of the dataset: DOSE; drug effect ‘Emax (increase)’ on 0-&gt;1; test the drug effect; remove the very small rates; strata DOSE; ‘Subjects differ’ ticked (Laplacian).</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
-<li>Tab 3, step 1: 3 states, S2 absorbing (dropout); everybody starts in S0; proportions per DOSE.</li>
-<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
-<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: drug effect needed (-2LL + 22.5 without it, p = 1e-5); no very small rate. Estimates: baseline 0-&gt;1 0.053, Emax 2.35, ED50 6.8; 1-&gt;0 0.088; dropout 0.015 / 0.0045 (truth 0.05, 4, 50; 0.10; 0.02 / 0.005). Emax and ED50 trade off (the doses sit on the plateau): the plateau rate 0.053 x 3.35 = 0.18 is right. VPC 97 % of the points inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/53_auto_markov_dose/">the walkthrough of example 53_auto_markov_dose</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_53</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_04.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_05.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_06.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_07.webp" /></p>
-<ol type="1">
-<li>Click the Automatic tab</li>
-</ol>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_08.webp" /></p>
-<ol type="1">
-<li><p>Choose A continuous-time Markov process</p></li>
-<li><p>The state column; 2. what drives the transitions.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_09.webp" /></p>
-<ol type="1">
-<li>Question 1: The states are in STATE</li>
-<li>Question 2: Driven by a column of the dataset</li>
-</ol>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_10.webp" /></p>
-<ol type="1">
-<li><p>Exposure column: DOSE</p></li>
-<li><p>The drug effect and the transitions it acts on; test it at the end.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_11.webp" /></p>
-<ol type="1">
-<li>Question 3: Emax (increase)</li>
-<li>On the transition 0-&gt;1</li>
-<li>Test the drug effect: ticked</li>
-</ol>
-<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_12.webp" /></p>
-<ol type="1">
-<li>Remove the very small rates: ticked</li>
-<li>Question 4: Strata: DOSE</li>
-<li>Subjects differ: ticked (Laplacian)</li>
-</ol>
-<p><strong>Step 4 - Run</strong></p>
-<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/53_auto_markov_dose_13.webp" /></p>
-<ol type="1">
-<li>Cores (optional)</li>
-<li>Click Run the Markov process automatically</li>
-</ol>
-<div class="pn"><span><a href="ch31.html">&larr; 31. Automatic route: count data</a></span><span><a href="ch33.html">33. Automatic route: time to event &rarr;</a></span></div>
+<div class="pn"><span><a href="ch31.html">&larr; 31. Automatic route: a categorical score</a></span><span><a href="ch33.html">33. Automatic route: continuous-time Markov process &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
