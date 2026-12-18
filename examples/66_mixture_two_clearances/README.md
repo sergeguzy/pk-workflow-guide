@@ -1,4 +1,4 @@
-# Case 66 · Population mixture (tab 8, EM algorithm in R, like NONMEM $MIX): two sub-populations of clearance (70 % CL 5, 30 % CL 1.5); one vs two populations, probability of each sub-population per subject
+# Case 66 · Population mixture (tab 8, EM algorithm in R, like NONMEM $MIX): two sub-populations of clearance (70 % CL 5, 30 % CL 1.5); one vs two populations, probability of each sub-population per subject; VPC of both fits (RsNLME simulation)
 
 Everything needed to test this case is in this folder. Nothing else has to be opened.
 
@@ -12,6 +12,7 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_mixture_parameters.csv` | expected parameter table of the mixture fit (estimate, SE, RSE%) |
 | `A_mixture_report.txt` | expected report of the mixture fit: one vs two populations (-2LL, AIC, BIC), assignments |
 | `A_mixture_run.R` | expected script written by tab 8 (the same mixture fit, re-run in RStudio with Source) |
+| `A_mixture_vpc.png` | expected VPC (VPC tab): mixture vs one population, observed percentiles inside the simulated 95 % intervals |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `pictures` |  |
 | `README.md` | this file |
@@ -42,6 +43,8 @@ Data: 150 subjects, 100 mg orally at 0, 24 and 48 h. 70 % fast (CL 5 L/h), 30 % 
 7. Results: p = 0.70 / 0.30, CL 5.1 / 1.56, omega^2 CL 0.086; -2LL drops by about 50 for 2 more parameters (AIC and BIC lower): the mixture is needed.
 8. Subjects tab: probability of each sub-population per subject. Compare with true_subpopulation.csv (about 142 of 150 right; the others are in between).
 9. Plots tab: probabilities (most near 0 or 1), observed vs individual predictions.
+10. VPC tab: Replicates 200, keep "Also the one-population fit" -> Run the VPC (about 1 minute, the RsNLME engine simulates).
+11. Expected (A_mixture_vpc.png): mixture 0 of 48 observed percentiles outside the simulated 95 % intervals; one population 6 of 48 outside (its median is too high after each dose, its 5th percentile too low at the end: it mixes the slow and fast subjects into one wide clearance distribution).
 ```
 
 3. Compare the PML of the app with the expected `.mdl`: identical before the initial estimates
@@ -96,4 +99,4 @@ True parameters (`true_parameters.csv`):
 | proportional SD | 0.15 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.

@@ -138,4 +138,4 @@ Figures to compare with your run in the app: `figures/fig8_gof_pk.png` (PK GOF),
 (state VPC) and `figures/fig7_vpc_transitions.png` (transition VPC). The same example is section 6.6 of the DITTO analysis plan v0.2.
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.

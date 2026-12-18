@@ -80,4 +80,4 @@ True parameters (`true_parameters.csv`):
 | PD_add_SD | 3.00 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.

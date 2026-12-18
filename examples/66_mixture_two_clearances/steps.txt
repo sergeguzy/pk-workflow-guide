@@ -9,3 +9,5 @@ Data: 150 subjects, 100 mg orally at 0, 24 and 48 h. 70 % fast (CL 5 L/h), 30 % 
 7. Results: p = 0.70 / 0.30, CL 5.1 / 1.56, omega^2 CL 0.086; -2LL drops by about 50 for 2 more parameters (AIC and BIC lower): the mixture is needed.
 8. Subjects tab: probability of each sub-population per subject. Compare with true_subpopulation.csv (about 142 of 150 right; the others are in between).
 9. Plots tab: probabilities (most near 0 or 1), observed vs individual predictions.
+10. VPC tab: Replicates 200, keep "Also the one-population fit" -> Run the VPC (about 1 minute, the RsNLME engine simulates).
+11. Expected (A_mixture_vpc.png): mixture 0 of 48 observed percentiles outside the simulated 95 % intervals; one population 6 of 48 outside (its median is too high after each dose, its 5th percentile too low at the end: it mixes the slow and fast subjects into one wide clearance distribution).

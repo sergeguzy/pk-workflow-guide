@@ -88,4 +88,4 @@ Your fit in the app should end at about the same -2LL; a clearly higher -2LL mea
 | A_zero_order | RetCode | 2.00000 |  |  |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.

@@ -87,4 +87,4 @@ A hand-written check (`markov_check.R`) also showed: the observed variable canno
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.

@@ -75,4 +75,4 @@ True parameters (`true_parameters.csv`):
 | prop_err | 0.15 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-17.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
