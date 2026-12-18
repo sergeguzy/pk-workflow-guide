@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 5 Report: the FDA submission package - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.37</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Tab 6 My work: every model and fit of the project - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -46,41 +46,32 @@
 <a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
 <a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
 <a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch39.html">39. More worked examples</a>
-<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch42.html" class="cur">42. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch47.html">47. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch41.html">41. More worked examples</a>
+<a href="../guide/ch42.html" class="cur">42. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch48.html">48. Testing and regenerating the examples</a>
-<a href="../guide/ch49.html">49. How this guide is kept up to date</a>
-<a href="../guide/ch50.html">50. Troubleshooting and known limits</a>
-<a href="../guide/ch51.html">51. Words used in this guide</a>
-<a href="../guide/versions.html">52. Version history of this guide</a>
+<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
+<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
+<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
+<a href="../guide/ch53.html">53. Words used in this guide</a>
+<a href="../guide/versions.html">54. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>42. Tab 5 Report: the FDA submission package</h1>
-<p>The report is what people read. The <strong>submission package</strong> is what an agency receives: a folder of the electronic submission (eCTD module 5) holding the analysis dataset, the model files that were run, a listing of every run, a program a reviewer runs to fit the models again, and two documents that describe all of it.</p>
-<p>The app builds that folder from runs you already have. <strong>Nothing is fitted again</strong>, and nothing in your analysis folder is changed: the package is a copy, plus a description, plus a check that the copy is faithful.</p>
-<h3 id="what-goes-in-it">What goes in it</h3>
-<p>Two runs: the one marked <strong>Base</strong> and the one marked <strong>Final</strong> in the Role column of the model-development table. Those two are the models a report defends, so those two are the models an agency gets. (The app marks them for you; double-click the Role cell to change them.)</p>
-<h3 id="how-to-build-it">How to build it</h3>
-<ol type="1">
-<li>Open tab <strong>5 Report</strong> and click <strong>Find the runs</strong> (or paste another folder first).</li>
-<li>Check the <strong>Role</strong> column: one run <code>Base</code>, one run <code>Final</code>.</li>
-<li>Fill in <strong>Compound</strong>, <strong>Study</strong> and <strong>Author</strong> in the sidebar: they are written into the documents.</li>
-<li>Click <strong>Build the FDA submission package</strong>.</li>
-<li>Click <strong>Show the checks</strong> and read the table: every row must say <code>TRUE</code>.</li>
-</ol>
-<p>It takes seconds, because no model is fitted.</p>
-<h3 id="what-is-written">What is written</h3>
-<p><code>SUBMISSION_&lt;date_time&gt;/</code> next to the runs:</p>
+<h1>42. Tab 6 My work: every model and fit of the project</h1>
+<p>My work reads the project folders each time you open it (or click “Refresh”): the models saved from the Model builder, its runs, and the step 3 model folders.</p>
+<p><strong>The models table</strong>: one row per model, each indented under the model it was made from (the <code>##Based on:</code> line of the file), so the development history reads as a tree. Columns: Model, Made from, Where, Fits, Last −2LL, Best −2LL, Last change, Dataset, Cores, Repeated doses (ADDL), Description. The fits of a covariate search are grouped in one row.</p>
+<p><strong>The fits table</strong> of the selected model: Fit, Date, −2LL, AIC, number of parameters, RetCode (the engine’s return code: 1 to 3 = converged), GOF, VPC, folder.</p>
+<p><strong>Buttons</strong></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -88,309 +79,35 @@
 </colgroup>
 <thead>
 <tr>
-<th>Path</th>
-<th>What it is</th>
+<th>Button</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>README_FIRST.txt</code></td>
-<td>what this folder is, and what was <em>not</em> done</td>
+<td>Open in the Model builder</td>
+<td>Opens the model, as drawn, in tab 4</td>
 </tr>
 <tr>
-<td><code>check-report.csv</code></td>
-<td>the sponsor’s own check. <strong>Not submitted</strong></td>
+<td>Open with the estimates of the selected fit</td>
+<td>The same, with the fitted values as initial estimates: the usual way to continue from a fit</td>
 </tr>
 <tr>
-<td><code>m5/datasets/&lt;stem&gt;/analysis/legacy/datasets/&lt;stem&gt;.xpt</code></td>
-<td>the analysis dataset, SAS XPORT version 5</td>
+<td>Open its folder</td>
+<td>The folder in Windows Explorer</td>
 </tr>
 <tr>
-<td><code>…/datasets/define.docx</code> and <code>.html</code></td>
-<td>the data definition: every variable, its label, type, length, values and how many records are missing</td>
+<td>Open the GOF / VPC plots of the fit</td>
+<td>The diagnostics</td>
 </tr>
 <tr>
-<td><code>…/datasets/reviewers-guide.docx</code> and <code>.html</code></td>
-<td>what is in the package, the models and their results, and how to run them again</td>
-</tr>
-<tr>
-<td><code>…/programs/&lt;model&gt;-mmdl.txt</code></td>
-<td>the model file that was run. Only <code>## DATA</code>, <code>## MAP</code> and <code>## Author</code> are rewritten, so the model code is the code that was run</td>
-</tr>
-<tr>
-<td><code>…/programs/&lt;model&gt;-listing.txt</code></td>
-<td>the results of that run: fit statistics, estimates with standard errors, random effects, the model code, and the MD5 checksum of every file the numbers came from</td>
-</tr>
-<tr>
-<td><code>…/programs/&lt;stem&gt;-run.r</code></td>
-<td>the program a reviewer runs</td>
+<td>Report on these runs</td>
+<td>Goes to tab 5 with this folder</td>
 </tr>
 </tbody>
 </table>
-<p><code>&lt;stem&gt;</code> is a short name made from your dataset file name (lower case, at most 8 characters), because that is how dataset folders are named in a submission.</p>
-<h3 id="why-the-column-names-change">Why the column names change</h3>
-<p>SAS XPORT version 5 allows variable names of at most 8 characters, upper case, letters digits and <code>_</code> only. Your <code>BodyWeight</code> becomes <code>BODYWEIG</code>, your <code>Act_Time</code> becomes <code>ACT_TIME</code>. The app renames every column, writes the original name as the variable <strong>label</strong> (so nothing is lost), and rewrites the <code>## MAP</code> line of each model file to the new names. The data definition document lists both names side by side.</p>
-<p>A text column with no value is written as empty, because SAS XPORT has no missing value for text.</p>
-<h3 id="the-checks-does-the-package-hold-what-was-run">The checks: does the package hold what was run?</h3>
-<p>This is the part that matters, and the part that is easy to get wrong by hand. Before the package is finished the app compares, <strong>from the files only</strong>:</p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Check</th>
-<th>What it compares</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>model_code_identical</code></td>
-<td>the <code>## MODEL</code> block of the package model file against the <code>## MODEL</code> block of the model that was actually run</td>
-</tr>
-<tr>
-<td><code>data_identical</code></td>
-<td>the doses, observations and covariates the package model reads from the package dataset through its <code>## MAP</code>, against the same records as the run itself read them — the engine keeps its own copy of the data in the fit folder (<code>data1.txt</code>), and that copy is what is compared</td>
-</tr>
-<tr>
-<td>the XPORT round trip</td>
-<td>the <code>.xpt</code> file is read back in and compared value by value with the data that went in</td>
-</tr>
-</tbody>
-</table>
-<p><code>pass</code> is <code>TRUE</code> only when all of them are. <strong>If one row is not <code>TRUE</code>, the package does not hold what was run: do not send it.</strong> The commonest cause is a model whose dataset has changed since the fit.</p>
-<h3 id="what-a-reviewer-does-with-it">What a reviewer does with it</h3>
-<p>With the Certara NLME engine and a licence, in R:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">RERUN_EXECUTE =</span> <span class="st">&quot;1&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;&lt;the package&gt;/programs/&lt;stem&gt;-run.r&quot;</span>)</span></code></pre></div>
-<p>The program reads the dataset out of the XPORT file, writes it as a <code>.csv</code> (which is what the engine reads), fits every model in the package, and writes <code>&lt;model&gt;-rerun-listing.txt</code> next to the sponsor’s <code>&lt;model&gt;-listing.txt</code>. The reviewer compares the two −2 log likelihoods. Without <code>RERUN_EXECUTE</code> the program only writes the dataset and fits nothing, so it can be read and checked first. <code>RERUN_MODELS = "run008"</code> runs one model only.</p>
-<h3 id="what-the-app-does-not-do-for-you">What the app does not do for you</h3>
-<ul>
-<li>It does not write the define.xml of the ADaM standard: the two documents it writes are the legacy (define + reviewer’s guide) form.</li>
-<li>It writes the documents as <code>.docx</code> and <code>.html</code>, not as PDF. Open the <code>.docx</code>, replace the placeholder wording (compound, study, sponsor) with the real text, and save as PDF from Word.</li>
-<li>It does not decide anything: which runs are the base and the final model is your decision, made in the model-development table.</li>
-</ul>
-<p><em>Steps, from <a href="../examples/62_submission_package/steps.txt"><code>steps.txt</code> of example 62_submission_package</a>:</em></p>
-<p>=========================================================================</p>
-<table>
-<thead>
-<tr>
-<th>What this example shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The folder a sponsor sends to an agency: the analysis dataset in SAS XPORT format, the model</td>
-</tr>
-<tr>
-<td>files that were run, a listing of every run, a program a reviewer runs to fit them again, and</td>
-</tr>
-<tr>
-<td>two documents (what every column of the dataset is, and what is in the package).</td>
-</tr>
-</tbody>
-</table>
-<p>This example FITS NOTHING. It uses runs that are already finished, so it takes a few seconds.</p>
-<table>
-<thead>
-<tr>
-<th>Before you start</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Run prepare.ps1 once: it copies the finished example runs into the demo workflow folder</td>
-</tr>
-<tr>
-<td>(C:_demo_home_runs). With your own work you skip this: your runs are</td>
-</tr>
-<tr>
-<td>already in the “Project folder” list of the Report tab.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>The clicks</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Open tab “5 Report”.</td>
-</tr>
-<tr>
-<td>In “or another folder (paste its path)” paste</td>
-</tr>
-<tr>
-<td>C:_demo_home_runs_rsnlme_dataset_01</td>
-</tr>
-<tr>
-<td>(or choose your own project in “Project folder (the runs of …)”).</td>
-</tr>
-<tr>
-<td>Click “Find the runs”.</td>
-</tr>
-<tr>
-<td>-&gt; The model development table fills: one row per fit, with -2LL, AIC, the change from the</td>
-</tr>
-<tr>
-<td>run it was made from, and the decision in words.</td>
-</tr>
-<tr>
-<td>Look at the Role column: one run says Base and one says Final. These two go in the package.</td>
-</tr>
-<tr>
-<td>To change them, double-click the Role cell and type Base or Final.</td>
-</tr>
-<tr>
-<td>In the sidebar, fill in Compound, Study and Author. They are written into the package</td>
-</tr>
-<tr>
-<td>documents.</td>
-</tr>
-<tr>
-<td>Click “Build the FDA submission package”.</td>
-</tr>
-<tr>
-<td>-&gt; The app writes SUBMISSION_<date_time> next to the runs and says what is in it.</td>
-</tr>
-<tr>
-<td>Click “Show the checks”.</td>
-</tr>
-<tr>
-<td>-&gt; One row per model. The last column must say TRUE for every row:</td>
-</tr>
-<tr>
-<td>model_code_identical the model file in the package is the model that was run</td>
-</tr>
-<tr>
-<td>data_identical the doses, observations and covariates the package model reads</td>
-</tr>
-<tr>
-<td>from the package dataset are the records the run itself read</td>
-</tr>
-<tr>
-<td>Click “Open the folder” to look at what was written, or “Open the reviewer’s guide”.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>What is written</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SUBMISSION_<date_time>/</td>
-</tr>
-<tr>
-<td>README_FIRST.txt what this folder is, and what was not done</td>
-</tr>
-<tr>
-<td>check-report.csv the sponsor’s own check (NOT submitted)</td>
-</tr>
-<tr>
-<td>m5/datasets/<stem>/analysis/legacy/</td>
-</tr>
-<tr>
-<td>datasets/ <stem>.xpt the analysis dataset, SAS XPORT version 5</td>
-</tr>
-<tr>
-<td>define.docx / .html every variable: name, label, type, values, missing</td>
-</tr>
-<tr>
-<td>reviewers-guide.docx/.html what is in the package and how to run it</td>
-</tr>
-<tr>
-<td>programs/ <model>-mmdl.txt the model file that was run, with the package column names</td>
-</tr>
-<tr>
-<td><model>-listing.txt the results of the run (the counterpart of a NONMEM .lst)</td>
-</tr>
-<tr>
-<td><stem>-run.r the program a reviewer runs to fit the models again</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>What is checked</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>- the dataset is read back out of the XPORT file and compared value by value with what went in;</td>
-</tr>
-<tr>
-<td>- the model code (## MODEL block) in the package is identical to the model code that was run;</td>
-</tr>
-<tr>
-<td>- the records each package model reads through its ## MAP are identical to the records the run</td>
-</tr>
-<tr>
-<td>read (the engine’s own copy of the data, data1.txt, in the fit folder).</td>
-</tr>
-</tbody>
-</table>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/62_submission_package/">the walkthrough of example 62_submission_package</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/62_submission_package_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_62</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/62_submission_package_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>The runs of the analysis</strong></p>
-<p>The submission package is built from runs that are already finished. Open the Report tab and point it at the folder that holds them: here the example runs copied into the demo workflow folder. Your own runs are in the list on the left (“Project folder”), so you normally choose them there instead of pasting a path.</p>
-<p><img loading="lazy" src="../img/62_submission_package_03.webp" /></p>
-<ol type="1">
-<li>Open the Report tab</li>
-</ol>
-<p><img loading="lazy" src="../img/62_submission_package_04.webp" /></p>
-<ol type="1">
-<li>Paste the folder that holds the runs</li>
-<li>Click “Find the runs”</li>
-</ol>
-<p><strong>Which runs go in the package</strong></p>
-<p>Every fit found is one row. The package takes the two runs marked Base and Final in the Role column; the app marks them for you, and you can change them (double-click the cell). Nothing else of the table goes into the package.</p>
-<p><img loading="lazy" src="../img/62_submission_package_05.webp" /></p>
-<ol type="1">
-<li>One row per fit: the Role column says which run is the base and which is the final model</li>
-</ol>
-<p>The compound, the study and the author in the sidebar are written into the package documents. Fill them in before you build the package.</p>
-<p><img loading="lazy" src="../img/62_submission_package_06.webp" /></p>
-<ol type="1">
-<li>The compound name</li>
-<li>The study</li>
-<li>The author (the sponsor in the documents)</li>
-</ol>
-<p><strong>Build the package</strong></p>
-<p>One button builds the whole folder: the dataset as a SAS XPORT file, the model file of each run, a listing of each run, the program a reviewer runs to fit them again, and the two documents. No model is fitted again and nothing in your analysis folder is changed.</p>
-<p><img loading="lazy" src="../img/62_submission_package_07.webp" /></p>
-<ol type="1">
-<li>Click “Build the FDA submission package”</li>
-</ol>
-<p>When it is done the app says what it wrote and whether every check passed. The checks compare the model file in the package with the model that was run, and the records each model reads from the package dataset with the records the run itself read. If a check does not pass, the package does not hold what was run: do not send it.</p>
-<p><img loading="lazy" src="../img/62_submission_package_08.webp" /></p>
-<ol type="1">
-<li>What was written, and whether the checks passed</li>
-<li>The checks, model by model</li>
-</ol>
-<p>The check table: one row per model. The last column must say TRUE for every row.</p>
-<p><img loading="lazy" src="../img/62_submission_package_09.webp" /></p>
-<ol type="1">
-<li>Every row must say TRUE</li>
-</ol>
-<div class="pn"><span><a href="ch41.html">&larr; 41. Tab 5 Report: the model-development table and the report</a></span><span><a href="ch43.html">43. Tab 5 Report: does the covariate search prove what it says? &rarr;</a></span></div>
+<p>A model that was not drawn in the builder (written by step 3, or edited by hand) cannot be reopened graphically; a message says so.</p>
+<div class="pn"><span><a href="ch41.html">&larr; 41. More worked examples</a></span><span><a href="ch43.html">43. Tab 5 Report: the model-development table and the report &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

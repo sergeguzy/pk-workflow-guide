@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 8 Mixture: population mixture models (EM algorithm in R) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.37</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>The scripts of steps 1 to 5, without the app - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -46,99 +46,73 @@
 <a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
 <a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
 <a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch39.html">39. More worked examples</a>
-<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch47.html" class="cur">47. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch41.html">41. More worked examples</a>
+<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch47.html" class="cur">47. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch48.html">48. Testing and regenerating the examples</a>
-<a href="../guide/ch49.html">49. How this guide is kept up to date</a>
-<a href="../guide/ch50.html">50. Troubleshooting and known limits</a>
-<a href="../guide/ch51.html">51. Words used in this guide</a>
-<a href="../guide/versions.html">52. Version history of this guide</a>
+<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
+<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
+<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
+<a href="../guide/ch53.html">53. Words used in this guide</a>
+<a href="../guide/versions.html">54. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>47. Tab 8 Mixture: population mixture models (EM algorithm in R)</h1>
-<p><strong>Question.</strong> The subjects may come from two (or three) sub-populations with different typical values of a parameter: poor and extensive metabolisers (two clearances), fast and slow absorbers… Nobody tells you who is in which group (no genotype column). NONMEM fits this with <code>$MIX</code>; <strong>RsNLME has no mixture for general models</strong> (only inside count likelihoods). Tab 8 fits it in R, without the NLME engine.</p>
-<p><strong>The picture.</strong> Each subject has a probability of belonging to each sub-population. The fit estimates, at the same time, the fraction of each sub-population (e.g. 70 % / 30 %), the typical value of the mixed parameter in each one (e.g. CL 5 and 1.5 L/h), the parameters they share (V, KA), the between-subject variability and the residual error. Each subject then gets its probabilities: most are near 0 or 1, a few are in between.</p>
-<p><strong>How it is fitted (EM algorithm).</strong> Two steps repeated until nothing changes: - <strong>E step (expectation):</strong> for each subject and each sub-population, the likelihood of the subject’s data is computed by importance sampling (many random individual parameter sets, weighted by how well they fit; the same family as NONMEM IMP and Phoenix QRPEM). This gives the probability that the subject belongs to each sub-population. - <strong>M step (maximisation):</strong> with these probabilities as weights, the fractions, the typical values, the omegas and the residual error are updated (closed formulas, and a small optimisation for the residual error).</p>
-<p>The objective is the usual -2LL of the mixture, so models can be compared: one population vs two (the drop in -2LL, AIC, BIC). Check: with one population, the -2LL of the R code (1085.90) equals the -2LL of the NLME engine (QRPEM, 1085.87) at the same parameter values.</p>
-<p><strong>In the app.</strong> 1. Tab 8: load the dataset (NONMEM-like: ID, TIME, AMT, DV, MDV; the columns are found by their names). 2. Data tab: the concentrations, and the clearance of each subject from a quick NCA. <strong>Two peaks = two sub-populations.</strong> 3. The structural model (1 compartment oral / IV, 2 compartments oral), the parameter(s) that differ between the sub-populations (e.g. CL), the number of sub-populations (2 or 3), the residual error. The starting values come from the NCA; the fit spreads the mixed parameter over the sub-populations by itself. 4. “Also fit ONE population” (recommended): the report then says whether the mixture is worth it. 5. <strong>Fit the mixture.</strong> The fit runs in its own R process (the app stays free); the Progress tab shows the iterations. 6. Results: parameter table (estimate, SE, RSE%), -2LL, AIC, BIC, one vs two populations. Subjects: the probability of each sub-population per subject and the individual parameters. Plots: the probabilities and the GOF.</p>
-<p>Everything is written into the output folder (<code>mixture_fit</code> in the project): <code>mixture_run.R</code> (the same fit, re-run in RStudio with Source, no app needed), <code>mixture_report.txt</code>, <code>mixture_parameters.csv</code>, <code>mixture_individual.csv</code>, <code>mixture_predictions.csv</code> and the plots.</p>
-<p><strong>Notes.</strong> - The sub-populations are numbered by size: 1 = the largest. - More importance samples = a more precise -2LL and slower fits (300 is enough to fit; the final -2LL uses 3000). - A mixture needs data that separate the groups: a few samples per subject over the elimination phase.</p>
-<p><strong>Example 66.</strong> 150 subjects, 100 mg at 0, 24 and 48 h; 70 % fast (CL 5 L/h), 30 % slow (CL 1.5 L/h). The fit finds p = 0.70 / 0.30, CL 5.11 / 1.56, V 29.3 (true 30), KA 1.21 (1.2), omega² CL 0.086 (0.09); -2LL drops by 50 for 2 more parameters; 142 of the 150 subjects are put in their true sub-population.</p>
-<p><em>Steps, from <a href="../examples/66_mixture_two_clearances/steps.txt"><code>steps.txt</code> of example 66_mixture_two_clearances</a>:</em></p>
-<p>Data: 150 subjects, 100 mg orally at 0, 24 and 48 h. 70 % fast (CL 5 L/h), 30 % slow (CL 1.5 L/h); V 30 L, KA 1.2 /h. 1. Tab 8 Mixture: type the path of data.csv of this folder. 2. The columns are found: ID, TIME, AMT (dose), DV (concentration), MDV. 3. Data tab: two bundles of curves on the log scale (slow ones stay high) = two clearances. 4. Model: 1 compartment, first-order absorption. Parameter that differs between the sub-populations: CL. Sub-populations: 2. 5. The starting values come from the data (NCA): keep them. Keep “Also fit ONE population”. 6. Click “Fit the mixture” (about 5 minutes; the Progress tab shows the iterations). 7. Results: p = 0.70 / 0.30, CL 5.1 / 1.56, omega^2 CL 0.086; -2LL drops by about 50 for 2 more parameters (AIC and BIC lower): the mixture is needed. 8. Subjects tab: probability of each sub-population per subject. Compare with true_subpopulation.csv (about 142 of 150 right; the others are in between). 9. Plots tab: probabilities (most near 0 or 1), observed vs individual predictions.</p>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/66_mixture_two_clearances/">the walkthrough of example 66_mixture_two_clearances</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_66</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Tab 8 - Mixture: the dataset</strong></p>
-<p>Two sub-populations of clearance (like NONMEM $MIX). RsNLME has no mixture for general models: tab 8 fits it in R (EM algorithm). Open tab 8.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_03.webp" /></p>
-<ol type="1">
-<li>Click 8 Mixture</li>
-</ol>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_04.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv of the example folder</li>
-</ol>
-<p>The columns are found by their names: ID, TIME, AMT (dose), DV (concentration), MDV.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_05.webp" /></p>
-<ol type="1">
-<li>Check the columns</li>
-</ol>
-<p><strong>The data: two peaks of clearance</strong></p>
-<p>Left: the concentrations (log scale); the slow subjects stay high and accumulate over the 3 doses. Right: the clearance of each subject from a quick NCA: TWO PEAKS = two sub-populations.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_06.webp" /></p>
-<ol type="1">
-<li>Two peaks of clearance</li>
-</ol>
-<p><strong>The model and the fit</strong></p>
-<p>Model: 1 compartment, first-order absorption. CL differs between the 2 sub-populations. The starting values come from the data. Also a fit with ONE population, to see if the mixture is needed.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_07.webp" /></p>
-<ol type="1">
-<li>CL is ticked</li>
-<li>Starting values from the data</li>
-</ol>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_08.webp" /></p>
-<ol type="1">
-<li>Click Fit the mixture</li>
-</ol>
-<p><strong>Results</strong></p>
-<p>About 5 minutes. Fractions 0.70 / 0.30, CL 5.1 and 1.56 L/h (true 5 and 1.5); -2LL lower by about 50 with 2 more parameters: the mixture is needed.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_09.webp" /></p>
-<ol type="1">
-<li>Click Results</li>
-</ol>
-<p>Subjects: the probability of each sub-population per subject.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_10.webp" /></p>
-<ol type="1">
-<li>Click Subjects</li>
-</ol>
-<p>Plots: most probabilities are near 0 or 1; observed vs individual predictions.</p>
-<p><img loading="lazy" src="../img/66_mixture_two_clearances_11.webp" /></p>
-<ol type="1">
-<li>Click Plots</li>
-</ol>
-<p>Folder <a href="../examples/66_mixture_two_clearances/">example 66_mixture_two_clearances</a>: <code>A_mixture_parameters.csv</code>, <code>A_mixture_report.txt</code>, <code>A_mixture_run.R</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>true_subpopulation.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
-<div class="pn"><span><a href="ch46.html">&larr; 46. NONMEM &lt;-&gt; RsNLME translator</a></span><span><a href="ch48.html">48. Testing and regenerating the examples &rarr;</a></span></div>
+<h1>47. The scripts of steps 1 to 5, without the app</h1>
+<p>Each script is run with <strong>Source</strong> in RStudio (or Ctrl+A then Run). Its questions appear in the Console: Enter takes the default; in step 3, <code>b</code> goes back one question.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Script</th>
+<th>Input → output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>01_install_tools/step1_INSTALL_mmdl_tools.bat</code> (double-click)</td>
+<td>→ the tools in <code>%LOCALAPPDATA%/mmdl_tools</code>, an <code>.Rprofile</code> entry, <code>make_mmdl.Rproj</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>02_nonmem_to_rsnlme/step2_nonmem_to_rsnlme_dataset.R</code></td>
+<td>NONMEM csv → RsNLME csv + <code>_mapping.rds</code> + <code>_QC_log.txt</code> (<a href="ch07.html">chapter 7</a>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R</code> (<code>make_mmdl()</code>)</td>
+<td>→ <code>.mmdl</code> + <code>RUN_&lt;name&gt;.bat</code>, or the <code>eda_*</code> and <code>models_*</code> folders (<a href="ch08.html">chapter 8</a>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>04_run_mmdl/step4_run_mmdl.R</code></td>
+<td>A <code>.mmdl</code> (fit or simulation, read from the file) → R or Pirana; the cores; writes <code>&lt;name&gt;_run_rsnlme.R</code> (re-runnable without questions); “Run it now” → <code>fitmodel_&lt;name&gt;_NN/</code> + <code>run_summary.txt</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>05_gof_vpc/step5_gof_vpc.R</code></td>
+<td>A <code>fitmodel_*</code> folder → GOF and VPC (200 replicates, seed 1234, percentiles 5/50/95, up to 3 stratification covariates) → <code>diagnostics_&lt;name&gt;_NN/</code> with <code>GOF/</code>, <code>VPC/</code>, <code>diagnostics_summary.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Replaying.</strong> Step 2 replays from its mapping: <code>nm_to_rsnlme(answers = readRDS("&lt;name&gt;_mapping.rds")$answers)</code>. Step 3 writes <code>step3_rerun_all_answers.R</code> at the end of each session.</p>
+<p><strong>Naming.</strong> <code>NN</code> is a two-digit counter: a new run never overwrites an older one (<code>fitmodel_&lt;name&gt;_01</code>, <code>_02</code> …).</p>
+<div class="pn"><span><a href="ch46.html">&larr; 46. Tab 7 Categorical data: ordered levels on the logit scale</a></span><span><a href="ch48.html">48. NONMEM &lt;-&gt; RsNLME translator &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -17,11 +17,14 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_run1_translation_report.txt` | expected translation report (E = feature missing on the other side, U = by hand, W = check, I = information) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `pictures` |  |
+| `README.md` | this file |
 | `reference_fit.csv` | the fit your run should reach: each expected model fitted from starting values away from or near the truth (-2LL, estimates, SE) |
 | `run1.ctl` | NONMEM control stream to translate (start of step 3) |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
-| `README.md` | this file |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 

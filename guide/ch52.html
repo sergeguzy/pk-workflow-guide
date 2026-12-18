@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting and known limits - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Output tables</a>
+<a href="../guide/ch24.html">24. Closed form (cfMicro)</a>
+<a href="../guide/ch25.html">25. Continuous-time Markov process</a>
+<a href="../guide/ch26.html">26. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch27.html">27. Item response theory (IRT)</a>
+<a href="../guide/ch28.html">28. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch29.html">29. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch30.html">30. Automatic route: a categorical score</a>
+<a href="../guide/ch31.html">31. Automatic route: count data</a>
+<a href="../guide/ch32.html">32. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch33.html">33. Automatic route: time to event</a>
+<a href="../guide/ch34.html">34. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch41.html">41. More worked examples</a>
+<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
+<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
+<a href="../guide/ch52.html" class="cur">52. Troubleshooting and known limits</a>
+<a href="../guide/ch53.html">53. Words used in this guide</a>
+<a href="../guide/versions.html">54. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
+</div></aside>
+<main>
+<h1>52. Troubleshooting and known limits</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Not mapped yet: response …”</td>
+<td>A model name has no dataset column: Data tab.</td>
+</tr>
+<tr>
+<td>The live curve is drawn “by the NLME engine”</td>
+<td>The model has action code, a new variable, or a construct the fast R curve does not read. It is slower but correct.</td>
+</tr>
+<tr>
+<td>FOCE-ELS refused</td>
+<td>Categorical, count, time-to-event, Markov and BQL data need Laplacian; the builder switches automatically.</td>
+</tr>
+<tr>
+<td>Laplacian refused</td>
+<td>No random effect: use Naive-Pooled (the builder switches).</td>
+</tr>
+<tr>
+<td>The fit stops at a different −2LL from another start</td>
+<td>Local minimum: use the pre-fits of step 3, or fit twice.</td>
+</tr>
+<tr>
+<td>No standard errors</td>
+<td>Two parameters trade off (e.g. Emax and EC50 with one dose level): freeze one, or add information (another dose level).</td>
+</tr>
+<tr>
+<td>A Markov rate goes very large in both directions</td>
+<td>The fast-switching ridge: use “B. Fit the transition proportions”, which starts on the data’s time scale.</td>
+</tr>
+<tr>
+<td>Time to event: no simulated events from the engine VPC</td>
+<td>Known: the engine does not simulate <code>event()</code>. The Kaplan-Meier VPC is simulated in R from the fitted model.</td>
+</tr>
+<tr>
+<td>A hand-written <code>LL()</code> other than the app’s forms</td>
+<td>No automatic simulation block: write <code>simulate = {...}</code> yourself.</td>
+</tr>
+</tbody>
+</table>
+<div class="pn"><span><a href="ch51.html">&larr; 51. How this guide is kept up to date</a></span><span><a href="ch53.html">53. Words used in this guide &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

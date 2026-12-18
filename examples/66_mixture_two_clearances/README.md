@@ -13,10 +13,15 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_mixture_report.txt` | expected report of the mixture fit: one vs two populations (-2LL, AIC, BIC), assignments |
 | `A_mixture_run.R` | expected script written by tab 8 (the same mixture fit, re-run in RStudio with Source) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
+| `pictures` |  |
+| `README.md` | this file |
+| `Rplots.pdf` |  |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
 | `true_subpopulation.csv` | the TRUE sub-population of each subject (to compare with the probabilities of the fit) |
-| `README.md` | this file |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 

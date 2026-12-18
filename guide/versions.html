@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.37</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -46,26 +46,28 @@
 <a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
 <a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
 <a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch39.html">39. More worked examples</a>
-<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch47.html">47. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch41.html">41. More worked examples</a>
+<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch48.html">48. Testing and regenerating the examples</a>
-<a href="../guide/ch49.html">49. How this guide is kept up to date</a>
-<a href="../guide/ch50.html">50. Troubleshooting and known limits</a>
-<a href="../guide/ch51.html">51. Words used in this guide</a>
-<a href="../guide/versions.html" class="cur">52. Version history of this guide</a>
+<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
+<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
+<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
+<a href="../guide/ch53.html">53. Words used in this guide</a>
+<a href="../guide/versions.html" class="cur">54. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>52. Version history of this guide</h1>
+<h1>54. Version history of this guide</h1>
 <p>The version goes up automatically each time a chapter, the model library or an example changes. The previous versions are kept in <code>user_guide/versions/</code>.</p>
 <table>
 <colgroup>
@@ -83,6 +85,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.38</td>
+<td>2026-12-17 21:44</td>
+<td>2026-12-17 21:44</td>
+<td>New chapter “Likelihood profile”: Run tab panel and step 3 question; 95 % intervals where the -2LL rises by 3.84, compared with the Wald interval; notes for asymmetric / open intervals and refits that stop early; values sharing an RsNLME 2-decimal file name fitted in separate batches; example 68 (agrees with the bootstrap of example 15). / New chapter “Nonparametric step”: Run tab setting and step 3 question (numIterNonParametric); report comparing the nonparametric distribution of each random effect with the normal one (Kolmogorov distance, variance ratio, groups found from the peaks); example 69 finds the two clearance groups of the mixture data. / NONMEM translator: <span class="math inline"><em>N</em><em>O</em><em>N</em><em>P</em><em>A</em><em>R</em><em>A</em><em>M</em><em>E</em><em>T</em><em>R</em><em>I</em><em>C</em><em>i</em><em>s</em><em>n</em><em>o</em><em>w</em><em>t</em><em>r</em><em>a</em><em>n</em><em>s</em><em>l</em><em>a</em><em>t</em><em>e</em><em>d</em>(<em>W</em> − 20)<em>t</em><em>o</em><em>t</em><em>h</em><em>e</em><em>P</em><em>h</em><em>o</em><em>e</em><em>n</em><em>i</em><em>x</em><em>n</em><em>o</em><em>n</em><em>p</em><em>a</em><em>r</em><em>a</em><em>m</em><em>e</em><em>t</em><em>r</em><em>i</em><em>c</em><em>s</em><em>t</em><em>e</em><em>p</em><em>a</em><em>n</em><em>d</em><em>b</em><em>a</em><em>c</em><em>k</em>(</span>NONPARAMETRIC UNCONDITIONAL); the old message saying RsNLME has no nonparametric method was wrong. (chapters: A tour of the interface; Bootstrap: confidence intervals when the standard errors fail; Likelihood profile: confidence intervals from the −2LL; Nonparametric step: is the distribution of the random effects really normal?; NONMEM &lt;-&gt; RsNLME translator; Tab 8 Mixture: population mixture models (EM algorithm in R); Testing and regenerating the examples)</td>
+</tr>
 <tr>
 <td>1.37</td>
 <td>2026-12-17 20:04</td>
@@ -111,13 +119,13 @@
 <td>1.33</td>
 <td>2026-12-16 20:02</td>
 <td>2026-12-16 19:51</td>
-<td>Tab 5 Report: “Check the covariate search” - 13 checks on what a stepwise search proves (every candidate fitted, every p-value matching its own drop in -2LL and df, the chain of steps unbroken, nothing frozen at a value that is not “no effect”); the same table goes into section 6.3 of the report. New <a href="versions.html">chapter 52</a>c and example 63. (chapters: Tab 5 Report: does the covariate search prove what it says?)</td>
+<td>Tab 5 Report: “Check the covariate search” - 13 checks on what a stepwise search proves (every candidate fitted, every p-value matching its own drop in -2LL and df, the chain of steps unbroken, nothing frozen at a value that is not “no effect”); the same table goes into section 6.3 of the report. New <a href="ch52.html">chapter 52</a>c and example 63. (chapters: Tab 5 Report: does the covariate search prove what it says?)</td>
 </tr>
 <tr>
 <td>1.32</td>
 <td>2026-12-16 18:00</td>
 <td>2026-12-16 17:54</td>
-<td>New: the FDA submission package (tab 5 Report). One button builds the eCTD m5 analysis folder from the runs marked Base and Final: the dataset as SAS XPORT, the model file and a listing of every run, the program a reviewer runs to fit them again, and the data definition and reviewer’s guide. It checks that the package holds what was run (same model code, same records, XPORT read back identical) and fits nothing. New <a href="versions.html">chapter 52</a>b and example 62_submission_package. (chapters: Tab 5 Report: the FDA submission package)</td>
+<td>New: the FDA submission package (tab 5 Report). One button builds the eCTD m5 analysis folder from the runs marked Base and Final: the dataset as SAS XPORT, the model file and a listing of every run, the program a reviewer runs to fit them again, and the data definition and reviewer’s guide. It checks that the package holds what was run (same model code, same records, XPORT read back identical) and fits nothing. New <a href="ch52.html">chapter 52</a>b and example 62_submission_package. (chapters: Tab 5 Report: the FDA submission package)</td>
 </tr>
 <tr>
 <td>1.31</td>
@@ -313,7 +321,7 @@
 </tr>
 </tbody>
 </table>
-<div class="pn"><span><a href="ch51.html">&larr; 51. Words used in this guide</a></span><span></span></div>
+<div class="pn"><span><a href="ch53.html">&larr; 53. Words used in this guide</a></span><span></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

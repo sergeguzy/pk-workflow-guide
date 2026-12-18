@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bootstrap: confidence intervals when the standard errors fail - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.37</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -46,22 +46,24 @@
 <a href="../guide/ch35.html">35. Step 3: fit, goodness of fit and VPC</a>
 <a href="../guide/ch36.html">36. Covariate scenarios (as in Phoenix)</a>
 <a href="../guide/ch37.html" class="cur">37. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch38.html">38. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch39.html">39. More worked examples</a>
-<a href="../guide/ch40.html">40. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch41.html">41. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch42.html">42. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch44.html">44. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch45.html">45. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch46.html">46. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch47.html">47. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch41.html">41. More worked examples</a>
+<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch48.html">48. Testing and regenerating the examples</a>
-<a href="../guide/ch49.html">49. How this guide is kept up to date</a>
-<a href="../guide/ch50.html">50. Troubleshooting and known limits</a>
-<a href="../guide/ch51.html">51. Words used in this guide</a>
-<a href="../guide/versions.html">52. Version history of this guide</a>
+<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
+<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
+<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
+<a href="../guide/ch53.html">53. Words used in this guide</a>
+<a href="../guide/versions.html">54. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
@@ -220,6 +222,7 @@
 </tbody>
 </table>
 <p>The true values are inside the intervals; CEps has no spread: it is not estimable here, which is why the standard errors failed.</p>
+<p>The likelihood profile of the same fit gives nearly the same intervals without resampling (<a href="ch38.html">chapter 38</a>, example 68).</p>
 <p><strong>Lag time: a caution.</strong> With a lag-time model (<code>dosepoint(Aa, tlag = Tlag)</code>) the likelihood is not smooth in Tlag when samples are close to it: the optimizer may not move away from its starting values. In a test (24 subjects, Tlag 0.5 h, samples at 0.25, 0.5, 0.75 h …) the fit gave Tlag an RSE of 0.2 % (far too small), and half of the bootstrap replicates ended exactly at their starting values, with Fast optimization on or off. Look at <code>BootThetaStacked.csv</code> or the histograms: a spike at the estimate of the fit means the replicates did not move. Prefer a transit absorption model, or check the estimates with a few fits from different initial values.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/15_bootstrap/">example 15_bootstrap</a>: <code>15_bootstrap_test_steps.pptx</code>, <code>A_1cmt_oral.mdl</code>, <code>A_1cmt_oral.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
@@ -297,7 +300,7 @@
 <li>Retries: 2</li>
 <li>Click Run the bootstrap</li>
 </ol>
-<div class="pn"><span><a href="ch36.html">&larr; 36. Covariate scenarios (as in Phoenix)</a></span><span><a href="ch38.html">38. Fitting order: simultaneous or sequential &rarr;</a></span></div>
+<div class="pn"><span><a href="ch36.html">&larr; 36. Covariate scenarios (as in Phoenix)</a></span><span><a href="ch38.html">38. Likelihood profile: confidence intervals from the −2LL &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
