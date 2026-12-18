@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.39</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -48,26 +48,27 @@
 <a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
 <a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
 <a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch40.html">40. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch41.html">41. More worked examples</a>
-<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch40.html">40. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch41.html">41. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch42.html">42. More worked examples</a>
+<a href="../guide/ch43.html">43. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch47.html">47. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch48.html">48. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch49.html">49. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch50.html">50. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
-<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
-<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
-<a href="../guide/ch53.html">53. Words used in this guide</a>
-<a href="../guide/versions.html" class="cur">54. Version history of this guide</a>
+<a href="../guide/ch51.html">51. Testing and regenerating the examples</a>
+<a href="../guide/ch52.html">52. How this guide is kept up to date</a>
+<a href="../guide/ch53.html">53. Troubleshooting and known limits</a>
+<a href="../guide/ch54.html">54. Words used in this guide</a>
+<a href="../guide/versions.html" class="cur">55. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>54. Version history of this guide</h1>
+<h1>55. Version history of this guide</h1>
 <p>The version goes up automatically each time a chapter, the model library or an example changes. The previous versions are kept in <code>user_guide/versions/</code>.</p>
 <table>
 <colgroup>
@@ -85,6 +86,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.39</td>
+<td>2026-12-17 22:16</td>
+<td>2026-12-17 22:15</td>
+<td>New chapter “Secondary parameters and simulation of new dosing regimens”: Parameters tab box (Suggest: Ke, half-lives, Vss, AUC, Tmax, Cmax; estimate and SE after the fit, also in tab 3 Results and the Word report); Run tab and step 3 simulation of several regimens on the same virtual subjects (median and 90 % interval, steady-state metrics, target window, typical subject, parameter uncertainty); example 70. (chapters: A tour of the interface; Secondary parameters and simulation of new dosing regimens; Testing and regenerating the examples)</td>
+</tr>
 <tr>
 <td>1.38</td>
 <td>2026-12-17 21:44</td>
@@ -321,7 +328,7 @@
 </tr>
 </tbody>
 </table>
-<div class="pn"><span><a href="ch53.html">&larr; 53. Words used in this guide</a></span><span></span></div>
+<div class="pn"><span><a href="ch54.html">&larr; 54. Words used in this guide</a></span><span></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fitting order: simultaneous or sequential - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.38</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Secondary parameters and simulation of new dosing regimens - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.39</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -48,339 +48,259 @@
 <a href="../guide/ch37.html">37. Bootstrap: confidence intervals when the standard errors fail</a>
 <a href="../guide/ch38.html">38. Likelihood profile: confidence intervals from the −2LL</a>
 <a href="../guide/ch39.html">39. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch40.html" class="cur">40. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch41.html">41. More worked examples</a>
-<a href="../guide/ch42.html">42. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch43.html">43. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch44.html">44. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch45.html">45. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch46.html">46. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch47.html">47. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch48.html">48. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch49.html">49. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch40.html" class="cur">40. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch41.html">41. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch42.html">42. More worked examples</a>
+<a href="../guide/ch43.html">43. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch44.html">44. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch45.html">45. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch47.html">47. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch48.html">48. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch49.html">49. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch50.html">50. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch50.html">50. Testing and regenerating the examples</a>
-<a href="../guide/ch51.html">51. How this guide is kept up to date</a>
-<a href="../guide/ch52.html">52. Troubleshooting and known limits</a>
-<a href="../guide/ch53.html">53. Words used in this guide</a>
-<a href="../guide/versions.html">54. Version history of this guide</a>
+<a href="../guide/ch51.html">51. Testing and regenerating the examples</a>
+<a href="../guide/ch52.html">52. How this guide is kept up to date</a>
+<a href="../guide/ch53.html">53. Troubleshooting and known limits</a>
+<a href="../guide/ch54.html">54. Words used in this guide</a>
+<a href="../guide/versions.html">55. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>40. Fitting order: simultaneous or sequential</h1>
-<p>A model with more than one response (PK + PD, PK + adverse event, PK + PD + time to event …) can be fitted in two ways.</p>
-<ul>
-<li><strong>Simultaneous.</strong> All the responses and all the parameters are estimated together, in one fit. This is the default. Each response informs every parameter; the -2LL is the sum over all the responses.</li>
-<li><strong>Sequential.</strong> The responses are fitted <strong>in stages</strong>. A stage is fitted, and each subject’s parameters from that stage are then <strong>fixed at their post hoc values</strong> (the individual estimates, called IPP: individual PK parameters). The next stage estimates only its own parameters. The observations of an earlier stage are not used again.</li>
-</ul>
-<h3 id="the-idea-in-plain-words">The idea in plain words</h3>
-<p>Think of a relay race. The PK runner runs first and hands over the baton, which is the concentration curve of each patient. The PD runner starts from that curve and does not run the PK leg again. In the simultaneous fit, both run together, tied at the ankle: the PD data can then pull the PK estimates (and the other way round).</p>
-<p>When to use sequential:</p>
-<ul>
-<li>the PK is well known (rich sampling) and you do not want a poorly fitting PD or adverse-event model to distort it;</li>
-<li>the simultaneous fit is slow or does not converge;</li>
-<li>a step-by-step build: the PK final, then the PD, then the adverse event.</li>
-</ul>
-<p>The price: the uncertainty of the PK is ignored in the later stages (the standard errors of the PD are a little too small), and the -2LL of a stage counts only its own responses, so it <strong>cannot be compared</strong> with the -2LL of the simultaneous fit.</p>
-<h3 id="full-flexibility-any-order-any-grouping">Full flexibility: any order, any grouping</h3>
-<p>Each response gets a <strong>stage number</strong>. Responses with the <strong>same number are fitted together</strong> in that stage.</p>
+<h1>40. Secondary parameters and simulation of new dosing regimens</h1>
+<p>These two tools answer the questions a final model is usually asked: <em>what is the half-life, the AUC, the Cmax?</em> and <em>what happens with another dose or another interval?</em></p>
+<h3 id="secondary-parameters">Secondary parameters</h3>
+<p><strong>The idea in plain words.</strong> The model estimates V, Ka and Cl. The half-life, the AUC of a dose or the time of the peak are not in the model, but they follow from these numbers (half-life = log(2) × V / Cl). A <strong>secondary parameter</strong> is such a formula, written in the model: the engine computes its value <strong>and its standard error</strong> after the fit. The standard error uses the uncertainty of every parameter in the formula and how they move together (the delta method). It is the Phoenix <em>secondary</em> statement.</p>
+<p><strong>Where.</strong> Model builder &gt; Parameters tab &gt; box <strong>Secondary parameters</strong>. 1. Click <strong>Suggest</strong>. The app proposes the usual formulas for the structure of the model:</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
-<th>PK / PD / AE model</th>
-<th>Stages</th>
-<th>What happens</th>
+<th>Structure</th>
+<th>Suggested</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PK 1, PD 1, AE 1</td>
-<td>1 stage</td>
-<td>simultaneous</td>
+<td>1 compartment</td>
+<td>Ke (elimination rate constant), Thalf (half-life)</td>
 </tr>
 <tr>
-<td>PK 1, PD 2, AE 3</td>
-<td>3 stages</td>
-<td>fully sequential: PK, then PD (PK fixed), then AE (PK and PD fixed)</td>
+<td>1 compartment, first-order absorption</td>
+<td>also Tmax and Cmax of one dose D</td>
 </tr>
 <tr>
-<td>PK 1, PD 2, AE 2</td>
-<td>2 stages</td>
-<td>the PK first, then PD and AE <strong>together</strong> with the PK fixed</td>
+<td>2 compartments</td>
+<td>Thalf_alpha, Thalf_beta (half-lives of the fast and slow phases), Vss</td>
 </tr>
 <tr>
-<td>PK 2, PD 1, AE 2</td>
-<td>2 stages</td>
-<td>any order: the PD first (e.g. a model where the PD drives the PK)</td>
+<td>3 compartments</td>
+<td>Vss</td>
+</tr>
+<tr>
+<td>any (linear elimination)</td>
+<td>AUC of one dose D = D / CL</td>
 </tr>
 </tbody>
 </table>
-<p>This works for <strong>any type of response</strong>: concentrations, continuous PD, categorical (<code>multi</code>, <code>ordinal</code>), counts, time to event (<code>event</code>), and any <code>LL</code> statement, including models you edited by hand.</p>
-<h3 id="how-the-app-cuts-the-model-for-each-stage">How the app cuts the model for each stage</h3>
-<p>For each stage, the app writes a separate model, <code>&lt;model&gt;_stageK.mdl</code> and <code>.mmdl</code>, which contains only:</p>
-<ul>
-<li>the observations of the stage;</li>
-<li>the equations these observations need, followed back to their parameters;</li>
-<li>the parameters of earlier stages, now declared <code>fcovariate(P)  # fixed per subject: post hoc value of an earlier stage</code>, with <strong>no</strong> fixed effect or random effect;</li>
-<li>the random effects of the stage’s own parameters only (a block of random effects keeps only the rows and columns of the etas that are kept);</li>
-<li>the doses and covariates the stage still uses.</li>
-</ul>
-<p>The dataset of the stage, <code>&lt;model&gt;_stageK_data.csv</code>, is the original dataset <strong>plus one column per fixed parameter</strong> holding the subject’s post hoc value. The value is carried record by record, so a parameter that changes with time (a time-varying covariate in the model) keeps its changes. A column with the same name as an existing data column is called <code>&lt;parameter&gt;_ipp</code>. Subjects without post hoc values are left out, and the log names them.</p>
-<p>Estimation method per stage:</p>
-<ul>
-<li>no random effect left in the stage → <em>Naive-Pooled</em>;</li>
-<li>a categorical, count or time-to-event response with FOCE → <em>Laplacian</em>;</li>
-<li>otherwise the method you chose.</li>
-</ul>
-<h3 id="where-to-choose-it">Where to choose it</h3>
-<p><strong>Model builder &gt; Run tab &gt; Fitting order (models with more than one response).</strong></p>
-<ol type="1">
-<li>Choose <strong>Sequential: in stages</strong>.</li>
-<li>A box appears for each response: <em>stage 1</em>, <em>stage 2</em> … By default the first response (usually the PK) is stage 1 and all the others are stage 2. Change the numbers to get the order you want.</li>
-<li>The preview below lists each stage: the responses, the parameters <strong>estimated</strong>, the parameters <strong>fixed per subject</strong>, and the method.</li>
-<li>Optional: <strong>Stage 1 is already fitted</strong>. Tick it and choose the finished fit (e.g. your final PK model). Stage 1 is not run again; its <code>posthoc.csv</code> is used.</li>
-<li><strong>Run from here.</strong> The stages run one after the other in tab 3. Each stage gets its own fit, GOF, standard errors and VPC questions. If a stage fails, the run stops there.</li>
-</ol>
-<p><strong>Tab 3 (step 3), a model with two or more responses</strong>: before the fit, step 3 asks <em>Fit the responses simultaneously or sequentially?</em>. If you answer sequentially, it asks <em>Stage 1: which response(s) are fitted FIRST?</em>, then <em>Stage 2: which response(s) NEXT?</em> and so on (comma-separated names for responses fitted together). The last remaining responses become the last stage without asking.</p>
-<p><strong>Automatic routes</strong> (PK/PD, categorical, count, Markov, time to event): the Automatic tab asks <strong>Fitting order (when the model has PK observations)</strong>.</p>
-<ul>
-<li><em>Simultaneous</em>: the PK and the response are estimated together (as before).</li>
-<li><em>Sequential</em>: before the first response fit, the route fits <strong>the PK alone in NLME</strong> (stage 1, FOCE-ELS, starting from the average PK). Every response fit of the route then fixes the PK per subject at these post hoc values: the model comparisons, the final model and the VPC. If the PK stage fails, the route says so and goes on simultaneously.</li>
-</ul>
-<p>A response driven by a data column (no PK observations) has only one stage.</p>
-<h3 id="what-you-get">What you get</h3>
-<p>In the run folder (<code>&lt;model&gt;_seq</code> in the builder runs, or the automatic route folder):</p>
-<ul>
-<li><code>&lt;model&gt;_stage1.mmdl</code>, <code>_stage1_data.csv</code>, <code>fitmodel_&lt;model&gt;_stage1_01/</code> … one set per stage;</li>
-<li><code>&lt;model&gt;_SEQUENTIAL_SUMMARY.csv</code>: one row per stage (responses, parameters estimated and fixed, method, -2LL, return code, fit folder);</li>
-<li><code>README_SEQUENTIAL_&lt;model&gt;.txt</code>: the order and what each stage used;</li>
-<li>automatic routes: <code>fitmodel_auto_stage1_PK_01/</code>, <code>README_SEQUENTIAL.txt</code>, and in each response fit that uses the PK its own dataset <code>&lt;data&gt;_ipp_&lt;model&gt;.csv</code> (the post hoc PK columns added).</li>
-</ul>
-<h3 id="example-case-30-pk-then-the-indirect-response">Example: case 30, PK then the indirect response</h3>
-<ol type="1">
-<li>Build case 30 (<em>PK - 1 compartment, oral</em> + <em>Indirect response 1</em>), load its data (see the case steps).</li>
-<li>Run tab: <em>Fitting order</em> &gt; <strong>Sequential</strong>; CObs stage 1, RObs stage 2. The preview says: stage 1 estimates V, Ka, Cl; stage 2 estimates IC50, Kout, logitImax, R0 with V, Ka, Cl fixed per subject.</li>
-<li><strong>Run from here.</strong> Expected:
-<ul>
-<li>stage 1: -2LL 1495.2, V 48.6, Ka 0.92, Cl 4.78 (truth 50, 1, 5);</li>
-<li>stage 2: -2LL 8989.6, IC50 3.16, Kout 0.105, Imax 0.80, R0 99.7, PD residual SD 4.04 (truth 3, 0.1, 0.8, 100, 4).</li>
-</ul></li>
-</ol>
-<h3 id="example-automatic-pkpd-route-sequential-case-57">Example: automatic PK/PD route, sequential (case 57)</h3>
-<p>Follow example 57 (<em>Automatic route: PK/PD</em>), and choose <strong>Fitting order: Sequential</strong> before <em>Run</em>. After the average PK and the PD search, the log shows <strong>SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME</strong> (-2LL 1495.2), then <em>sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)</em>. The final PD estimates are the same as in the example above.</p>
-<h3 id="example-three-stages-one-of-them-mixed-case-61">Example: three stages, one of them mixed (case 61)</h3>
-<p>The joint model of case 05 (PK + categorical + count + time to event): CObs stage 1, CAT and COUNT stage 2 (fitted together), EVENT stage 3. Stage 3 has no random effect left, so it runs Naive-Pooled. Expected V 19.3, Ka 1.01, Cl 1.94; a -2.73, b 3.40, ec50 0.88, d 1.84, h0 0.052, Emax 5.7, EC50 1.03; h0_EVENT 0.00104, Emax_EVENT 2.3, EC50_EVENT 0.74.</p>
+<p>D is the most frequent dose of the dataset (in the name: AUC_100 = AUC of a dose of 100). Nothing is suggested for Michaelis-Menten elimination, which has no single half-life. 2. Edit the box if you like. One line per parameter: <code>name = expression</code>. The expression uses the <strong>fixed effects</strong> (the typical values, with “tv”: tvCl, tvV …), numbers and functions (log, exp, sqrt). Example: <code>CL_per_kg = tvCl / 70</code>. 3. Click <strong>Apply to the model</strong>. The PML ends with <code>secondary(...)</code> lines. A line that uses a name that is not a fixed effect of the model is left out, and the box says so (for example after a parameter was removed).</p>
+<p><strong>Result.</strong> Tab 3, the parameter table of the fit: a table <strong>Secondary parameters</strong> with estimate, SE, RSE % and 95 % interval. It is also in <code>final_secondary_parameters.csv</code> of the FINAL folder, in tab 3 &gt; Results, and in the Word report (section 6.4).</p>
+<h3 id="simulation-of-new-dosing-regimens-what-if">Simulation of new dosing regimens (“what if”)</h3>
+<p><strong>The idea in plain words.</strong> The fitted model is a description of the patients. Give the same patients a dose they never received, and the model tells you what their concentrations would be. The app takes <strong>virtual subjects</strong> from the subjects of your data (drawn with replacement, so their covariates stay realistic). It gives <strong>every regimen to the same virtual subjects</strong>, so the differences come from the regimens, not from the people. Then it simulates with the final estimates. It is the Phoenix simulation run.</p>
+<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Simulate new dosing regimens (what if)</strong>, at the bottom. - Step 3 (tab 3), after a fit: the question <strong>Simulate new dosing regimens with this model?</strong> (No by default).</p>
+<p><strong>Settings.</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The fit to simulate</td>
+<td>any finished fit of the project</td>
+</tr>
+<tr>
+<td>Regimens</td>
+<td>one per line: <code>amount, interval, number of doses</code> and optionally <code>, infusion duration</code>. Example: <code>100, 12, 10</code> = 100 every 12 h, 10 doses</td>
+</tr>
+<tr>
+<td>Dose into</td>
+<td>the dose point (blank = the one used most in the data)</td>
+</tr>
+<tr>
+<td>Subjects</td>
+<td>virtual subjects per regimen (200 is usual)</td>
+</tr>
+<tr>
+<td>Target low / high</td>
+<td>optional therapeutic window: the % of subjects with a trough above “low” and a Cmax below “high”, and the % of time inside</td>
+</tr>
+<tr>
+<td>End time</td>
+<td>blank = the end of the last dosing interval of the longest regimen</td>
+</tr>
+<tr>
+<td>Between-subject variability</td>
+<td>ticked = every virtual subject has its own random effects; unticked = the <strong>typical subject</strong> of each covariate set</td>
+</tr>
+<tr>
+<td>Parameter uncertainty</td>
+<td>each virtual subject also gets its own fixed effects, drawn from the covariance matrix of the estimates. Needs standard errors. Untick variability to see the uncertainty of the typical profile alone</td>
+</tr>
+</tbody>
+</table>
+<p>An infusion duration works when the model reads the duration from a column (<code>duration = (Dur)</code>); otherwise it is ignored and the log says so.</p>
+<p><strong>Reading the result</strong> (under the button, and in tab 3). For each regimen, the median and the 5th–95th percentiles across the virtual subjects, computed from the predicted concentration <strong>without</strong> residual error:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cmax_first, AUC_first</td>
+<td>peak and area of the first dosing interval</td>
+</tr>
+<tr>
+<td>Cmax_last, Tmax_last, AUC_last</td>
+<td>the same for the last interval (steady state when there are enough doses)</td>
+</tr>
+<tr>
+<td>Ctrough_last</td>
+<td>concentration at the end of the last interval</td>
+</tr>
+<tr>
+<td>Cavg_last</td>
+<td>AUC_last / interval: the average concentration at steady state</td>
+</tr>
+<tr>
+<td>Accumulation</td>
+<td>AUC_last / AUC_first</td>
+</tr>
+<tr>
+<td>% subjects …</td>
+<td>with the target window</td>
+</tr>
+</tbody>
+</table>
+<p>The plot shows one panel per regimen: the median (line), the 90 % interval of the prediction (dark band) and, lighter, with the residual error (what you would measure). A last panel shows the medians of all regimens together. The PDF has a linear and a log page for <strong>every response</strong> of the model (for a PK/PD model: concentration and effect).</p>
+<p><strong>Files</strong> (<code>runs/&lt;model&gt;/simulation_&lt;fit folder&gt;/</code>): <code>SIM_SUMMARY.csv</code> (the table), <code>SIM_SUBJECTS.csv</code> (every virtual subject), <code>SIM_PROFILES.csv</code> (percentiles at every time, every response), <code>SIM_PLOTS.pdf / .png</code>, and <code>simulation.mmdl</code> + <code>design.csv</code> (the same simulation, to run again in Pirana or RStudio).</p>
+<p><strong>How it is done (for the curious).</strong> The model gets its final estimates. A design is written with dose records only, plus one observation record per subject. Without any observation the engine draws no random effects, and the value only enters an evaluation with zero iterations. The engine then simulates the outputs on a time grid that contains the dose times and the ends of the intervals, so the first and last intervals are exact. For parameter uncertainty, each fixed effect becomes “estimate + a shift” read from the design, one draw per virtual subject.</p>
+<p><strong>Example 70.</strong> The data of example 68 (24 subjects, one oral dose of 100 mg; true V 40, Ka 1.5, Cl 4), with a proportional error (this fit has standard errors).</p>
+<p>Secondary parameters (Suggest, D = 100):</p>
+<table>
+<thead>
+<tr>
+<th>Secondary</th>
+<th>Estimate</th>
+<th>95 % interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ke</td>
+<td>0.104 /h</td>
+<td>0.087 – 0.121</td>
+</tr>
+<tr>
+<td>Thalf</td>
+<td>6.67 h</td>
+<td>5.57 – 7.76</td>
+</tr>
+<tr>
+<td>AUC_100</td>
+<td>22.7</td>
+<td>19.7 – 25.7</td>
+</tr>
+<tr>
+<td>Tmax</td>
+<td>1.84 h</td>
+<td>1.66 – 2.02</td>
+</tr>
+<tr>
+<td>Cmax_100</td>
+<td>1.95</td>
+<td>1.77 – 2.14</td>
+</tr>
+</tbody>
+</table>
+<p>(True values: half-life 6.93 h, AUC of 100 = 25.)</p>
+<p>Simulation of 100 every 12 h (10 doses) against 200 every 24 h (5 doses), 200 virtual subjects, target 1 to 6:</p>
+<table>
+<thead>
+<tr>
+<th>At steady state (median)</th>
+<th>100 every 12 h</th>
+<th>200 every 24 h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cavg</td>
+<td>1.83</td>
+<td>1.88</td>
+</tr>
+<tr>
+<td>Cmax</td>
+<td>2.78</td>
+<td>4.36</td>
+</tr>
+<tr>
+<td>Trough</td>
+<td>1.01</td>
+<td>0.52</td>
+</tr>
+<tr>
+<td>Accumulation</td>
+<td>1.46</td>
+<td>1.11</td>
+</tr>
+<tr>
+<td>Subjects with trough ≥ 1</td>
+<td>52 %</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>Subjects with Cmax ≤ 6</td>
+<td>100 %</td>
+<td>96 %</td>
+</tr>
+</tbody>
+</table>
+<p>The same daily dose gives the same average concentration. Twice a day keeps the trough up and the peak down: more than twice as many subjects stay above 1.</p>
+<p>With parameter uncertainty (typical subject, one regimen, 300 draws), the 95 % range of the steady-state AUC (about 20.3 to 25.8) is close to the 95 % interval of the secondary AUC_100 (19.7 to 25.7): the same uncertainty, computed two ways.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/60_sequential_pkpd/">example 60_sequential_pkpd</a>: <code>A_pk_idr1.mdl</code>, <code>A_pk_idr1.mmdl</code>, <code>data.csv</code>, <code>data_nonmem.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv</code>.</p>
-<p><em>Steps, from <a href="../examples/60_sequential_pkpd/steps.txt"><code>steps.txt</code> of example 60_sequential_pkpd</a>:</em></p>
-<p>A. Model builder, Run tab 1. Model builder: Library PK ‘PK - 1 compartment, oral’, PD ‘Indirect response 1 - inhibition of production (Kin)’, start at steady state -&gt; Build. 2. Data: data.csv -&gt; Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Initial estimates as in case 30 (pre-fit the PK, then R0 100, Kout 0.1). 3. Run tab: Fitting order -&gt; ‘Sequential: in stages’. CObs = stage 1, RObs = stage 2 (the defaults). The preview must say: Stage 1: CObs - estimated: V, Ka, Cl, CMultStdev; Stage 2: RObs - estimated: IC50, Kout, logitImax, R0; fixed per subject (post hoc): V, Ka, Cl. 4. Run from here. Tab 3 runs stage 1 then stage 2 (standard errors Yes, VPC as you like for each stage). 5. Expected: stage 1 -2LL 1495.2, V 48.6, Ka 0.92, Cl 4.78; stage 2 -2LL 8989.6, IC50 3.16, Kout 0.105, logitImax 1.38 (Imax 0.80), R0 99.7, REps 4.04. Sum 10484.8 = about the simultaneous fit of case 30 (10484.5). Files: pkidr_stage1/2.mmdl, _stageK_data.csv (V, Ka, Cl columns), <model>_SEQUENTIAL_SUMMARY.csv. 6. Variant: tick ‘Stage 1 is already fitted’ and choose the stage-1 fit of step 4: only stage 2 runs, same result.</p>
-<p>B. Tab 3 (step 3) with the .mmdl 7. Tab 3: model = A_pk_idr1.mmdl of this folder (or the saved builder model), run it. Step 3 asks ‘Fit the responses simultaneously or sequentially?’ -&gt; 2; ‘Stage 1: which response(s) are fitted FIRST?’ -&gt; CObs. Stage 2 = RObs (the last one, not asked). Same results as step 5.</p>
-<p>C. Automatic PK/PD route (case 57 data works the same) 8. Library PK ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; Build; Data: data.csv (Aa, ADDL, II, CObs). 9. Automatic tab: PK/PD; Fitting order -&gt; Sequential. PD column RObs, driving C, Indirect response, Inhibit, Production Kin, shape Emax, strata DOSE -&gt; Run. 10. Log: ‘SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME’ (-2LL 1495.2), then ‘sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)’; final -2LL 8989.6. Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, <data><em>ipp</em><model>.csv for each response fit.</p>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/60_sequential_pkpd/">the walkthrough of example 60_sequential_pkpd</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_01.webp" /></p>
+<p>Folder <a href="../examples/70_secondary_and_simulation/">example 70_secondary_and_simulation</a>: <code>A_1cmt_oral_secondary.mdl</code>, <code>A_1cmt_oral_secondary.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
+<p><em>Steps, from <a href="../examples/70_secondary_and_simulation/steps.txt"><code>steps.txt</code> of example 70_secondary_and_simulation</a>:</em></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_60</li>
-<li>Click Create and open</li>
+<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects, one oral dose of 100 mg).</li>
+<li>Responses tab: CObs, residual error proportional (SD 0.1). Parameters tab: tvV 40, tvKa 1.5, tvCl 4.</li>
+<li>Parameters tab &gt; Secondary parameters: click Suggest -&gt; Ke, Thalf, AUC_100, Tmax, Cmax_100 (D = 100, the dose of the data) -&gt; Apply to the model. The PML ends with 5 secondary() lines.</li>
+<li>Run tab: FOCE-ELS, Standard errors Sandwich -&gt; Run from here. Tab 3, parameter table: a ‘Secondary parameters’ table.</li>
+<li>Expected (estimate, 95 % CI): Ke 0.104 /h (0.087 - 0.121), Thalf 6.67 h (5.57 - 7.76), AUC_100 22.7 (19.7 - 25.7), Tmax 1.84 h (1.66 - 2.02), Cmax_100 1.95 (1.77 - 2.14); tvV 42.3, tvKa 1.59, tvCl 4.40.</li>
+<li>Run tab &gt; Simulate new dosing regimens: the fit of this model; Regimens: ‘100, 12, 10’ and ‘200, 24, 5’ (two lines); Subjects 200; Target low 1, high 6; seed 1234; variability ticked -&gt; Simulate (tab 3, about 30 s).</li>
+<li>Expected (median): Cavg at steady state 1.83 vs 1.88 (about the same: same daily dose); trough 1.01 (100 every 12 h) vs 0.52 (200 every 24 h); Cmax 2.78 vs 4.36; subjects with trough &gt;= 1: about 52 % vs 20 %.</li>
+<li>Untick variability -&gt; Simulate: the typical subject: trough 1.02 vs 0.45, Cmax 2.78 vs 4.27, accumulation 1.45 vs 1.10.</li>
+<li>Tick ‘Parameter uncertainty’ (variability unticked), one regimen ‘100, 12, 10’, 300 subjects: the 95 % range of AUC at steady state (about 20.3 - 25.8) is close to the 95 % CI of AUC_100 (19.7 - 25.7): the same uncertainty, two ways.</li>
+<li>Files in runs/<model>/simulation_<fit>/: SIM_SUMMARY.csv, SIM_SUBJECTS.csv, SIM_PROFILES.csv, SIM_PLOTS.pdf / .png, simulation.mmdl + design.csv.</li>
 </ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The model from the library</strong></p>
-<p>In the Library tab, choose the PK model and the PD model.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose Indirect response 1 - inhibition of production (Kin)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Check it.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Initial estimates</strong></p>
-<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_08.webp" /></p>
-<ol type="1">
-<li>Click the Parameters tab</li>
-</ol>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_09.webp" /></p>
-<ol type="1">
-<li>Click A. Pre-fit the PK</li>
-<li>Then click Write these values into the model</li>
-</ol>
-<p><strong>Fitting order: sequential</strong></p>
-<p>Run tab: Fitting order “Sequential: in stages”. CObs = stage 1, RObs = stage 2 (the defaults). The preview says what each stage estimates and what is fixed per subject (post hoc).</p>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_10.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_11.webp" /></p>
-<ol type="1">
-<li>Fitting order: Sequential</li>
-</ol>
-<p><img loading="lazy" src="../img/60_sequential_pkpd_12.webp" /></p>
-<ol type="1">
-<li>Click Run from here (stage 1, then stage 2)</li>
-</ol>
-<p>Folder <a href="../examples/61_sequential_joint_3stages/">example 61_sequential_joint_3stages</a>: <code>A_joint.mdl</code>, <code>A_joint.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
-<p><em>Steps, from <a href="../examples/61_sequential_joint_3stages/steps.txt"><code>steps.txt</code> of example 61_sequential_joint_3stages</a>:</em></p>
-<ol type="1">
-<li>Build the case 05 model (see testing_shiny/05_joint_pk_cat_count_tte/steps.txt) or open A_joint.mmdl of this folder; data.csv -&gt; Load (Aa = AMT, ADDL, II, CObs = CONC, CAT, COUNT, EVENT). Starting values near the truth: tvV 20, tvCl 2, tvh0 0.05, tvEmax 5, tva -3, tvb 4, tvd 2, tvEmax_EVENT 3, tvEC50_EVENT 2.</li>
-<li>Run tab: Fitting order -&gt; ‘Sequential: in stages’. CObs = stage 1, CAT = stage 2, COUNT = stage 2 (fitted TOGETHER), EVENT = stage 3. Preview: Stage 1 CObs - estimated V, Ka, Cl, CMultStdev; Stage 2 CAT + COUNT - estimated a, b, ec50, d, h0, Emax, EC50, fixed V, Ka, Cl, method Laplacian; Stage 3 EVENT - estimated h0_EVENT, Emax_EVENT, EC50_EVENT, fixed V, Ka, Cl, method Naive-Pooled (no random effect left).</li>
-<li>Run from here (standard errors Yes; VPC No to go fast). 3 fits one after the other (about 1.5 min with 4 cores).</li>
-<li>Expected (Laplacian in the .mmdl):
-<ul>
-<li>stage 1: -2LL -728.9, V 19.3, Ka 1.01, Cl 1.94 (truth 20, 1, 2) - the additive PK error goes to 0, so no standard errors: choose a proportional CObs error to get them;</li>
-<li>stage 2: -2LL 17852.3, a -2.73, b 3.40, ec50 0.88, d 1.84 (truth -3, 4, 1, 2); h0 0.052, Emax 5.7, EC50 1.03 (count truth 0.05, hmax/b0 = 6, 1);</li>
-<li>stage 3: -2LL 1476.5, h0_EVENT 0.00104, Emax_EVENT 2.3, EC50_EVENT 0.74 (truth 0.001, 3, 2). joint_SEQUENTIAL_SUMMARY.csv lists the 3 stages; joint_stage2_data.csv and joint_stage3_data.csv hold the columns V, Ka, Cl (post hoc of stage 1).</li>
-</ul></li>
-<li>Tab 3 variant: run A_joint.mmdl in tab 3; ‘simultaneously or sequentially?’ -&gt; 2; ‘Stage 1 … FIRST?’ -&gt; CObs; ‘Stage 2 … NEXT?’ -&gt; CAT, COUNT; stage 3 = EVENT (not asked).</li>
-<li>Other orders to try: every response its own stage (1, 2, 3, 4); or COUNT first (stage 1 = COUNT estimates the PK too, through C).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/61_sequential_joint_3stages/">the walkthrough of example 61_sequential_joint_3stages</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_61</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p>Stratify the live curve by DOSE (one panel per value).</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_08.webp" /></p>
-<ol type="1">
-<li>Stratify by DOSE</li>
-</ol>
-<p><strong>The response: Ordered categorical</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_09.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_10.webp" /></p>
-<ol type="1">
-<li>Choose Ordered categorical</li>
-</ol>
-<p>First response: the categorical score CAT (Emax, C, multi()).</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_11.webp" /></p>
-<ol type="1">
-<li>Levels in CAT</li>
-<li>Drug effect: Emax</li>
-<li>X = C</li>
-<li>Click Add / update the categorical response</li>
-</ol>
-<p>Second response: the count COUNT (Poisson, Emax with baseline, time None, C, count()).</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_12.webp" /></p>
-<ol type="1">
-<li>Choose Count</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_13.webp" /></p>
-<ol type="1">
-<li>Counts in COUNT</li>
-<li>Distribution: Poisson</li>
-<li>Drug factor: Emax with baseline</li>
-<li>X = C</li>
-<li>Time factor: None</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_14.webp" /></p>
-<ol type="1">
-<li>Click Add / update the count response</li>
-</ol>
-<p>Third response: the time to event EVENT (Emax with baseline, constant hazard, C, event()). Parameter names get suffixes (_CAT, _COUNT, _EVENT) when shared.</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_15.webp" /></p>
-<ol type="1">
-<li>Choose Time to event</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_16.webp" /></p>
-<ol type="1">
-<li>Events in EVENT</li>
-<li>Drug factor: Emax with baseline</li>
-<li>X = C</li>
-<li>Time factor: Constant hazard</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_17.webp" /></p>
-<ol type="1">
-<li>Click Add / update the time-to-event response</li>
-</ol>
-<p><strong>Fitting order: 3 stages</strong></p>
-<p>Run tab: Fitting order “Sequential: in stages”. CObs = stage 1; CAT and COUNT = stage 2 (fitted together); EVENT = stage 3. The preview says what each stage estimates and fixes (stage 3: Naive-Pooled, no random effect left).</p>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_18.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_19.webp" /></p>
-<ol type="1">
-<li>Fitting order: Sequential</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_20.webp" /></p>
-<ol type="1">
-<li>CObs: stage 1</li>
-<li>CAT: stage 2</li>
-<li>COUNT: stage 2</li>
-<li>EVENT: stage 3</li>
-</ol>
-<p><img loading="lazy" src="../img/61_sequential_joint_3stages_21.webp" /></p>
-<ol type="1">
-<li>Click Run from here (3 fits one after the other)</li>
-</ol>
-<div class="pn"><span><a href="ch39.html">&larr; 39. Nonparametric step: is the distribution of the random effects really normal?</a></span><span><a href="ch41.html">41. More worked examples &rarr;</a></span></div>
+<div class="pn"><span><a href="ch39.html">&larr; 39. Nonparametric step: is the distribution of the random effects really normal?</a></span><span><a href="ch41.html">41. Fitting order: simultaneous or sequential &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
