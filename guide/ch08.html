@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.49</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.50</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -162,7 +162,7 @@
 </tr>
 </tbody>
 </table>
-<p>The NCA gives the starting values of the model (CL, V, and Ka from Tmax) and a check of linearity: AUC/Dose should not change with the dose.</p>
+<p>The NCA gives the starting values of the model (CL, V, and Ka from Tmax) and a check of linearity: AUC/Dose should not change with the dose. For an extravascular dose, the Ka is shown right under the NCA table, for all subjects and per stratum: the Ka of a 1-compartment model with that Tmax and lambda_z (geometric mean of the profiles), with the flip-flop alternative (Ka = lambda_z, when absorption is slower than elimination; only IV data can tell them apart). The first model starts from it, in the step-by-step route as in the Model builder.</p>
 <h3 id="the-automatic-model-development-route-use-the-model-builder-no">The automatic model development (route “Use the Model builder?” No)</h3>
 <p>The folder is <code>models_&lt;dataset&gt;_NN</code>. 1. “Build a model now?”; which response is the parent; from which NCA stratum to take CL and V. 2. “How do you want to build the model?”: <strong>step by step from the NCA: 1 → 2 → 3 compartments</strong>, or a model drawn in the Model builder (or any PML file), optionally started from the NCA. 3. The residual error: Mixed (default: additive SD = 10th percentile of the data, proportional 0.3), Proportional or Additive. 4. The initial estimates: sliders with the live curve (in the app) or a preview plot (“Accept these initial estimates?”). 5. The estimation settings and the number of cores, then the fit and its GOF plots. 6. “Number of compartments - what next?”: add a compartment, keep, or stop. Each addition is tested with a likelihood ratio test at α = 0.001; the suggested choice is marked “&lt;- SUGGESTED”. 7. The absorption (oral dose): lag time, chain of transit compartments, transit statement, Weibull (1, 2 or 3), split first-order absorption. Then the elimination: linear, linear + Michaelis-Menten, Michaelis-Menten only. 8. Between fits you can change the parameters (“Parameter settings before fitting”) or edit the code (“Edit the code of this model (.mmdl) and fit it again?”).</p>
 <p><strong>The final model</strong> goes to <code>FINAL_MODEL/</code>: the final <code>.mdl</code> and <code>.mmdl</code> (initial values = final estimates), the dataset, <code>final_parameter_estimates.csv</code>, <code>final_random_effects.csv</code>, the fit results, the GOF plots, the VPC and a <code>README_FINAL.txt</code>.</p>
