@@ -91,6 +91,7 @@ sim_auto_pkpd_2cmt_iv_sigimax_rsnlme.csv
 sim_auto_pkpd_2cmt_iv_sigimax_true_parameters.csv
 sim_auto_tte_dose_weib_rsnlme.csv
 sim_auto_tte_dose_weib_true_parameters.csv
+sim_be_crossover.csv
 sim_cov_occ_parent_met_nonmem.csv
 sim_cov_occ_parent_met_rsnlme.csv
 sim_cov_occ_parent_met_rsnlme_copy.csv

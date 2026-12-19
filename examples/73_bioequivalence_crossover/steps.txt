@@ -1,0 +1,15 @@
+Case 73 - BIOEQUIVALENCE by modelling + simulation (tab 9): power of a 2x2 crossover from a population model, model-based power with sparse sampling, the BE test of the study data, assurance
+Data: 24 subjects, 2x2 crossover (TR / RT), 100 mg per period, wash-out 7 days, pre-dose + 13 samples per period (true model: true_parameters.csv).
+1. Tab 9 Bioequivalence. "1 Model": 1 compartment oral, CL 5, V 50, KA 1.2; CV 30 / 20 / 40 %; additive 0.01, proportional 10 % (the defaults; with a fit of the project: choose it, "Read the fit").
+2. "2 Test vs reference": F ratio 93 %, KA ratio 130 %; within-subject CV: CL 15 %, KA 30 %, F 12 %.
+3. Model tab: reference (blue) and test (orange) profiles; true ratios AUC 93.0 %, Cmax 96.6 %.
+4. "3 Study": 2x2 crossover, dose 100, rich times 0.25 ... 48 h, sparse times 1, 4, 24 h, subjects 12, 18, 24, 36, 48, limits 80-125 %, alpha 0.05, LLOQ 0.01.
+5. "4 Simulation": 500 studies, seed 2024, "Also NCA with the sparse times" ticked -> "Simulate the BE studies" (about 10 s).
+6. Expected (A_power.csv): power of AUC and Cmax together (NCA, rich) 53 / 71 / 86 / 95 / 98 % for 12 / 18 / 24 / 36 / 48 subjects; NCA with the sparse times 47 / 70 / 79 / 94 / 98 %; population model on the sparse times (dashed): AUC 76 / 89 / 95 / 99 / 100 %.
+7. Model-based power tab: SE of the log AUC ratio 0.0454 with 24 subjects (expected 90 % CI x/ 1.077), power 95 %; precision of every parameter.
+8. BE test of data: path of data.csv -> columns ID, TAD, DV, FORM (R / T), PERIOD, SEQ found -> "Run the BE test".
+9. Expected (A_be_test.csv): AUClast 90.57 % (81.70 - 100.40 %), AUCinf 90.85 % (81.31 - 101.51 %), Cmax 92.93 % (87.09 - 99.15 %): bioequivalent. Within-subject CV AUC 21.0 %, Cmax 13.1 %. Next study: 38 subjects for 80 % power with the observed ratio, 22 with ratio 95 %.
+10. Assurance: "2 Test vs reference" -> uncertainty of the F ratio 0.05 -> simulate again: both 49 / 67 / 76 / 88 / 91 % (lower than the power: the ratio itself is uncertain).
+11. Optional (needs a fit, about 1 min): fit_be_formulation.R fits data.csv with A_be_formulation.mdl (1 cmt oral, FORMN on F = exp(dFdFORMN) and on KA = exp(dKadFORMN), BLQ records left out; set OUT = a run folder of the project). Expected: F ratio 90.5 % (KA ratio 141 %, true 93 / 130 %).
+12. "Model-based BE (fit)": choose the fit (or type its folder) -> CL = tvCl, V = tvV, KA = tvKa, effect on F = dFdFORMN, on KA = dKadFORMN (found automatically), log ratio -> "Compute the model-based ratios".
+13. Expected (A_model_based_be.csv): AUC 90.53 % (83.37 - 97.83 %), Cmax 94.46 % (87.86 - 101.36 %): bioequivalent, close to the NCA result of step 9. "Use these ratios" -> F ratio 90.5 %, uncertainty 0.0492 in "2 Test vs reference" (simulate again for the assurance).

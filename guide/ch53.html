@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testing and regenerating the examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Tab 9 Bioequivalence: modelling + simulation for BE studies - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.49</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -62,577 +62,143 @@
 <a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
 <a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
 <a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html" class="cur">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch53.html" class="cur">53. Testing and regenerating the examples</a>
-<a href="../guide/ch54.html">54. How this guide is kept up to date</a>
-<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
-<a href="../guide/ch56.html">56. Words used in this guide</a>
-<a href="../guide/versions.html">57. Version history of this guide</a>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>53. Testing and regenerating the examples</h1>
-<p>Every worked example of this guide is a folder of <code>testing_shiny/</code>. The table is read from the folder at each build of the guide:</p>
-<table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr>
-<th>Folder</th>
-<th>Variant</th>
-<th>Method</th>
-<th>-2LL at the initial values</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>00_tutorial_pk</code></td>
-<td>A_1cmt_oral</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>00_tutorial_pk</code></td>
-<td>B_2cmt_tlag</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>00_tutorial_pk</code></td>
-<td>C_final_WT_SEX_on_Cl</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>01_categorical_3levels</code></td>
-<td>A_multi</td>
-<td>Laplacian</td>
-<td>1802.14</td>
-</tr>
-<tr>
-<td><code>01_categorical_3levels</code></td>
-<td>B_LL</td>
-<td>Laplacian</td>
-<td>1802.14</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>A_count_poisson</td>
-<td>Laplacian</td>
-<td>9556.75</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>B_LL_poisson</td>
-<td>Laplacian</td>
-<td>9556.75</td>
-</tr>
-<tr>
-<td><code>02_count</code></td>
-<td>C_count_negbin</td>
-<td>Laplacian</td>
-<td>9456.14</td>
-</tr>
-<tr>
-<td><code>02b_count_cumulative</code></td>
-<td>A_count_noreset</td>
-<td>Laplacian</td>
-<td>14846.46</td>
-</tr>
-<tr>
-<td><code>03_tte_first_event</code></td>
-<td>A_event</td>
-<td>Laplacian</td>
-<td>3346.27</td>
-</tr>
-<tr>
-<td><code>03_tte_first_event</code></td>
-<td>B_LL</td>
-<td>Laplacian</td>
-<td>3346.27</td>
-</tr>
-<tr>
-<td><code>04_repeated_tte</code></td>
-<td>A_rtte_event</td>
-<td>Laplacian</td>
-<td>6002.70</td>
-</tr>
-<tr>
-<td><code>05_joint_pk_cat_count_tte</code></td>
-<td>A_joint</td>
-<td>Laplacian</td>
-<td>29125.14</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>A_pow_fixed_flag</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>B_pow_est_flag</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>06_power_error_bql</code></td>
-<td>C_pow_est_lloq</td>
-<td>Laplacian</td>
-<td>284.48</td>
-</tr>
-<tr>
-<td><code>07_reset_sort</code></td>
-<td>A_reset</td>
-<td>FOCE-ELS</td>
-<td>-288.32</td>
-</tr>
-<tr>
-<td><code>08_dobefore_doafter</code></td>
-<td>A_urine_counter</td>
-<td>FOCE-ELS</td>
-<td>3385.36</td>
-</tr>
-<tr>
-<td><code>09_output_tables</code></td>
-<td>A_tables</td>
-<td>FOCE-ELS</td>
-<td>3385.36</td>
-</tr>
-<tr>
-<td><code>10_closed_form</code></td>
-<td>A_1cmt_cfMicro</td>
-<td>FOCE-ELS</td>
-<td>-44.76</td>
-</tr>
-<tr>
-<td><code>10_closed_form</code></td>
-<td>B_2cmt_cfMicro</td>
-<td>FOCE-ELS</td>
-<td>2615.25</td>
-</tr>
-<tr>
-<td><code>11_markov_2states</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>1595.44</td>
-</tr>
-<tr>
-<td><code>11b_markov_dropout</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>1679.51</td>
-</tr>
-<tr>
-<td><code>11c_markov_4states</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>7808.31</td>
-</tr>
-<tr>
-<td><code>12_markov_pk_drug_eta</code></td>
-<td>A_fit</td>
-<td>Laplacian</td>
-<td>3625.13</td>
-</tr>
-<tr>
-<td><code>13_irt_3items</code></td>
-<td>A_irt</td>
-<td>Laplacian</td>
-<td>25359.09</td>
-</tr>
-<tr>
-<td><code>13b_irt_demo_pk_drug</code></td>
-<td>A_irt_pk_drug</td>
-<td>Laplacian</td>
-<td>86108.46</td>
-</tr>
-<tr>
-<td><code>14_tte_severity</code></td>
-<td>A_graded_event</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>15_bootstrap</code></td>
-<td>A_1cmt_oral</td>
-<td>FOCE-ELS</td>
-<td>997.13</td>
-</tr>
-<tr>
-<td><code>16_cov_scenarios</code></td>
-<td>A_base</td>
-<td>FOCE-ELS</td>
-<td>4444.05</td>
-</tr>
-<tr>
-<td><code>16_cov_scenarios</code></td>
-<td>B_S2_WT_CRCL</td>
-<td>FOCE-ELS</td>
-<td>4422.21</td>
-</tr>
-<tr>
-<td><code>17_initial_condition</code></td>
-<td>A_init_CPRE</td>
-<td>FOCE-ELS</td>
-<td>1180.78</td>
-</tr>
-<tr>
-<td><code>18_nca_offer</code></td>
-<td>A_1cmt_oral_from_NCA</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>18_nca_offer</code></td>
-<td>B_2cmt_oral_from_NCA</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>19_scm_sign</code></td>
-<td>A_base</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>19_scm_sign</code></td>
-<td>B_scm_result</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>20_transit_absorption</code></td>
-<td>A_transit</td>
-<td>FOCE-ELS</td>
-<td>3785.72</td>
-</tr>
-<tr>
-<td><code>21_transit_multiple_dose</code></td>
-<td>A_transit_md</td>
-<td>FOCE-ELS</td>
-<td>8916.43</td>
-</tr>
-<tr>
-<td><code>22_double_weibull</code></td>
-<td>A_double_weibull</td>
-<td>FOCE-ELS</td>
-<td>6327.07</td>
-</tr>
-<tr>
-<td><code>23_triple_weibull</code></td>
-<td>A_triple_weibull</td>
-<td>FOCE-ELS</td>
-<td>6886.88</td>
-</tr>
-<tr>
-<td><code>24_split_absorption</code></td>
-<td>A_split_absorption</td>
-<td>FOCE-ELS</td>
-<td>3510.06</td>
-</tr>
-<tr>
-<td><code>25_linear_mm_iv_oral</code></td>
-<td>A_lin_mm</td>
-<td>FOCE-ELS</td>
-<td>1434.60</td>
-</tr>
-<tr>
-<td><code>25_linear_mm_iv_oral</code></td>
-<td>B_lin_mm_WT_SEX</td>
-<td>FOCE-ELS</td>
-<td>1442.24</td>
-</tr>
-<tr>
-<td><code>26_parent_metabolite</code></td>
-<td>A_parent_metabolite</td>
-<td>FOCE-ELS</td>
-<td>941.28</td>
-</tr>
-<tr>
-<td><code>27_parent_2met_parallel</code></td>
-<td>A_parent_2met_parallel</td>
-<td>FOCE-ELS</td>
-<td>-21.53</td>
-</tr>
-<tr>
-<td><code>28_parent_2met_series</code></td>
-<td>A_parent_2met_series</td>
-<td>FOCE-ELS</td>
-<td>-764.32</td>
-</tr>
-<tr>
-<td><code>29_occasions_iov</code></td>
-<td>A_parent_met_covs</td>
-<td>FOCE-ELS</td>
-<td>952.11</td>
-</tr>
-<tr>
-<td><code>29_occasions_iov</code></td>
-<td>B_WT_SEX_IOV</td>
-<td>FOCE-ELS</td>
-<td>844.33</td>
-</tr>
-<tr>
-<td><code>30_pkpd_indirect_response</code></td>
-<td>A_pk_idr1</td>
-<td>FOCE-ELS</td>
-<td>6898221.90</td>
-</tr>
-<tr>
-<td><code>31_pkpd_logistic_kill</code></td>
-<td>A_pk_logistic_kill</td>
-<td>FOCE-ELS</td>
-<td>10153.62</td>
-</tr>
-<tr>
-<td><code>32_zero_order_absorption</code></td>
-<td>A_zero_order</td>
-<td>FOCE-ELS</td>
-<td>2371.01</td>
-</tr>
-<tr>
-<td><code>33_iv_infusion</code></td>
-<td>A_iv_infusion</td>
-<td>FOCE-ELS</td>
-<td>2200.02</td>
-</tr>
-<tr>
-<td><code>34_pkpd_effect_compartment</code></td>
-<td>A_pk_ecomp_emax</td>
-<td>FOCE-ELS</td>
-<td>2516770.70</td>
-</tr>
-<tr>
-<td><code>35_weibull_release_md</code></td>
-<td>A_weibull_release</td>
-<td>FOCE-ELS</td>
-<td>3151.67</td>
-</tr>
-<tr>
-<td><code>36_ctmc_pk_severity_q3w</code></td>
-<td>A_ctmc_q3w</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>37_markov_replace_rate</code></td>
-<td>A_fit</td>
-<td>Laplacian</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>38_markov_drawn_first</code></td>
-<td>A_fit</td>
-<td>Naive-Pooled</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>39_auto_iv_bolus_doses</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>63.37</td>
-</tr>
-<tr>
-<td><code>40_auto_iv_infusion</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>350.85</td>
-</tr>
-<tr>
-<td><code>41_auto_oral_actual_times</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>25.44</td>
-</tr>
-<tr>
-<td><code>42_auto_oral_multiple_dose</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>-96.18</td>
-</tr>
-<tr>
-<td><code>43_auto_oral_infusion</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>301.22</td>
-</tr>
-<tr>
-<td><code>44_auto_iv_oral_crossover</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>-646.76</td>
-</tr>
-<tr>
-<td><code>45_auto_cat_pk_emax</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2778.53</td>
-</tr>
-<tr>
-<td><code>46_auto_cat_dose_inhibition</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1769.91</td>
-</tr>
-<tr>
-<td><code>47_auto_cat_pk_hill</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1744.93</td>
-</tr>
-<tr>
-<td><code>48_auto_count_pk_poisson</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>4304.59</td>
-</tr>
-<tr>
-<td><code>49_auto_count_dose_nb</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2697.88</td>
-</tr>
-<tr>
-<td><code>50_auto_count_pk_zip</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>3172.19</td>
-</tr>
-<tr>
-<td><code>51_auto_markov_4states</code></td>
-<td>A_expected</td>
-<td>Naive-Pooled</td>
-<td>7802.50</td>
-</tr>
-<tr>
-<td><code>52_auto_markov_pk_drug</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2810.51</td>
-</tr>
-<tr>
-<td><code>53_auto_markov_dose</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>2161.89</td>
-</tr>
-<tr>
-<td><code>54_auto_tte_dose_weibull</code></td>
-<td>A_expected</td>
-<td>Naive-Pooled</td>
-<td>2222.91</td>
-</tr>
-<tr>
-<td><code>55_auto_tte_pk_first_event</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>1963.00</td>
-</tr>
-<tr>
-<td><code>56_auto_rtte_pk</code></td>
-<td>A_expected</td>
-<td>Laplacian</td>
-<td>4481.76</td>
-</tr>
-<tr>
-<td><code>57_auto_pkpd_indirect</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>10564.77</td>
-</tr>
-<tr>
-<td><code>58_auto_pkpd_effect_cmt</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>2568.13</td>
-</tr>
-<tr>
-<td><code>59_auto_pkpd_2cmt_sigmoid</code></td>
-<td>A_expected</td>
-<td>FOCE-ELS</td>
-<td>2745.81</td>
-</tr>
-<tr>
-<td><code>68_likelihood_profile</code></td>
-<td>A_1cmt_oral</td>
-<td>FOCE-ELS</td>
-<td>997.13</td>
-</tr>
-<tr>
-<td><code>69_nonparametric_two_clearances</code></td>
-<td>A_1cmt_oral_nonparametric</td>
-<td>FOCE-ELS</td>
-<td>1174.95</td>
-</tr>
-<tr>
-<td><code>70_secondary_and_simulation</code></td>
-<td>A_1cmt_oral_secondary</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>71_procedure_meals</code></td>
-<td>A_meals</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><code>72_tafd_negative_times</code></td>
-<td>A_selected</td>
-<td>FOCE-ELS</td>
-<td>not run</td>
-</tr>
-</tbody>
-</table>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>File</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>testing_shiny/README.md</code></td>
-<td>How to test each case</td>
-</tr>
-<tr>
-<td><code>&lt;case&gt;/steps.txt</code></td>
-<td>The clicks (copied into the example chapters of this guide)</td>
-</tr>
-<tr>
-<td><code>&lt;case&gt;/*.mdl</code>, <code>*.mmdl</code></td>
-<td>The expected model (builder defaults, before the initial estimates)</td>
-</tr>
-<tr>
-<td><code>make_testing_cases.R</code></td>
-<td>Rebuilds every case from the builder’s own functions</td>
-</tr>
-<tr>
-<td><code>validate_cases.R</code></td>
-<td>Runs every expected <code>.mmdl</code> at its initial values and writes <code>validate_results.csv</code></td>
-</tr>
-<tr>
-<td><code>data_nonmem/TESTING_GUIDE_categorical_count_tte_joint.md</code></td>
-<td>The true values and the fit results of each dataset</td>
-</tr>
-</tbody>
-</table>
-<p>To compare your saved model with the expected one in PowerShell, leaving out the diagram line:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Compare-Object</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">.</span>\A_multi<span class="op">.</span><span class="fu">mdl</span><span class="op">)</span> <span class="op">((</span><span class="fu">Get-Content</span> <span class="st">&quot;&lt;your saved model&gt;.mdl&quot;</span><span class="op">)</span> <span class="op">-notmatch</span> <span class="st">&#39;# mg_model &#39;</span><span class="op">)</span></span></code></pre></div>
-<p>After a change of the builder, regenerate the cases, then validate them:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\make_testing_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\validate_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<div class="pn"><span><a href="ch52.html">&larr; 52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a></span><span><a href="ch54.html">54. How this guide is kept up to date &rarr;</a></span></div>
+<h1>53. Tab 9 Bioequivalence: modelling + simulation for BE studies</h1>
+<p><strong>Question.</strong> A new formulation (test) must be shown bioequivalent to the reference: the 90 % confidence interval of the ratio test / reference of AUC and Cmax must lie inside 80-125 %. How many subjects? Which sampling times? What if only a few samples per subject are possible? And is the study we already have bioequivalent?</p>
+<p><strong>The picture.</strong> The classic sample size formula knows two numbers: a within-subject CV and an expected ratio. A population model fitted to earlier data knows much more: the shape of the profiles, the variability of each parameter between subjects and between periods, the residual error, and how a faster absorption of the test (higher KA) moves Cmax but not AUC. So we <strong>simulate the BE study from the model</strong> many times and analyse every simulated study exactly like the real one (NCA, then ANOVA on the logs, then the 90 % CI). The fraction of studies that pass is the power. It is like a flight simulator for the study: change the design, see the result, before any subject is dosed.</p>
+<p><strong>What the tab does.</strong> - <strong>Model.</strong> The population model of the reference: 1 or 2 compartments, oral (first-order absorption, optional lag time) or IV. Typical values, between-subject CV, residual error (additive + proportional). With a fit of the project, “Read the fit” fills the boxes (typical values, omegas as CV, residual error). - <strong>Test vs reference.</strong> The true ratios: F ratio (= AUC ratio, because AUC = F x dose / CL) and KA ratio (moves Cmax and Tmax). The <strong>within-subject CV</strong> (between-period variability) of CL, KA and F decides the power of a crossover: in a crossover each subject is their own control, so the between-subject variability cancels. - <strong>Study.</strong> 2x2 crossover (TR / RT), 4-period full replicate (TRTR / RTRT) or parallel groups; the regimen of each period; the rich sampling times of the protocol (for the NCA); the sparse times (for a population analysis); the numbers of subjects to try; BE limits; alpha; LLOQ. - <strong>Power (simulation).</strong> For each simulated study: subjects drawn from the model, concentrations with residual error (values below the LLOQ not used), NCA (AUC 0-tlast linear-up / log-down with a concentration 0 at the dose time, Cmax), the intra-subject contrast of the logs (equivalent to the ANOVA with sequence, subject, period and formulation), the 90 % CI. Power of AUC, of Cmax, and of both (the real criterion). The same simulated subjects are used for every number of subjects (common random numbers: the curve is smooth). - <strong>Model-based power.</strong> If the study is analysed by fitting the population model (with the formulation effects on F and KA) to all the concentrations, the precision of the ratio comes from the <strong>Fisher information matrix</strong> (see tab 10): the expected standard error of log(AUC ratio) is the SE of the formulation effect on F; for Cmax the delta method on the typical profiles. Instant, no simulation. It shows that 3 samples per period are enough for the model, while NCA with 3 samples is biased and loses power. - <strong>Assurance.</strong> The F ratio is not known exactly (it comes from a pilot study). With its uncertainty (SD of its log, e.g. the standard error of the formulation effect of the fit), every simulated study uses its own true ratio. The fraction of successful studies is then the <strong>probability of success</strong> (assurance), lower and more honest than the power. - <strong>BE test of data.</strong> The standard analysis of a real study (or of a simulated study downloaded from the Power tab): NCA per subject and period, ANOVA of the logs (sequence + subject + period + formulation for a crossover; formulation only for parallel groups), 90 % CI, within-subject CV, and the number of subjects of the next study for 80 and 90 % power. - <strong>Model-based BE (fit).</strong> Fit the model to test + reference data in tab 4 with the formulation as a covariate (e.g. F and KA depend on FORM). Choose the fit, map its parameters (CL, V, KA … and the effects of FORM). The tab draws 2000 parameter sets from the estimates and their covariance matrix and computes the AUC and Cmax ratios of each: the 5th and 95th percentiles are the 90 % CI. BE tested on the model: useful with sparse data, or to confirm NCA. “Use these ratios” copies the ratio and its uncertainty into the simulation (assurance of the next study). In example 73, <code>fit_be_formulation.R</code> (RsNLME, about 1 min) fits the data with F = exp(dFdFORMN x FORMN) and KA x exp(dKadFORMN x FORMN): the tab finds the parameters by itself and gives AUC 90.5 % (90 % CI 83.4-97.8 %), Cmax 94.5 % (87.9-101.4 %), close to the NCA result (AUC 90.6 %, 81.7-100.4 %).</p>
+<p><strong>A typical workflow.</strong> Pilot study (test and reference) -&gt; fit with FORM on F and KA (tab 4) -&gt; “Model-based BE (fit)” -&gt; “Use these ratios” -&gt; simulate the pivotal study (number of subjects, sampling times, LLOQ) -&gt; download one simulated study and run “BE test of data” on it (the analysis works) -&gt; write the protocol.</p>
+<p><strong>Notes.</strong> - The simulation uses the analytic solutions of the 1- and 2-compartment models (checked against a numerical integration: differences below 0.03 %). Pure R: no NLME engine needed, about 10 s for 500 studies x 5 sizes. - Simulation power vs the textbook formula: with the same within-subject CV the two agree within 1-2 %. The simulation also accounts for things the formula cannot: Cmax that depends on KA, LLOQ, sparse times, a 2-compartment model, the uncertainty of the ratio. - The model-based power is asymptotic (large sample). Confirm a final model-based design by simulation and re-estimation of the model (tab 3).</p>
+<p><strong>Example 73.</strong> 2x2 crossover, 24 subjects, 100 mg, true F ratio 93 %, KA ratio 130 %, within-subject CV of CL 15 %, KA 30 %, F 12 %. Power (AUC and Cmax together, NCA, rich sampling): 53 / 71 / <strong>86</strong> / 95 / 98 % for 12 / 18 / 24 / 36 / 48 subjects. With 3 samples per period, NCA: 79 % with 24 subjects; the population model on the same 3 samples: 95 %. The study data (data.csv): AUC 90.6 % (90 % CI 81.7-100.4 %), Cmax 92.9 % (87.1-99.2 %): bioequivalent; within-subject CV of AUC 21 %. With an uncertainty of 0.05 on the log of the F ratio, the assurance with 24 subjects is 76 % instead of 86 %.</p>
+<p><em>Steps, from <a href="../examples/73_bioequivalence_crossover/steps.txt"><code>steps.txt</code> of example 73_bioequivalence_crossover</a>:</em></p>
+<p>Data: 24 subjects, 2x2 crossover (TR / RT), 100 mg per period, wash-out 7 days, pre-dose + 13 samples per period (true model: true_parameters.csv). 1. Tab 9 Bioequivalence. “1 Model”: 1 compartment oral, CL 5, V 50, KA 1.2; CV 30 / 20 / 40 %; additive 0.01, proportional 10 % (the defaults; with a fit of the project: choose it, “Read the fit”). 2. “2 Test vs reference”: F ratio 93 %, KA ratio 130 %; within-subject CV: CL 15 %, KA 30 %, F 12 %. 3. Model tab: reference (blue) and test (orange) profiles; true ratios AUC 93.0 %, Cmax 96.6 %. 4. “3 Study”: 2x2 crossover, dose 100, rich times 0.25 … 48 h, sparse times 1, 4, 24 h, subjects 12, 18, 24, 36, 48, limits 80-125 %, alpha 0.05, LLOQ 0.01. 5. “4 Simulation”: 500 studies, seed 2024, “Also NCA with the sparse times” ticked -&gt; “Simulate the BE studies” (about 10 s). 6. Expected (A_power.csv): power of AUC and Cmax together (NCA, rich) 53 / 71 / 86 / 95 / 98 % for 12 / 18 / 24 / 36 / 48 subjects; NCA with the sparse times 47 / 70 / 79 / 94 / 98 %; population model on the sparse times (dashed): AUC 76 / 89 / 95 / 99 / 100 %. 7. Model-based power tab: SE of the log AUC ratio 0.0454 with 24 subjects (expected 90 % CI x/ 1.077), power 95 %; precision of every parameter. 8. BE test of data: path of data.csv -&gt; columns ID, TAD, DV, FORM (R / T), PERIOD, SEQ found -&gt; “Run the BE test”. 9. Expected (A_be_test.csv): AUClast 90.57 % (81.70 - 100.40 %), AUCinf 90.85 % (81.31 - 101.51 %), Cmax 92.93 % (87.09 - 99.15 %): bioequivalent. Within-subject CV AUC 21.0 %, Cmax 13.1 %. Next study: 38 subjects for 80 % power with the observed ratio, 22 with ratio 95 %. 10. Assurance: “2 Test vs reference” -&gt; uncertainty of the F ratio 0.05 -&gt; simulate again: both 49 / 67 / 76 / 88 / 91 % (lower than the power: the ratio itself is uncertain). 11. Optional (needs a fit, about 1 min): fit_be_formulation.R fits data.csv with A_be_formulation.mdl (1 cmt oral, FORMN on F = exp(dFdFORMN) and on KA = exp(dKadFORMN), BLQ records left out; set OUT = a run folder of the project). Expected: F ratio 90.5 % (KA ratio 141 %, true 93 / 130 %). 12. “Model-based BE (fit)”: choose the fit (or type its folder) -&gt; CL = tvCl, V = tvV, KA = tvKa, effect on F = dFdFORMN, on KA = dKadFORMN (found automatically), log ratio -&gt; “Compute the model-based ratios”. 13. Expected (A_model_based_be.csv): AUC 90.53 % (83.37 - 97.83 %), Cmax 94.46 % (87.86 - 101.36 %): bioequivalent, close to the NCA result of step 9. “Use these ratios” -&gt; F ratio 90.5 %, uncertainty 0.0492 in “2 Test vs reference” (simulate again for the assurance).</p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/73_bioequivalence_crossover/">the walkthrough of example 73_bioequivalence_crossover</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>Make a new project for the example (its files go into its folder).</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_73</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open tab 9 Bioequivalence.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_02.webp" /></p>
+<ol type="1">
+<li>Click 9 Bioequivalence</li>
+</ol>
+<p><strong>1 - The model of the reference drug and of the test formulation</strong></p>
+<p>The population model of the reference drug (from a previous study; here typed: 1 compartment, first-order absorption, CL 5 L/h, V 50 L, KA 1.2 /h, between-subject CV 30 / 20 / 40 %, proportional error 10 %). With a fit of the project, “Read the fit” fills these boxes.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_03.webp" /></p>
+<ol type="1">
+<li>A fit of the project (or type the values)</li>
+<li>Typical values</li>
+<li>Between-subject variability (CV %)</li>
+</ol>
+<p>What changes with the TEST formulation: F x 0.93 (AUC ratio 93 %) and a faster absorption (KA x 1.30, Cmax goes up a little). The within-subject (between-period) variability decides the power of a crossover: CL 15 %, KA 30 %, F 12 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_04.webp" /></p>
+<ol type="1">
+<li>F ratio test / reference: 93 %</li>
+<li>KA ratio: 130 %</li>
+<li>Within-subject CV of CL: 15 %</li>
+<li>of KA: 30 %</li>
+<li>of F: 12 %</li>
+</ol>
+<p>The Model tab shows 300 virtual subjects with each formulation and the TRUE population ratios: AUC 93 %, Cmax 96.6 % (the faster absorption of the test partly compensates its lower F).</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_05.webp" /></p>
+<ol type="1">
+<li>Reference (blue) and test (orange)</li>
+<li>True ratios</li>
+</ol>
+<p><strong>2 - The study and the simulation</strong></p>
+<p>Open “3 Study”: 2x2 crossover, 100 mg once per period, the rich sampling times of the protocol (for the NCA), and the SPARSE times (3 per period) to compare with a population analysis. LLOQ 0.01 mg/L.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_06.webp" /></p>
+<ol type="1">
+<li>Open 3 Study</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_07.webp" /></p>
+<ol type="1">
+<li>LLOQ 0.01</li>
+<li>Rich times (NCA)</li>
+<li>Sparse times (model)</li>
+<li>Numbers of subjects to try</li>
+</ol>
+<p>500 simulated studies for each number of subjects; each one: subjects drawn from the model, concentrations with residual error, NCA, ANOVA, 90 % CI, BE or not.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_08.webp" /></p>
+<ol type="1">
+<li>Click Simulate the BE studies</li>
+</ol>
+<p><strong>3 - Power</strong></p>
+<p>Power: about 86 % with 24 subjects for the classic NCA analysis with the rich sampling (AUC is the hard one: within-subject CV about 21 %). With only 3 samples per period, NCA loses power (grey); the population model fitted to the same 3 samples (dashed) keeps it: about 95 % with 24 subjects.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_09.webp" /></p>
+<ol type="1">
+<li>Power vs number of subjects</li>
+<li>The numbers</li>
+</ol>
+<p>Below: the 90 % CI of the first 60 simulated studies with the smallest number of subjects that gives 80 % power (24; green: bioequivalent, red: not). A downloaded simulated study can be analysed in “BE test of data”, or fitted in tab 3.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_10.webp" /></p>
+<ol type="1">
+<li>90 % CI of 60 studies</li>
+</ol>
+<p><strong>4 - Model-based power (sparse sampling)</strong></p>
+<p>“Model-based power”: the expected standard error of the log ratio when the population model (with the formulation effects on F and KA) is fitted to all the concentrations, from the Fisher information matrix (no simulation). The expected precision of every parameter is below.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_11.webp" /></p>
+<ol type="1">
+<li>Click Model-based power</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_12.webp" /></p>
+<ol type="1">
+<li>SE, expected CI width and power</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_13.webp" /></p>
+<ol type="1">
+<li>Precision of every parameter</li>
+</ol>
+<p><strong>5 - The BE test of the study data</strong></p>
+<p>“BE test of data”: the standard analysis of a real study (here the simulated study data.csv of this example, 24 subjects). Type its path; the columns are found (TAD = time after the dose of the period).</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_14.webp" /></p>
+<ol type="1">
+<li>Click BE test of data</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_15.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_16.webp" /></p>
+<ol type="1">
+<li>Time after the dose: TAD</li>
+<li>Formulation (R / T)</li>
+<li>Click Run the BE test</li>
+</ol>
+<p>Bioequivalent: AUC 90.6 % (90 % CI 81.7 - 100.4 %), Cmax 92.9 % (87.1 - 99.2 %). Within-subject CV of AUC 21 %: the next study needs about 38 subjects for 80 % power if the true ratio is 90.6 %, 22 if it is 95 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_17.webp" /></p>
+<ol type="1">
+<li>Ratios, 90 % CI, CV, next study</li>
+</ol>
+<p><strong>6 - Assurance: the ratio is not known exactly</strong></p>
+<p>The F ratio comes from a pilot study, with an uncertainty (SD of its log, e.g. the standard error of the formulation effect of the fit: 0.05). Each simulated study then uses its own true ratio: the probability of success (“assurance”) is lower than the power: about 76 % with 24 subjects instead of 86 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_18.webp" /></p>
+<ol type="1">
+<li>Uncertainty of the F ratio: 0.05</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_19.webp" /></p>
+<ol type="1">
+<li>Simulate again</li>
+</ol>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_20.webp" /></p>
+<ol type="1">
+<li>Power with the uncertainty</li>
+</ol>
+<p>Folder <a href="../examples/73_bioequivalence_crossover/">example 73_bioequivalence_crossover</a>: <code>A_be_formulation.mdl</code>, <code>A_be_test.csv</code>, <code>A_model_based_be.csv</code>, <code>A_power.csv</code>, <code>data.csv</code>, <code>fit_be_formulation.R</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
+<div class="pn"><span><a href="ch52.html">&larr; 52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a></span><span><a href="ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

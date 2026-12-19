@@ -1,0 +1,3 @@
+metric,ratio_pct,ci90_low_pct,ci90_high_pct,se_log_ratio,bioequivalent
+AUC,90.53,83.37,97.83,0.0492,YES
+Cmax,94.46,87.86,101.36,0.0438,YES

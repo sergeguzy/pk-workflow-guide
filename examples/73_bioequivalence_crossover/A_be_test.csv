@@ -1,0 +1,4 @@
+"metric","n_subjects","GMR","CI_low","CI_high","CV_percent","cv_type","df","BE"
+"AUClast",24,0.9057,0.817,1.004,21.02,"within-subject",22,TRUE
+"AUCinf",23,0.9085,0.8131,1.0151,22.1,"within-subject",21,TRUE
+"Cmax",24,0.9293,0.8709,0.9915,13.14,"within-subject",22,TRUE

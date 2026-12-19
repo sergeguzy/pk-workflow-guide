@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How this guide is kept up to date - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.45</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<title>Tab 10 Optimal sampling: D-optimal design of a clinical study - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.49</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -62,67 +62,197 @@
 <a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
 <a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
 <a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html" class="cur">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch53.html">53. Testing and regenerating the examples</a>
-<a href="../guide/ch54.html" class="cur">54. How this guide is kept up to date</a>
-<a href="../guide/ch55.html">55. Troubleshooting and known limits</a>
-<a href="../guide/ch56.html">56. Words used in this guide</a>
-<a href="../guide/versions.html">57. Version history of this guide</a>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
 </div></aside>
 <main>
-<h1>54. How this guide is kept up to date</h1>
-<p>The guide is built from parts, so that it follows the app:</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr>
-<th>Part</th>
-<th>Where</th>
-<th>Updated</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The text</td>
-<td><code>user_guide/chapters/*.md</code>, one file per chapter, in file-name order</td>
-<td>by hand, with each new feature</td>
-</tr>
-<tr>
-<td>The model library</td>
-<td>read from <code>06_shiny_app/model_graph.R</code> and <code>model_builder.R</code></td>
-<td>automatically</td>
-</tr>
-<tr>
-<td>The examples: files, clicks, expected −2LL</td>
-<td>read from <code>testing_shiny/</code></td>
-<td>automatically</td>
-</tr>
-<tr>
-<td>Chapter numbers, contents, cross-references</td>
-<td>computed</td>
-<td>automatically</td>
-</tr>
-<tr>
-<td>Version number and history</td>
-<td><code>user_guide/guide_versions.csv</code></td>
-<td>automatically, when anything above changed</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><code>06_shiny_app/build_single_file.R</code> runs <code>user_guide/build_user_guide.R</code> at the end of every app build.</li>
-<li>The guide is written as <code>user_guide/USER_GUIDE.md</code>, <code>.docx</code> and <code>.html</code>, with copies in <code>06_shiny_app/</code> and in the consultant kit.</li>
-<li>The version goes up (1.0 → 1.1 → …) only when the text changed. The history names the chapters that changed and the notes of <code>user_guide/CHANGES_PENDING.md</code>; that file is then emptied. Older versions are kept in <code>user_guide/versions/</code>.</li>
-</ul>
-<p>To document a new feature: 1. Edit the chapter it belongs to, or add a file in <code>chapters/</code> (its number in the file name sets its place). 2. Add one line per change in <code>CHANGES_PENDING.md</code>, starting with <code>-</code>. 3. If the feature has a test dataset, add its folder to <code>testing_shiny/</code> and refer to it with <code>{{EXAMPLE_FILES:&lt;folder&gt;}}</code> and <code>{{EXAMPLE_STEPS:&lt;folder&gt;}}</code>. 4. Rebuild the app, or run the guide alone:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Rscript user_guide\build_user_guide<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<p>To refer to another chapter, write two opening square brackets, <code>ch:</code>, the file name without <code>.md</code>, and two closing square brackets; it becomes “chapter N” with the right number.</p>
-<div class="pn"><span><a href="ch53.html">&larr; 53. Testing and regenerating the examples</a></span><span><a href="ch55.html">55. Troubleshooting and known limits &rarr;</a></span></div>
+<h1>54. Tab 10 Optimal sampling: D-optimal design of a clinical study</h1>
+<p><strong>Question.</strong> We have a population model and a new regimen. The clinical study allows only a few samples per patient, at times the clinic can manage. <strong>When</strong> should the samples be taken, so that the model can be fitted to the new data with the best precision?</p>
+<p><strong>The picture.</strong> A sample taken at the peak tells a lot about the absorption and little about the elimination; a trough the opposite. The <strong>Fisher information matrix</strong> (FIM) adds up, for every sample of every patient, how much it tells about each parameter. Its inverse is the expected variance of the estimates (the squared standard errors), with no simulation and no fit. A <strong>D-optimal</strong> design is the set of times that makes the determinant of the FIM as large as possible: the smallest joint confidence region of all the parameters. Same method as PFIM and PopED (first-order approximation, block-diagonal FIM).</p>
+<p><strong>The constraints of the study</strong> (all in the sidebar): - <strong>Samples per patient</strong> and <strong>patients</strong>. - <strong>Time precision</strong>: times on a grid (1 h: the clinic samples at 2 h, not at 2 h 17). - <strong>Minimum time between 2 samples</strong> of a patient (logistics, blood volume). - <strong>Allowed windows</strong>: only these periods, e.g. <code>0.5-12; 144-156</code> = day 1 and day 7 in the clinic. - <strong>Times every patient has</strong>, e.g. the pre-dose of day 7 (counted in the samples per patient). - <strong>Sampling groups</strong>: the patients are split into 2-4 groups with different times. With 4 samples per patient, 2 groups give 8 different times in the study: a 2-compartment model needs more than 4. - <strong>LLOQ</strong>: no sample where the typical concentration is below the limit of quantification. - <strong>Own allowed times per group (strata)</strong>: tick “Each group has its own allowed times” and give one line per group, with times and/or windows: e.g. group 1 <code>1, 3, 5</code> (outpatients, only at the visits) and group 2 <code>4, 6, 8</code> or <code>2-12; 145-156</code> (inpatients). A group with as many allowed times as samples is <strong>fixed</strong> (only evaluated); a group with more is <strong>optimised</strong> within its own set, around the fixed groups. Each group can also have its own number of samples and of patients (empty = the values above). All groups fixed = your design is evaluated (RSE, efficiency).</p>
+<p><strong>More options.</strong> - <strong>Ds-optimal</strong>: only some parameters matter (e.g. CL and V for the dose). The others are still estimated, but the times are chosen for the parameters of interest. - <strong>Robust (ED-optimal)</strong>: the typical values are not known exactly. The design maximises the average criterion over parameter sets drawn with the uncertainty given (e.g. CV 30 %): good for every plausible value, not only for one. - <strong>Compare with</strong> a proposed design (the one of the protocol draft): RSE of every parameter for both, and the <strong>efficiency</strong>. Efficiency 1.5 = the proposed design needs 50 % more patients for the same precision. - <strong>Precision</strong>: the expected RSE of every parameter, and the number of patients for a target RSE (the RSE falls with the square root of the number of patients). - <strong>Sampling windows</strong>: a sample is never taken exactly on time. Each sample is moved at random within +/- the window (100 times) and the information kept is shown: choose the widest window that keeps about 90 %; write it in the protocol. - <strong>Dataset template</strong>: the design as a NONMEM-like dataset (doses + sampling records, GROUP), with simulated DV if wanted: load it in tab 2 to check the design by simulation and re-estimation, or give it to the clinical team.</p>
+<p><strong>How the search works.</strong> The FIM of each candidate time is computed once (the model’s predictions and their derivatives on the grid). A design only picks rows, so thousands of designs are evaluated per second. Exchange algorithm: start from a random design that respects the constraints, replace each sample by the best allowed time, repeat until nothing improves; several random starts, the best is kept.</p>
+<p><strong>Notes.</strong> - If no design can estimate all the parameters (the FIM is singular, e.g. fewer different times than parameters), the tab says so and proposes the solutions: sampling groups, more samples, wider windows, or Ds. - The FIM is an approximation (first order, large sample). Check the final design by simulation and re-estimation. - Pure R, no NLME engine: about 1 s for a 2-compartment model, 2 groups, 25 candidate times.</p>
+<p><strong>Example 74.</strong> 2-compartment oral model, 200 mg once a day for 7 days; 60 patients, 4 samples each, 1 h grid, &gt;= 2 h apart, day 1 (0.5-12 h) and day 7 (144-156 h), pre-dose of day 7 for all, LLOQ 0.05. One group: impossible (4 times for a 2-compartment model). Two groups of 30: group 1 at 0.5, 3.5, 5.5, 144 h, group 2 at 0.5, 9.5, 11.5, 144 h. RSE of V2 32 % instead of 56 % with the proposed design (1, 4, 144, 148 | 2, 8, 144, 152); efficiency 1.94 (the proposed design would need about 116 patients). Window +/- 0.5 h keeps 92 % of the information. Strata: group 1 at 1, 3, 5 h and group 2 at 4, 6, 8 h (+ 144 h) cannot estimate V2 (RSE 128 %, efficiency 0.84); if group 2 may sample anywhere in 2-12 h and 145-156 h, it is optimised around group 1 (2, 10, 12, 144 h): V2 29 %, efficiency 1.90, almost the 1.94 of the free design.</p>
+<p><em>Steps, from <a href="../examples/74_optimal_sampling_new_regimen/steps.txt"><code>steps.txt</code> of example 74_optimal_sampling_new_regimen</a>:</em></p>
+<p>Model from an earlier study (true_parameters.csv): 2 compartments oral, CL 4, V 40, Q 6, V2 120, KA 0.8; CV CL 30 %, V 25 %, V2 25 %, KA 40 %; additive 0.05, proportional 15 %. 1. Tab 10 Optimal sampling. “1 Model”: 2 compartments oral, type the values above (with a fit of the project: choose it, “Read the fit”). 2. “2 Regimen”: 200 mg every 24 h, 7 doses. 3. “3 Constraints”: windows 0.5-12; 144-156 (day 1 and day 7 in the clinic), time precision 1 h, at least 2 h between samples, 4 samples per patient, 60 patients, 1 group, times every patient has: 144 (pre-dose day 7), LLOQ 0.05. 4. “Find the optimal times”: message “No design of these constraints can estimate all the parameters”: 4 different times cannot estimate a 2-compartment model. 5. Sampling groups 2; “5 Compare with”: 1, 4, 144, 148 | 2, 8, 144, 152 -&gt; “Find the optimal times” (about 1 s). 6. Expected (A_optimal_design.csv): group 1 at 0.5, 3.5, 5.5, 144 h; group 2 at 0.5, 9.5, 11.5, 144 h (30 patients each). 7. Precision tab (A_rse.csv): RSE % CL 6.5, V 14.9, Q 14.1, V2 32.5, KA 17.2 (proposed design: 8.1, 15.5, 16.3, 56.4, 21.7). Efficiency 1.94: the proposed design needs about 116 patients for the same precision. 8. Sampling windows -&gt; Compute (A_windows.csv): +/- 0.25 h 96 %, +/- 0.5 h 92 %, +/- 1 h 88 %, +/- 2 h 82 % of the information on average. 9. Dataset template: the 60 patients (doses + sampling records, GROUP), with simulated DV if ticked -&gt; Download, load in tab 2 to check the design by simulation and re-estimation. 10. Strata (each group its own allowed times): Design tab; “3 Constraints”: tick “Each group has its own allowed times”; group 1: 1, 3, 5; group 2: 4, 6, 8 -&gt; “Find the optimal times”: both groups fixed (as many allowed times as samples with 144): only evaluated. Expected (A_strata.csv): RSE % CL 17.5, V 27.9, Q 33.8, V2 128.4, KA 35.0; efficiency vs the proposed design 0.84 (worse). 11. Group 2: 2-12; 145-156 (inpatients, any time) -&gt; “Find the optimal times”: group 1 stays at 1, 3, 5, 144 h, group 2 is optimised around it: 2, 10, 12, 144 h. RSE % CL 6.5, V 14.9, Q 15.5, V2 29.1, KA 21.2; efficiency vs proposed 1.90 (free optimal design: 1.94, so the fixed visits of group 1 cost almost nothing). 12. Each group can also have its own number of samples and of patients (boxes next to its allowed times); a group with fewer allowed times than samples -&gt; “Impossible: Group 1: 3 sample(s) to place but only 2 allowed time(s)”. 13. Variants to try: Ds-optimal on CL and V only (4 Criterion); robust design (parameter uncertainty 30 %, 10 parameter sets); 3 groups (efficiency vs 2 groups 1.02: little gain).</p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/74_optimal_sampling_new_regimen/">the walkthrough of example 74_optimal_sampling_new_regimen</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>Make a new project for the example (its files go into its folder).</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_74</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open tab 10 Optimal sampling.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_02.webp" /></p>
+<ol type="1">
+<li>Click 10 Optimal sampling</li>
+</ol>
+<p><strong>1 - The model</strong></p>
+<p>The population model from an earlier study: 2 compartments, first-order absorption, CL 4 L/h, V 40 L, Q 6 L/h, V2 120 L, KA 0.8 /h; between-subject CV: CL 30 %, V 25 %, V2 25 %, KA 40 %; residual error: additive 0.05 mg/L, proportional 15 %. With a fit of the project, “Read the fit” fills the boxes.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_03.webp" /></p>
+<ol type="1">
+<li>Open 1 Model</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_04.webp" /></p>
+<ol type="1">
+<li>CL 4</li>
+<li>V 40</li>
+<li>KA 0.8</li>
+<li>Q 6</li>
+<li>V2 120</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_05.webp" /></p>
+<ol type="1">
+<li>CV of V: 25 %</li>
+<li>CV of V2: 25 %</li>
+<li>additive SD 0.05</li>
+<li>proportional 15 %</li>
+</ol>
+<p><strong>2 - The new regimen and the constraints of the study</strong></p>
+<p>The new regimen: 200 mg once a day for 7 days. The clinic sees each patient on day 1 (0.5 to 12 h) and on day 7 (144 to 156 h); the pre-dose sample of day 7 (144 h) is mandatory. Times on a 1-hour grid, at least 2 h between two samples of a patient, 4 samples per patient, 60 patients, no sample below the LLOQ (0.05 mg/L).</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_06.webp" /></p>
+<ol type="1">
+<li>Dose 200 mg every 24 h, 7 doses</li>
+<li>Windows: day 1 and day 7</li>
+<li>At least 2 h between samples</li>
+<li>Time precision 1 h</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_07.webp" /></p>
+<ol type="1">
+<li>4 samples per patient</li>
+<li>Pre-dose of day 7 for everyone</li>
+<li>LLOQ</li>
+</ol>
+<p>First with ONE sampling group (all patients have the same 4 times).</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_08.webp" /></p>
+<ol type="1">
+<li>Click Find the optimal times</li>
+</ol>
+<p>Impossible: 4 different times cannot estimate the 5 typical values + the variances of a 2-compartment model. The message proposes the solutions: sampling groups (patients with different times), more samples, wider windows.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_09.webp" /></p>
+<ol type="1">
+<li>The message: why, and what to do</li>
+</ol>
+<p><strong>3 - Two sampling groups</strong></p>
+<p>Two groups of 30 patients, each with 4 samples (8 different times in the study). Compare with the design first proposed by the team: 1, 4, 144, 148 h | 2, 8, 144, 152 h.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_10.webp" /></p>
+<ol type="1">
+<li>2 sampling groups</li>
+<li>Open 5 Compare with</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_11.webp" /></p>
+<ol type="1">
+<li>The proposed design (groups separated by |)</li>
+<li>Click Find the optimal times</li>
+</ol>
+<p>Optimal: group 1 at 0.5, 3.5, 5.5 and 144 h; group 2 at 0.5, 9.5, 11.5 and 144 h (the absorption, the distribution and the elimination are all covered). Found in about 1 second.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_12.webp" /></p>
+<ol type="1">
+<li>The profile and the optimal times</li>
+<li>The times per group</li>
+</ol>
+<p><strong>4 - Precision and number of patients</strong></p>
+<p>Expected RSE of every parameter: the optimal design is better for all the typical values (V2: 32 % instead of 56 %). Efficiency 1.94: the proposed design would need about 116 patients to be as precise as the optimal one with 60. Below: the patients needed for a target RSE.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_13.webp" /></p>
+<ol type="1">
+<li>Click Precision</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_14.webp" /></p>
+<ol type="1">
+<li>RSE % optimal vs proposed</li>
+<li>Efficiency</li>
+</ol>
+<p><strong>5 - Sampling windows for the protocol</strong></p>
+<p>A sample is never taken exactly on time. +/- 0.5 h keeps 92 % of the information on average, +/- 1 h 88 %: write +/- 30 min in the protocol.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_15.webp" /></p>
+<ol type="1">
+<li>Click Sampling windows</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_16.webp" /></p>
+<ol type="1">
+<li>Click Compute</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_17.webp" /></p>
+<ol type="1">
+<li>Efficiency vs window</li>
+</ol>
+<p><strong>6 - The dataset of the design</strong></p>
+<p>The design as a NONMEM-like dataset (doses + sampling times of the 60 patients, GROUP column), with simulated concentrations if wanted: load it in tab 2 to simulate and fit the model (check of the design by simulation and re-estimation).</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_18.webp" /></p>
+<ol type="1">
+<li>Click Dataset template</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_19.webp" /></p>
+<ol type="1">
+<li>Tick: simulated DV</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_20.webp" /></p>
+<ol type="1">
+<li>The first rows</li>
+</ol>
+<p><strong>7 - Strata: each group has its own allowed times</strong></p>
+<p>Often the groups cannot sample at any time: e.g. outpatients only at the visits 1, 3 and 5 h, other patients at 4, 6 and 8 h. Tick “Each group has its own allowed times” and give one line per group. A group with as many allowed times as samples is fixed (here with the pre-dose of day 7: 4 times, 4 samples).</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_21.webp" /></p>
+<ol type="1">
+<li>Click Design</li>
+<li>Tick: each group has its own allowed times</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_22.webp" /></p>
+<ol type="1">
+<li>Group 1: 1, 3, 5 h</li>
+<li>Group 2: 4, 6, 8 h</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_23.webp" /></p>
+<ol type="1">
+<li>Click Find the optimal times</li>
+</ol>
+<p>Both groups are fixed: the design is only evaluated. Precision tab: V2 cannot be estimated (RSE 128 %): no sample on day 1 after 8 h shows the distribution phase. Efficiency 0.84: worse than the proposed design.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_24.webp" /></p>
+<ol type="1">
+<li>Both groups fixed</li>
+<li>Only evaluated</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_25.webp" /></p>
+<ol type="1">
+<li>Click Precision</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_26.webp" /></p>
+<ol type="1">
+<li>RSE % of the fixed strata</li>
+<li>Efficiency vs the proposed design</li>
+</ol>
+<p>Now group 2 (inpatients) can be sampled any time in 2-12 h and 145-156 h. Group 1 keeps its visits; the times of group 2 are chosen to complement them: 2, 10, 12 and 144 h. Efficiency 1.90, almost the 1.94 of the free optimal design: the fixed visits of group 1 cost almost nothing.</p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_27.webp" /></p>
+<ol type="1">
+<li>Click Design</li>
+<li>Group 2: its windows</li>
+<li>Click Find the optimal times</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_28.webp" /></p>
+<ol type="1">
+<li>Group 1 fixed, group 2 optimised</li>
+<li>Allowed times of each group (ticks) and the chosen times</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_29.webp" /></p>
+<ol type="1">
+<li>Click Precision</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_30.webp" /></p>
+<ol type="1">
+<li>RSE %: V2 29 % again</li>
+<li>Efficiency 1.90</li>
+</ol>
+<p>Folder <a href="../examples/74_optimal_sampling_new_regimen/">example 74_optimal_sampling_new_regimen</a>: <code>A_optimal_design.csv</code>, <code>A_rse.csv</code>, <code>A_strata.csv</code>, <code>A_windows.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
+<div class="pn"><span><a href="ch53.html">&larr; 53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a></span><span><a href="ch55.html">55. Testing and regenerating the examples &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
