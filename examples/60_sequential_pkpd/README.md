@@ -96,4 +96,4 @@ True parameters (`true_parameters.csv`):
 | ADDL | 10.00 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The model library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.50</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.51</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,7 +76,7 @@
 <h1>13. The model library</h1>
 <p>The Library tab combines <strong>any PK model</strong> with <strong>any PD model</strong>: choose “1. PK model”, then “2. PD model” (or “No PD (PK only)”), then load. The lists below are read from the code of this version of the app.</p>
 <p><strong>PK models</strong></p>
-<p>45 PK models (read from the code of this version):</p>
+<p>46 PK models (read from the code of this version):</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -95,7 +95,7 @@
 </tr>
 <tr>
 <td>PK - absorption variants</td>
-<td>1 compartment, zero-order absorption (estimated duration D1); 1 compartment, first-order + zero-order absorption (2 dose points, fraction); oral, transit statement (Ntr, Ktr estimated); oral, 1 transit compartment + absorption; oral, 2 transit compartments + absorption; oral, Weibull absorption (Ntr, Ktr); oral, double Weibull absorption (same dose, 2 sites); oral, triple Weibull absorption (same dose, 3 sites); oral, 3 transit compartments; oral split over 2 absorption sites (fractions, lags); oral Weibull release (dose clock, multiple doses)</td>
+<td>1 compartment, zero-order absorption (estimated duration D1); 1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1); 2 compartments, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1); oral, transit statement (Ntr, Ktr estimated); oral, 1 transit compartment + absorption; oral, 2 transit compartments + absorption; oral, Weibull absorption (Ntr, Ktr); oral, double Weibull absorption (same dose, 2 sites); oral, triple Weibull absorption (same dose, 3 sites); oral, 3 transit compartments; oral split over 2 absorption sites (fractions, lags); oral Weibull release (dose clock, multiple doses)</td>
 </tr>
 <tr>
 <td>PK - IV + oral</td>

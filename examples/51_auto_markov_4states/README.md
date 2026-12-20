@@ -61,4 +61,4 @@ The project folder is `Documents\PK_workflow\projects\<project name>` (names are
 Not in the testing guide: `steps.txt` above and the files of this folder (`true_parameters.csv` when present) describe the case.
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

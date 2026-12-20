@@ -118,4 +118,4 @@ True parameters (`true_parameters.csv`):
 | b_N3 | 1.00 | D2 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

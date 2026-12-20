@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.50</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.51</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -1497,6 +1497,100 @@
 <li>Estimation method: FOCE-ELS</li>
 </ol>
 <p><img loading="lazy" src="../img/32_zero_order_absorption_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="one-oral-dose-split-first-order-zero-order-75_split_first_zero_order">One oral dose split: first-order + zero-order (<code>75_split_first_zero_order</code>)</h3>
+<p>The data have ONE route and ONE dose column, but the profile looks like oral + infusion: a fast first-order rise, then a long plateau. The library model “ONE oral dose split: fraction Fr first-order + rest zero-order” sends the fraction Fr of the dose to the depot (absorbed with Ka) and the rest, 1 - Fr, into the central compartment at a constant rate for the estimated duration D1. Both inputs read the same dose column (the PML says <code>dosecol A1 = Aa</code>): this is not a model with two real routes (an IV dose and an oral dose, each in its own column). Fr is estimated in the logit domain (<code>Fr = ilogit(logitFr)</code>), so it always stays between 0 and 1, as for the split over two absorption sites (example 24). A 2-compartment version is in the library too.</p>
+<p><em>Steps, from <a href="../examples/75_split_first_zero_order/steps.txt"><code>steps.txt</code> of example 75_split_first_zero_order</a>:</em></p>
+<ol type="1">
+<li>Data: 60 subjects, ONE oral dose (50, 100 or 200 mg, one dose column Aa), 15 concentrations to 36 h. One route only: no IV dose in the data.</li>
+<li>Why: part of the dose is absorbed first-order (the fast rise) and the rest enters at a constant rate for some hours (the long plateau): the profile looks like oral + infusion although only one dose was given.</li>
+<li>New project. Model builder (tab 4) &gt; Library: PK model ‘1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)’, PD ‘No PD (PK only)’ -&gt; ‘Build the PK/PD model’.</li>
+<li>The diagram: dose Aa -&gt; depot Aa (bioavailability Fr) and a second input into A1 (bioavailability 1 - Fr, duration D1). Both read the SAME column: the PML has dosecol A1 = Aa.</li>
+<li>Fr = ilogit(logitFr): the fraction is estimated in the logit domain (logitFr = 0 means Fr = 0.5), so it always stays between 0 and 1.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (A1 is filled in by itself with Aa), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_split_fo_zo.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 40, CL 4, Ka 1.5, Fr 0.6 (logitFr 0.405), D1 6 h (CV 25 %, 25 %, 30 % on V, CL, Ka; proportional error 0.1, additive 0.02).</li>
+<li>Expected (FOCE-ELS, about 15 s): -2LL -899.2; V 39.5, Ka 1.56, CL 3.87, D1 5.86 h, logitFr 0.403 (Fr 0.60), proportional error 0.103, additive 0.019 (see reference_fit.csv).</li>
+<li>Compare (same data, same start V 30, CL 3, Ka 1): the 2-compartment split model gives -2LL -898.6, no gain (V2 and Cl2 not identifiable: the data are 1 compartment); the plain oral model ‘PK - 1 compartment, oral’ gives -2LL -548.3 (350 points worse) and a slower Ka 0.89 that tries to mimic the plateau.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/75_split_first_zero_order/">the walkthrough of example 75_split_first_zero_order</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_75</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (A1, the zero-order input, reads the same column), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_split_fo_zo.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_split_fo_zo.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_14.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>

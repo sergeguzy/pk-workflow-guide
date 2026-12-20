@@ -72,4 +72,4 @@ True parameters (`true_parameters.csv`):
 | follow_up | 180.000 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

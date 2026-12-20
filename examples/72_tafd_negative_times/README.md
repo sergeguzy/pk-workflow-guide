@@ -13,9 +13,15 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 | `A_selected.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `data_nonmem.csv` | the same data in NONMEM format |
-| `steps.txt` | what to click, in order (short form) |
-| `true_parameters.csv` | the true parameter values of the simulation |
+| `pictures` |  |
 | `README.md` | this file |
+| `steps.txt` | what to click, in order (short form) |
+| `TAFD_test_walkthrough.docx` |  |
+| `TAFD_test_walkthrough.html` |  |
+| `true_parameters.csv` | the true parameter values of the simulation |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
@@ -78,4 +84,4 @@ True parameters (`true_parameters.csv`):
 | pre-dose samples | NA | TIME = TAFD = -1 and -0.5 h, DV empty (no observation); the NLME engine starts its clock at the first record |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

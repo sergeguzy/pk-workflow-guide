@@ -114,4 +114,4 @@ Your fit in the app should end at about the same -2LL; a clearly higher -2LL mea
 | CEps | 0.02244 | 0.00519 | 23.10 | 0.01226 | 0.03262 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.

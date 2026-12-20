@@ -131,6 +131,9 @@ sim_pk_iv_ip_mice_nonmem.csv
 sim_pkpd_effect_cmt_emax_nonmem.csv
 sim_pkpd_effect_cmt_emax_rsnlme.csv
 sim_pkpd_effect_cmt_emax_true_parameters.csv
+sim_split_fo_zo_nonmem.csv
+sim_split_fo_zo_rsnlme.csv
+sim_split_fo_zo_true_parameters.csv
 sim_weibull_release_md_nonmem.csv
 sim_weibull_release_md_rsnlme.csv
 sim_weibull_release_md_true_parameters.csv

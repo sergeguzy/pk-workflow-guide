@@ -92,4 +92,4 @@ App run on irt_demo with the library PK free (A. PK pre-fit: V 1.14, Ka 1.15, Cl
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-18.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-19.
