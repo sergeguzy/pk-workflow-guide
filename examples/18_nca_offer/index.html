@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>step 3 NCA → builder; "Start from the NCA?" when a library model is built before any fit - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -129,98 +129,87 @@
 <li>The proposed column (ID)</li>
 <li>Click Answer (the same for TIME, CObs, MDV, and EVID left blank)</li>
 </ol>
-<p>The doses: one column per dosepoint (an RsNLME dataset).</p>
+<p>The doses come from the mapping of the model (Aa = the column Aa; MDV and EVID are found by themselves). Keep it: Yes.</p>
 <p><img loading="lazy" src="../../img/18_nca_offer_10.webp" /></p>
 <ol type="1">
-<li>Choose One column per dosepoint</li>
-<li>Click Answer</li>
-</ol>
-<p>No IV dose into A1: leave the box blank, Answer. Then the doses into Aa: Aa (proposed), Answer.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_11.webp" /></p>
-<ol type="1">
-<li>A1: blank, click Answer</li>
-</ol>
-<p><img loading="lazy" src="../../img/18_nca_offer_12.webp" /></p>
-<ol type="1">
-<li>Aa: the proposed column Aa</li>
-<li>Click Answer</li>
+<li>Click Yes (keep the dosing mapping)</li>
 </ol>
 <p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: No (the project folder, keeps the example folder clean)</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_13.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_11.webp" /></p>
 <ol type="1">
 <li>Click No</li>
 </ol>
 <p>The folder: the project folder (type it, then Use this folder).</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_14.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_12.webp" /></p>
 <ol type="1">
 <li>Type the project folder</li>
 <li>Click Use this folder</li>
 </ol>
 <p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_15.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_13.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
 <p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_16.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_14.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
 <p>NCA strata: No to SEX, DOSE and ARM (the NCA is split by dose level by itself).</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_17.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_15.webp" /></p>
 <ol type="1">
 <li>SEX: click No</li>
 </ol>
-<p><img loading="lazy" src="../../img/18_nca_offer_18.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_16.webp" /></p>
 <ol type="1">
 <li>ARM: click No</li>
 </ol>
 <p>The profile after the first dose only (no accumulation).</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_19.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_17.webp" /></p>
 <ol type="1">
 <li>Choose First dose only</li>
 <li>Click Answer</li>
 </ol>
 <p>Aa is an oral (extravascular) dose.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_20.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_18.webp" /></p>
 <ol type="1">
 <li>Choose Extravascular</li>
 <li>Click Answer</li>
 </ol>
 <h3 id="the-model-builder-with-the-nca-values">The Model builder, with the NCA values</h3>
 <p>The Model builder opens with the dataset, the mapping, the covariates (no relation yet) and Cl, V, Ka of the NCA. Library tab: choose the PK model, PD No PD, then Build.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_21.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_19.webp" /></p>
 <ol type="1">
 <li>Click the Library tab</li>
 </ol>
-<p><img loading="lazy" src="../../img/18_nca_offer_22.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_20.webp" /></p>
 <ol type="1">
 <li>Choose PK - 2 compartments, oral</li>
 <li>PD model: No PD</li>
 <li>Click Build the PK/PD model</li>
 </ol>
 <p>A window asks “Start from the NCA?” with the NCA values (V2 = V, Cl2 = Cl proposed for a second compartment): take them.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_23.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_21.webp" /></p>
 <ol type="1">
 <li>Click Yes, take them</li>
 </ol>
 <h3 id="check-the-model-pml">Check the model (PML)</h3>
 <p>The model equations (PML) are shown under the diagram. Compare them with B_2cmt_oral_from_NCA.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_24.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_22.webp" /></p>
 <ol type="1">
 <li>Compare the PML with B_2cmt_oral_from_NCA.mdl</li>
 </ol>
 <h3 id="run-the-fit">Run the fit</h3>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../../img/18_nca_offer_25.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_23.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../../img/18_nca_offer_26.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_24.webp" /></p>
 <ol type="1">
 <li>Estimation method: FOCE-ELS</li>
 </ol>
-<p><img loading="lazy" src="../../img/18_nca_offer_27.webp" /></p>
+<p><img loading="lazy" src="../../img/18_nca_offer_25.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>
