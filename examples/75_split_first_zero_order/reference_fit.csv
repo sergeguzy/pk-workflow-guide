@@ -1,0 +1,10 @@
+"Variant","Parameter","Estimate","SE","Initial"
+"A_split_fo_zo","tvV",39.54,1.4,40
+"A_split_fo_zo","tvKa",1.565,0.0757,1.5
+"A_split_fo_zo","tvCl",3.865,0.118,4
+"A_split_fo_zo","tvD1",5.862,0.164,6
+"A_split_fo_zo","tvlogitFr",0.4031,0.0649,0.4055
+"A_split_fo_zo","tvCMultStdev",0.1027,0.00305,0.1
+"A_split_fo_zo","CEps",0.01931,0.00187,0.02
+"A_split_fo_zo","-2LL",-899.2021,,
+"A_split_fo_zo","RetCode",2,,

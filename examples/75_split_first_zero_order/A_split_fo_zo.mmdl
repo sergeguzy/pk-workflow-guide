@@ -1,0 +1,41 @@
+##Description: 75_split_first_zero_order A_split_fo_zo - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME Aa=Aa CObs=CObs A1=Aa
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	# dosecol A1 = Aa
+	C = A1 / V
+	Fr = ilogit(logitFr)
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa, bioavail = (Fr))
+	dosepoint(A1, bioavail = (1 - Fr), duration = (D1))
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(D1 = tvD1)
+	stparm(logitFr = tvlogitFr)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvD1 = c(0, 2, ))
+	fixef(tvlogitFr = c(, 0, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+
