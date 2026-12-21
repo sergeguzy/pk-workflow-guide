@@ -270,7 +270,8 @@ dt_stack <- function(d, cols, name_col = "VARIABLE", value_col = "VALUE") {
   if (!length(cols) || !all(cols %in% names(d))) stop("choose the columns to stack", call. = FALSE)
   keep <- setdiff(names(d), cols); num <- all(vapply(cols, function(k) dt_is_num(d[[k]]) || all(is.na(d[[k]])), TRUE))
   ri <- rep(seq_len(nrow(d)), each = length(cols)); out <- d[ri, keep, drop = FALSE]; out[[name_col]] <- rep(cols, nrow(d))
-  M <- vapply(cols, function(k) as.character(d[[k]]), character(nrow(d))); if (nrow(d) == 1L) M <- matrix(M, nrow = 1L); out[[value_col]] <- as.vector(t(M))
+  M <- if (num) vapply(cols, function(k) dt_num(d[[k]]), numeric(nrow(d))) else vapply(cols, function(k) as.character(d[[k]]), character(nrow(d)))   # numbers stay numbers (full precision)
+  if (nrow(d) == 1L) M <- matrix(M, nrow = 1L); out[[value_col]] <- as.vector(t(M))
   if (num) out[[value_col]] <- dt_num(out[[value_col]]); rownames(out) <- NULL; dt_keep_units(out, d) }
 # ---- PIVOT (long -> wide): one row per value of the id columns, one column per value of names_from, filled with values_from
 #   (several rows for one cell: fun = "first", "mean", "sum", "count", "min", "max")
