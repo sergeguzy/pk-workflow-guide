@@ -111,7 +111,7 @@ mb_model_files <- function() {
     f <- f[order(file.mtime(f), decreasing = TRUE)]
     stats::setNames(f, paste0(gsub("_", " ", sub("\\.(mdl|mmdl)$", "", basename(f))),
                               ifelse(grepl("\\.mmdl$", f), "  (.mmdl = model + dataset + mapping)", ""))) }
-  lib <- one(MB_LIB); if (length(lib)) lib <- lib[order(names(lib))]     # empty library folder: no names (order(NULL) failed)
+  lib <- one(MB_LIB); if (length(lib)) lib <- lib[order(ifelse(grepl("^PK", names(lib)), 1, ifelse(grepl("^Markov", names(lib)), 3, 2)), names(lib))]      # PK first, Markov last     # empty library folder: no names (order(NULL) failed)
   out <- list(); if (length(lib)) out[["Library"]] <- lib; mine <- one(MB_DIR); if (length(mine)) out[["My models"]] <- mine
   out
 }

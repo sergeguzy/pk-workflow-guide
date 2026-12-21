@@ -22,7 +22,7 @@
 #             withr_seed, mg_from_pml, mg_from_text, mg_read, mg_read_edited
 ###############################################################################################
 
-#>>> QC piece G04: lines 879-1602 of model_graph.R
+#>>> QC piece G04: lines 897-1620 of model_graph.R
 # PML expression of Gamma(1 + 1/b) (Stirling series after a shift of 5; error < 1e-8), b = a name
 mg_pml_gamma <- function(b) { z <- sprintf("(1 + 1/%s)", b); w <- sprintf("(6 + 1/%s)", b)
   sprintf("exp((%1$s - 0.5)*log(%1$s) - %1$s + 0.918938533204673 + 1/(12*%1$s) - 1/(360*%1$s^3) + 1/(1260*%1$s^5) - log(%2$s*(%2$s+1)*(%2$s+2)*(%2$s+3)*(%2$s+4)))", w, z) }
@@ -748,7 +748,7 @@ mg_from_text <- function(txt, old = NULL) {
     if (!is.null(op) && mg_same_frame(txt, op)) { m <- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #<<< QC piece G04
-#>>> QC piece G13: lines 3715-3723 of model_graph.R
+#>>> QC piece G13: lines 3733-3741 of model_graph.R
 
 mg_read <- function(file) { l <- readLines(file, warn = FALSE); j <- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }

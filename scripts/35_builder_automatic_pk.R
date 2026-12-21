@@ -14,7 +14,7 @@
 #             mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1803-2344 of model_graph.R
+#>>> QC piece G06: lines 1821-2362 of model_graph.R
 
 # ==== AUTOMATIC ROUTE: structural models in order (LRT) -> ETA-covariate screening -> SCM -> final run -> report ====
 # Rules (placeholders, to refine):

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secondary parameters and simulation of new dosing regimens - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Nonparametric step: is the distribution of the random effects really normal? - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,71 +13,73 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html" class="cur">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html" class="cur">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>42. Secondary parameters and simulation of new dosing regimens</h1>
-<p>These two tools answer the questions a final model is usually asked: <em>what is the half-life, the AUC, the Cmax?</em> and <em>what happens with another dose or another interval?</em></p>
-<h3 id="secondary-parameters">Secondary parameters</h3>
-<p><strong>The idea in plain words.</strong> The model estimates V, Ka and Cl. The half-life, the AUC of a dose or the time of the peak are not in the model, but they follow from these numbers (half-life = log(2) × V / Cl). A <strong>secondary parameter</strong> is such a formula, written in the model: the engine computes its value <strong>and its standard error</strong> after the fit. The standard error uses the uncertainty of every parameter in the formula and how they move together (the delta method). It is the Phoenix <em>secondary</em> statement.</p>
-<p><strong>Where.</strong> Model builder &gt; Parameters tab &gt; box <strong>Secondary parameters</strong>. 1. Click <strong>Suggest</strong>. The app proposes the usual formulas for the structure of the model:</p>
+<h1>42. Nonparametric step: is the distribution of the random effects really normal?</h1>
+<p><strong>The idea in plain words.</strong> A population model says that each subject’s parameter is the typical value times a random factor: Cl = tvCl × exp(nCl). The usual (<em>parametric</em>) fit assumes that nCl follows a <strong>normal distribution</strong> (a bell curve) with variance omega. Most of the time that is fine. But if the population is made of two groups (for example slow and fast metabolisers), the true distribution has <strong>two bumps</strong>, and the bell curve hides them.</p>
+<p>The <strong>nonparametric step</strong> drops that assumption. After the usual fit, it describes the distribution of the random effects by a set of <strong>support points</strong>: one point per subject to start (the subject’s own random effects), each with a <strong>probability</strong>. An EM algorithm (<em>NPEM</em>, the Phoenix method; NONMEM has the same idea with <code>$NONPARAMETRIC</code>) then adjusts the probabilities so the whole set explains the data best. The result is a distribution of any shape: a bell curve if the data say so, two bumps if there are two groups.</p>
+<p>What does <strong>not</strong> change: the typical values, the residual error and the −2LL are those of the parametric fit. The nonparametric step is a <strong>diagnostic</strong> of the random-effect distribution, run after the fit.</p>
+<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Nonparametric step: iterations</strong> (0 = none). 500 is the usual value. - Step 3 (tab 3), estimation settings: the question <strong>Nonparametric step after the fit: number of iterations</strong>. - A NONMEM control stream with <code>$NONPARAMETRIC</code> is translated with 500 iterations (message W-20 of the translator), and back again: a model with the nonparametric step is written with <code>$NONPARAMETRIC UNCONDITIONAL</code> (<a href="ch52.html">chapter 52</a>).</p>
+<p><strong>What you get.</strong> After the fit, tab 3 prints the <strong>NONPARAMETRIC DISTRIBUTION OF THE RANDOM EFFECTS</strong> report by itself. One row per random effect:</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -85,227 +87,101 @@
 </colgroup>
 <thead>
 <tr>
-<th>Structure</th>
-<th>Suggested</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 compartment</td>
-<td>Ke (elimination rate constant), Thalf (half-life)</td>
-</tr>
-<tr>
-<td>1 compartment, first-order absorption</td>
-<td>also Tmax and Cmax of one dose D</td>
-</tr>
-<tr>
-<td>2 compartments</td>
-<td>Thalf_alpha, Thalf_beta (half-lives of the fast and slow phases), Vss</td>
-</tr>
-<tr>
-<td>3 compartments</td>
-<td>Vss</td>
-</tr>
-<tr>
-<td>any (linear elimination)</td>
-<td>AUC of one dose D = D / CL</td>
-</tr>
-</tbody>
-</table>
-<p>D is the most frequent dose of the dataset (in the name: AUC_100 = AUC of a dose of 100). Nothing is suggested for Michaelis-Menten elimination, which has no single half-life. 2. Edit the box if you like. One line per parameter: <code>name = expression</code>. The expression uses the <strong>fixed effects</strong> (the typical values, with “tv”: tvCl, tvV …), numbers and functions (log, exp, sqrt). Example: <code>CL_per_kg = tvCl / 70</code>. 3. Click <strong>Apply to the model</strong>. The PML ends with <code>secondary(...)</code> lines. A line that uses a name that is not a fixed effect of the model is left out, and the box says so (for example after a parameter was removed).</p>
-<p><strong>Result.</strong> Tab 3, the parameter table of the fit: a table <strong>Secondary parameters</strong> with estimate, SE, RSE % and 95 % interval. It is also in <code>final_secondary_parameters.csv</code> of the FINAL folder, in tab 3 &gt; Results, and in the Word report (section 6.4).</p>
-<h3 id="simulation-of-new-dosing-regimens-what-if">Simulation of new dosing regimens (“what if”)</h3>
-<p><strong>The idea in plain words.</strong> The fitted model is a description of the patients. Give the same patients a dose they never received, and the model tells you what their concentrations would be. The app takes <strong>virtual subjects</strong> from the subjects of your data (drawn with replacement, so their covariates stay realistic). It gives <strong>every regimen to the same virtual subjects</strong>, so the differences come from the regimens, not from the people. Then it simulates with the final estimates. It is the Phoenix simulation run.</p>
-<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Simulate new dosing regimens (what if)</strong>, at the bottom. - Step 3 (tab 3), after a fit: the question <strong>Simulate new dosing regimens with this model?</strong> (No by default).</p>
-<p><strong>Settings.</strong></p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Setting</th>
+<th>Column</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The fit to simulate</td>
-<td>any finished fit of the project</td>
+<td>Omega (parametric variance)</td>
+<td>the variance of the bell curve of the usual fit</td>
 </tr>
 <tr>
-<td>Regimens</td>
-<td>one per line: <code>amount, interval, number of doses</code> and optionally <code>, infusion duration</code>. Example: <code>100, 12, 10</code> = 100 every 12 h, 10 doses</td>
+<td>Nonparametric mean / variance</td>
+<td>the mean and variance of the support points (weighted by their probabilities)</td>
 </tr>
 <tr>
-<td>Dose into</td>
-<td>the dose point (blank = the one used most in the data)</td>
+<td>Variance ratio</td>
+<td>nonparametric / parametric; near 1 = same spread</td>
 </tr>
 <tr>
-<td>Subjects</td>
-<td>virtual subjects per regimen (200 is usual)</td>
+<td>Distance to the normal (0-1)</td>
+<td>the largest vertical gap between the two cumulative distributions (Kolmogorov distance)</td>
 </tr>
 <tr>
-<td>Target low / high</td>
-<td>optional therapeutic window: the % of subjects with a trough above “low” and a Cmax below “high”, and the % of time inside</td>
-</tr>
-<tr>
-<td>End time</td>
-<td>blank = the end of the last dosing interval of the longest regimen</td>
-</tr>
-<tr>
-<td>Between-subject variability</td>
-<td>ticked = every virtual subject has its own random effects; unticked = the <strong>typical subject</strong> of each covariate set</td>
-</tr>
-<tr>
-<td>Parameter uncertainty</td>
-<td>each virtual subject also gets its own fixed effects, drawn from the covariance matrix of the estimates. Needs standard errors. Untick variability to see the uncertainty of the typical profile alone</td>
+<td>Note</td>
+<td><em>close to the normal distribution</em>, <em>not normal</em>, and the <strong>groups</strong> found</td>
 </tr>
 </tbody>
 </table>
-<p>An infusion duration works when the model reads the duration from a column (<code>duration = (Dur)</code>); otherwise it is ignored and the log says so.</p>
-<p><strong>Reading the result</strong> (under the button, and in tab 3). For each regimen, the median and the 5th–95th percentiles across the virtual subjects, computed from the predicted concentration <strong>without</strong> residual error:</p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cmax_first, AUC_first</td>
-<td>peak and area of the first dosing interval</td>
-</tr>
-<tr>
-<td>Cmax_last, Tmax_last, AUC_last</td>
-<td>the same for the last interval (steady state when there are enough doses)</td>
-</tr>
-<tr>
-<td>Ctrough_last</td>
-<td>concentration at the end of the last interval</td>
-</tr>
-<tr>
-<td>Cavg_last</td>
-<td>AUC_last / interval: the average concentration at steady state</td>
-</tr>
-<tr>
-<td>Accumulation</td>
-<td>AUC_last / AUC_first</td>
-</tr>
-<tr>
-<td>% subjects …</td>
-<td>with the target window</td>
-</tr>
-</tbody>
-</table>
-<p>The plot shows one panel per regimen: the median (line), the 90 % interval of the prediction (dark band) and, lighter, with the residual error (what you would measure). A last panel shows the medians of all regimens together. The PDF has a linear and a log page for <strong>every response</strong> of the model (for a PK/PD model: concentration and effect).</p>
-<p><strong>Files</strong> (<code>runs/&lt;model&gt;/simulation_&lt;fit folder&gt;/</code>): <code>SIM_SUMMARY.csv</code> (the table), <code>SIM_SUBJECTS.csv</code> (every virtual subject), <code>SIM_PROFILES.csv</code> (percentiles at every time, every response), <code>SIM_PLOTS.pdf / .png</code>, and <code>simulation.mmdl</code> + <code>design.csv</code> (the same simulation, to run again in Pirana or RStudio).</p>
-<p><strong>How it is done (for the curious).</strong> The model gets its final estimates. A design is written with dose records only, plus one observation record per subject. Without any observation the engine draws no random effects, and the value only enters an evaluation with zero iterations. The engine then simulates the outputs on a time grid that contains the dose times and the ends of the intervals, so the first and last intervals are exact. For parameter uncertainty, each fixed effect becomes “estimate + a shift” read from the design, one draw per virtual subject.</p>
-<p><strong>Example 70.</strong> The data of example 68 (24 subjects, one oral dose of 100 mg; true V 40, Ka 1.5, Cl 4), with a proportional error (this fit has standard errors).</p>
-<p>Secondary parameters (Suggest, D = 100):</p>
-<table>
-<thead>
-<tr>
-<th>Secondary</th>
-<th>Estimate</th>
-<th>95 % interval</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ke</td>
-<td>0.104 /h</td>
-<td>0.087 – 0.121</td>
-</tr>
-<tr>
-<td>Thalf</td>
-<td>6.67 h</td>
-<td>5.57 – 7.76</td>
-</tr>
-<tr>
-<td>AUC_100</td>
-<td>22.7</td>
-<td>19.7 – 25.7</td>
-</tr>
-<tr>
-<td>Tmax</td>
-<td>1.84 h</td>
-<td>1.66 – 2.02</td>
-</tr>
-<tr>
-<td>Cmax_100</td>
-<td>1.95</td>
-<td>1.77 – 2.14</td>
-</tr>
-</tbody>
-</table>
-<p>(True values: half-life 6.93 h, AUC of 100 = 25.)</p>
-<p>Simulation of 100 every 12 h (10 doses) against 200 every 24 h (5 doses), 200 virtual subjects, target 1 to 6:</p>
-<table>
-<thead>
-<tr>
-<th>At steady state (median)</th>
-<th>100 every 12 h</th>
-<th>200 every 24 h</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cavg</td>
-<td>1.83</td>
-<td>1.88</td>
-</tr>
-<tr>
-<td>Cmax</td>
-<td>2.78</td>
-<td>4.36</td>
-</tr>
-<tr>
-<td>Trough</td>
-<td>1.01</td>
-<td>0.52</td>
-</tr>
-<tr>
-<td>Accumulation</td>
-<td>1.46</td>
-<td>1.11</td>
-</tr>
-<tr>
-<td>Subjects with trough ≥ 1</td>
-<td>52 %</td>
-<td>20 %</td>
-</tr>
-<tr>
-<td>Subjects with Cmax ≤ 6</td>
-<td>100 %</td>
-<td>96 %</td>
-</tr>
-</tbody>
-</table>
-<p>The same daily dose gives the same average concentration. Twice a day keeps the trough up and the peak down: more than twice as many subjects stay above 1.</p>
-<p>With parameter uncertainty (typical subject, one regimen, 300 draws), the 95 % range of the steady-state AUC (about 20.3 to 25.8) is close to the 95 % interval of the secondary AUC_100 (19.7 to 25.7): the same uncertainty, computed two ways.</p>
-<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/70_secondary_and_simulation/">example 70_secondary_and_simulation</a>: <code>A_1cmt_oral_secondary.mdl</code>, <code>A_1cmt_oral_secondary.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
-<p><em>Steps, from <a href="../examples/70_secondary_and_simulation/steps.txt"><code>steps.txt</code> of example 70_secondary_and_simulation</a>:</em></p>
+<ul>
+<li><strong>The limit of the distance</strong> depends on the number of subjects: 1.36 / √(number of subjects), the 5 % limit of the Kolmogorov test. With 24 subjects it is 0.28 (small samples look ragged by chance); with 150 subjects, 0.11.</li>
+<li><strong>Groups</strong>: the support points are smoothed (a bell of half the parametric SD around each point), and the peaks of the smoothed curve are counted. A peak needs at least 10 % of the subjects. Two peaks = two groups; the note gives where they are and the parameter of each group relative to the largest group.</li>
+</ul>
+<p>The plots (Plots tab of tab 3, and <code>NONPAR_PLOTS.png</code>): one panel per random effect with the nonparametric cumulative distribution (blue steps), the normal one (red dashed) and the probability of each support point (grey spikes); the last panel shows the smoothed shape of the least normal random effect against the bell curve.</p>
+<p><strong>Files</strong> (<code>runs/&lt;model&gt;/NONPARAMETRIC_&lt;fit folder&gt;/</code>): <code>NONPAR_SUMMARY.csv</code> (the table), <code>NONPAR_SUPPORT.csv</code> (the support points and their probabilities, largest first), <code>NONPAR_INDIVIDUAL_ETAS.csv</code> (each subject’s random effects from the nonparametric distribution), <code>NONPAR_PLOTS.pdf / .png</code>. The engine’s own files stay in the fit folder (<code>nonParSupportResult.csv</code>, <code>nonParStackedResult.csv</code>, <code>nonParEtaResult.csv</code>, <code>nonParOverallResult.csv</code>).</p>
+<p><strong>Example 69 - two clearance groups, fitted with one.</strong> The data of the mixture example (66): 150 subjects, 100 mg orally at 0, 24 and 48 h; 70 % clear the drug fast (CL 5 L/h) and 30 % slowly (CL 1.5 L/h). Here we fit the ordinary model, with one normal clearance, and let the nonparametric step look at it.</p>
 <ol type="1">
-<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects, one oral dose of 100 mg).</li>
-<li>Responses tab: CObs, residual error proportional (SD 0.1). Parameters tab: tvV 40, tvKa 1.5, tvCl 4.</li>
-<li>Parameters tab &gt; Secondary parameters: click Suggest -&gt; Ke, Thalf, AUC_100, Tmax, Cmax_100 (D = 100, the dose of the data) -&gt; Apply to the model. The PML ends with 5 secondary() lines.</li>
-<li>Run tab: FOCE-ELS, Standard errors Sandwich -&gt; Run from here. Tab 3, parameter table: a ‘Secondary parameters’ table.</li>
-<li>Expected (estimate, 95 % CI): Ke 0.104 /h (0.087 - 0.121), Thalf 6.67 h (5.57 - 7.76), AUC_100 22.7 (19.7 - 25.7), Tmax 1.84 h (1.66 - 2.02), Cmax_100 1.95 (1.77 - 2.14); tvV 42.3, tvKa 1.59, tvCl 4.40.</li>
-<li>Run tab &gt; Simulate new dosing regimens: the fit of this model; Regimens: ‘100, 12, 10’ and ‘200, 24, 5’ (two lines); Subjects 200; Target low 1, high 6; seed 1234; variability ticked -&gt; Simulate (tab 3, about 30 s).</li>
-<li>Expected (median): Cavg at steady state 1.83 vs 1.88 (about the same: same daily dose); trough 1.01 (100 every 12 h) vs 0.52 (200 every 24 h); Cmax 2.78 vs 4.36; subjects with trough &gt;= 1: about 52 % vs 20 %.</li>
-<li>Untick variability -&gt; Simulate: the typical subject: trough 1.02 vs 0.45, Cmax 2.78 vs 4.27, accumulation 1.45 vs 1.10.</li>
-<li>Tick ‘Parameter uncertainty’ (variability unticked), one regimen ‘100, 12, 10’, 300 subjects: the 95 % range of AUC at steady state (about 20.3 - 25.8) is close to the 95 % CI of AUC_100 (19.7 - 25.7): the same uncertainty, two ways.</li>
-<li>Files in runs/<model>/simulation_<fit>/: SIM_SUMMARY.csv, SIM_SUBJECTS.csv, SIM_PROFILES.csv, SIM_PLOTS.pdf / .png, simulation.mmdl + design.csv.</li>
+<li>Library: <em>PK - 1 compartment, oral</em> &gt; Build. Data: <code>69_nonparametric_two_clearances/data.csv</code>; id = ID, time = TIME, Aa = AMT, CObs = DV, MDV = MDV. (The column TRUE_POP is the true group, for checking only: leave it out.)</li>
+<li>Parameters tab: tvV 30, tvKa 1, tvCl 3, omega of Cl 0.3; Responses tab: CObs additive SD 0.05, proportional SD 0.15 (the starting values of the test). Run tab: FOCE-ELS, standard errors <em>Sandwich</em>, <strong>Nonparametric step: iterations 500</strong>. <strong>Run from here</strong>.</li>
+<li>The fit takes about a minute: tvCl 3.61, tvV 29.5, tvKa 1.19. The omega of Cl is 0.38: one bell curve has to stretch over two groups.</li>
+<li>The report:</li>
 </ol>
-<div class="pn"><span><a href="ch41.html">&larr; 41. Nonparametric step: is the distribution of the random effects really normal?</a></span><span><a href="ch43.html">43. Fitting order: simultaneous or sequential &rarr;</a></span></div>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Random effect</th>
+<th>Variance ratio</th>
+<th>Distance (limit 0.11)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nV</td>
+<td>1.12</td>
+<td>0.094</td>
+<td>close to the normal distribution</td>
+</tr>
+<tr>
+<td>nKa</td>
+<td>1.17</td>
+<td>0.058</td>
+<td>close to the normal distribution</td>
+</tr>
+<tr>
+<td>nCl</td>
+<td>1.03</td>
+<td><strong>0.154</strong></td>
+<td><strong>not normal; 2 groups: peaks at −0.75 and 0.33, 27 % / 73 % of the subjects</strong></td>
+</tr>
+</tbody>
+</table>
+<ol start="5" type="1">
+<li>Read it: the variance of nCl is the same (ratio 1.03), but its <strong>shape</strong> is not normal. The two peaks give the clearances of the groups: 3.61 × exp(−0.75) = <strong>1.7 L/h</strong> for 27 % of the subjects and 3.61 × exp(0.33) = <strong>5.0 L/h</strong> for 73 % (truth: 1.5 and 5 L/h, 30 % / 70 %). The last panel of the plots shows the two bumps.</li>
+<li>Next step: look for a covariate that separates the groups (genotype, a concomitant drug, renal function), or fit the mixture model (tab 8, <a href="ch53.html">chapter 53</a>).</li>
+</ol>
+<p>On a dataset with one group (example 15, 24 subjects) all three random effects are <em>close to the normal distribution</em> (distances 0.12 - 0.13 against a limit of 0.28).</p>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/69_nonparametric_two_clearances/">example 69_nonparametric_two_clearances</a>: <code>A_1cmt_oral_nonparametric.mdl</code>, <code>A_1cmt_oral_nonparametric.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_mixture_pk.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_1cmt_oral_nonparametric -2LL 1174.95.</p>
+<p><em>Steps, from <a href="../examples/69_nonparametric_two_clearances/steps.txt"><code>steps.txt</code> of example 69_nonparametric_two_clearances</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = DV, MDV = MDV (150 subjects, 100 mg at 0, 24, 48 h; the data of example 66).</li>
+<li>Parameters tab: tvV 30, tvKa 1, tvCl 3, omega of Cl 0.3; Responses tab: CObs additive SD 0.05, proportional SD 0.15. Run tab: FOCE-ELS, Standard errors Sandwich, Nonparametric step: iterations 500 -&gt; Run from here.</li>
+<li>Tab 3: the fit (about 1 minute), then the NONPARAMETRIC DISTRIBUTION OF THE RANDOM EFFECTS report by itself (no question).</li>
+<li>Expected fit: tvCl 3.61, tvV 29.5, tvKa 1.19, omega(Cl) 0.38 (one normal clearance across two groups: the omega is inflated).</li>
+<li>Expected report: nV and nKa close to the normal; nCl NOT normal (distance 0.15 &gt; limit 0.11) with 2 groups: peaks at -0.75 and 0.33, 27 % / 73 % of the subjects -&gt; CL of the groups 3.61 x exp(-0.75) = 1.7 and 3.61 x exp(0.33) = 5.0 (truth 1.5 and 5, 30 % / 70 %).</li>
+<li>Plots tab: the cumulative distribution of nCl has a shoulder at 0.3; the last panel (shape of nCl) shows two peaks. Next: a covariate that separates them, or the mixture (tab 8, example 66).</li>
+<li>Files in runs/<model>/NONPARAMETRIC_<fit>/: NONPAR_SUMMARY.csv, NONPAR_SUPPORT.csv (support points and probabilities), NONPAR_INDIVIDUAL_ETAS.csv, NONPAR_PLOTS.pdf / .png.</li>
+</ol>
+<div class="pn"><span><a href="ch41.html">&larr; 41. Likelihood profile: confidence intervals from the −2LL</a></span><span><a href="ch43.html">43. Secondary parameters and simulation of new dosing regimens &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

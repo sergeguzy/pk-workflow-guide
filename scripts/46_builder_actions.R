@@ -14,6 +14,7 @@
 #  Sections (search for the text in this script):
 #    - library
 #    - PK/PD from two lists: the PK built-in + the PD model, combined here (no fixed combinatio
+#    - MARKOV + EXPOSURE from the Library (mg_tpl_mkv_expo in model_graph.R)
 #    - My work tab: reopen a saved / run model (+ the final estimates of one of its fits)
 #    - DATA: dataset + mapping (model names -> dataset columns) + stratification
 #    - output tables (Run tab)
@@ -56,10 +57,10 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1289-4438 of model_builder.R
+#>>> QC piece B03: lines 1306-4478 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
-mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
+mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
                                                                # open_req: My work tab -> open this model (list(file, fit = fit folder or NULL))
                                                                # handoff: dataset + columns identified in step 3 ("Use the Model builder?")
   moduleServer(id, function(input, output, session) {
@@ -219,6 +220,28 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       showNotification(sprintf("Built: %s. The PML is on the right; map the responses (%s) in the Data tab.%s", nm, paste(m$obs$name, collapse = ", "),
                                if (length(kept)) paste0(" Covariates kept (Covariates tab, no relation): ", paste(kept, collapse = ", "), ".") else ""),
                        type = "message", duration = 8) })
+    # ---- MARKOV + EXPOSURE from the Library (mg_tpl_mkv_expo in model_graph.R)
+    lm_pk <- reactive({ f <- MG_TEMPLATES[[input$lm_pk %||% ""]]; if (is.null(f)) NULL else tryCatch(f(), error = function(e) NULL) })
+    observe({ m <- lm_pk(); if (is.null(m)) return(); ch <- unique(c(m$cmts$conc[nzchar(m$cmts$conc)], m$defs$name)); cur <- isolate(input$lm_drv)
+      updateSelectInput(session, "lm_drv", choices = ch, selected = if (isTRUE(cur %in% ch)) cur else if ("C" %in% ch) "C" else ch[1]) })
+    observe({ n <- as.integer(input$lm_n %||% 2); s <- paste0("S", seq_len(n) - 1L); g <- expand.grid(to = c(s, if (isTRUE(input$lm_drop)) "Drop"), from = s, stringsAsFactors = FALSE)
+      g <- g[g$from != g$to, ]; ch <- stats::setNames(paste(g$from, g$to, sep = ">"), paste(g$from, "->", g$to)); cur <- intersect(isolate(input$lm_tr), ch)
+      updateSelectizeInput(session, "lm_tr", choices = ch, selected = if (length(cur)) cur else ch[1]) })
+    observe({ D <- dat(); if (is.null(D)) return(); mp <- isolate(bmap()); ch <- setdiff(names(D$d)[vapply(D$d, is.numeric, TRUE)], unname(mp)); if (!length(ch)) return()
+      cur <- isolate(input$lm_col); updateSelectizeInput(session, "lm_col", choices = unique(c(cur, ch)), selected = if (isTRUE(cur %in% ch)) cur else c(grep("AUC|CAVG|CMAX|CMIN|EXPO|DOSE", ch, ignore.case = TRUE, value = TRUE), cur)[1], options = list(create = TRUE)) })
+    lm_build <- reactive({ src <- input$lm_src %||% "conc"; tr <- input$lm_tr; n <- as.integer(input$lm_n %||% 2)
+      tryCatch(mg_tpl_mkv_expo(n, isTRUE(input$lm_drop), src, lm_pk(), input$lm_drv %||% "C", input$lm_col %||% "", input$lm_form %||% "lin", tr,
+                               !identical(input$lm_sh, "no"), suppressWarnings(as.numeric(input$lm_x0 %||% NA))), error = function(e) conditionMessage(e)) })
+    output$lm_eq <- renderUI({ m <- lm_build(); if (is.character(m)) return(div(class = "small text-danger mb-2", m))
+      r <- mg_csv(mg_opt(m, "repl")); if (!length(r)) return(NULL)
+      div(class = "small mb-2", lapply(r, function(p) div(tags$code(paste(p, "=", m$defs$expr[m$defs$name == p][1])))),
+          if (identical(input$lm_form, "lin") || identical(input$lm_form, "loglin")) div(class = "text-muted", "A negative slope means a decrease: the rate must stay above 0 at the highest exposure. If it may not, choose Exponential."),
+          if (identical(input$lm_src, "col")) div(class = "text-muted", "The column is a covariate of the model: map it in the Data tab. Give one value per subject, or one per record.")) })
+    observeEvent(input$lm_go, { m <- lm_build(); if (is.character(m)) { showNotification(m, type = "error", duration = 8); return() }
+      src <- input$lm_src; fm <- c(emax = "Emax", imax = "inhibition", expo = "exponential", lin = "linear", emaxh = "sigmoid Emax", imaxh = "sigmoid inhibition", loglin = "log-linear", inv = "full inhibition")[[input$lm_form %||% "lin"]]
+      nm <- paste("Markov", input$lm_n, "states", if (isTRUE(input$lm_drop)) "dropout", if (src != "none") paste(switch(src, conc = input$lm_drv, ce = "Ce", auc = "AUCcum", col = input$lm_col), fm))
+      load_model(m, mg_mkv_pos(m), substr(mb_slug(nm), 1, 80))
+      showNotification(paste0("Built: ", nm, ". Data tab: map State", if (src %in% c("conc", "ce", "auc")) ", the doses and the concentrations" else if (src == "col") " and the exposure column", ". Change it as you wish: Flows, Expressions, Parameters."), type = "message", duration = 10) })
     # ---- My work tab: reopen a saved / run model (+ the final estimates of one of its fits)
     if (!is.null(open_req)) observeEvent(open_req(), { r <- open_req(); if (is.null(r$file) || !file.exists(r$file)) return()
       rv$files <- mb_model_files()
@@ -309,6 +332,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         p <- native_pick("file", isolate(input$dat_path) %||% "", "Select the dataset"); removeNotification("mbpick", session = session)
         if (is.na(p)) showNotification("The Windows window could not open - type or paste the full path, then Load.", type = "warning", session = session)
         else if (nzchar(p)) load_data(p) }), delay = 0.3) })
+    if (!is.null(data_in)) observeEvent(data_in(), { p <- data_in(); if (length(p) && nzchar(p)) { updateTextInput(session, "dat_path", value = p); load_data(p) } }, ignoreInit = TRUE)   # tab 11 Data tools
     pml_covs <- reactive(mb_pml_covs(run_txt()))
     # the mapping rows: id, time, every dose point, every response, the covariates the PML reads, MDV
     map_items <- reactive({ m <- map_m()
@@ -2751,7 +2775,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         conditionalPanel("input.auto_m_kind == 'column'", ns = ns,
           selectInput(ns("auto_m_dcol"), "Exposure column", setdiff(X$num, input$auto_m_col), iso("auto_m_dcol", c(X$num[grepl("DOSE|AUC|CAVG|EXPO", toupper(X$num))], X$num)[1]))),
         conditionalPanel("input.auto_m_kind != 'none'", ns = ns,
-          radioButtons(ns("auto_m_drug"), tags$span(class = "fw-bold", "3. Drug effect on the transition rate"), MG_MKV_DRUG[MG_MKV_DRUG != "none"], iso("auto_m_drug", "emax")),
+          radioButtons(ns("auto_m_drug"), tags$span(class = "fw-bold", "3. Drug effect on the transition rate"), MG_MKV_DRUG[MG_MKV_DRUG %in% c("emax", "imax", "expo", "lin")], iso("auto_m_drug", "emax")),
           selectizeInput(ns("auto_m_tr"), "On which transitions (from -> to)?", trc, iso("auto_m_tr", trc[1]), multiple = TRUE, width = "100%",
                          options = list(plugins = list("remove_button"))),
           div(class = "small text-muted mb-2", "Rate = baseline x drug factor. Starting values: Emax 1, Imax 0.5, EC50 / IC50 = the median exposure."),

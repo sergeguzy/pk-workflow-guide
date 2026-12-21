@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Likelihood profile: confidence intervals from the −2LL - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Bootstrap: confidence intervals when the standard errors fail - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,72 +13,72 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html" class="cur">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html" class="cur">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>40. Likelihood profile: confidence intervals from the −2LL</h1>
-<p><strong>The idea in plain words.</strong> The usual confidence interval of a parameter is <em>estimate ± 1.96 × SE</em> (the <strong>Wald</strong> interval). It assumes that the −2LL around the estimate has the shape of a symmetric bowl. When the data say little about a parameter, the bowl is lopsided or flat on one side, and the Wald interval is wrong (or missing, when the standard errors fail).</p>
-<p>The <strong>likelihood profile</strong> looks at the bowl directly. One fixed effect at a time is <strong>fixed</strong> at values around its estimate; at each value the model is fitted again with all the other parameters free, and the −2LL is recorded. The 95 % interval is where the −2LL has risen by <strong>3.84</strong> above the −2LL of the fit (3.84 = the 95 % point of a chi-square with 1 degree of freedom, the same rule as the likelihood ratio test). It is the Phoenix <em>Profile</em> run.</p>
-<p><strong>When to use it.</strong> - The standard errors <strong>failed</strong> (no SE in <code>theta.csv</code>), or look doubtful. - A parameter may be <strong>poorly determined</strong>: an interval that is asymmetric or that does not close on one side tells you so; the Wald interval cannot. - To check the bootstrap (<a href="ch39.html">chapter 39</a>) with a method that resamples nothing: the two should agree.</p>
-<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Likelihood profile (confidence intervals from the -2LL)</strong>, at the bottom, under the bootstrap. - Step 3 (tab 3), after the parameter table of a fit: the question <strong>Likelihood profile of the fixed effects?</strong> (No by default; it takes a while.)</p>
-<p><strong>How.</strong> 1. Fit the model first (<strong>Run from here</strong>). 2. <strong>The fit to profile</strong>: every finished fit of the project (the last fit of this model is chosen). 3. Settings:</p>
+<h1>40. Bootstrap: confidence intervals when the standard errors fail</h1>
+<p><strong>What it is.</strong> A <em>bootstrap</em> makes many new datasets (the <em>replicates</em>) by drawing subjects from your dataset at random, <strong>with replacement</strong>: a replicate has as many subjects as your data, some of them twice or more and some not at all. The model is refitted on every replicate. The spread of the estimates over the replicates measures their uncertainty: the 2.5th and 97.5th percentiles give the 95 % confidence interval (CI).</p>
+<p><strong>When to use it.</strong> - The <strong>standard errors failed</strong>: no Stderr in <code>theta.csv</code>, a condition number of NA, or a message that the Fisher score / Hessian matrix is not positive definite (the engine could not invert the matrix of second derivatives). - The standard errors look <strong>doubtful</strong>: a relative standard error (RSE) far too small or too large. - To give the <strong>final model</strong> confidence intervals that do not assume a normal distribution of the estimates.</p>
+<p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Bootstrap (uncertainty of the estimates)</strong>, at the bottom.</p>
+<p><strong>How.</strong> 1. Fit the model first (<strong>Run from here</strong>). 2. <strong>The fit to bootstrap</strong>: every finished fit of the project is listed, newest first (the last fit of this model is chosen). 3. Settings:</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -94,51 +94,62 @@
 </thead>
 <tbody>
 <tr>
-<td>Fixed effects</td>
-<td>the ones to profile; empty = all the estimated ones (frozen ones are skipped)</td>
-<td>all</td>
+<td>Replicates</td>
+<td>number of resampled datasets; 20 for a quick look, 200 to 1000 for a report</td>
+<td>100</td>
 </tr>
 <tr>
-<td>Range (± SE)</td>
-<td>how far from the estimate: estimate ± k × SE, k from −range to +range</td>
-<td>3</td>
-</tr>
-<tr>
-<td>Values</td>
-<td>values per parameter (odd: the estimate itself is one of them)</td>
-<td>13</td>
+<td>Seed</td>
+<td>starting point of the random draws: the same seed gives the same replicates</td>
+<td>1234</td>
 </tr>
 <tr>
 <td>Confidence %</td>
-<td>the level: 95 % = a rise of 3.84; 90 % = 2.71</td>
+<td>the level of the intervals</td>
 <td>95</td>
 </tr>
 <tr>
+<td>Retries</td>
+<td>a replicate that fails is restarted from perturbed initial values this many times</td>
+<td>2</td>
+</tr>
+<tr>
 <td>At a time (cores)</td>
-<td>refits run in parallel</td>
+<td>replicates fitted in parallel</td>
 <td>cores of the computer − 1</td>
+</tr>
+<tr>
+<td>Stratify by</td>
+<td>resample within each group of this column (e.g. study, dose group) so every replicate keeps the same mix</td>
+<td>none</td>
 </tr>
 </tbody>
 </table>
-<p>Without standard errors, the step is 10 % of the estimate instead of the SE. Values outside the bounds of a fixed effect are left out. 4. Click <strong>Run the likelihood profile</strong>. Tab 3 shows the progress. Every refit starts from the final estimates and computes no standard errors. Each refit is compiled first: count about 10 seconds per value (13 values × 4 parameters = 52 refits, about 10 minutes). 5. The table under the button: estimate, Wald interval (from the SE, if any), <strong>profile interval</strong>, and a note.</p>
-<p><strong>Reading it.</strong> - <em>well determined</em> (green): the profile interval closes on both sides and is about symmetric. - <strong>asymmetric</strong>: one side is longer than the other by more than 20 %: use the profile interval, not the Wald one. - <strong>lower / upper limit not reached</strong>: the −2LL never rises by 3.84 on that side within the range: the data do not bound the parameter there. Widen the range, or simplify the model. - <strong>−2LL drops</strong>: a refit found a lower −2LL than the fit: the fit was not at its minimum. Fit again from there. - <strong>values where the curve does not rise</strong>: going away from the estimate, the −2LL should go up. A point that does not is a refit that stopped early (or a flat region). - <strong>refit(s) did not converge</strong>: marked × on the plot.</p>
-<p><strong>Files</strong> (<code>runs/&lt;model&gt;/profile_&lt;fit folder&gt;/</code>): <code>PROFILE_SUMMARY.csv</code> (the table), <code>PROFILE_POINTS.csv</code> (every refit: parameter, value, −2LL, rise above the fit, return code), <code>PROFILE_PLOTS.pdf / .png</code> (one curve per parameter: the 3.84 line dashed red, the profile interval in red, the Wald interval dotted grey, the estimate in black). The plots are also in the Plots tab of tab 3.</p>
-<p><strong>A note on RsNLME.</strong> RsNLME names the model file of each refit after the value with 2 decimals. For a parameter below about 1 (an SD of 0.12, a rate of 0.003), two values can get the same name, and RsNLME then fits both at the same value. The app sends such values in separate batches (the log says how many), so every value is fitted at its own value.</p>
-<p><strong>Example 68.</strong> The data of the bootstrap example: 24 subjects, one oral dose of 100 mg, 1 compartment (true values Ka 1.5 /h, V 40 L, Cl 4 L/h, proportional SD 0.12). The fit converges (−2LL −96.65) but gives <strong>no standard errors</strong>: the additive SD goes to its bound. So there is no Wald interval, and the profile steps are 10 % of each estimate.</p>
-<table>
+<ol start="4" type="1">
+<li>Click <strong>Run the bootstrap</strong>. Tab 3 shows the progress. Every replicate starts from the <strong>final estimates</strong> of the fit, and computes no standard errors (not needed, and faster).</li>
+<li>The table under the button shows, for every parameter: the estimate of the fit, its RSE from the fit (or “none”), the bootstrap median, the bootstrap RSE (standard deviation of the replicates / their mean) and the confidence interval. The line above the table gives how many replicates converged (fewer than 80 % = look at the model first).</li>
+</ol>
+<p><strong>Reading it.</strong> - A parameter whose interval is wide is poorly determined by the data. - <strong>0 - no spread</strong> (in red): the parameter has the same value in every replicate. It is on a bound or not estimable, for example an additive SD going to 0. Remove it or fix it; it is often the reason why the standard errors failed. - If many replicates end exactly at their starting values, the optimizer could not move: see the lag-time note below.</p>
+<p><strong>Files</strong> (<code>runs/&lt;model&gt;/boot_&lt;fit folder&gt;/</code>): <code>BOOT_SUMMARY.csv</code> (the table), <code>BOOT_HISTOGRAMS.pdf</code> (one histogram per parameter, the fit estimate in red, the interval dashed), <code>BootThetaStacked.csv</code> (every replicate), <code>BootOverall.csv</code> (return code and log-likelihood of every replicate) and the other <code>Boot*.csv</code> files of RsNLME.</p>
+<p><strong>Example.</strong> <code>15_bootstrap/data.csv</code>: a small study, 24 subjects, one oral dose of 100 mg, 1 compartment. True values Ka = 1.5 /h, V = 40 L, Cl = 4 L/h (<code>true_parameters.csv</code>). - The fit (FOCE-ELS, Fisher score) converged but gave <strong>no standard errors</strong>: the additive SD went to its bound (0.001). - Bootstrap, 100 replicates, 23 at a time: all 100 converged in 0.7 minute.</p>
+<table style="width:100%;">
 <colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr>
 <th>Parameter</th>
 <th>Estimate</th>
-<th>Profile 95 % interval</th>
-<th>Bootstrap 95 % interval (example 15)</th>
+<th>RSE (fit)</th>
+<th>Bootstrap median</th>
+<th>RSE (bootstrap)</th>
+<th>95 % CI</th>
 <th>True</th>
 </tr>
 </thead>
@@ -146,48 +157,157 @@
 <tr>
 <td>tvV</td>
 <td>42.33</td>
-<td>37.9 to 47.3</td>
+<td>none</td>
+<td>42.31</td>
+<td>6.1 %</td>
 <td>37.8 to 47.3</td>
 <td>40</td>
 </tr>
 <tr>
 <td>tvKa</td>
 <td>1.586</td>
-<td>1.40 to 1.81</td>
+<td>none</td>
+<td>1.580</td>
+<td>6.5 %</td>
 <td>1.42 to 1.81</td>
 <td>1.5</td>
 </tr>
 <tr>
 <td>tvCl</td>
-<td>4.40</td>
-<td>3.84 to 5.04</td>
+<td>4.400</td>
+<td>none</td>
+<td>4.444</td>
+<td>6.2 %</td>
 <td>3.92 to 4.96</td>
 <td>4</td>
 </tr>
 <tr>
 <td>proportional SD</td>
 <td>0.124</td>
-<td>0.113 to 0.137</td>
+<td>none</td>
+<td>0.125</td>
+<td>4.8 %</td>
 <td>0.113 to 0.134</td>
 <td>0.12</td>
 </tr>
+<tr>
+<td>additive SD (CEps)</td>
+<td>0.001</td>
+<td>none</td>
+<td>0.001</td>
+<td>0 - no spread</td>
+<td></td>
+<td>0.02</td>
+</tr>
+<tr>
+<td>omega V</td>
+<td>0.068</td>
+<td>none</td>
+<td>0.063</td>
+<td>23.6 %</td>
+<td>0.033 to 0.096</td>
+<td>0.09</td>
+</tr>
+<tr>
+<td>omega Ka</td>
+<td>0.079</td>
+<td>none</td>
+<td>0.073</td>
+<td>37.4 %</td>
+<td>0.034 to 0.139</td>
+<td>0.16</td>
+</tr>
+<tr>
+<td>omega Cl</td>
+<td>0.106</td>
+<td>none</td>
+<td>0.097</td>
+<td>29.2 %</td>
+<td>0.053 to 0.174</td>
+<td>0.09</td>
+</tr>
 </tbody>
 </table>
-<p>The profile intervals and the bootstrap intervals (100 refits on resampled data) agree closely, and the true values are inside. The profile took about 10 minutes with 4 cores.</p>
+<p>The true values are inside the intervals; CEps has no spread: it is not estimable here, which is why the standard errors failed.</p>
+<p>The likelihood profile of the same fit gives nearly the same intervals without resampling (<a href="ch41.html">chapter 41</a>, example 68).</p>
+<p><strong>Lag time: a caution.</strong> With a lag-time model (<code>dosepoint(Aa, tlag = Tlag)</code>) the likelihood is not smooth in Tlag when samples are close to it: the optimizer may not move away from its starting values. In a test (24 subjects, Tlag 0.5 h, samples at 0.25, 0.5, 0.75 h …) the fit gave Tlag an RSE of 0.2 % (far too small), and half of the bootstrap replicates ended exactly at their starting values, with Fast optimization on or off. Look at <code>BootThetaStacked.csv</code> or the histograms: a spike at the estimate of the fit means the replicates did not move. Prefer a transit absorption model, or check the estimates with a few fits from different initial values.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/68_likelihood_profile/">example 68_likelihood_profile</a>: <code>A_1cmt_oral.mdl</code>, <code>A_1cmt_oral.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
+<p>Folder <a href="../examples/15_bootstrap/">example 15_bootstrap</a>: <code>15_bootstrap_test_steps.pptx</code>, <code>A_1cmt_oral.mdl</code>, <code>A_1cmt_oral.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_small_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_1cmt_oral -2LL 997.13.</p>
-<p><em>Steps, from <a href="../examples/68_likelihood_profile/steps.txt"><code>steps.txt</code> of example 68_likelihood_profile</a>:</em></p>
+<p><em>Steps, from <a href="../examples/15_bootstrap/steps.txt"><code>steps.txt</code> of example 15_bootstrap</a>:</em></p>
 <ol type="1">
-<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects; the data of example 15).</li>
-<li>Run tab: FOCE-ELS, Standard errors Fisher-Score -&gt; Run from here. The fit converges, -2LL -96.65, but gives NO standard errors (the additive SD goes to its bound 0.001).</li>
-<li>Run tab &gt; Likelihood profile: ‘The fit to profile’ = this fit; Fixed effects: empty (= all 4 estimated ones); Range 3 (+/- SE), Values 13, Confidence 95 %, At a time = your cores - 1.</li>
-<li>Run the likelihood profile (tab 3: 52 refits, each compiled first; about 10 minutes with 4 cores). Without standard errors the steps are 10 % of each estimate.</li>
-<li>The table under the button: estimate, Wald interval (empty: no SE), profile interval, note. Expected (bootstrap of example 15 in brackets): tvV 37.9 to 47.3 (37.8 to 47.3), tvKa 1.40 to 1.81 (1.42 to 1.81), tvCl 3.84 to 5.04 (3.92 to 4.96), tvCMultStdev 0.113 to 0.137 (0.113 to 0.134); no note.</li>
-<li>The log says ‘2 batches’: 5 values of tvCMultStdev round to the same 2 decimals as another one (RsNLME names the refit files that way) and are fitted in a second batch.</li>
-<li>Files in runs/<model>/profile_<fit>/: PROFILE_SUMMARY.csv, PROFILE_POINTS.csv (every refit), PROFILE_PLOTS.pdf / .png (also in the Plots tab of tab 3).</li>
+<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC (24 subjects).</li>
+<li>Run tab: FOCE-ELS, Standard errors Fisher-Score -&gt; Run from here. Look at theta.csv / the Results: are the standard errors there and sensible?</li>
+<li>Run tab &gt; Bootstrap: ‘The fit to bootstrap’ = this fit; Replicates 100 (20 for a quick test), Seed 1234, Confidence 95 %, Retries 2, At a time = your cores - 1.</li>
+<li>Run the bootstrap (tab 3 shows the progress). The table under the button: fit estimate, RSE of the fit (or ‘none’), bootstrap median, RSE, 95 % CI.</li>
+<li>Files in runs/<model>/boot_<fit>/: BOOT_SUMMARY.csv, BOOT_HISTOGRAMS.pdf, BootThetaStacked.csv. True values: true_parameters.csv.</li>
 </ol>
-<div class="pn"><span><a href="ch39.html">&larr; 39. Bootstrap: confidence intervals when the standard errors fail</a></span><span><a href="ch41.html">41. Nonparametric step: is the distribution of the random effects really normal? &rarr;</a></span></div>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/15_bootstrap/">the walkthrough of example 15_bootstrap</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_15</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/15_bootstrap_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/15_bootstrap_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC (24 subjects). Check it.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>The fit, then the bootstrap</strong></p>
+<p>Run tab: FOCE-ELS, standard errors Fisher-Score, then Run from here.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_08.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/15_bootstrap_09.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+<li>Standard errors: Fisher-Score</li>
+</ol>
+<p><img loading="lazy" src="../img/15_bootstrap_10.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<p>Bootstrap (same tab, lower): the fit to bootstrap = this fit; replicates 100 (20 for a quick test), seed 1234, confidence 95 %, retries 2.</p>
+<p><img loading="lazy" src="../img/15_bootstrap_11.webp" /></p>
+<ol type="1">
+<li>Replicates: 100</li>
+<li>Seed: 1234</li>
+<li>Confidence: 95 %</li>
+<li>Retries: 2</li>
+<li>Click Run the bootstrap</li>
+</ol>
+<div class="pn"><span><a href="ch39.html">&larr; 39. Covariate scenarios (as in Phoenix)</a></span><span><a href="ch41.html">41. Likelihood profile: confidence intervals from the −2LL &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

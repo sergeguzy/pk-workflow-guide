@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Count response, and the cumulative count - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Ordered categorical response - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,73 +13,75 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html" class="cur">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html" class="cur">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>15. Count response, and the cumulative count</h1>
-<p><strong>Question.</strong> Events are counted every day (seizures, episodes). The drug produces them and its effect fades with time. What is the event rate as a function of exposure and time?</p>
-<p><strong>Data.</strong> <code>02_count/data.csv</code>: - 80 subjects; daily oral doses of 30, 100, 300 or 1000 mg for 14 days (AMT with ADDL = 13 and II = 24). - COUNT = the events of the previous 24 h, once a day up to 504 h. - Truth: hazard = h0·exp(−k·t)·C/(C + EC50), with h0 = 0.4 /h, k = 0.003 /h and EC50 = 2 (30 % variability on h0 and EC50). The PK here is CL = 5, V = 50, Ka = 1.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; stratify by DOSE. 3. Responses &gt; Count: column COUNT, distribution Poisson, drug factor “Emax, no baseline”, time factor “Exponential exp(−k·t)”, driver C, statement <code>count()</code>, then Add.</p>
-<p><strong>PML written.</strong></p>
-<pre><code>hazard = h0 * exp(-k * t) * C / (C + EC50)
-count(COUNT, hazard)</code></pre>
+<h1>15. Ordered categorical response</h1>
+<p><strong>Question.</strong> A score with ordered levels (0 = none, 1 = mild, 2 = severe) depends on the drug concentration. How does the probability of each level change with exposure?</p>
+<p><strong>Data.</strong> <code>01_categorical_3levels/data.csv</code>: - 80 subjects; one oral dose of 0, 10, 30 or 100 mg; CONC and CAT at 0.5 to 24 h. - Truth: logit P(CAT ≥ 2) = a + b·C/(C + ec50) + η, and logit P(CAT ≥ 1) = the same + d. - a = −3, b = 4, ec50 = 1, d = 2, ω² = 0.5.</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; stratify by DOSE. 3. Responses &gt; Ordered categorical: column CAT (levels 0, 1, 2 are read from the data), effect Emax, driver C, form <code>multi()</code>, then Add.</p>
+<p><strong>PML written (form <code>multi</code>).</strong></p>
+<pre><code>multi(CAT, ilogit, a + b * C / (C + ec50) + d, a + b * C / (C + ec50))
+stparm(a = tva)  stparm(b = tvb)  stparm(ec50 = tvec50)  stparm(d = tvd)
+fixef(tvd = c(0, 1, ))</code></pre>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -93,254 +95,165 @@ count(COUNT, hazard)</code></pre>
 </thead>
 <tbody>
 <tr>
-<td><code>hazard</code></td>
-<td>The event rate: events per hour at time t.</td>
+<td><code>multi(CAT, ilogit, L1, L2)</code></td>
+<td>CAT is ordered categorical with 3 levels; ilogit turns each expression into a probability.</td>
 </tr>
 <tr>
-<td><code>count(COUNT, hazard)</code></td>
-<td>The expected count of a record = the integral of the hazard since the previous count of the subject (restarted at 0 after each count); Poisson distribution.</td>
+<td><code>L1 = a + b*C/(C + ec50) + d</code></td>
+<td>logit P(CAT ≥ 1).</td>
+</tr>
+<tr>
+<td><code>L2 = a + b*C/(C + ec50)</code></td>
+<td>logit P(CAT ≥ 2), the highest level.</td>
+</tr>
+<tr>
+<td><code>d</code> with lower bound 0</td>
+<td>The shift between the two cumulative logits. It must be positive so that P(≥ 1) ≥ P(≥ 2). With more levels, the shifts are d, e, f …</td>
+</tr>
+<tr>
+<td>P(CAT = 0) = 1 − P(≥ 1), P(CAT = 1) = P(≥ 1) − P(≥ 2), P(CAT = 2) = P(≥ 2)</td>
+<td>What the engine computes from the cumulative probabilities.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Variants.</strong></p>
+<p><strong>Variant B, the <code>LL()</code> form.</strong> This is the same model written out by hand. You need it when you want to change the likelihood, and it carries its own simulation block:</p>
+<pre><code>P1_CAT = ilogit(a + b * C / (C + ec50) + d)
+P2_CAT = ilogit(a + b * C / (C + ec50))
+LL(CAT, log((CAT == 0) * (1 - P1_CAT) + (CAT == 1) * (P1_CAT - P2_CAT) + (CAT == 2) * P2_CAT),
+   simulate = {u_CAT = unif()
+               CAT = (u_CAT &lt; P1_CAT) + (u_CAT &lt; P2_CAT)})</code></pre>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
-<th>File</th>
-<th>PML</th>
-<th>When</th>
+<th>Part</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>B_LL_poisson</code></td>
-<td><code>deriv(cumhaz = hazard)</code>, <code>LL(COUNT, lpois(cumhaz, COUNT), doafter = {cumhaz = 0}, simulate = {COUNT = rpois(cumhaz)})</code></td>
-<td>The same model written out. <code>doafter</code> restarts the integral after each count. Same −2LL as <code>count()</code>: 9556.75.</td>
+<td><code>LL(CAT, log(probability of the level observed))</code></td>
+<td>The log-likelihood of each record.</td>
 </tr>
 <tr>
-<td><code>C_count_negbin</code></td>
-<td><code>count(COUNT, hazard, beta = beta, power = 1)</code></td>
-<td>Overdispersion: variance = mean × (1 + exp(β) × mean). β → −∞ gives back the Poisson.</td>
+<td><code>(CAT == 1) * (P1_CAT - P2_CAT)</code></td>
+<td>Only the term of the observed level is not 0.</td>
 </tr>
 <tr>
-<td><code>02b ... A_count_noreset</code></td>
-<td><code>count(CUMCOUNT, hazard, noreset)</code></td>
-<td>The column is the TOTAL number of events since time 0. A column that never decreases within a subject is detected: “Each observation is” switches to the cumulative count (noreset) by itself.</td>
+<td><code>simulate = {...}</code></td>
+<td>For a VPC: draw u from a uniform distribution, then the level = the number of cumulative probabilities above u.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Initial estimates.</strong> - The count panel shows the counts (mean, variance, % of zeros, and the % of zeros a Poisson with that mean would have). - The live curve compares the observed counts with the expected count per interval. - Variance &gt; mean over all the counts is expected even for Poisson data when the hazard differs between subjects and doses. It does not by itself prove a negative binomial: compare the fits instead.</p>
-<p><strong>Results.</strong> Count VPC: mean count and fraction of zeros per stratum and time, observed vs simulated.</p>
-<p><strong>Check.</strong> - <code>count()</code> and <code>LL()</code> give the same −2LL. - The negative binomial’s β tells whether there is real overdispersion.</p>
+<p>Both forms give the same −2LL: 1802.14 at the initial values.</p>
+<p><strong>Initial estimates.</strong> - The live curve shows the <strong>empirical logits</strong> of each stratum × time, ln((y + 0.5)/(n − y + 0.5)), as points, and the predicted logits of the typical subject as lines. - <strong>A. Pre-fit the PK</strong> fits V, Ka and Cl to CONC. - <strong>B. Fit the logits</strong> fits a, b, ec50 and d by weighted least squares (weight = 1 / variance of each logit), with the PK fixed. - This is the continuous model of the logits that the course deck uses before <code>multi()</code>.</p>
+<p><strong>Results.</strong> Laplacian, set automatically because the model has random effects. The categorical VPC shows the observed fraction of each level against the simulated 90 % band.</p>
+<p><strong>Check.</strong> - The two forms give the same likelihood. - Each level’s observed fraction lies inside the band, in every dose group.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/02_count/">example 02_count</a>: <code>02_count_test_steps.pptx</code>, <code>A_count_poisson.mdl</code>, <code>A_count_poisson.mmdl</code>, <code>B_LL_poisson.mdl</code>, <code>B_LL_poisson.mmdl</code>, <code>C_count_negbin.mdl</code>, <code>C_count_negbin.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_count_time_emax_md_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_count_poisson -2LL 9556.75; B_LL_poisson -2LL 9556.75; C_count_negbin -2LL 9456.14.</p>
-<p><em>Steps, from <a href="../examples/02_count/steps.txt"><code>steps.txt</code> of example 02_count</a>:</em></p>
+<p>Folder <a href="../examples/01_categorical_3levels/">example 01_categorical_3levels</a>: <code>01_categorical_3levels_test_steps.pptx</code>, <code>A_multi.mdl</code>, <code>A_multi.mmdl</code>, <code>B_LL.mdl</code>, <code>B_LL.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_cat3_emax_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_multi -2LL 1802.14; B_LL -2LL 1802.14.</p>
+<p><em>Steps, from <a href="../examples/01_categorical_3levels/steps.txt"><code>steps.txt</code> of example 01_categorical_3levels</a>:</em></p>
 <ol type="1">
 <li>Library: PK - 1 compartment, oral.</li>
-<li>Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; Stratify by DOSE.</li>
-<li>Responses &gt; Count: column COUNT, distribution Poisson, drug factor ‘Emax, no baseline’, time factor ’Exponential exp(-k*t)’, driver C, statement count() -&gt; Add.</li>
-<li>Variant B: statement LL() (lpois). Variant C: negative binomial with count().</li>
-<li>Compare with A_count_poisson.mdl, B_LL_poisson.mdl, C_count_negbin.mdl.</li>
+<li>Data: load data.csv; id = ID, time = TIME, Aa = AMT, CObs = CONC; Stratify by DOSE.</li>
+<li>Responses &gt; Categorical: column CAT (levels 0/1/2), effect Emax, driver C, PML form multi() -&gt; Add.</li>
+<li>Variant B: the same with PML form LL().</li>
+<li>Compare the PML tab with A_multi.mdl / B_LL.mdl.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/02_count/">the walkthrough of example 02_count</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/01_categorical_3levels/">the walkthrough of example 01_categorical_3levels</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/02_count_01.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_02</li>
+<li>Type a project name, e.g. demo_01</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/02_count_02.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - The PK model from the library</strong></p>
 <p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/02_count_03.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_03.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>Choose No PD (PK only)</li>
 </ol>
 <p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/02_count_04.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_04.webp" /></p>
 <ol type="1">
 <li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/02_count_05.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/02_count_06.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/02_count_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
 <p>Stratify the live curve by DOSE (one panel per value).</p>
-<p><img loading="lazy" src="../img/02_count_08.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_08.webp" /></p>
 <ol type="1">
 <li>Stratify by DOSE</li>
 </ol>
-<p><strong>The response: Count</strong></p>
+<p><strong>The response: Ordered categorical</strong></p>
 <p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/02_count_09.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_09.webp" /></p>
 <ol type="1">
 <li>Click the Responses tab</li>
 </ol>
-<p><img loading="lazy" src="../img/02_count_10.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_10.webp" /></p>
 <ol type="1">
-<li>Choose Count</li>
+<li>Choose Ordered categorical</li>
 </ol>
-<p>The count column, the distribution, the drug factor, the time factor, what drives the drug effect (C) and the PML statement count().</p>
-<p><img loading="lazy" src="../img/02_count_11.webp" /></p>
+<p>The column with the levels (CAT: 0/1/2), the drug effect (Emax) and what drives it (C), the PML statement multi().</p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_11.webp" /></p>
 <ol type="1">
-<li>Counts in COUNT</li>
-<li>Distribution: Poisson</li>
-<li>Drug factor: Emax, no baseline</li>
+<li>Levels in CAT</li>
+<li>Drug effect: Emax</li>
 <li>X = C</li>
-<li>Time factor: Exponential exp(-k*t)</li>
-<li>PML statement: count()</li>
+<li>PML statement: multi()</li>
+<li>Click Add / update the categorical response</li>
 </ol>
-<p><img loading="lazy" src="../img/02_count_12.webp" /></p>
+<p>Variant B: the same response written with LL() (compare with B_LL.mdl).</p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_12.webp" /></p>
 <ol type="1">
-<li>Click Add / update the count response</li>
-</ol>
-<p>Variant B: statement LL() (B_LL_poisson.mdl). Variant C: Negative binomial with count() (C_count_negbin.mdl).</p>
-<p><img loading="lazy" src="../img/02_count_13.webp" /></p>
-<ol type="1">
-<li>Variants: LL() written out, or the negative binomial distribution</li>
+<li>Variant B: choose LL() written out, then Add / update</li>
 </ol>
 <p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_count_poisson.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/02_count_14.webp" /></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_multi.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_13.webp" /></p>
 <ol type="1">
-<li>Compare the PML with A_count_poisson.mdl</li>
+<li>Compare the PML with A_multi.mdl</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/02_count_15.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_14.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/02_count_16.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_15.webp" /></p>
 <ol type="1">
 <li>Estimation method: Laplacian</li>
 </ol>
-<p><img loading="lazy" src="../img/02_count_17.webp" /></p>
+<p><img loading="lazy" src="../img/01_categorical_3levels_16.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>
-<p>Folder <a href="../examples/02b_count_cumulative/">example 02b_count_cumulative</a>: <code>02b_count_cumulative_test_steps.pptx</code>, <code>A_count_noreset.mdl</code>, <code>A_count_noreset.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_cumcount_time_emax_md_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_count_noreset -2LL 14846.46.</p>
-<p><em>Steps, from <a href="../examples/02b_count_cumulative/steps.txt"><code>steps.txt</code> of example 02b_count_cumulative</a>:</em></p>
-<ol type="1">
-<li>As 02 with data.csv of this folder; Responses &gt; Count: column CUMCOUNT, same settings, and UNTICK the reset (cumulative count) -&gt; Add.</li>
-<li>Compare with A_count_noreset.mdl (count(…, noreset)).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/02b_count_cumulative/">the walkthrough of example 02b_count_cumulative</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_02</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/02b_count_cumulative_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p>Stratify the live curve by DOSE (one panel per value).</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_08.webp" /></p>
-<ol type="1">
-<li>Stratify by DOSE</li>
-</ol>
-<p><strong>The response: Count</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_09.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/02b_count_cumulative_10.webp" /></p>
-<ol type="1">
-<li>Choose Count</li>
-</ol>
-<p>As example 02, with the column CUMCOUNT, and each observation is the CUMULATIVE count since time 0 (noreset).</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_11.webp" /></p>
-<ol type="1">
-<li>Counts in CUMCOUNT</li>
-<li>Distribution: Poisson</li>
-<li>Drug factor: Emax, no baseline</li>
-<li>X = C</li>
-<li>Time factor: Exponential exp(-k*t)</li>
-<li>Each observation is the cumulative count (noreset)</li>
-</ol>
-<p><img loading="lazy" src="../img/02b_count_cumulative_12.webp" /></p>
-<ol type="1">
-<li>Click Add / update the count response</li>
-</ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_count_noreset.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_13.webp" /></p>
-<ol type="1">
-<li>Compare the PML with A_count_noreset.mdl</li>
-</ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/02b_count_cumulative_14.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/02b_count_cumulative_15.webp" /></p>
-<ol type="1">
-<li>Estimation method: Laplacian</li>
-</ol>
-<p><img loading="lazy" src="../img/02b_count_cumulative_16.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<div class="pn"><span><a href="ch14.html">&larr; 14. Ordered categorical response</a></span><span><a href="ch16.html">16. Time to the first event &rarr;</a></span></div>
+<div class="pn"><span><a href="ch14.html">&larr; 14. The model library</a></span><span><a href="ch16.html">16. Count response, and the cumulative count &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

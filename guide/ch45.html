@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 6 My work: every model and fit of the project - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,107 +13,2235 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html" class="cur">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html" class="cur">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>45. Tab 6 My work: every model and fit of the project</h1>
-<p>My work reads the project folders each time you open it (or click “Refresh”): the models saved from the Model builder, its runs, and the step 3 model folders.</p>
-<p><strong>The models table</strong>: one row per model, each indented under the model it was made from (the <code>##Based on:</code> line of the file), so the development history reads as a tree. Columns: Model, Made from, Where, Fits, Last −2LL, Best −2LL, Last change, Dataset, Cores, Repeated doses (ADDL), Description. The fits of a covariate search are grouped in one row.</p>
-<p><strong>The fits table</strong> of the selected model: Fit, Date, −2LL, AIC, number of parameters, RetCode (the engine’s return code: 1 to 3 = converged), GOF, VPC, folder.</p>
-<p><strong>Buttons</strong></p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Button</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Open in the Model builder</td>
-<td>Opens the model, as drawn, in tab 4</td>
-</tr>
-<tr>
-<td>Open with the estimates of the selected fit</td>
-<td>The same, with the fitted values as initial estimates: the usual way to continue from a fit</td>
-</tr>
-<tr>
-<td>Open its folder</td>
-<td>The folder in Windows Explorer</td>
-</tr>
-<tr>
-<td>Open the GOF / VPC plots of the fit</td>
-<td>The diagnostics</td>
-</tr>
-<tr>
-<td>Report on these runs</td>
-<td>Goes to tab 5 with this folder</td>
-</tr>
-</tbody>
-</table>
-<p>A model that was not drawn in the builder (written by step 3, or edited by hand) cannot be reopened graphically; a message says so.</p>
-<div class="pn"><span><a href="ch44.html">&larr; 44. More worked examples</a></span><span><a href="ch46.html">46. Tab 5 Report: the model-development table and the report &rarr;</a></span></div>
+<h1>45. More worked examples</h1>
+<p>Each example below is a folder of <code>testing_shiny</code> with its dataset, the expected models (<code>A_*.mdl</code>, <code>B_*.mdl</code> …), <code>steps.txt</code> and <code>WALKTHROUGH.html</code>. The pictures show where to click, in order (red arrows 1, 2, 3 …).</p>
+<h3 id="nca-values-as-the-starting-point-of-the-model-18_nca_offer">NCA values as the starting point of the model (<code>18_nca_offer</code>)</h3>
+<p><em>Steps, from <a href="../examples/18_nca_offer/steps.txt"><code>steps.txt</code> of example 18_nca_offer</a>:</em></p>
+<ol type="1">
+<li>New project. Tab 3 Model: Start; ‘Start from scratch’ if asked; .mdl? No; R; dataset: data.csv of this folder (type its full path, ‘Use this file’).</li>
+<li>ID, TIME, CObs, MDV: defaults; EVID: blank -&gt; Answer; doses: ‘One column per dosepoint’; A1: blank; Aa: default (Aa).</li>
+<li>‘Save the results next to the dataset?’ No -&gt; the project folder (keeps this folder clean). ‘Use the Model builder?’ Yes.</li>
+<li>NCA: Yes; strata: No to SEX and ARM (the NCA is split by dose level by itself); first dose only; Extravascular; all levels (DOSE 50, 100, 200). Expected NCA: Cl 3.509, V 97.89, Ka 2.472.</li>
+<li>The Model builder opens with A_1cmt_oral_from_NCA.mdl (V, Ka, Cl of the NCA) and the covariates WT, AGE, SEX, DOSE, ARM declared (no relation).</li>
+<li>Library: PK model ‘PK - 2 compartments, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’: window ‘Start from the NCA?’ (Cl 3.509, V 97.89, Ka 2.472; V2 = V, Cl2 = Cl proposed) -&gt; ‘Yes, take them’; message ‘Covariates kept’.</li>
+<li>Compare with B_2cmt_oral_from_NCA.mdl. Run (FOCE-ELS): -2LL about -1284; V about 31, V2 50, Ka 1.0, Cl2 6.1, Cl 3.5 (true_parameters.csv: 30, 50, 1, 6, 4).</li>
+<li>Also try: ‘No, keep the default values’ gives B with the library defaults (V 5, Ka 1.5, Cl 1 …).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/18_nca_offer/">the walkthrough of example 18_nca_offer</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_18</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Tab 3 - the model: questions</strong></p>
+<p>Tab 3 asks its questions one at a time too. Click Start.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_03.webp" /></p>
+<ol type="1">
+<li>Click the tab 3 Model</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_04.webp" /></p>
+<ol type="1">
+<li>Click Start</li>
+</ol>
+<p>No model file (.mdl) yet: No.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_05.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>No NONMEM control stream to translate into RsNLME: No.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_06.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>R: the exploratory data analysis (plots, statistics) here, then the model.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_07.webp" /></p>
+<ol type="1">
+<li>Choose R</li>
+<li>Click Answer</li>
+</ol>
+<p>The dataset: data.csv of the example folder (full path, then Use this file).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_08.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv</li>
+<li>Click Use this file</li>
+</ol>
+<p>The columns are proposed (ID, TIME, CObs, MDV): Answer for each. EVID: leave blank (this RsNLME dataset has none), Answer.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_09.webp" /></p>
+<ol type="1">
+<li>The proposed column (ID)</li>
+<li>Click Answer (the same for TIME, CObs, MDV, and EVID left blank)</li>
+</ol>
+<p>The doses: one column per dosepoint (an RsNLME dataset).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_10.webp" /></p>
+<ol type="1">
+<li>Choose One column per dosepoint</li>
+<li>Click Answer</li>
+</ol>
+<p>No IV dose into A1: leave the box blank, Answer. Then the doses into Aa: Aa (proposed), Answer.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_11.webp" /></p>
+<ol type="1">
+<li>A1: blank, click Answer</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_12.webp" /></p>
+<ol type="1">
+<li>Aa: the proposed column Aa</li>
+<li>Click Answer</li>
+</ol>
+<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: No (the project folder, keeps the example folder clean)</p>
+<p><img loading="lazy" src="../img/18_nca_offer_13.webp" /></p>
+<ol type="1">
+<li>Click No</li>
+</ol>
+<p>The folder: the project folder (type it, then Use this folder).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_14.webp" /></p>
+<ol type="1">
+<li>Type the project folder</li>
+<li>Click Use this folder</li>
+</ol>
+<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_15.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_16.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>NCA strata: No to SEX, DOSE and ARM (the NCA is split by dose level by itself).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_17.webp" /></p>
+<ol type="1">
+<li>SEX: click No</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_18.webp" /></p>
+<ol type="1">
+<li>ARM: click No</li>
+</ol>
+<p>The profile after the first dose only (no accumulation).</p>
+<p><img loading="lazy" src="../img/18_nca_offer_19.webp" /></p>
+<ol type="1">
+<li>Choose First dose only</li>
+<li>Click Answer</li>
+</ol>
+<p>Aa is an oral (extravascular) dose.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_20.webp" /></p>
+<ol type="1">
+<li>Choose Extravascular</li>
+<li>Click Answer</li>
+</ol>
+<p><strong>The Model builder, with the NCA values</strong></p>
+<p>The Model builder opens with the dataset, the mapping, the covariates (no relation yet) and Cl, V, Ka of the NCA. Library tab: choose the PK model, PD No PD, then Build.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_21.webp" /></p>
+<ol type="1">
+<li>Click the Library tab</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_22.webp" /></p>
+<ol type="1">
+<li>Choose PK - 2 compartments, oral</li>
+<li>PD model: No PD</li>
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>A window asks “Start from the NCA?” with the NCA values (V2 = V, Cl2 = Cl proposed for a second compartment): take them.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_23.webp" /></p>
+<ol type="1">
+<li>Click Yes, take them</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with B_2cmt_oral_from_NCA.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_24.webp" /></p>
+<ol type="1">
+<li>Compare the PML with B_2cmt_oral_from_NCA.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/18_nca_offer_25.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_26.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/18_nca_offer_27.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="covariate-search-scm-on-cl-and-v-19_scm_sign">Covariate search (SCM) on Cl and V (<code>19_scm_sign</code>)</h3>
+<p><em>Steps, from <a href="../examples/19_scm_sign/steps.txt"><code>steps.txt</code> of example 19_scm_sign</a>:</em></p>
+<ol type="1">
+<li>New project. Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’. Data: data.csv of this folder -&gt; Load; id = ID, time = TIME, Aa = AMT, CObs = CONC (automatic).</li>
+<li>Covariates tab: add WT, AGE, CRCL (continuous, centre = median, as proposed) and SEX (categorical 0, 1). No relation = A_base.mdl.</li>
+<li>Run tab: FOCE-ELS -&gt; Run from here (the base fit; answer step 3: SE No, VPC No). Expected -2LL about -106.4.</li>
+<li>Run tab &gt; Covariate search: tick the 8 relations (Cl and V x WT, AGE, SEX, CRCL); forward p &lt; 0.05, backward p &lt; 0.01 -&gt; Run the covariate search (tab 3; a few minutes).</li>
+<li>Expected selection (in this order): Cl-CRCL, V-WT, Cl-WT (the truth: true_parameters.csv); AGE and SEX not selected.</li>
+<li>‘Take the SCM result into the model’ = B_scm_result.mdl (values aside). Check: tvCMultStdev and CEps POSITIVE in the PML (an SD enters squared: a fit may end at -0.13; it is taken as 0.13).</li>
+<li>Run from here: the final fit with the SCM estimates as initial values. Expected -2LL about -199.3; V 52.0, Ka 1.15, Cl 4.85 (at CRCL 78.5, WT 71.6), dCldCRCL 0.54, dVdWT 1.10, dCldWT 0.73.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/19_scm_sign/">the walkthrough of example 19_scm_sign</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_19</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/19_scm_sign_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Covariates</strong></p>
+<p>Covariates tab: declare the covariates one at a time (Add); continuous ones are centred on the median, as proposed.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_08.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_09.webp" /></p>
+<ol type="1">
+<li>Covariate: WT</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_10.webp" /></p>
+<ol type="1">
+<li>Covariate: AGE</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_11.webp" /></p>
+<ol type="1">
+<li>Covariate: CRCL</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_12.webp" /></p>
+<ol type="1">
+<li>Covariate: SEX</li>
+<li>Kind: Categorical</li>
+<li>Click Add</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_13.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_14.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/19_scm_sign_15.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<p><strong>Covariate search (SCM)</strong></p>
+<p>After the base fit: Run tab, Covariate search: tick the 8 relations (Cl and V x WT, AGE, SEX, CRCL), forward p &lt; 0.05, backward p &lt; 0.01, then Run the covariate search. Expected: Cl-CRCL, V-WT, Cl-WT. Then “Take the SCM result into the model”.</p>
+<p><img loading="lazy" src="../img/19_scm_sign_16.webp" /></p>
+<ol type="1">
+<li>Forward: add if p &lt; 0.05</li>
+<li>Backward: keep if p &lt; 0.01</li>
+<li>Click Run the covariate search</li>
+</ol>
+<h3 id="transit-compartment-absorption-20_transit_absorption">Transit-compartment absorption (<code>20_transit_absorption</code>)</h3>
+<p><em>Steps, from <a href="../examples/20_transit_absorption/steps.txt"><code>steps.txt</code> of example 20_transit_absorption</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral, transit statement (Ntr, Ktr estimated)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv of this folder -&gt; Load; id = ID, time = TIME, Aa = Aa, CObs = CObs (automatic).</li>
+<li>Compare the PML with A_transit.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, then Write these values (the transit delay needs a start near MTT 2 h).</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 5, V 50, Ka 1.5, MTT 2 h, Ntr 4.3 (Ktr = (Ntr + 1) / MTT = 2.65).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/20_transit_absorption/">the walkthrough of example 20_transit_absorption</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_20</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, transit statement (Ntr, Ktr estimated)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/20_transit_absorption_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_transit.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_transit.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/20_transit_absorption_10.webp" /></p>
+<ol type="1">
+<li>Move the sliders, then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/20_transit_absorption_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/20_transit_absorption_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/20_transit_absorption_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="transit-absorption-with-multiple-doses-addl-ii-21_transit_multiple_dose">Transit absorption with multiple doses (ADDL, II) (<code>21_transit_multiple_dose</code>)</h3>
+<p><em>Steps, from <a href="../examples/21_transit_multiple_dose/steps.txt"><code>steps.txt</code> of example 21_transit_multiple_dose</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral, transit statement (Ntr, Ktr estimated)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; id = ID, time = TIME, Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (the 10 extra doses every 12 h come from ADDL/II).</li>
+<li>Compare the PML with A_transit_md.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 5, V 50, Ka 2, Ktr 1, Ntr 4.5 (MTT 5.5 h); II 12 h, ADDL 10.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/21_transit_multiple_dose/">the walkthrough of example 21_transit_multiple_dose</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_21</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, transit statement (Ntr, Ktr estimated)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (the 10 extra doses every 12 h). Check it.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_transit_md.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_transit_md.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_10.webp" /></p>
+<ol type="1">
+<li>Move the sliders, then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/21_transit_multiple_dose_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="double-weibull-absorption-22_double_weibull">Double Weibull absorption (<code>22_double_weibull</code>)</h3>
+<p><em>Steps, from <a href="../examples/22_double_weibull/steps.txt"><code>steps.txt</code> of example 22_double_weibull</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral, double Weibull absorption (same dose, 2 sites)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (ONE dose column feeds both sites: Aa and AaW2), CObs = CObs.</li>
+<li>Compare the PML with A_double_weibull.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), site 1 Ntr1 1 Ktr1 2, site 2 Ntr2 3 Ktr2 0.4.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/22_double_weibull/">the walkthrough of example 22_double_weibull</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_22</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/22_double_weibull_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, double Weibull absorption (same dose, 2 sites)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/22_double_weibull_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (ONE dose column feeds both sites), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_double_weibull.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_double_weibull.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/22_double_weibull_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/22_double_weibull_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/22_double_weibull_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/22_double_weibull_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="triple-weibull-absorption-23_triple_weibull">Triple Weibull absorption (<code>23_triple_weibull</code>)</h3>
+<p><em>Steps, from <a href="../examples/23_triple_weibull/steps.txt"><code>steps.txt</code> of example 23_triple_weibull</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral, triple Weibull absorption (same dose, 3 sites)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (one dose column, 3 sites), CObs = CObs.</li>
+<li>Compare the PML with A_triple_weibull.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 15, V 50, F1 0.3, F2 0.4, F3 0.3; Ntr1 1 Ktr1 4; Ntr2 3 Ktr2 0.8; Ntr3 4 Ktr3 0.208.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/23_triple_weibull/">the walkthrough of example 23_triple_weibull</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_23</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, triple Weibull absorption (same dose, 3 sites)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/23_triple_weibull_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (one dose column, 3 sites), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_triple_weibull.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_triple_weibull.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/23_triple_weibull_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/23_triple_weibull_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/23_triple_weibull_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/23_triple_weibull_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="one-oral-dose-split-over-two-absorption-sites-24_split_absorption">One oral dose split over two absorption sites (<code>24_split_absorption</code>)</h3>
+<p><em>Steps, from <a href="../examples/24_split_absorption/steps.txt"><code>steps.txt</code> of example 24_split_absorption</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral split over 2 absorption sites (fractions, lags)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (one dose column, 2 sites), CObs = CObs; stratify by REGIMEN (SD single dose, MD 3 daily doses).</li>
+<li>Compare the PML with A_split_absorption.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 10, V 50, Ka1 2, Ka2 0.25, Tlag1 0.5, site 2 starts at Tlag1 + Tlag2 = 2.5 h, F1 0.4.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/24_split_absorption/">the walkthrough of example 24_split_absorption</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_24</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/24_split_absorption_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral split over 2 absorption sites (fractions, lags)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/24_split_absorption_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (one dose column, 2 sites), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by REGIMEN (one panel per value).</p>
+<p><img loading="lazy" src="../img/24_split_absorption_08.webp" /></p>
+<ol type="1">
+<li>Stratify by REGIMEN</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_split_absorption.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_split_absorption.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/24_split_absorption_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/24_split_absorption_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/24_split_absorption_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/24_split_absorption_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="linear-michaelis-menten-elimination-iv-and-oral-25_linear_mm_iv_oral">Linear + Michaelis-Menten elimination, IV and oral (<code>25_linear_mm_iv_oral</code>)</h3>
+<p><em>Steps, from <a href="../examples/25_linear_mm_iv_oral/steps.txt"><code>steps.txt</code> of example 25_linear_mm_iv_oral</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - 2 compartments, IV bolus + oral (bioavailability F)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Flows tab: add a flow from A1 to elimination, type Michaelis-Menten (Vmax, Km) - the linear clearance stays: linear + saturable.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (oral, ROUTE 2), A1 = A1 (IV bolus, ROUTE 1), CObs = CObs; stratify by ROUTE and DOSE.</li>
+<li>Covariates: WT, AGE (continuous), SEX (categorical) as proposed, no relation = A_lin_mm.mdl.</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Covariates tab: WT on Cl and V (power), SEX on Cl and V (categorical) = B_lin_mm_WT_SEX.mdl (values aside); Run.</li>
+<li>Truth: CL 2 x (WT/70)^0.75 x exp(-0.35 SEX), V 20 x (WT/70) x exp(0.3 SEX), Ka 1, Q 5, V2 40, Vmax 10, Km 2, F 0.6; AGE no effect.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/25_linear_mm_iv_oral/">the walkthrough of example 25_linear_mm_iv_oral</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_25</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 2 compartments, IV bolus + oral (bioavailability F)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (oral), A1 = A1 (IV bolus), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by ROUTE (one panel per value).</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_08.webp" /></p>
+<ol type="1">
+<li>Stratify by ROUTE</li>
+</ol>
+<p><strong>Michaelis-Menten elimination next to the linear clearance</strong></p>
+<p>Flows tab: add a flow from A1 to elimination of type Michaelis-Menten (Vmax, Km). The linear clearance stays: linear + saturable elimination.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_09.webp" /></p>
+<ol type="1">
+<li>Click the Flows tab</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_10.webp" /></p>
+<ol type="1">
+<li>From: A1</li>
+<li>To: elimination</li>
+<li>Type: Michaelis-Menten</li>
+<li>Click Add</li>
+</ol>
+<p><strong>Covariates (no relation yet)</strong></p>
+<p>Covariates tab: declare WT and AGE (continuous) and SEX (categorical), one at a time (Add).</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_11.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_12.webp" /></p>
+<ol type="1">
+<li>Covariate: WT</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_13.webp" /></p>
+<ol type="1">
+<li>Covariate: AGE</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_14.webp" /></p>
+<ol type="1">
+<li>Covariate: SEX</li>
+<li>Kind: Categorical</li>
+<li>Click Add</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_lin_mm.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_15.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_lin_mm.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_16.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_17.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_18.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_19.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/25_linear_mm_iv_oral_20.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="parent-and-metabolite-26_parent_metabolite">Parent and metabolite (<code>26_parent_metabolite</code>)</h3>
+<p><em>Steps, from <a href="../examples/26_parent_metabolite/steps.txt"><code>steps.txt</code> of example 26_parent_metabolite</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘Parent + metabolite (metabolite also dosed: identifiable)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (parent, oral), M1 = M1 (the IV metabolite doses of arm C), CpObs = CpObs, CmObs = CmObs; stratify by ARM.</li>
+<li>Compare the PML with A_parent_metabolite.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: Ka 1, V 50, Clo 3 (other routes), Clf 2 (formation), VM1 20, Clm 4. Arm C (metabolite dosed) makes VM1 identifiable.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/26_parent_metabolite/">the walkthrough of example 26_parent_metabolite</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_26</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_03.webp" /></p>
+<ol type="1">
+<li>Choose Parent + metabolite (metabolite also dosed: identifiable)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/26_parent_metabolite_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (parent, oral), M1 = M1 (IV metabolite doses of arm C), CpObs = CpObs, CmObs = CmObs. Check it.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by ARM (one panel per value).</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_08.webp" /></p>
+<ol type="1">
+<li>Stratify by ARM</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_parent_metabolite.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_parent_metabolite.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/26_parent_metabolite_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/26_parent_metabolite_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/26_parent_metabolite_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/26_parent_metabolite_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="parent-and-two-metabolites-in-parallel-27_parent_2met_parallel">Parent and two metabolites in parallel (<code>27_parent_2met_parallel</code>)</h3>
+<p><em>Steps, from <a href="../examples/27_parent_2met_parallel/steps.txt"><code>steps.txt</code> of example 27_parent_2met_parallel</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘Parent + 2 metabolites in parallel (metabolites dosed: identifiable)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (parent, oral), M1 = M1, M2 = M2 (IV metabolite doses of arms C, D), CpObs, Cm1Obs, Cm2Obs; stratify by ARM.</li>
+<li>Compare the PML with A_parent_2met_parallel.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: Ka 1, V 50, Clo 3; parent -&gt; M1: Clf1 2, VM1 20, Clm1 4; parent -&gt; M2: Clf2 1.5, VM2 30, Clm2 2.5.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/27_parent_2met_parallel/">the walkthrough of example 27_parent_2met_parallel</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_27</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_03.webp" /></p>
+<ol type="1">
+<li>Choose Parent + 2 metabolites in parallel (metabolites dosed: identifiable)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, M1 = M1, M2 = M2, CpObs, Cm1Obs, Cm2Obs. Check it.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by ARM (one panel per value).</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_08.webp" /></p>
+<ol type="1">
+<li>Stratify by ARM</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_parent_2met_parallel.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_parent_2met_parallel.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/27_parent_2met_parallel_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="parent-and-two-metabolites-in-series-28_parent_2met_series">Parent and two metabolites in series (<code>28_parent_2met_series</code>)</h3>
+<p><em>Steps, from <a href="../examples/28_parent_2met_series/steps.txt"><code>steps.txt</code> of example 28_parent_2met_series</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘Parent + 2 metabolites in series (metabolites dosed: identifiable)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (parent, oral), M1 = M1, M2 = M2 (IV metabolite doses of arms C, D), CpObs, Cm1Obs, Cm2Obs; stratify by ARM.</li>
+<li>Compare the PML with A_parent_2met_series.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: Ka 1, V 50, Clo 3; parent -&gt; M1: Clf1 2, VM1 20, Clm1 4; M1 -&gt; M2: Clf2 1.5, VM2 30, Clm2 2.5.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/28_parent_2met_series/">the walkthrough of example 28_parent_2met_series</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_28</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_03.webp" /></p>
+<ol type="1">
+<li>Choose Parent + 2 metabolites in series (metabolites dosed: identifiable)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/28_parent_2met_series_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, M1 = M1, M2 = M2, CpObs, Cm1Obs, Cm2Obs. Check it.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by ARM (one panel per value).</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_08.webp" /></p>
+<ol type="1">
+<li>Stratify by ARM</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_parent_2met_series.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_parent_2met_series.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/28_parent_2met_series_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/28_parent_2met_series_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/28_parent_2met_series_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/28_parent_2met_series_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="occasions-inter-occasion-variability-iov-29_occasions_iov">Occasions: inter-occasion variability (IOV) (<code>29_occasions_iov</code>)</h3>
+<p><em>Steps, from <a href="../examples/29_occasions_iov/steps.txt"><code>steps.txt</code> of example 29_occasions_iov</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘Parent + metabolite (metabolite also dosed: identifiable)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa, M1 = M1, CpObs = CpObs, CmObs = CmObs; stratify by ARM.</li>
+<li>Covariates: WT (continuous), SEX (categorical), OCC (kind: occasion, levels 1,2,3), no relation = A_parent_met_covs.mdl.</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Covariates tab: WT on Clo and V (power), SEX on Clo (categorical), OCC on Clo (IOV: one eta per occasion) = B_WT_SEX_IOV.mdl (values aside); Run.</li>
+<li>Truth: Clo 3 x (WT/70)^0.75 x 0.75 if SEX = 1, V 50 x (WT/70); IOV variance on Clo 0.04; Ka 1, Clf 2, VM 20, Clm 4.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/29_occasions_iov/">the walkthrough of example 29_occasions_iov</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_29</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_03.webp" /></p>
+<ol type="1">
+<li>Choose Parent + metabolite (metabolite also dosed: identifiable)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, M1 = M1, CpObs = CpObs, CmObs = CmObs. Check it.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by ARM (one panel per value).</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_08.webp" /></p>
+<ol type="1">
+<li>Stratify by ARM</li>
+</ol>
+<p><strong>Covariates: WT, SEX and the occasions OCC</strong></p>
+<p>Covariates tab: WT continuous, SEX categorical, OCC of kind Occasion (IOV: one eta per occasion), one at a time (Add). No relation yet.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_09.webp" /></p>
+<ol type="1">
+<li>Click the Covariates tab</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_10.webp" /></p>
+<ol type="1">
+<li>Covariate: WT</li>
+<li>Kind: Continuous</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_11.webp" /></p>
+<ol type="1">
+<li>Covariate: SEX</li>
+<li>Kind: Categorical</li>
+<li>Click Add</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_12.webp" /></p>
+<ol type="1">
+<li>Covariate: OCC</li>
+<li>Kind: Occasion (IOV)</li>
+<li>Click Add</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_parent_met_covs.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_13.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_parent_met_covs.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_14.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_15.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/29_occasions_iov_16.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_17.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/29_occasions_iov_18.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="pkpd-indirect-response-inhibition-of-kin-30_pkpd_indirect_response">PK/PD: indirect response (inhibition of Kin) (<code>30_pkpd_indirect_response</code>)</h3>
+<p><em>Steps, from <a href="../examples/30_pkpd_indirect_response/steps.txt"><code>steps.txt</code> of example 30_pkpd_indirect_response</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library PK ‘PK - 1 compartment, oral’, PD ‘Indirect response 1 - inhibition of production (Kin)’, start at steady state -&gt; Build.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs.</li>
+<li>Compare the PML with A_pk_idr1.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’ then the PD sliders (R0 near the baseline 100, Kout 0.1), Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 5, V 50, Ka 1; R0 100, Kout 0.1 (Kin = R0 x Kout = 10), Imax 0.8 (logitImax 1.386), IC50 3; PD additive SD 4.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/30_pkpd_indirect_response/">the walkthrough of example 30_pkpd_indirect_response</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_30</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The model from the library</strong></p>
+<p>In the Library tab, choose the PK model and the PD model.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose Indirect response 1 - inhibition of production (Kin)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Check it.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_pk_idr1.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_pk_idr1.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/30_pkpd_indirect_response_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="pkpd-logistic-growth-and-drug-kill-31_pkpd_logistic_kill">PK/PD: logistic growth and drug kill (<code>31_pkpd_logistic_kill</code>)</h3>
+<p><em>Steps, from <a href="../examples/31_pkpd_logistic_kill/steps.txt"><code>steps.txt</code> of example 31_pkpd_logistic_kill</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library PK ‘PK - 1 compartment, oral’, PD ‘Logistic growth + kill: dE/dt = …’ (not ‘proportional to E’) -&gt; Build.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, EObs = EObs.</li>
+<li>Compare the PML with A_pk_logistic_kill.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’ then the PD sliders, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 5, V 50, Ka 1; Ebase 10, Kg 0.02, Ess 100, Kdel 0.15, ED50 2; PD additive SD 2.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/31_pkpd_logistic_kill/">the walkthrough of example 31_pkpd_logistic_kill</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_31</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The model from the library</strong></p>
+<p>In the Library tab, choose the PK model and the PD model.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose Logistic growth + kill: dE/dt</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, EObs = EObs. Check it.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_pk_logistic_kill.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_pk_logistic_kill.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/31_pkpd_logistic_kill_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="zero-order-absorption-with-an-estimated-duration-32_zero_order_absorption">Zero-order absorption with an estimated duration (<code>32_zero_order_absorption</code>)</h3>
+<p><em>Steps, from <a href="../examples/32_zero_order_absorption/steps.txt"><code>steps.txt</code> of example 32_zero_order_absorption</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - 1 compartment, zero-order absorption (estimated duration D1)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; A1 = A1 (the dose enters A1 at a constant rate over D1), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_zero_order.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 40, CL 4, D1 3 h (CV 25 %, 25 %, 30 %).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/32_zero_order_absorption/">the walkthrough of example 32_zero_order_absorption</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_32</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, zero-order absorption (estimated duration D1)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1 (the dose enters A1 at a constant rate over D1), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_zero_order.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_zero_order.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/32_zero_order_absorption_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="one-oral-dose-split-first-order-zero-order-75_split_first_zero_order">One oral dose split: first-order + zero-order (<code>75_split_first_zero_order</code>)</h3>
+<p>The data have ONE route and ONE dose column, but the profile looks like oral + infusion: a fast first-order rise, then a long plateau. The library model “ONE oral dose split: fraction Fr first-order + rest zero-order” sends the fraction Fr of the dose to the depot (absorbed with Ka) and the rest, 1 - Fr, into the central compartment at a constant rate for the estimated duration D1. Both inputs read the same dose column (the PML says <code>dosecol A1 = Aa</code>): this is not a model with two real routes (an IV dose and an oral dose, each in its own column). Fr is estimated in the logit domain (<code>Fr = ilogit(logitFr)</code>), so it always stays between 0 and 1, as for the split over two absorption sites (example 24). A 2-compartment version is in the library too.</p>
+<p><em>Steps, from <a href="../examples/75_split_first_zero_order/steps.txt"><code>steps.txt</code> of example 75_split_first_zero_order</a>:</em></p>
+<ol type="1">
+<li>Data: 60 subjects, ONE oral dose (50, 100 or 200 mg, one dose column Aa), 15 concentrations to 36 h. One route only: no IV dose in the data.</li>
+<li>Why: part of the dose is absorbed first-order (the fast rise) and the rest enters at a constant rate for some hours (the long plateau): the profile looks like oral + infusion although only one dose was given.</li>
+<li>New project. Model builder (tab 4) &gt; Library: PK model ‘1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)’, PD ‘No PD (PK only)’ -&gt; ‘Build the PK/PD model’.</li>
+<li>The diagram: dose Aa -&gt; depot Aa (bioavailability Fr) and a second input into A1 (bioavailability 1 - Fr, duration D1). Both read the SAME column: the PML has dosecol A1 = Aa.</li>
+<li>Fr = ilogit(logitFr): the fraction is estimated in the logit domain (logitFr = 0 means Fr = 0.5), so it always stays between 0 and 1.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (A1 is filled in by itself with Aa), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_split_fo_zo.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 40, CL 4, Ka 1.5, Fr 0.6 (logitFr 0.405), D1 6 h (CV 25 %, 25 %, 30 % on V, CL, Ka; proportional error 0.1, additive 0.02).</li>
+<li>Expected (FOCE-ELS, about 15 s): -2LL -899.2; V 39.5, Ka 1.56, CL 3.87, D1 5.86 h, logitFr 0.403 (Fr 0.60), proportional error 0.103, additive 0.019 (see reference_fit.csv).</li>
+<li>Compare (same data, same start V 30, CL 3, Ka 1): the 2-compartment split model gives -2LL -898.6, no gain (V2 and Cl2 not identifiable: the data are 1 compartment); the plain oral model ‘PK - 1 compartment, oral’ gives -2LL -548.3 (350 points worse) and a slower Ka 0.89 that tries to mimic the plateau.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/75_split_first_zero_order/">the walkthrough of example 75_split_first_zero_order</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_75</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (A1, the zero-order input, reads the same column), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_split_fo_zo.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_split_fo_zo.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/75_split_first_zero_order_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="iv-infusion-duration-from-the-dataset-33_iv_infusion">IV infusion (duration from the dataset) (<code>33_iv_infusion</code>)</h3>
+<p><em>Steps, from <a href="../examples/33_iv_infusion/steps.txt"><code>steps.txt</code> of example 33_iv_infusion</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - 2 compartments, IV infusion’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; A1 = A1, Dur = DUR (the infusion duration of each dose: 0.5, 1 or 2 h), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_iv_infusion.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 20, CL 3, V2 40, Q 5 (Cl2).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/33_iv_infusion/">the walkthrough of example 33_iv_infusion</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_33</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 2 compartments, IV infusion</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/33_iv_infusion_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1, Dur = DUR (infusion duration of each dose), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_iv_infusion.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_iv_infusion.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/33_iv_infusion_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/33_iv_infusion_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/33_iv_infusion_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/33_iv_infusion_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="pkpd-effect-compartment-and-emax-34_pkpd_effect_compartment">PK/PD: effect compartment and Emax (<code>34_pkpd_effect_compartment</code>)</h3>
+<p><em>Steps, from <a href="../examples/34_pkpd_effect_compartment/steps.txt"><code>steps.txt</code> of example 34_pkpd_effect_compartment</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library PK ‘PK - 1 compartment, IV bolus’, PD ‘Emax’, ‘2. Effect compartment?’ Yes -&gt; Build.</li>
+<li>Data: data.csv -&gt; Load; A1 = A1, CObs = CObs, EObs = EObs; stratify by DOSE.</li>
+<li>Compare the PML with A_pk_ecomp_emax.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’ then the PD sliders (E0 near 10, Emax near 50), Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 20, CL 2; ke0 0.5 /h (effect delayed: hysteresis), E0 10, Emax 50, EC50 2; PD additive SD 2.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/34_pkpd_effect_compartment/">the walkthrough of example 34_pkpd_effect_compartment</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_34</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The model from the library</strong></p>
+<p>In the Library tab, choose the PK model, “Effect compartment? Yes” and the PD model Emax.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, IV bolus</li>
+<li>Effect compartment: Yes</li>
+<li>Choose Emax</li>
+</ol>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1, CObs = CObs, EObs = EObs. Check it.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_pk_ecomp_emax.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_pk_ecomp_emax.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/34_pkpd_effect_compartment_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="weibull-release-with-multiple-doses-dose-clock-35_weibull_release_md">Weibull release with multiple doses (dose clock) (<code>35_weibull_release_md</code>)</h3>
+<p><em>Steps, from <a href="../examples/35_weibull_release_md/steps.txt"><code>steps.txt</code> of example 35_weibull_release_md</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_NN_… (Which project?). Model builder: Library: PK model ‘PK - oral Weibull release (dose clock, multiple doses)’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’.</li>
+<li>Data: data.csv -&gt; Load; Aa = Aa (5 daily doses, one row each), CObs = CObs; stratify by DOSE.</li>
+<li>The release rate h = (Wb/Wa) x (tad/Wa)^(Wb - 1) uses the time since the LAST dose (tad_Aa: the dose clock) - it restarts at every dose.</li>
+<li>Compare the PML with A_weibull_release.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: V 50, CL 5, Wa 3 h, Wb 2.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/35_weibull_release_md/">the walkthrough of example 35_weibull_release_md</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_35</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral Weibull release (dose clock, multiple doses)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/35_weibull_release_md_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa (5 daily doses, one row each), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_weibull_release.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_09.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_weibull_release.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_10.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/35_weibull_release_md_11.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/35_weibull_release_md_12.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/35_weibull_release_md_13.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/35_weibull_release_md_14.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="markov-severity-states-driven-by-the-pk-q3w-36_ctmc_pk_severity_q3w">Markov severity states driven by the PK (q3w) (<code>36_ctmc_pk_severity_q3w</code>)</h3>
+<p><em>Steps, from <a href="../examples/36_ctmc_pk_severity_q3w/steps.txt"><code>steps.txt</code> of example 36_ctmc_pk_severity_q3w</a>:</em></p>
+<ol type="1">
+<li>Open the ready project test_36_ctmc (Which project?). Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’. Data: data.csv -&gt; Load; Aa = AMT, CObs = CONC.</li>
+<li>Model builder, ‘Kind of model’ (top): Both (a standard model that drives a Markov process) - after opening the PK model.</li>
+<li>Responses &gt; Markov: column STATE; ‘Create the state compartments’ (S0, S1, S2 with all 6 transitions).</li>
+<li>Flows table: remove (x) S0 -&gt; S2 and S2 -&gt; S0 (moves only between neighbouring states: 0 &lt;-&gt; 1 &lt;-&gt; 2); then ‘Add / update the Markov response’ (start state 0, initial rates from the observed transitions).</li>
+<li>‘Drug effect and random effects on the rates’: S0 -&gt; S1, drug factor ‘Linear: 1 + Slope<em>X’, X = C, ’Set the drug effect’; the same for S1 -&gt; S2; S2 -&gt; S1, drug factor ’Exponential: exp(Beta</em>X)’, X = C, ‘Set the drug effect’ (Beta starts at 0; a negative estimate = slower recovery from the severe state).</li>
+<li>tick kS0S1 and kS1S2, ‘Set the random effects’ -&gt; Laplacian.</li>
+<li>Compare the PML with A_ctmc_q3w.mdl (identical before the initial estimates).</li>
+<li>3 Initial estimates: A. Pre-fit the PK, write the values. Run tab: Laplacian -&gt; Run (about 5 min). Step 3: standard errors Yes, VPC stratified by DOSE: the share of patients in states 1 and 2 rises with the dose level. Compare with reference_fit.csv and fit_results_and_scripts/figures.</li>
+<li>Truth (true_parameters.csv): Ka 4/day, V 50 L, Cl 8 L/day; kS0S1 0.02, kS1S0 0.25, kS1S2 0.02, kS2S1 0.25 per day; SlopeS0S1 = SlopeS1S2 = 1 L/mg; BetaS2S1 -0.15 L/mg; omega2 0.2 on kS0S1 and kS1S2.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/36_ctmc_pk_severity_q3w/">the walkthrough of example 36_ctmc_pk_severity_q3w</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_36</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Kind of model: Both</strong></p>
+<p>At the top of the Model builder: Kind of model = Both (a standard model that drives a Markov process).</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_08.webp" /></p>
+<ol type="1">
+<li>Choose Both</li>
+</ol>
+<p><strong>The response: Markov process</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_09.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_10.webp" /></p>
+<ol type="1">
+<li>Choose Markov process</li>
+</ol>
+<p>The column STATE, then create the state compartments: S0, S1, S2 with all 6 transitions.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_11.webp" /></p>
+<ol type="1">
+<li>States in STATE</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_12.webp" /></p>
+<ol type="1">
+<li>Click Create the state compartments + transitions both ways</li>
+</ol>
+<p><strong>Only moves between neighbouring states</strong></p>
+<p>Flows tab: remove (x) S0 -&gt; S2 and S2 -&gt; S0, so a patient moves 0 &lt;-&gt; 1 &lt;-&gt; 2 only.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_13.webp" /></p>
+<ol type="1">
+<li>Click the Flows tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_14.webp" /></p>
+<ol type="1">
+<li>Click x on S0 -&gt; S2</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_15.webp" /></p>
+<ol type="1">
+<li>Click x on S2 -&gt; S0</li>
+</ol>
+<p>Back to the Responses tab: Add / update the Markov response (start state 0, initial rates from the observed transitions).</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_16.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_17.webp" /></p>
+<ol type="1">
+<li>Click Add / update the Markov response</li>
+</ol>
+<p><strong>Drug effects on the rates</strong></p>
+<p>“Drug effect and random effects on the rates”: S0 -&gt; S1 Linear (1 + Slope<em>X), X = C, Set the drug effect; the same for S1 -&gt; S2; S2 -&gt; S1 Exponential exp(Beta</em>X) (a negative Beta = slower recovery from the severe state).</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_18.webp" /></p>
+<ol type="1">
+<li>Click Drug effect and random effects on the rates (opens the panel)</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_19.webp" /></p>
+<ol type="1">
+<li>Transition S0 -&gt; S1</li>
+<li>Drug factor: Linear 1 + Slope*X</li>
+<li>X = C</li>
+<li>Click Set the drug effect</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_20.webp" /></p>
+<ol type="1">
+<li>Transition S1 -&gt; S2</li>
+<li>Drug factor: Linear 1 + Slope*X</li>
+<li>X = C</li>
+<li>Click Set the drug effect</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_21.webp" /></p>
+<ol type="1">
+<li>Transition S2 -&gt; S1</li>
+<li>Drug factor: Exponential exp(Beta*X)</li>
+<li>X = C</li>
+<li>Click Set the drug effect</li>
+</ol>
+<p><strong>Random effects on two rates</strong></p>
+<p>Tick kS0S1 and kS1S2, then Set the random effects (the estimation becomes Laplacian).</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_22.webp" /></p>
+<ol type="1">
+<li>Tick kS0S1</li>
+<li>Tick kS1S2</li>
+<li>Click Set the random effects</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_ctmc_q3w.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_23.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_ctmc_q3w.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_24.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_25.webp" /></p>
+<ol type="1">
+<li>Move the sliders, then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_26.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_27.webp" /></p>
+<ol type="1">
+<li>Estimation method: Laplacian</li>
+</ol>
+<p><img loading="lazy" src="../img/36_ctmc_pk_severity_q3w_28.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="markov-replace-a-rate-by-an-expression-37_markov_replace_rate">Markov: replace a rate by an expression (<code>37_markov_replace_rate</code>)</h3>
+<p><em>Steps, from <a href="../examples/37_markov_replace_rate/steps.txt"><code>steps.txt</code> of example 37_markov_replace_rate</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder, ‘Kind of model’ (top): Both (a standard model that drives a Markov process) - after opening the PK model.</li>
+<li>Responses &gt; Markov: column STATE; ‘Create the state compartments’ (S2 absorbing); ‘Add / update the Markov response’. The transitions are plain first-order rates: deriv(S0 = - kS0S1 * S0 …).</li>
+<li>Parameters tab &gt; box ‘Replace a parameter by an expression’: Parameter = kS0S1, expression = kS0S1_0 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) -&gt; ‘Replace by the expression’.</li>
+<li>You should see: arrow S0 -&gt; S1 labelled ‘kS0S1 = f(x)’; PML line ‘kS0S1 = … # replaces the structural parameter kS0S1’; deriv(S0 = - kS0S1 * S0 …) UNCHANGED;</li>
+<li>kS0S1_0 (with the eta of kS0S1), EmaxS0S1, EC50S0S1 in the Parameters table. Set EmaxS0S1 = 1, EC50S0S1 = median CONC (2.2) -&gt; Laplacian.</li>
+<li>Compare with A_fit.mdl / A_fit_SIMULATION.pml. Same model as case 12 (Markov drug-effect option): same -2LL at the same values (check_result.csv).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/37_markov_replace_rate/">the walkthrough of example 37_markov_replace_rate</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_37</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_08.webp" /></p>
+<ol type="1">
+<li>Kind of model: Both</li>
+</ol>
+<p><strong>The response: Markov process</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_09.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_10.webp" /></p>
+<ol type="1">
+<li>Choose Markov process</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_11.webp" /></p>
+<ol type="1">
+<li>States in STATE</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_12.webp" /></p>
+<ol type="1">
+<li>Click Create the state compartments (S2 absorbing)</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_13.webp" /></p>
+<ol type="1">
+<li>Click Add / update the Markov response</li>
+</ol>
+<p><strong>Replace a rate by an expression</strong></p>
+<p>Parameters tab, box “Replace a parameter by an expression”: kS0S1 = kS0S1_0 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)). The arrow S0 -&gt; S1 shows kS0S1 = f(x); deriv() stays unchanged.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_14.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_15.webp" /></p>
+<ol type="1">
+<li>Parameter: kS0S1</li>
+<li>The expression</li>
+<li>Click Replace by the expression</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_16.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_fit.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_17.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_18.webp" /></p>
+<ol type="1">
+<li>Estimation method: Laplacian</li>
+</ol>
+<p><img loading="lazy" src="../img/37_markov_replace_rate_19.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<h3 id="markov-draw-the-process-first-38_markov_drawn_first">Markov: draw the process first (<code>38_markov_drawn_first</code>)</h3>
+<p><em>Steps, from <a href="../examples/38_markov_drawn_first/steps.txt"><code>steps.txt</code> of example 38_markov_drawn_first</a>:</em></p>
+<ol type="1">
+<li>Library: Start empty.</li>
+<li>Model builder, ‘Kind of model’ (top): Continuous-time Markov process.</li>
+<li>The Compartments tab shows the teal box ‘Markov process: states and transitions’ (the PK quick-add buttons are hidden);</li>
+<li>the Flows tab offers only ‘Transition rate (k x P(from))’ and ‘Your own rate expression’.</li>
+<li>Compartments tab &gt; Markov process: Observed state = STATE, States = Well, Ill, Drop, Codes blank (= 0, 1, 2), Absorbing = Drop, Code at time 0 blank -&gt; ‘Create the Markov process’.</li>
+<li>You should see: 3 teal rounded states P(STATE = 0/1/2), Drop ‘absorbing’, 4 teal transitions (Well &lt;-&gt; Ill both ways, Well -&gt; Drop, Ill -&gt; Drop), the dashed frame ‘Markov process STATE: …’.</li>
+<li>Try ‘Kind of model’ = Standard: refused (the model has a Markov process).</li>
+<li>Data: data.csv -&gt; Load; id = ID, time = TIME (STATE and STATENow = STATE mapped automatically).</li>
+<li>Responses &gt; Markov: column STATE (the states are already assigned) -&gt; ‘Add / update the Markov response’: the initial rates come from the observed transitions.</li>
+<li>Compare with A_fit.mdl / A_fit_SIMULATION.pml: same model as 11b, other state names (Well/Ill/Drop instead of S0/S1/S2).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/38_markov_drawn_first/">the walkthrough of example 38_markov_drawn_first</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_38</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Kind of model: Markov</strong></p>
+<p>At the top of the Model builder: Kind of model = Continuous-time Markov process. The Compartments tab then shows the box “Markov process: states and transitions”.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_04.webp" /></p>
+<ol type="1">
+<li>Choose Continuous-time Markov process</li>
+</ol>
+<p><strong>Draw the Markov process first</strong></p>
+<p>Compartments tab, box Markov process: observed state STATE, states Well, Ill, Drop (codes blank = 0, 1, 2), absorbing Drop, code at time 0 blank; then Create the Markov process.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_05.webp" /></p>
+<ol type="1">
+<li>Click the Compartments tab</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_06.webp" /></p>
+<ol type="1">
+<li>Observed state: STATE</li>
+<li>States: Well, Ill, Drop</li>
+<li>Absorbing: Drop</li>
+<li>Click Create the Markov process</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_07.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_08.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME (STATE and STATENow = STATE mapped automatically). Check it.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_09.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>The response: Markov process</strong></p>
+<p>Responses tab: choose the kind of response.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_10.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_11.webp" /></p>
+<ol type="1">
+<li>Choose Markov process</li>
+</ol>
+<p>The column STATE (the states are already assigned), then add the Markov response: the initial rates come from the observed transitions.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_12.webp" /></p>
+<ol type="1">
+<li>States in STATE</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_13.webp" /></p>
+<ol type="1">
+<li>Click Add / update the Markov response</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_14.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_fit.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_15.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_16.webp" /></p>
+<ol type="1">
+<li>Estimation method: Naive-Pooled</li>
+</ol>
+<p><img loading="lazy" src="../img/38_markov_drawn_first_17.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<div class="pn"><span><a href="ch44.html">&larr; 44. Fitting order: simultaneous or sequential</a></span><span><a href="ch46.html">46. Tab 6 My work: every model and fit of the project &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

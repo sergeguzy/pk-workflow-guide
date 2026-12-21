@@ -11,7 +11,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#>>> QC piece B02: lines 558-1288 of model_builder.R
+#>>> QC piece B02: lines 558-1305 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui <- function(id) {
   ns <- NS(id)
@@ -77,7 +77,24 @@ mb_ui <- function(id) {
             conditionalPanel("input.lp_pd.indexOf('indirect:') == 0", ns = ns,
               checkboxInput(ns("lp_sig"), "Sigmoid drug effect (Gam)", FALSE),
               radioButtons(ns("lp_start"), NULL, c("Start at steady state (default)" = "ss", "Baseline R0 estimated, not at steady state" = "base"), "ss", inline = TRUE))),
-          div(class = "pk-btns", actionButton(ns("lp_go"), "Build the PK/PD model", class = "btn-primary btn-sm", icon = icon("diagram-project"))))),
+          div(class = "pk-btns", actionButton(ns("lp_go"), "Build the PK/PD model", class = "btn-primary btn-sm", icon = icon("diagram-project"))),
+          # Markov process + exposure effect, built on demand as the PK/PD models
+          div(class = "border rounded p-2 mt-3", style = "border-color:#00897b !important; background:#f3faf9;",
+            div(class = "small fw-bold", style = "color:#00897b", icon("circle-nodes"), " Markov process with an exposure effect"),
+            div(class = "small text-muted mb-1", "Choose the states, the exposure and the shape of its effect. The model is drawn and can then be changed as you wish."),
+            row(w(170, selectInput(ns("lm_n"), "1. States", c("2 states" = 2, "3 states" = 3, "4 states" = 4), 2)), w(150, div(class = "mb-3", checkboxInput(ns("lm_drop"), "+ dropout", FALSE)))),
+            selectInput(ns("lm_src"), "2. Exposure", MG_MKV_SRC, "conc", width = "100%"),
+            conditionalPanel("['conc','ce','auc'].indexOf(input.lm_src) >= 0", ns = ns,
+              row(w(300, selectInput(ns("lm_pk"), "PK model", MB_LIB_PK, "PK - 1 compartment, oral", width = "100%")), w(140, selectInput(ns("lm_drv"), "Concentration", "C")))),
+            conditionalPanel("input.lm_src == 'col'", ns = ns, selectizeInput(ns("lm_col"), "Name of the exposure column", "AUC", options = list(create = TRUE))),
+            conditionalPanel("input.lm_src != 'none'", ns = ns,
+              selectInput(ns("lm_form"), "3. Shape of the effect on the rate (X = the exposure)", MG_MKV_DRUG[MG_MKV_DRUG != "none"], "lin", width = "100%"),
+              selectizeInput(ns("lm_tr"), "4. On which transitions?", c("S0 -> S1" = "S0>S1"), "S0>S1", multiple = TRUE, width = "100%", options = list(plugins = list("remove_button"))),
+              conditionalPanel("input.lm_tr && input.lm_tr.length > 1", ns = ns,
+                radioButtons(ns("lm_sh"), NULL, c("The same drug parameters for these transitions" = "yes", "Separate drug parameters per transition" = "no"), "yes")),
+              div(style = "width:260px;", numericInput(ns("lm_x0"), "Typical exposure (starting values)", 1, min = 0))),
+            uiOutput(ns("lm_eq")),
+            div(class = "pk-btns", actionButton(ns("lm_go"), "Build the Markov model", class = "btn-primary btn-sm", icon = icon("circle-nodes")))))),
         tabPanel("Data", value = "data", div(class = "mt-2",
           div(class = "small text-muted mb-1", "The dataset of this model: live curves with the data (Parameters tab), covariates, fit from here. ",
               "RsNLME format (one column per dose point and per response, e.g. the step 2 output) or a NONMEM file (ID TIME AMT DV CMT EVID/MDV: converted here)."),

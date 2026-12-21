@@ -14,11 +14,12 @@
 #             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv,
 #             mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states, mg_add_markov,
 #             mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov, mg_add_state,
-#             mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of, mg_mkv_pml, mg_mkv_check,
-#             mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run, mg_mkv_vpc_sum
+#             mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of,
+#             mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run,
+#             mg_mkv_vpc_sum
 ###############################################################################################
 
-#>>> QC piece G03: lines 504-878 of model_graph.R
+#>>> QC piece G03: lines 504-896 of model_graph.R
 # the TTE names get the suffix _<base> as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept
@@ -230,31 +231,49 @@ mg_add_state <- function(m, obs, name, code, absorbing = FALSE) { X <- mg_mkv_of
 #   baseline k<from><to> x drug factor x P(from), drug factor emax 1 + Emax*X/(EC50 + X) / imax 1 - Imax*X/(IC50 + X) /
 #   expo exp(Beta*X) / lin 1 + Slope*X / none (back to the plain first-order rate); X = drv (C, Ce, any expression)
 MG_MKV_DRUG <- c("Emax (increase): 1 + Emax*X/(EC50 + X)" = "emax", "Inhibition (decrease): 1 - Imax*X/(IC50 + X)" = "imax",
-                 "Exponential: exp(Beta*X)" = "expo", "Linear: 1 + Slope*X" = "lin", "None (plain rate)" = "none")
+                 "Exponential: exp(Beta*X)" = "expo", "Linear: 1 + Slope*X" = "lin",
+                 "Sigmoid Emax (increase): 1 + Emax*X^Gam/(EC50^Gam + X^Gam)" = "emaxh", "Sigmoid inhibition (decrease): 1 - Imax*X^Gam/(IC50^Gam + X^Gam)" = "imaxh",
+                 "Log-linear: 1 + Slope*log(1 + X)" = "loglin", "Full inhibition (down to 0): 1 / (1 + X/IC50)" = "inv", "None (plain rate)" = "none")
+# the drug factor of these forms and its parameters; N(name) = the name used in the model (one set per transition, or shared)
+mg_expo_factor <- function(form, X, N = identity) { em <- N("Emax"); ec <- N("EC50"); im <- N("Imax"); ic <- N("IC50"); g <- N("Gam"); s <- N("Slope"); b <- N("Beta")
+  switch(form,
+    emax = list(fac = sprintf("(1 + %s * %s / (%s + %s))", em, X, ec, X), pars = c(Emax = em, EC50 = ec)),
+    imax = list(fac = sprintf("(1 - %s * %s / (%s + %s))", im, X, ic, X), pars = c(Imax = im, IC50 = ic)),
+    emaxh = list(fac = sprintf("(1 + %1$s * %2$s^%3$s / (%4$s^%3$s + %2$s^%3$s))", em, X, g, ec), pars = c(Emax = em, EC50 = ec, Gam = g)),
+    imaxh = list(fac = sprintf("(1 - %1$s * %2$s^%3$s / (%4$s^%3$s + %2$s^%3$s))", im, X, g, ic), pars = c(Imax = im, IC50 = ic, Gam = g)),
+    expo = list(fac = sprintf("exp(%s * %s)", b, X), pars = c(Beta = b)),
+    lin = list(fac = sprintf("(1 + %s * %s)", s, X), pars = c(Slope = s)),
+    loglin = list(fac = sprintf("(1 + %s * log(1 + %s))", s, X), pars = c(Slope = s)),
+    inv = list(fac = sprintf("(1 / (1 + %s / %s))", X, ic), pars = c(IC50 = ic)),
+    stop("unknown exposure effect ", form, call. = FALSE)) }
+# their starting values and bounds; x0 = a typical exposure (EC50, IC50); slope = the start of Slope / Beta
+mg_expo_start <- function(m, pars, x0 = 1, slope = 0) { for (k in names(pars)) if (!pars[[k]] %in% m$pars$name)
+    m <- switch(k, Emax = mg_set_par(m, pars[[k]], value = 1, lower = 0, eta = FALSE), Imax = mg_set_par(m, pars[[k]], value = 0.5, lower = 0, upper = 1, eta = FALSE),
+      EC50 = , IC50 = mg_set_par(m, pars[[k]], value = x0, lower = 0, eta = FALSE), Gam = mg_set_par(m, pars[[k]], value = 1, lower = 0.1, upper = 10, eta = FALSE),
+      mg_set_par(m, pars[[k]], value = slope, lower = -Inf, eta = FALSE))
+  m }
 mg_mkv_base <- function(from, to) paste0("k", mg_idx(from), mg_idx(to))
 mg_mkv_drug <- function(m, from, to, drv = "C", form = "emax", init = NULL) {
   i <- which(m$flows$from == from & m$flows$to == to); if (length(i) != 1L) stop(sprintf("no transition %s -> %s", from, to), call. = FALSE)
   if (!form %in% MG_MKV_DRUG) stop("unknown drug effect ", form, call. = FALSE)
   fp <- mg_flow_pars(m); k <- if (m$flows$type[i] == "k") fp[[i]][1] else mg_mkv_base(from, to)
   sf <- paste0(mg_idx(from), mg_idx(to)); X <- if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", drv)) drv else sprintf("(%s)", drv)
-  nm <- c(emax = paste0("Emax", sf), ec = paste0("EC50", sf), imax = paste0("Imax", sf), ic = paste0("IC50", sf), b = paste0("Beta", sf), s = paste0("Slope", sf))
-  setp <- function(mm, n, ...) if (n %in% mm$pars$name) mm else mg_set_par(mm, n, ...)
   x0 <- if (length(init) && is.finite(init) && init > 0) signif(init, 2) else 1        # EC50 / IC50 start = the typical driver value
   if (form == "none") { m$flows$type[i] <- "k"; m$flows$expr[i] <- ""; m$flows$par[i] <- if (k != mg_mkv_base(from, to)) k else ""; return(m) }
-  fac <- switch(form, emax = sprintf("(1 + %s * %s / (%s + %s))", nm[["emax"]], X, nm[["ec"]], X), imax = sprintf("(1 - %s * %s / (%s + %s))", nm[["imax"]], X, nm[["ic"]], X),
-                expo = sprintf("exp(%s * %s)", nm[["b"]], X), lin = sprintf("(1 + %s * %s)", nm[["s"]], X))
-  m$flows$type[i] <- "expr"; m$flows$par[i] <- ""; m$flows$expr[i] <- sprintf("%s * %s * %s", k, fac, from)
-  if (form == "emax") { m <- setp(m, nm[["emax"]], value = 1, lower = 0, eta = FALSE); m <- setp(m, nm[["ec"]], value = x0, lower = 0, eta = FALSE) }
-  if (form == "imax") { m <- setp(m, nm[["imax"]], value = 0.5, lower = 0, upper = 1, eta = FALSE); m <- setp(m, nm[["ic"]], value = x0, lower = 0, eta = FALSE) }
-  if (form == "expo") m <- setp(m, nm[["b"]], value = 0, lower = -Inf, eta = FALSE)
-  if (form == "lin") m <- setp(m, nm[["s"]], value = 0, lower = -Inf, eta = FALSE)
-  m <- setp(m, k, lower = 0); m }
+  FA <- mg_expo_factor(form, X, function(n) paste0(n, sf))
+  m$flows$type[i] <- "expr"; m$flows$par[i] <- ""; m$flows$expr[i] <- sprintf("%s * %s * %s", k, FA$fac, from)
+  m <- mg_expo_start(m, FA$pars, x0); if (!k %in% m$pars$name) m <- mg_set_par(m, k, lower = 0)
+  m }
 # the drug effect of transition from -> to (form, driver) read back from its expression ("none" for a plain rate)
 mg_mkv_drug_of <- function(m, from, to) { i <- which(m$flows$from == from & m$flows$to == to)
   if (length(i) != 1L || m$flows$type[i] != "expr") return(list(form = "none", drv = "C"))
   e <- m$flows$expr[i]; sf <- paste0(mg_idx(from), mg_idx(to))
-  form <- if (grepl(paste0("Emax", sf), e, fixed = TRUE)) "emax" else if (grepl(paste0("Imax", sf), e, fixed = TRUE)) "imax"
-          else if (grepl(paste0("Beta", sf), e, fixed = TRUE)) "expo" else if (grepl(paste0("Slope", sf), e, fixed = TRUE)) "lin" else "own"
+  has <- function(n) grepl(paste0(n, sf), e, fixed = TRUE)
+  form <- if (has("Emax")) (if (has("^Gam")) "emaxh" else "emax") else if (has("Imax")) (if (has("^Gam")) "imaxh" else "imax") else if (has("Beta")) "expo"
+          else if (has("Slope")) (if (grepl(sprintf("Slope%s * log(1 + ", sf), e, fixed = TRUE)) "loglin" else "lin") else if (has("IC50")) "inv" else "own"
+  new <- switch(form, emaxh = , imaxh = sprintf(".*[EI]max%s \\* (.*?)\\^Gam%s / .*", sf, sf), loglin = sprintf(".*Slope%s \\* log\\(1 \\+ (.*)\\)\\) \\* .*", sf),
+                inv = sprintf(".*\\(1 / \\(1 \\+ (.*) / IC50%s\\)\\).*", sf), "")
+  if (nzchar(new)) return(list(form = form, drv = gsub("^\\(|\\)$", "", sub(new, "\\1", e, perl = TRUE))))
   drv <- sub(sprintf(".*(EC50|IC50)%s \\+ (.*)\\)\\).*", sf), "\\2", e); if (identical(drv, e)) drv <- sub(sprintf(".*(Beta|Slope)%s \\* ([^)]*)\\).*", sf), "\\2", e)
   list(form = form, drv = if (identical(drv, e)) "C" else gsub("^\\(|\\)$", "", drv)) }
 # the PML lines of Markov response o; sim = TRUE -> the SIMULATION version (state drawn, reset to the drawn state)

@@ -48,9 +48,10 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
 | 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-21 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
+| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 674 | 2026-12-21 |
 | 30 | `30_builder_model_description.R` | Model builder: how a drawn model is stored | The kinds of flow and their equations (top of the script) | 215 | 2026-12-21 |
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
-| 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 375 | 2026-12-21 |
+| 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 393 | 2026-12-21 |
 | 33 | `33_builder_pml_code.R` | Model builder: from the drawing to the PML code | The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml) | 733 | 2026-12-21 |
 | 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 200 | 2026-12-21 |
 | 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 542 | 2026-12-21 |
@@ -61,14 +62,14 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 40 | `40_builder_automatic_time_to_event.R` | Model builder: automatic route, time to event | The Kaplan-Meier curve of one group; how censoring is coded | 197 | 2026-12-21 |
 | 41 | `41_builder_automatic_pkpd.R` | Model builder: automatic route, PK/PD | Which PK parameters are fixed in the sequential fit | 312 | 2026-12-21 |
 | 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 187 | 2026-12-21 |
-| 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 246 | 2026-12-21 |
+| 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 283 | 2026-12-21 |
 | 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 557 | 2026-12-21 |
-| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 731 | 2026-12-21 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,150 | 2026-12-21 |
+| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 748 | 2026-12-21 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,173 | 2026-12-21 |
 
 ## Not in this folder
 
-- The installer (`step1_INSTALL_mmdl_tools.bat`) and the screens of the app (`app.R`, `projects.R`, `my_work.R`, `mixture_tab.R`, `be_design_tabs.R`).
+- The installer (`step1_INSTALL_mmdl_tools.bat`) and the screens of the app (`app.R`, `projects.R`, `my_work.R`, `mixture_tab.R`, `be_design_tabs.R`; the data tools are script 28).
 - The NLME engine and Certara.RsNLME, which are separate products.
 
 These files are written by `06_shiny_app/make_qc_scripts.R` at each build of the app. Do not edit them here.

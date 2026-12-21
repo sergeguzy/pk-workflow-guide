@@ -9,10 +9,10 @@
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
 #  Functions: mg_tpl_pk, mg_pm, mg_idr, mg_add_pdyn, mg_split_fo_zo, mg_tpl_pdyn,
-#             mg_tpl_mkv, mg_mkv_pos
+#             mg_tpl_mkv, mg_tpl_mkv_expo, mg_mkv_pos
 ###############################################################################################
 
-#>>> QC piece G15: lines 3911-4156 of model_graph.R
+#>>> QC piece G15: lines 3929-4211 of model_graph.R
 
 # ---- built-in models (the library starts with them) ------------------------------------------------
 # route "iv", "oral" or "ivoral" (IV and oral doses in the same study: IV into A1 (bolus or infusion = inf),
@@ -216,11 +216,48 @@ mg_tpl_mkv <- function(n, drop = FALSE, pk = FALSE) { st <- c(paste0("S", seq_le
   m <- mg_new_markov(if (pk) mg_tpl_pk(1, "oral") else mg_empty(), "State", st, start = "obs", absorbing = if (drop) "Drop" else character(0))
   for (p in grep("Drop$", mg_params(m)$name, value = TRUE)) m <- mg_set_par(m, p, value = 0.02, eta = FALSE)      # dropout: slower than the other transitions
   m }
+# MARKOV + EXPOSURE (Library, built on demand): n states (+ dropout), an exposure and its effect on the transitions you choose.
+#   src   "none"; "conc" = the concentration drv of the PK model; "ce" = an effect compartment, dCe/dt = ke0 x (drv - Ce);
+#         "auc" = the cumulative AUC, dAUCcum/dt = drv; "col" = a column of the dataset (dose, Cavg, AUC ...): no PK model
+#   form  see MG_MKV_DRUG; trans = c("S0>S1", ...); shared = TRUE: one set of drug parameters for all the chosen transitions
+#   x0    a typical exposure: the start of EC50 / IC50 (and of the slopes: + 50 % at x0)
+# each chosen rate is replaced by an expression of the SAME NAME: kS0S1 = kS0S1_0 * (1 + Emax * C / (EC50 + C))
+MG_MKV_SRC <- c("No exposure effect" = "none", "Concentration of a PK model" = "conc", "Effect compartment (delayed effect): dCe/dt = ke0 x (C - Ce)" = "ce",
+                "Cumulative AUC of a PK model" = "auc", "A column of the dataset (dose, Cavg, AUC ...), no PK model" = "col")
+mg_tpl_mkv_expo <- function(n = 2, drop = FALSE, src = "conc", pk = NULL, drv = "C", col = "EXPO", form = "emax", trans = "S0>S1", shared = TRUE, x0 = 1) {
+  if (!src %in% MG_MKV_SRC) stop("unknown exposure ", src, call. = FALSE)
+  if (!is.finite(x0) || x0 <= 0) stop("the typical exposure must be a number above 0", call. = FALSE)
+  st <- c(paste0("S", seq_len(n) - 1L), if (drop) "Drop"); usepk <- src %in% c("conc", "ce", "auc")
+  m <- if (usepk) (if (is.null(pk)) mg_tpl_pk(1, "oral") else pk) else mg_empty()
+  if (usepk && !drv %in% c(m$cmts$conc[nzchar(m$cmts$conc)], m$defs$name)) stop("the PK model has no ", drv, call. = FALSE)
+  m <- mg_new_markov(m, "State", st, start = "obs", absorbing = if (drop) "Drop" else character(0))
+  for (p in grep("^k.*Drop$", mg_params(m)$name, value = TRUE)) m <- mg_set_par(m, p, value = 0.02, eta = FALSE)
+  if (src == "none") return(m)
+  if (!length(trans)) stop("choose at least one transition for the exposure effect", call. = FALSE)
+  taken <- function() c(m$cmts$name, m$cmts$conc, m$obs$name, m$defs$name, m$covs$name, mg_params(m)$name)
+  if (src == "ce") { if (any(c("Ce", "ke0") %in% taken())) stop("the PK model already has Ce or ke0", call. = FALSE)
+    m <- mg_add_cmt(m, "Ce", kind = "amount"); m <- mg_add_flow(m, "", "Ce", "expr", expr = sprintf("ke0 * (%s - Ce)", drv)); m <- mg_set_par(m, "ke0", value = 0.3, lower = 0, eta = FALSE); X <- "Ce" }
+  else if (src == "auc") { if ("AUCcum" %in% taken()) stop("the PK model already has AUCcum", call. = FALSE)
+    m <- mg_add_cmt(m, "AUCcum", kind = "amount"); m <- mg_add_flow(m, "", "AUCcum", "expr", expr = drv); X <- "AUCcum" }
+  else if (src == "col") { col <- trimws(col); if (!grepl("^[A-Za-z_][A-Za-z0-9_]*$", col) || col %in% c(taken(), "t")) stop("the exposure column needs a simple name not used in the model, e.g. AUC", call. = FALSE)
+    m <- mg_add_cov(m, col); X <- col }
+  else X <- drv
+  sfx <- if (shared && length(trans) > 1L || length(trans) == 1L) "" else NULL
+  std <- mg_expo_factor(form, X)$pars; clash <- any(std %in% taken())
+  for (t1 in trans) { ft <- strsplit(t1, ">", fixed = TRUE)[[1]]; i <- which(m$flows$from == ft[1] & m$flows$to == ft[2])
+    if (length(i) != 1L) stop("no transition ", t1, call. = FALSE)
+    tag <- paste0(mg_idx(ft[1]), mg_idx(ft[2])); N <- if (is.null(sfx)) function(z) paste0(z, tag) else if (clash) function(z) paste0(z, "_mk") else identity
+    k <- mg_flow_pars(m)[[i]][1]; FA <- mg_expo_factor(form, X, N)
+    m <- mg_replace_par(m, k, sprintf("%s%s * %s", k, if (grepl("[0-9]$", k)) "_0" else "0", FA$fac))
+    m <- mg_expo_start(m, FA$pars, x0, slope = if (form == "loglin") signif(0.5 / log(1 + x0), 2) else signif((if (form == "expo") 0.4 else 0.5) / x0, 2)) }
+  m }
 # where the boxes of these models are drawn: the states in a line (2) or a triangle (3), Drop below, the PK above -> no arrow
 # behind a box (then drag them as you like)
 mg_mkv_pos <- function(m) { X <- mg_mkv_of(m, mg_mkv(m)$obs[1]); live <- setdiff(X$states, X$absorbing); pk <- setdiff(m$cmts$name, X$states)
   if (length(live) > 3L || length(X$absorbing) > 1L) return(NULL)
-  y0 <- if (length(pk)) 280 else 55; two <- length(live) == 2L; L <- mg_layout(m)
+  two <- length(live) == 2L
+  m0 <- m; m0$cmts <- m$cmts[m$cmts$name %in% pk, , drop = FALSE]; m0$flows <- m$flows[!m$flows$from %in% X$states & !m$flows$to %in% X$states, , drop = FALSE]      # the PK part alone, then the states below it
+  L <- if (length(pk)) mg_layout(m0) else mg_df(name = character(0), x = numeric(0), y = numeric(0)); y0 <- if (length(pk)) max(280, max(L$y[L$name %in% pk]) + 225) else 55
   rbind(L[L$name %in% pk, , drop = FALSE],
         mg_df(name = c(live, X$absorbing), x = c(if (two) c(30, 390) else c(30, 470, 250), if (length(X$absorbing)) (if (two) 210 else 250)),
               y = y0 + c(if (two) c(0, 0) else c(0, 0, 200), if (length(X$absorbing)) (if (two) 200 else 400)))) }

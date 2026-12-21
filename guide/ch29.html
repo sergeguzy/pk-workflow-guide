@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Item response theory (IRT) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Markov process with PK, drug effect and random effect - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,168 +13,77 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html" class="cur">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html" class="cur">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>29. Item response theory (IRT)</h1>
-<p><strong>Question.</strong> - A questionnaire has several items, each scored 0 to K. - All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. (Items that follow different progressions, such as motor and non-motor symptoms: see “Several disease progressions” below.) - How do the patients progress, and how does each item relate to D?</p>
-<p><strong>The model</strong> (the course deck’s algorithm, a direct extension of the categorical algorithm): - <strong>One latent disease progression D(t) per patient</strong>, shared by every item. - <strong>Item j:</strong> logit P(item = highest level) = a_j + b_j·D. Each lower cumulative logit adds a positive shift (d_j, e_j, …). - <strong>Between-patient variability only in D:</strong> an additive eta on Dint, log-normal etas on Dslope and DEC50. - <strong>Dint = 0 and Dslope = 0.1 are frozen.</strong> They set the origin and the unit of D; otherwise D and the items’ a and b could trade off without limit.</p>
-<p><strong>Data.</strong> - <code>13_irt_3items/data.csv</code>: - 200 patients, months 0 to 24, no drug; ITEM1 0–4, ITEM2 0–2, ITEM3 0/1; TOTAL. - Truth: D = 0 + η(ω² 0.25) + 0.1·exp(η(ω² 0.3))·t. - Items: item1 a −2, b 1.5, shifts 0.6 / 0.5 / 0.8; item2 a −1, b 2.5, shift 1; item3 a 0.5, b 1. - <code>13b_irt_demo_pk_drug/data.csv</code>: the course demo; 500 patients, 5 dose groups, 2 items 0–3, PK.</p>
-<p><strong>Build it (13).</strong> 1. Library: Start empty. Data: id = ID, time = TIME. 2. Responses &gt; IRT: - item columns ITEM1, ITEM2, ITEM3. Integer columns with 2 to 11 levels named item / q / score are proposed; TOTAL is not. - D in time Linear; drug effect None. - <strong>Build / rebuild the IRT model</strong>.</p>
-<p>Other forms of D:</p>
-<table>
-<thead>
-<tr>
-<th>Form</th>
-<th>D =</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Linear</td>
-<td>Dint + Dslope·t</td>
-</tr>
-<tr>
-<td>Saturating</td>
-<td>Dint + Dslope·t/(DT50 + t)</td>
-</tr>
-<tr>
-<td>Exponential</td>
-<td>Dint + exp(Dslope·t) − 1</td>
-</tr>
-<tr>
-<td>Your own</td>
-<td>your time term</td>
-</tr>
-</tbody>
-</table>
-<p>Drug effects on D:</p>
-<table>
-<thead>
-<tr>
-<th>Drug effect</th>
-<th>Written as</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Slows the progression</td>
-<td>time term × (1 − X/(X + DEC50))</td>
-</tr>
-<tr>
-<td>Offset</td>
-<td>− DEmax·X/(X + DEC50)</td>
-</tr>
-</tbody>
-</table>
-<p>“Change only the disease progression” keeps the items and their values.</p>
-<p><strong>PML written (13).</strong></p>
-<pre><code>D = Dint + Dslope * t
-deriv(Dtime = 1)
-multi(ITEM1, ilogit, a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1 + f_ITEM1, a_ITEM1 + b_ITEM1 * D + d_ITEM1 + e_ITEM1,
-                     a_ITEM1 + b_ITEM1 * D + d_ITEM1, a_ITEM1 + b_ITEM1 * D)
-multi(ITEM2, ilogit, a_ITEM2 + b_ITEM2 * D + d_ITEM2, a_ITEM2 + b_ITEM2 * D)
-multi(ITEM3, ilogit, a_ITEM3 + b_ITEM3 * D)
-stparm(Dint = tvDint + nDint)
-stparm(Dslope = tvDslope * exp(nDslope))
-fixef(tvDint(freeze) = c(, 0, ))
-fixef(tvDslope(freeze) = c(0, 0.1, ))
-ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Part</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>D = ...</code></td>
-<td>The shared disease progression (Expressions tab).</td>
-</tr>
-<tr>
-<td><code>deriv(Dtime = 1)</code></td>
-<td>A model without compartments has no time t for the engine; this one equation makes t exist.</td>
-</tr>
-<tr>
-<td>one <code>multi()</code> per item</td>
-<td>Each item is an ordered categorical response driven by D; the suffix <code>_ITEM1</code> keeps each item’s parameters apart.</td>
-</tr>
-<tr>
-<td><code>(freeze)</code></td>
-<td>Dint and Dslope are fixed: the location and unit of D.</td>
-</tr>
-<tr>
-<td><code>ranef(...)</code></td>
-<td>The variability is in D only; the items have no eta.</td>
-</tr>
-</tbody>
-</table>
-<p>With the drug (13b):</p>
-<pre><code>D = Dint + Dslope * t * (1 - C / (C + DEC50))</code></pre>
-<p><strong>Initial estimates: B. Fit the logits, item by item.</strong> - D is frozen at its slider values, so the items are independent. - For each item, its a, b and shifts are fitted by weighted least squares to the empirical logits of each stratum × time. This is the categorical algorithm applied to each item. - Choose the strata first (Data tab, e.g. the dose group). - This continuous step flattens b, because it sees population-averaged logits; the IRT fit recovers it.</p>
-<p><strong>Results (13).</strong></p>
+<h1>29. Markov process with PK, drug effect and random effect</h1>
+<p><strong>Question.</strong> The drug increases the chance of becoming a responder, and patients differ in that chance.</p>
+<p><strong>Data.</strong> <code>12_markov_pk_drug_eta/data.csv</code>: - 100 subjects; 100 mg at 0, 24 and 48 h; CONC; states every 4 h. - Truth: - NonResp → Resp = 0.03 × (1 + 5·C/(3 + C)) × exp(η), with ω² = 0.25; - Resp → NonResp 0.15 /h; - dropout 0.004 / 0.002 /h.</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. Data: CObs = CONC. 2. Responses &gt; Markov: create the state compartments (S2 absorbing), then Add. 3. <strong>Drug effect and random effects on the rates:</strong> - transition S0 → S1, drug factor Emax, X = C, then “Set the drug effect” (EC50 starts at the median observed concentration); - tick kS0S1, then “Set the random effects”. The method becomes Laplacian.</p>
+<p><strong>PML written</strong> (the parts that change):</p>
+<pre><code>deriv(S0 = - (kS0S1 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) * S0) - kS0S2 * S0 + kS1S0 * S1)
+deriv(S1 = (kS0S1 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) * S0) - kS1S0 * S1 - kS1S2 * S1)
+stparm(kS0S1 = tvkS0S1 * exp(nkS0S1))</code></pre>
+<p>Other drug forms: Imax <code>(1 - Imax*X/(IC50 + X))</code>, <code>exp(Beta*X)</code>, <code>(1 + Slope*X)</code>. The rate expression can be edited in the Flows tab.</p>
+<p><strong>Initial estimates.</strong> - <strong>A then B:</strong> the PK first (V, Ka, Cl), then the transition proportions. - The panel shows the responder fraction rising after each dose and falling before the next, in the data and in the prediction. - Subjects who dropped out before the later doses stay in the stratum of the full schedule, because the doses after their dropout cannot change their intervals.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -184,337 +93,153 @@ ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
 </colgroup>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Truth</th>
-<th>Continuous step</th>
-<th>IRT fit (Laplacian, 0.5 min)</th>
+<th>Start</th>
+<th>Time</th>
+<th>Rates after the pre-fit</th>
+<th>Emax, EC50</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>item1 a, b</td>
-<td>−2, 1.5</td>
-<td>−1.49, 1.16</td>
-<td>−2.01, 1.51</td>
+<td>builder defaults</td>
+<td>26 to 35 s</td>
+<td>baseline 0.038, back 0.154, dropout 0.0028 / 0.0016</td>
+<td>9.1, 18.5</td>
 </tr>
 <tr>
-<td>item1 shifts</td>
-<td>0.6, 0.5, 0.8</td>
-<td>0.49, 0.39, 0.64</td>
-<td>0.64, 0.48, 0.77</td>
-</tr>
-<tr>
-<td>item2 a, b, shift</td>
-<td>−1, 2.5, 1.0</td>
-<td>−0.44, 1.52, 0.70</td>
-<td>−0.86, 2.41, 0.96</td>
-</tr>
-<tr>
-<td>item3 a, b</td>
-<td>0.5, 1.0</td>
-<td>0.50, 0.90</td>
-<td>0.52, 0.96</td>
-</tr>
-<tr>
-<td>ω² Dint, Dslope</td>
-<td>0.25, 0.30</td>
-<td></td>
-<td>0.247, 0.292</td>
+<td>poor start (rates × 10, Emax 50, EC50 0.1)</td>
+<td>63 s</td>
+<td>the same</td>
+<td>stay near the start</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Results (13b, the course demo, PK frozen at 1 as in the deck).</strong> - −2LL 66747.3 against 66817.6 at the deck’s estimates: the automatic route reaches a better optimum. - DEC50 198; item1 −1.32, 2.81; item2 −0.38, 4.00.</p>
-<p><strong>VPC.</strong> - Step 3 gives a categorical VPC per item. - <strong>Total-score VPC:</strong> for each subject and visit the total = the sum of the items. The observed mean total is compared with the 90 % interval of the replicate means, and the observed 5th / 95th percentiles with the simulated ones. - It is automatic when two or more <code>multi()</code> share a variable (D here, di in the course deck). - 13: 10 of 10 time bins inside. 13b by dose group: 55 of 65.</p>
+<ul>
+<li>With one dose level the data determine only the ratio Emax/EC50.</li>
+<li>A small penalty keeps such poorly determined parameters near their start instead of drifting to absurd values.</li>
+<li>A second dose level would separate them.</li>
+</ul>
+<p><strong>Results.</strong> - Laplacian fit started from the pre-fitted values: −2LL 2505.1, against 2508.5 from the defaults. - V 20.6, Cl 2.0, Resp → NonResp 0.158, dropout 0.003 / 0.0014. - Markov VPC: 89 % of the observed proportions inside the 90 % band.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/13_irt_3items/">example 13_irt_3items</a>: <code>13_irt_3items_test_steps.pptx</code>, <code>A_irt.mdl</code>, <code>A_irt.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_irt_3items_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_irt -2LL 25359.09.</p>
-<p><em>Steps, from <a href="../examples/13_irt_3items/steps.txt"><code>steps.txt</code> of example 13_irt_3items</a>:</em></p>
+<p>Folder <a href="../examples/12_markov_pk_drug_eta/">example 12_markov_pk_drug_eta</a>: <code>12_markov_pk_drug_eta_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_pk_drug_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 3625.13.</p>
+<p><em>Steps, from <a href="../examples/12_markov_pk_drug_eta/steps.txt"><code>steps.txt</code> of example 12_markov_pk_drug_eta</a>:</em></p>
 <ol type="1">
-<li>Library: Start empty. Data: id = ID, time = TIME.</li>
-<li>Responses &gt; IRT: items ITEM1, ITEM2, ITEM3 (proposed; TOTAL not), D in time Linear, drug effect None -&gt; ‘Build / rebuild the IRT model’.</li>
-<li>Compare with A_irt.mdl (deriv(Dtime = 1), D = Dint + Dslope * t, 3 multi(), Dint / Dslope frozen).</li>
-<li>Then Parameters tab ‘B. Fit the logits’ (item by item), write the values, Run (Laplacian); step 3 VPC per item + total score.</li>
+<li>Library: PK - 1 compartment, oral (or PK/PD composer: PK 1 compartment oral, PD none). Data: id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder, ‘Kind of model’ (top): Both (a standard model that drives a Markov process) - after opening the PK model.</li>
+<li>Responses &gt; Markov: column STATE; ‘Create the state compartments’ (S2 absorbing); ‘Add / update the Markov response’.</li>
+<li>‘Drug effect and random effects on the rates’: transition S0 -&gt; S1, drug factor Emax, X = C, ‘Set the drug effect’ (EC50 = median CONC);</li>
+<li>tick kS0S1, ‘Set the random effects’ -&gt; Laplacian.</li>
+<li>Compare with A_fit.mdl / A_fit_SIMULATION.pml.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/13_irt_3items/">the walkthrough of example 13_irt_3items</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/12_markov_pk_drug_eta/">the walkthrough of example 12_markov_pk_drug_eta</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_01.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_13</li>
+<li>Type a project name, e.g. demo_12</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/13_irt_3items_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_04.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/13_irt_3items_05.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_06.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>The response: IRT</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_07.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/13_irt_3items_08.webp" /></p>
-<ol type="1">
-<li>Choose IRT</li>
-</ol>
-<p>The item columns ITEM1, ITEM2, ITEM3 (TOTAL not), disease progression Linear, no drug effect, then Build the IRT model.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_09.webp" /></p>
-<ol type="1">
-<li>Items: ITEM1, ITEM2, ITEM3</li>
-<li>Progression: Linear</li>
-<li>Drug effect: none</li>
-<li>Click Build / rebuild the IRT model</li>
-</ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_irt.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_10.webp" /></p>
-<ol type="1">
-<li>Compare the PML with A_irt.mdl</li>
-</ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/13_irt_3items_11.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/13_irt_3items_12.webp" /></p>
-<ol type="1">
-<li>Estimation method: Laplacian</li>
-</ol>
-<p><img loading="lazy" src="../img/13_irt_3items_13.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<p>Folder <a href="../examples/13b_irt_demo_pk_drug/">example 13b_irt_demo_pk_drug</a>: <code>13b_irt_demo_pk_drug_test_steps.pptx</code>, <code>A_irt_pk_drug.mdl</code>, <code>A_irt_pk_drug.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/irt_demo_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_irt_pk_drug -2LL 86108.46.</p>
-<p><em>Steps, from <a href="../examples/13b_irt_demo_pk_drug/steps.txt"><code>steps.txt</code> of example 13b_irt_demo_pk_drug</a>:</em></p>
-<ol type="1">
-<li>Library: PK - 1 compartment, oral. Data: id = id, time = time, Aa = Aa, ADDL = addl, II = ii, CObs = CObs; Stratify by dosing.</li>
-<li>Responses &gt; IRT: items item1, item2; Linear; drug effect ‘slows the progression’, X = C -&gt; Build (DEC50 = median CObs).</li>
-<li>Compare with A_irt_pk_drug.mdl. Then A. Pre-fit the PK, B. Fit the logits, Run (Laplacian; slow with PK etas).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/13b_irt_demo_pk_drug/">the walkthrough of example 13b_irt_demo_pk_drug</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_13</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_02.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - The PK model from the library</strong></p>
 <p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_03.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_03.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>Choose No PD (PK only)</li>
 </ol>
 <p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_04.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_04.webp" /></p>
 <ol type="1">
 <li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_05.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_06.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: id = id, time = time, Aa = Aa, ADDL = addl, II = ii, CObs = CObs. Check it.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p>Stratify the live curve by dosing (one panel per value).</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_08.webp" /></p>
+<p><strong>Kind of model: Both</strong></p>
+<p>At the top of the Model builder: Kind of model = Both (a standard model that drives a Markov process).</p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_08.webp" /></p>
 <ol type="1">
-<li>Stratify by dosing</li>
+<li>Choose Both</li>
 </ol>
-<p><strong>The response: IRT</strong></p>
+<p><strong>The response: Markov process</strong></p>
 <p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_09.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_09.webp" /></p>
 <ol type="1">
 <li>Click the Responses tab</li>
 </ol>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_10.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_10.webp" /></p>
 <ol type="1">
-<li>Choose IRT</li>
+<li>Choose Markov process</li>
 </ol>
-<p>The items item1, item2, progression Linear, the drug slows the progression (X = C), then Build (DEC50 = median CObs).</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_11.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_11.webp" /></p>
 <ol type="1">
-<li>Items: item1, item2</li>
-<li>Progression: Linear</li>
-<li>Drug slows the progression</li>
-<li>Click Build / rebuild the IRT model</li>
+<li>States in STATE</li>
+</ol>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_12.webp" /></p>
+<ol type="1">
+<li>Click Create the state compartments (S2 absorbing)</li>
+</ol>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_13.webp" /></p>
+<ol type="1">
+<li>Click Add / update the Markov response</li>
+</ol>
+<p><strong>Drug effect and random effects on the rates</strong></p>
+<p>Transition S0 -&gt; S1, drug factor Emax, X = C, Set the drug effect (EC50 = median concentration). Then tick kS0S1 and Set the random effects (Laplacian).</p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_14.webp" /></p>
+<ol type="1">
+<li>Click Drug effect and random effects on the rates (opens the panel)</li>
+</ol>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_15.webp" /></p>
+<ol type="1">
+<li>Transition S0 -&gt; S1</li>
+<li>Drug factor: Emax</li>
+<li>X = C</li>
+<li>Click Set the drug effect</li>
+</ol>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_16.webp" /></p>
+<ol type="1">
+<li>Tick kS0S1</li>
+<li>Click Set the random effects</li>
 </ol>
 <p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_irt_pk_drug.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_12.webp" /></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_17.webp" /></p>
 <ol type="1">
-<li>Compare the PML with A_irt_pk_drug.mdl</li>
+<li>Compare the PML with A_fit.mdl</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_13.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_18.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_14.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_19.webp" /></p>
 <ol type="1">
 <li>Estimation method: Laplacian</li>
 </ol>
-<p><img loading="lazy" src="../img/13b_irt_demo_pk_drug_15.webp" /></p>
+<p><img loading="lazy" src="../img/12_markov_pk_drug_eta_20.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>
-<h3 id="several-disease-progressions-64">Several disease progressions (64)</h3>
-<p><strong>Question.</strong> - Not every item follows the same disease. In Parkinson, the motor items (tremor, rigidity, gait) can get worse at one pace and the non-motor items (sleep, mood, memory) at another. - A patient can progress quickly in one group and slowly in the other.</p>
-<p><strong>The model.</strong> - <strong>Two or more disease progressions D1, D2 …</strong> (up to 6), each with its own form, drug effect and variability. - <strong>Each item is driven by one of them:</strong> logit P(item j = highest level) = a_j + b_j·D_k, with k the function of item j. - Each function has the same rules as D, with its own prefix: D1int = 0 and D1slope = 0.1 frozen, D2int = 0 and D2slope = 0.1 frozen, D2T50, D2EC50 … The etas of different functions are independent.</p>
-<p><strong>What the app asks</strong> (Responses &gt; IRT, after the dataset is loaded): 1. <strong>The item columns.</strong> They are read from the data. A column that is the sum of other columns (MOTOR = M1 + M2 + M3, TOTAL) is recognised as a total and not proposed. The line under the list counts the items. 2. <strong>How many disease-progression functions?</strong> - <strong>1:</strong> one D for all the items. Nothing more to answer; the model is the one above. - <strong>2 or more:</strong> the form and drug effect of D1 (the controls above), then one block for D2, D3 … 3. <strong>Map each item to its disease progression</strong> (only with 2 or more): one choice per item. Proposed: the items in order, split into equal groups. 4. <strong>Build / rebuild the IRT model.</strong> Every function needs at least one item; otherwise a message says which one has none.</p>
-<p>“Change only the disease progression” changes the form of each D and keeps the items. To change the number of functions or the mapping, Build / rebuild.</p>
-<p><strong>PML written (64).</strong></p>
-<pre><code>D1 = D1int + D1slope * t
-D2 = D2int + D2slope * t
-deriv(Dtime = 1)
-multi(M1, ilogit, ..., a_M1 + b_M1 * D1)
-...
-multi(N3, ilogit, a_N3 + b_N3 * D2)
-fixef(tvD1int(freeze) = c(, 0, ))
-fixef(tvD1slope(freeze) = c(0, 0.1, ))
-fixef(tvD2int(freeze) = c(, 0, ))
-fixef(tvD2slope(freeze) = c(0, 0.1, ))
-ranef(diag(nD1int, nD1slope, nD2int, nD2slope) = c(0.3, 0.3, 0.3, 0.3))</code></pre>
-<p><strong>Data (64).</strong> 250 patients, visits every 2 months, no drug. M1 0–4, M2 0–4, M3 0–2 on D1 (motor); N1 0–3, N2 0–2, N3 0/1 on D2 (non-motor). True ω²: D1int 0.25, D1slope 0.30, D2int 0.40, D2slope 0.15.</p>
-<p><strong>Initial estimates.</strong> “B. Fit the logits” works item by item, each item against its own D. On this dataset: M1 a −1.59, b 1.26 (truth −2, 1.5); N2 a −0.51, b 1.40 (truth −0.8, 2.5). As before, b is flattened by this step and recovered by the IRT fit.</p>
-<p><strong>VPC.</strong> Per item, the total score of all the items, and <strong>one subscore VPC per function</strong>: <code>VPC_subscore_D1.png</code> (motor items), <code>VPC_subscore_D2.png</code> (non-motor items), with their <code>vpc_subscore_D1_stats.csv</code> …</p>
-<p>Folder <a href="../examples/64_irt_2_disease_functions/">example 64_irt_2_disease_functions</a>: <code>A_irt_2d.mdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_irt_2d_rsnlme.csv</code>.</p>
-<p><em>Steps, from <a href="../examples/64_irt_2_disease_functions/steps.txt"><code>steps.txt</code> of example 64_irt_2_disease_functions</a>:</em></p>
-<ol type="1">
-<li>Library: Start empty. Data: id = ID, time = TIME.</li>
-<li>Responses &gt; IRT: the items M1, M2, M3, N1, N2, N3 (MOTOR and NONMOTOR are recognised as sums, not items).</li>
-<li>“How many disease-progression functions?” = 2. D1: Linear, no drug effect. D2: Linear, no drug effect.</li>
-<li>Map each item: M1, M2, M3 -&gt; D1; N1, N2, N3 -&gt; D2 (the proposed mapping) -&gt; ‘Build / rebuild the IRT model’.</li>
-<li>Compare with A_irt_2d.mdl (D1 = D1int + D1slope * t, D2 = D2int + D2slope * t, 6 multi(), D1int / D1slope / D2int / D2slope frozen, 4 etas).</li>
-<li>Then Parameters tab ‘B. Fit the logits’ (item by item, each on its own D), write the values, Run (Laplacian); step 3 VPC per item, total score and one subscore per D.</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/64_irt_2_disease_functions/">the walkthrough of example 64_irt_2_disease_functions</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_64</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_04.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_05.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_06.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>The response: IRT</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_07.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_08.webp" /></p>
-<ol type="1">
-<li>Choose IRT</li>
-</ol>
-<p>The item columns M1, M2, M3, N1, N2, N3 (MOTOR and NONMOTOR are sums of items: not proposed as items).</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_09.webp" /></p>
-<ol type="1">
-<li>Items: M1, M2, M3, N1, N2, N3</li>
-<li>How many disease-progression functions? 2</li>
-</ol>
-<p><strong>Two disease progressions and the mapping</strong></p>
-<p>D1 (motor) and D2 (non-motor), both linear, no drug effect. Then map each item to its function: M1-M3 on D1, N1-N3 on D2.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_10.webp" /></p>
-<ol type="1">
-<li>D1: Linear</li>
-<li>D2: Linear</li>
-<li>M1 on D1</li>
-</ol>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_11.webp" /></p>
-<ol type="1">
-<li>N1 on D2</li>
-<li>Click Build / rebuild the IRT model</li>
-</ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_irt_2d.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_12.webp" /></p>
-<ol type="1">
-<li>Compare the PML with A_irt_2d.mdl</li>
-</ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_13.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_14.webp" /></p>
-<ol type="1">
-<li>Estimation method: Laplacian</li>
-</ol>
-<p><img loading="lazy" src="../img/64_irt_2_disease_functions_15.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<div class="pn"><span><a href="ch28.html">&larr; 28. Markov process with PK, drug effect and random effect</a></span><span><a href="ch30.html">30. Initial value of a compartment (sequence) &rarr;</a></span></div>
+<div class="pn"><span><a href="ch28.html">&larr; 28. Continuous-time Markov process</a></span><span><a href="ch30.html">30. Item response theory (IRT) &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -12,7 +12,7 @@
 #  Functions: mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run
 ###############################################################################################
 
-#>>> QC piece G05: lines 1603-1802 of model_graph.R
+#>>> QC piece G05: lines 1621-1820 of model_graph.R
 
 # ---- covariate search (SCM) of a drawn model. Runs in the step 3 process (tab 3): the step 3 SCM (scm_run:
 # forward inclusion / backward elimination, chi-square on the drop in -2LL) with step 3 fits (fm2_fit: validation,

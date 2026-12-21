@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reset column (two periods) and the sort option - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Power residual error and BQL data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,142 +13,253 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html" class="cur">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html" class="cur">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>21. Reset column (two periods) and the sort option</h1>
-<p><strong>Question.</strong> In a crossover study each subject is dosed twice, and the time restarts at 0 in the second period. The engine must restart the subject, not continue it.</p>
-<p><strong>Data.</strong> <code>07_reset_sort/data.csv</code>: - 30 subjects × 2 periods (10 mg, then 30 mg); TIME restarts at 0. - RESET = 1 on the first record of period 2, else 0.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: the Reset item (“Reset - restart the subject”) is mapped to RESET automatically, with low / high = 1 / 1 proposed from the data. 3. The Run tab “Sort” box is unticked automatically.</p>
-<p><strong>Written in the <code>.mmdl</code></strong> (not in the PML):</p>
-<pre><code>##COLDEF
-reset(&quot;RESET&quot;, c(1, 1))
-##ESTARGS
-sort=FALSE ...</code></pre>
+<h1>21. Power residual error and BQL data</h1>
+<p><strong>Question.</strong> - The residual variability grows with the concentration but not proportionally. - A quarter of the samples are below the LLOQ.</p>
+<p><strong>Data.</strong> <code>06_power_error_bql/data.csv</code>: - 60 subjects, 10 / 30 / 100 mg; 24 % of the observations are BQL. - Columns: - CONC (the LLOQ 0.05 on the BQL rows); - BQL (1 = below, 0 = measured); - CONC_FIX (0 on the BQL rows); - CONC_TRUE (the simulated value). - Truth: SD of the observation = 0.15 × C^0.7.</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Responses &gt; CObs: - Residual error <strong>Power</strong>, exponent 0.7. - BQL <strong>flag column</strong>. The Data tab then asks for “BQL flag of CObs” and maps BQL automatically. - B: tick “Estimate the exponent”. - C: BQL “One fixed LLOQ” 0.05 with CObs = CONC_FIX.</p>
+<p><strong>PML written.</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>observe(CObs = C + C^(0.7) * CEps, bql)</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>observe(CObs = C + C^(CPower) * CEps, bql)</code> with <code>stparm(CPower = tvCPower)</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>observe(CObs = C + C^(CPower) * CEps, bql = 0.05)</code></td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><code>reset()</code> sets every compartment back to 0 and the time back to 0 when the column value is between low and high.</li>
-<li><code>sort=FALSE</code> keeps the records in file order. Sorted by time, the two periods would be mixed.</li>
+<li><code>bql</code> means that each flagged row contributes P(observation &lt; LLOQ) to the likelihood instead of a density. This is the M3 method.</li>
+<li>The <code>.mmdl</code> maps the flag as <code>CObsBQL=BQL</code>.</li>
+<li>The method becomes Laplacian automatically: RsNLME refuses FOCE-ELS with BQL.</li>
 </ul>
-<p><strong>Results.</strong> - With the reset, −2LL = −1381.33. - The same data with period 2 shifted by 1000 h and no reset give the identical −2LL. - Without the reset the engine refuses the data: “backwards time step from 24 to 0”.</p>
+<p><strong>Results.</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>−2LL</th>
+<th>V</th>
+<th>Cl</th>
+<th>σ</th>
+<th>power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>power fixed 0.7, flag</td>
+<td>−467.14</td>
+<td>20.29</td>
+<td>1.983</td>
+<td>0.137</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>power estimated, flag</td>
+<td>−468.67</td>
+<td>20.29</td>
+<td>1.986</td>
+<td>0.134</td>
+<td>0.656</td>
+</tr>
+<tr>
+<td>power estimated, fixed LLOQ</td>
+<td>−468.67</td>
+<td>20.29</td>
+<td>1.986</td>
+<td>0.134</td>
+<td>0.656</td>
+</tr>
+<tr>
+<td>truth</td>
+<td></td>
+<td>20</td>
+<td>2</td>
+<td>0.15</td>
+<td>0.7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Check.</strong> The flag column and the fixed LLOQ give the same fit.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/07_reset_sort/">example 07_reset_sort</a>: <code>07_reset_sort_test_steps.pptx</code>, <code>A_reset.mdl</code>, <code>A_reset.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_reset_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_reset -2LL -288.32.</p>
-<p><em>Steps, from <a href="../examples/07_reset_sort/steps.txt"><code>steps.txt</code> of example 07_reset_sort</a>:</em></p>
+<p>Folder <a href="../examples/06_power_error_bql/">example 06_power_error_bql</a>: <code>06_power_error_bql_test_steps.pptx</code>, <code>A_pow_fixed_flag.mdl</code>, <code>A_pow_fixed_flag.mmdl</code>, <code>B_pow_est_flag.mdl</code>, <code>B_pow_est_flag.mmdl</code>, <code>C_pow_est_lloq.mdl</code>, <code>C_pow_est_lloq.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_power_bql_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_pow_fixed_flag -2LL 284.48; B_pow_est_flag -2LL 284.48; C_pow_est_lloq -2LL 284.48.</p>
+<p><em>Steps, from <a href="../examples/06_power_error_bql/steps.txt"><code>steps.txt</code> of example 06_power_error_bql</a>:</em></p>
 <ol type="1">
 <li>Library: PK - 1 compartment, oral.</li>
-<li>Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; ‘Reset - restart the subject’ = RESET (automatic), low/high 1/1.</li>
-<li>Run tab: the Sort box is unticked automatically.</li>
-<li>Compare the saved .mmdl with A_reset.mmdl: ##COLDEF reset(“RESET”, c(1, 1)) and sort=FALSE.</li>
+<li>Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; Stratify by DOSE.</li>
+<li>Responses &gt; CObs: Residual error Power, exponent 0.7; BQL ‘flag column’ -&gt; the Data tab maps ‘BQL flag of CObs’ = BQL (automatic) -&gt; A.</li>
+<li>B: tick ‘Estimate the exponent’. C: BQL ‘One fixed LLOQ’ 0.05 with CObs = CONC_FIX (exponent estimated).</li>
+<li>The method becomes Laplacian automatically. Compare with A/B/C .mdl.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/07_reset_sort/">the walkthrough of example 07_reset_sort</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/06_power_error_bql/">the walkthrough of example 06_power_error_bql</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/07_reset_sort_01.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_07</li>
+<li>Type a project name, e.g. demo_06</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/07_reset_sort_02.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - The PK model from the library</strong></p>
 <p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/07_reset_sort_03.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_03.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>Choose No PD (PK only)</li>
 </ol>
 <p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/07_reset_sort_04.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_04.webp" /></p>
 <ol type="1">
 <li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/07_reset_sort_05.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/07_reset_sort_06.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC, and “Reset - restart the subject” = RESET (low/high 1/1). Check it.</p>
-<p><img loading="lazy" src="../img/07_reset_sort_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/06_power_error_bql_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>The Sort box is unticked by itself</strong></p>
-<p>With a reset column the records must stay in the file order: the Run tab unticks “Sort the data by ID and time” by itself. The saved .mmdl gets reset(“RESET”, c(1, 1)) and sort=FALSE (compare with A_reset.mmdl).</p>
-<p><img loading="lazy" src="../img/07_reset_sort_08.webp" /></p>
+<p>Stratify the live curve by DOSE (one panel per value).</p>
+<p><img loading="lazy" src="../img/06_power_error_bql_08.webp" /></p>
+<ol type="1">
+<li>Stratify by DOSE</li>
+</ol>
+<p><strong>The residual error: power, with BQL</strong></p>
+<p>Responses tab: edit CObs (pencil). Residual error Power (exponent 0.7), BQL by a flag column: the Data tab maps “BQL flag of CObs” = BQL by itself.</p>
+<p><img loading="lazy" src="../img/06_power_error_bql_09.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/06_power_error_bql_10.webp" /></p>
+<ol type="1">
+<li>Click the pencil of CObs (edit)</li>
+</ol>
+<p><img loading="lazy" src="../img/06_power_error_bql_11.webp" /></p>
+<ol type="1">
+<li>Residual error: Power</li>
+<li>BQL: flag column (M3)</li>
+<li>Click Update</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_pow_fixed_flag.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/06_power_error_bql_12.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_pow_fixed_flag.mdl</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/06_power_error_bql_13.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/07_reset_sort_09.webp" /></p>
+<p><img loading="lazy" src="../img/06_power_error_bql_14.webp" /></p>
 <ol type="1">
-<li>Sort the data: unticked</li>
+<li>Estimation method: Laplacian</li>
 </ol>
-<div class="pn"><span><a href="ch20.html">&larr; 20. Power residual error and BQL data</a></span><span><a href="ch22.html">22. Action code: dobefore and doafter &rarr;</a></span></div>
+<p><img loading="lazy" src="../img/06_power_error_bql_15.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
+<div class="pn"><span><a href="ch20.html">&larr; 20. Joint model: PK + categorical + count + time to event</a></span><span><a href="ch22.html">22. Reset column (two periods) and the sort option &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

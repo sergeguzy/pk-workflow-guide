@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 32 Model builder: time-to-event and Markov responses - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.55</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.56</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -13,63 +13,64 @@
 <a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
-<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch09.html">9. What the Model builder is</a>
-<a href="../guide/ch10.html">10. A tour of the interface</a>
-<a href="../guide/ch11.html">11. The seven steps of a model</a>
-<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
-<a href="../guide/ch13.html">13. The model library</a>
+<a href="../guide/ch10.html">10. What the Model builder is</a>
+<a href="../guide/ch11.html">11. A tour of the interface</a>
+<a href="../guide/ch12.html">12. The seven steps of a model</a>
+<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
+<a href="../guide/ch14.html">14. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch14.html">14. Ordered categorical response</a>
-<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
-<a href="../guide/ch16.html">16. Time to the first event</a>
-<a href="../guide/ch17.html">17. Repeated time to event</a>
-<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
-<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
-<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch15.html">15. Ordered categorical response</a>
+<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
+<a href="../guide/ch17.html">17. Time to the first event</a>
+<a href="../guide/ch18.html">18. Repeated time to event</a>
+<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
+<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
+<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch25.html">25. Output tables</a>
-<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
-<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
-<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
-<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
-<a href="../guide/ch33.html">33. Automatic route: count data</a>
-<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch35.html">35. Automatic route: time to event</a>
-<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch26.html">26. Output tables</a>
+<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
+<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
+<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
+<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
+<a href="../guide/ch34.html">34. Automatic route: count data</a>
+<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch36.html">36. Automatic route: time to event</a>
+<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch44.html">44. More worked examples</a>
-<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch45.html">45. More worked examples</a>
+<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
-<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
-<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
-<a href="../guide/ch58.html">58. Words used in this guide</a>
-<a href="../guide/versions.html">59. Version history of this guide</a>
+<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
+<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
+<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
+<a href="../guide/ch59.html">59. Words used in this guide</a>
+<a href="../guide/versions.html">60. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
@@ -94,11 +95,12 @@
 #             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv,
 #             mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states, mg_add_markov,
 #             mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov, mg_add_state,
-#             mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of, mg_mkv_pml, mg_mkv_check,
-#             mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run, mg_mkv_vpc_sum
+#             mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of,
+#             mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run,
+#             mg_mkv_vpc_sum
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G03: lines 504-878 of model_graph.R
+#&gt;&gt;&gt; QC piece G03: lines 504-896 of model_graph.R
 # the TTE names get the suffix _&lt;base&gt; as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept
@@ -310,31 +312,49 @@ mg_add_state &lt;- function(m, obs, name, code, absorbing = FALSE) { X &lt;- mg_
 #   baseline k&lt;from&gt;&lt;to&gt; x drug factor x P(from), drug factor emax 1 + Emax*X/(EC50 + X) / imax 1 - Imax*X/(IC50 + X) /
 #   expo exp(Beta*X) / lin 1 + Slope*X / none (back to the plain first-order rate); X = drv (C, Ce, any expression)
 MG_MKV_DRUG &lt;- c("Emax (increase): 1 + Emax*X/(EC50 + X)" = "emax", "Inhibition (decrease): 1 - Imax*X/(IC50 + X)" = "imax",
-                 "Exponential: exp(Beta*X)" = "expo", "Linear: 1 + Slope*X" = "lin", "None (plain rate)" = "none")
+                 "Exponential: exp(Beta*X)" = "expo", "Linear: 1 + Slope*X" = "lin",
+                 "Sigmoid Emax (increase): 1 + Emax*X^Gam/(EC50^Gam + X^Gam)" = "emaxh", "Sigmoid inhibition (decrease): 1 - Imax*X^Gam/(IC50^Gam + X^Gam)" = "imaxh",
+                 "Log-linear: 1 + Slope*log(1 + X)" = "loglin", "Full inhibition (down to 0): 1 / (1 + X/IC50)" = "inv", "None (plain rate)" = "none")
+# the drug factor of these forms and its parameters; N(name) = the name used in the model (one set per transition, or shared)
+mg_expo_factor &lt;- function(form, X, N = identity) { em &lt;- N("Emax"); ec &lt;- N("EC50"); im &lt;- N("Imax"); ic &lt;- N("IC50"); g &lt;- N("Gam"); s &lt;- N("Slope"); b &lt;- N("Beta")
+  switch(form,
+    emax = list(fac = sprintf("(1 + %s * %s / (%s + %s))", em, X, ec, X), pars = c(Emax = em, EC50 = ec)),
+    imax = list(fac = sprintf("(1 - %s * %s / (%s + %s))", im, X, ic, X), pars = c(Imax = im, IC50 = ic)),
+    emaxh = list(fac = sprintf("(1 + %1$s * %2$s^%3$s / (%4$s^%3$s + %2$s^%3$s))", em, X, g, ec), pars = c(Emax = em, EC50 = ec, Gam = g)),
+    imaxh = list(fac = sprintf("(1 - %1$s * %2$s^%3$s / (%4$s^%3$s + %2$s^%3$s))", im, X, g, ic), pars = c(Imax = im, IC50 = ic, Gam = g)),
+    expo = list(fac = sprintf("exp(%s * %s)", b, X), pars = c(Beta = b)),
+    lin = list(fac = sprintf("(1 + %s * %s)", s, X), pars = c(Slope = s)),
+    loglin = list(fac = sprintf("(1 + %s * log(1 + %s))", s, X), pars = c(Slope = s)),
+    inv = list(fac = sprintf("(1 / (1 + %s / %s))", X, ic), pars = c(IC50 = ic)),
+    stop("unknown exposure effect ", form, call. = FALSE)) }
+# their starting values and bounds; x0 = a typical exposure (EC50, IC50); slope = the start of Slope / Beta
+mg_expo_start &lt;- function(m, pars, x0 = 1, slope = 0) { for (k in names(pars)) if (!pars[[k]] %in% m$pars$name)
+    m &lt;- switch(k, Emax = mg_set_par(m, pars[[k]], value = 1, lower = 0, eta = FALSE), Imax = mg_set_par(m, pars[[k]], value = 0.5, lower = 0, upper = 1, eta = FALSE),
+      EC50 = , IC50 = mg_set_par(m, pars[[k]], value = x0, lower = 0, eta = FALSE), Gam = mg_set_par(m, pars[[k]], value = 1, lower = 0.1, upper = 10, eta = FALSE),
+      mg_set_par(m, pars[[k]], value = slope, lower = -Inf, eta = FALSE))
+  m }
 mg_mkv_base &lt;- function(from, to) paste0("k", mg_idx(from), mg_idx(to))
 mg_mkv_drug &lt;- function(m, from, to, drv = "C", form = "emax", init = NULL) {
   i &lt;- which(m$flows$from == from &amp; m$flows$to == to); if (length(i) != 1L) stop(sprintf("no transition %s -&gt; %s", from, to), call. = FALSE)
   if (!form %in% MG_MKV_DRUG) stop("unknown drug effect ", form, call. = FALSE)
   fp &lt;- mg_flow_pars(m); k &lt;- if (m$flows$type[i] == "k") fp[[i]][1] else mg_mkv_base(from, to)
   sf &lt;- paste0(mg_idx(from), mg_idx(to)); X &lt;- if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", drv)) drv else sprintf("(%s)", drv)
-  nm &lt;- c(emax = paste0("Emax", sf), ec = paste0("EC50", sf), imax = paste0("Imax", sf), ic = paste0("IC50", sf), b = paste0("Beta", sf), s = paste0("Slope", sf))
-  setp &lt;- function(mm, n, ...) if (n %in% mm$pars$name) mm else mg_set_par(mm, n, ...)
   x0 &lt;- if (length(init) &amp;&amp; is.finite(init) &amp;&amp; init &gt; 0) signif(init, 2) else 1        # EC50 / IC50 start = the typical driver value
   if (form == "none") { m$flows$type[i] &lt;- "k"; m$flows$expr[i] &lt;- ""; m$flows$par[i] &lt;- if (k != mg_mkv_base(from, to)) k else ""; return(m) }
-  fac &lt;- switch(form, emax = sprintf("(1 + %s * %s / (%s + %s))", nm[["emax"]], X, nm[["ec"]], X), imax = sprintf("(1 - %s * %s / (%s + %s))", nm[["imax"]], X, nm[["ic"]], X),
-                expo = sprintf("exp(%s * %s)", nm[["b"]], X), lin = sprintf("(1 + %s * %s)", nm[["s"]], X))
-  m$flows$type[i] &lt;- "expr"; m$flows$par[i] &lt;- ""; m$flows$expr[i] &lt;- sprintf("%s * %s * %s", k, fac, from)
-  if (form == "emax") { m &lt;- setp(m, nm[["emax"]], value = 1, lower = 0, eta = FALSE); m &lt;- setp(m, nm[["ec"]], value = x0, lower = 0, eta = FALSE) }
-  if (form == "imax") { m &lt;- setp(m, nm[["imax"]], value = 0.5, lower = 0, upper = 1, eta = FALSE); m &lt;- setp(m, nm[["ic"]], value = x0, lower = 0, eta = FALSE) }
-  if (form == "expo") m &lt;- setp(m, nm[["b"]], value = 0, lower = -Inf, eta = FALSE)
-  if (form == "lin") m &lt;- setp(m, nm[["s"]], value = 0, lower = -Inf, eta = FALSE)
-  m &lt;- setp(m, k, lower = 0); m }
+  FA &lt;- mg_expo_factor(form, X, function(n) paste0(n, sf))
+  m$flows$type[i] &lt;- "expr"; m$flows$par[i] &lt;- ""; m$flows$expr[i] &lt;- sprintf("%s * %s * %s", k, FA$fac, from)
+  m &lt;- mg_expo_start(m, FA$pars, x0); if (!k %in% m$pars$name) m &lt;- mg_set_par(m, k, lower = 0)
+  m }
 # the drug effect of transition from -&gt; to (form, driver) read back from its expression ("none" for a plain rate)
 mg_mkv_drug_of &lt;- function(m, from, to) { i &lt;- which(m$flows$from == from &amp; m$flows$to == to)
   if (length(i) != 1L || m$flows$type[i] != "expr") return(list(form = "none", drv = "C"))
   e &lt;- m$flows$expr[i]; sf &lt;- paste0(mg_idx(from), mg_idx(to))
-  form &lt;- if (grepl(paste0("Emax", sf), e, fixed = TRUE)) "emax" else if (grepl(paste0("Imax", sf), e, fixed = TRUE)) "imax"
-          else if (grepl(paste0("Beta", sf), e, fixed = TRUE)) "expo" else if (grepl(paste0("Slope", sf), e, fixed = TRUE)) "lin" else "own"
+  has &lt;- function(n) grepl(paste0(n, sf), e, fixed = TRUE)
+  form &lt;- if (has("Emax")) (if (has("^Gam")) "emaxh" else "emax") else if (has("Imax")) (if (has("^Gam")) "imaxh" else "imax") else if (has("Beta")) "expo"
+          else if (has("Slope")) (if (grepl(sprintf("Slope%s * log(1 + ", sf), e, fixed = TRUE)) "loglin" else "lin") else if (has("IC50")) "inv" else "own"
+  new &lt;- switch(form, emaxh = , imaxh = sprintf(".*[EI]max%s \\* (.*?)\\^Gam%s / .*", sf, sf), loglin = sprintf(".*Slope%s \\* log\\(1 \\+ (.*)\\)\\) \\* .*", sf),
+                inv = sprintf(".*\\(1 / \\(1 \\+ (.*) / IC50%s\\)\\).*", sf), "")
+  if (nzchar(new)) return(list(form = form, drv = gsub("^\\(|\\)$", "", sub(new, "\\1", e, perl = TRUE))))
   drv &lt;- sub(sprintf(".*(EC50|IC50)%s \\+ (.*)\\)\\).*", sf), "\\2", e); if (identical(drv, e)) drv &lt;- sub(sprintf(".*(Beta|Slope)%s \\* ([^)]*)\\).*", sf), "\\2", e)
   list(form = form, drv = if (identical(drv, e)) "C" else gsub("^\\(|\\)$", "", drv)) }
 # the PML lines of Markov response o; sim = TRUE -&gt; the SIMULATION version (state drawn, reset to the drawn state)
