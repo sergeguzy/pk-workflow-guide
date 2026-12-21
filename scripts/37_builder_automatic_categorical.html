@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 37 Model builder: automatic route, categorical data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 37. Model builder: automatic route, categorical data</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Logits by group, approximate continuous model, true categorical model, VPC.</td></tr><tr><th>Input</th><td>Dataset with a categorical response</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>Starting values against final estimates; the VPC proportions</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="37_builder_automatic_categorical.R" download>Download 37_builder_automatic_categorical.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 37 - Model builder: automatic route, categorical data
+#
+#  Does:      Logits by group, approximate continuous model, true categorical model, VPC.
+#  Input:     Dataset with a categorical response
+#  Output:    Fit folders, tables, VPC
+#  Check:     Starting values against final estimates; the VPC proportions
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_auto_cat_run
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G08: lines 2594-2745 of model_graph.R
+
+# ---- AUTOMATIC CATEGORICAL ROUTE (ordered scores), the method of the multi-level deck:
+#   1. the categorical response added to the model of the builder (PK part kept; its PK observations fitted with it):
+#      logit P(top level) = a + drug effect (shape chosen), each lower cumulative logit adds a shift &gt; 0;
+#      starting values: Emax (b) = 1, EC50 = the middle (median) of the exposure in the data, Hill gam = 1
+#   2. APPROXIMATE CONTINUOUS MODEL: the empirical logits ln((y + 0.5)/(n - y + 0.5)) of each cumulative level per
+#      stratum x time (time binned when the times differ), fitted by weighted least squares (weight = 1 / variance),
+#      the PK pre-fitted first (typical curve per stratum) and then fixed
+#   3. those estimates = the initial values of the TRUE categorical model (multi()), fitted in NLME
+#      (Laplacian with a random effect on the baseline logit a, Naive-Pooled without)
+#   4. categorical VPC (observed fraction per level vs simulated) stratified by the strata of step 2 (or those chosen)
+mg_auto_cat_run &lt;- function(A) {
+  on.exit(options(pkwf.seq_ipp = NULL, pkwf.seq_tried = NULL), add = TRUE)   # sequential fit: state of this route only
+  rd &lt;- A$rd; C &lt;- A$cat
+  status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC CATEGORICAL ROUTE -", x)) }
+  num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+  sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+  y &lt;- num(sdat[[C$col]]); lv &lt;- sort(unique(y[is.finite(y)]))
+  if (length(lv) &lt; 2L) stop("the score column ", C$col, " has fewer than 2 levels", call. = FALSE)
+  # ---- 1. the categorical model
+  status("1. the categorical model")
+  m &lt;- A$m; o &lt;- C$name; mp &lt;- A$map
+  m$obs &lt;- m$obs[m$obs$name != o, , drop = FALSE]
+  pk_o &lt;- m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]
+  pk_o &lt;- pk_o[pk_o %in% names(mp) &amp; vapply(pk_o, function(k) isTRUE(mp[[k]] %in% names(sdat)), TRUE)]
+  m$obs &lt;- m$obs[m$obs$name %in% pk_o, , drop = FALSE]                   # PK observations without a data column: left out
+  mp &lt;- mp[!names(mp) %in% setdiff(A$m$obs$name, pk_o)]
+  eff &lt;- if (identical(C$drv_kind, "none")) "none" else C$eff
+  drv &lt;- if (identical(C$drv_kind, "none")) (if (nrow(m$cmts)) m$cmts$conc[nzchar(m$cmts$conc)][1] %||% "t" else "t") else C$drv
+  if (is.na(drv)) drv &lt;- "t"
+  if (identical(C$drv_kind, "column")) {             # a data column (dose, AUC ...): a covariate of the model
+    cv &lt;- m$covs %||% mg_empty()$covs
+    if (!C$drv %in% cv$name) m$covs &lt;- rbind(cv, mg_df(name = C$drv, type = "cont", center = "", levels = "", ref = ""))
+    mp[C$drv] &lt;- C$drv }
+  m &lt;- mg_add_cat(m, o, drv, lv, eff = eff); N &lt;- mg_cat_names(m, o); mp[o] &lt;- C$col
+  # no compartment (score driven by a data column or by nothing): a time-free model to the engine (time 0 everywhere in the
+  # VPC tables); a clock state makes it time-based, so the VPC follows the time course
+  if (!nrow(m$cmts)) m &lt;- mg_add_cmt(m, "Tclock", "amount", init = "0") |&gt; mg_add_flow("", "Tclock", "expr", expr = "1")
+  mid &lt;- NA_real_
+  if (eff %in% c("emax", "emax_inc", "emax_dec", "hill_inc", "hill_dec")) {       # EC50 starts at the middle of the exposure
+    ex &lt;- if (identical(C$drv_kind, "column")) num(sdat[[C$drv]])[is.finite(y)] else if (length(pk_o)) num(sdat[[mp[[pk_o[1]]]]]) else numeric(0)
+    ex &lt;- ex[is.finite(ex) &amp; ex &gt; 0]; if (length(ex)) mid &lt;- signif(stats::median(ex), 3)
+    if (is.finite(mid)) m &lt;- mg_set_par(m, N$ec50, value = mid) }
+  if (isTRUE(C$eta)) m &lt;- mg_set_par(m, N$a, eta = TRUE, omega = 1)
+  cat(sprintf("Score %s (column %s): %d levels (%s). Drug effect: %s%s.\n", o, C$col, length(lv), paste(lv, collapse = ", "),
+              names(MG_CAT_EFF)[match(eff, MG_CAT_EFF)] %||% eff, if (eff != "none") paste0(", driven by ", drv) else ""))
+  cat("Starting values: a = 0, shifts = 1", if (eff %in% c("emax_inc", "emax_dec", "hill_inc", "hill_dec", "emax")) ", Emax (b) = 1" else "",
+      if (is.finite(mid)) sprintf(", EC50 = %s (median of the exposure in the data)", mid) else "", if (grepl("^hill", eff)) ", Hill gam = 1" else "", "\n", sep = "")
+  # the levels must be coded 0, 1, 2 ...: a recoded copy of the data (the original untouched) + the map
+  cm &lt;- mg_cat_map(m, o); dfit &lt;- sdat; data_file &lt;- A$data_file
+  if (!all(cm$original == cm$code)) { dfit[[C$col]] &lt;- mg_cat_recode(sdat[[C$col]], cm)
+    data_file &lt;- file.path(rd, sub("\\.csv$", "_cat.csv", basename(A$data_file)))
+    utils::write.csv(dfit, data_file, row.names = FALSE, na = ".")
+    cat("Levels recoded for the fit:", paste(sprintf("%s -&gt; %d", cm$original, cm$code), collapse = ", "), "\n") }
+  utils::write.csv(data.frame(response = o, column = C$col, original = cm$original, code = cm$code), file.path(rd, "CATEGORY_MAP.csv"), row.names = FALSE)
+  mstr &lt;- paste0(names(mp), "=", unlist(mp))
+  # strata: one column (several = pasted into one)
+  st &lt;- intersect(C$strata %||% character(0), names(dfit)); scol &lt;- NULL; fdat &lt;- dfit
+  if (length(st) == 1L) scol &lt;- st else if (length(st) &gt; 1L) {
+    fdat$STRATUM__ &lt;- do.call(paste, c(lapply(st, function(s) paste0(s, "=", fdat[[s]])), sep = ", ")); scol &lt;- "STRATUM__" }
+  # ---- 2. the approximate continuous model on the empirical logits
+  status("2. approximate continuous model: fit of the empirical logits")
+  cat(sprintf("Empirical logits ln((y + 0.5)/(n - y + 0.5)) of each cumulative level, per %s x time (at most 25 time bins per stratum).\n",
+              if (length(st)) paste(st, collapse = " + ") else "all subjects together"))
+  m &lt;- mg_auto_pk_start(m, dfit, mp, pk_o, st)          # the average PK: quick NCA starting values, then the PK pre-fit below
+  l0 &lt;- mg_pml(m)
+  f &lt;- fm_fast_sim(l0, mstr, fdat, max_groups = 40L, strat = scol)
+  par &lt;- list(); LT &lt;- NULL
+  if (length(f$pk_obs)) {
+    r &lt;- tryCatch(f$pk_fit(par), error = function(e) { cat("   PK pre-fit failed:", conditionMessage(e), "- the PK values of the model are kept\n"); NULL })
+    if (!is.null(r)) { par[names(r$par)] &lt;- as.list(r$par)
+      cat(sprintf("PK pre-fit (typical curve per stratum, log scale): %s\n", paste(sprintf("%s = %s", names(r$par), signif(r$par, 4)), collapse = ", ")))
+      LT &lt;- rbind(LT, data.frame(Step = "PK pre-fit", Parameter = names(r$par), Start = signif(unlist(r$start), 4), Estimate = signif(r$par, 4))) } }
+  r &lt;- f$logit_fit(par); par[names(r$par)] &lt;- as.list(r$par)
+  LT &lt;- rbind(LT, data.frame(Step = "logits (PK fixed)", Parameter = names(r$par), Start = signif(unlist(r$start), 4), Estimate = signif(r$par, 4)))
+  cat(sprintf("Weighted SSE of the logits: %s -&gt; %s (%d stratum x time points)%s\n", signif(r$wsse0, 4), signif(r$wsse, 4), r$n, if (r$conv != 0) " - not fully converged" else ""))
+  print(LT, row.names = FALSE)
+  ldir &lt;- file.path(rd, "LOGIT_FIT"); dir.create(ldir, showWarnings = FALSE)
+  utils::write.csv(LT, file.path(ldir, "logit_fit_estimates.csv"), row.names = FALSE)
+  cu &lt;- tryCatch(f$curve(par), error = function(e) NULL)
+  if (!is.null(cu) &amp;&amp; requireNamespace("ggplot2", quietly = TRUE)) {
+    ob &lt;- attr(cu, "obs"); ob &lt;- ob[ob$resp %in% f$cats, , drop = FALSE]; cu &lt;- cu[cu$resp %in% f$cats, , drop = FALSE]
+    so &lt;- unique(cu$dose); nv &lt;- suppressWarnings(as.numeric(sub("^.*?(-?[0-9.]+)[^0-9]*$", "\\1", so)))    # strata in numeric order (DOSE 0, 25, 50, 100)
+    if (all(is.finite(nv))) so &lt;- so[order(nv)]; cu$dose &lt;- factor(cu$dose, so); ob$dose &lt;- factor(ob$dose, so)
+    if (nrow(ob)) { p &lt;- ggplot2::ggplot() + ggplot2::geom_point(data = ob, ggplot2::aes(t, y, size = n), alpha = 0.6) +
+        ggplot2::geom_line(data = cu, ggplot2::aes(t, p), colour = "blue", linewidth = 0.8) +
+        ggplot2::facet_grid(resp ~ dose) + ggplot2::theme_bw(base_size = 10) + ggplot2::scale_size_area(max_size = 3, name = "subjects") +
+        ggplot2::labs(title = "Approximate continuous model: empirical logits (points) and the fitted logits (line)", x = "Time", y = "logit")
+      fp &lt;- file.path(ldir, "logit_fit.png"); nd &lt;- length(unique(cu$dose))
+      suppressMessages(ggplot2::ggsave(fp, p, width = min(16, 4 + 3 * nd), height = 2.5 + 2.2 * length(unique(cu$resp)), dpi = 120)); print(p) } }
+  # ---- 3. the true categorical model, from those initial values
+  for (k in names(par)) { pn &lt;- sub("^tv", "", k); if (pn %in% mg_params(m)$name) m &lt;- mg_set_par(m, pn, value = signif(par[[k]], 4)) }
+  meth &lt;- if (isTRUE(C$eta)) "Laplacian" else "Naive-Pooled"
+  status(sprintf("3. the categorical model (multi), %s, from the logit estimates", meth))
+  ea &lt;- sub("method=[^ ]+", paste0("method=", meth), A$estargs)
+  l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+  mg_auto_seq_on(A, m, pk_o, mstr, data_file, rd)       # sequential: stage 1 = the PK alone
+  fin &lt;- tryCatch(fm2_fit(list(mdir = rd), "auto_cat", l, mstr, "Automatic categorical route: multi(), initial values from the fit of the empirical logits",
+                          data_file, ea, A$host, list(), list()), error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
+  if (is.null(fin)) { status("STOPPED: the categorical fit failed (see the log)"); return(invisible(NULL)) }
+  fin$model &lt;- m; fin$fit_dir &lt;- normalizePath(fin$fit_dir, winslash = "/")
+  file.copy(file.path(rd, "CATEGORY_MAP.csv"), fin$fit_dir, overwrite = TRUE)
+  cat(sprintf("\n-2LL = %s (%s)\n", round(fin$ofv, 3), meth))
+  th &lt;- tryCatch(utils::read.csv(file.path(fin$fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL)
+  if (!is.null(th)) { cmp &lt;- data.frame(Parameter = th$Parameter, `Logit fit (start)` = vapply(th$Parameter, function(p) if (is.null(par[[p]])) NA_real_ else signif(as.numeric(par[[p]]), 4), 0),
+                                       `Categorical model` = signif(num(th$Estimate), 4), check.names = FALSE)
+    cat("\nInitial values (fit of the logits) and the estimates of the categorical model:\n"); print(cmp, row.names = FALSE)
+    utils::write.csv(cmp, file.path(rd, "auto_logit_vs_categorical.csv"), row.names = FALSE) }
+  # ---- 4. VPC (asked once the model is fitted, when the box is ticked)
+  status("4. categorical VPC")
+  G &lt;- list(vpc = TRUE, vpc_by = st, nrep = 200L)
+  if (isTRUE(A$ask_final)) {
+    scols &lt;- Filter(function(n) { x &lt;- dfit[[n]]; ok &lt;- !is.na(x); any(ok) &amp;&amp; length(unique(x[ok])) %in% 2:12 &amp;&amp;
+      all(tapply(as.character(x[ok]), dfit[[A$idcol]][ok], function(v) length(unique(v))) == 1) }, setdiff(names(dfit), c(A$idcol, A$tcol, C$col)))
+    hr("MODEL FITTED - choose the VPC")
+    cat("Columns that can stratify (one value per subject, 2 - 12 values):", if (length(scols)) paste(scols, collapse = ", ") else "none", "\n")
+    old_a &lt;- options(pkwf.auto = FALSE)
+    G &lt;- tryCatch({ v &lt;- ask_choice("Categorical VPC (observed fraction of each level vs simulated):", c("VPC", "No VPC"), "VPC")
+      vb &lt;- if (v == "VPC") ask_names("  Stratify the VPC by (comma-separated, blank = none)", paste(st, collapse = ", "), allowed = scols) else character(0)
+      nr &lt;- if (v == "VPC") as.integer(ask_number("  VPC replicates", 200, integer = TRUE, min = 20, max = 2000)) else 200L
+      list(vpc = v == "VPC", vpc_by = vb, nrep = nr) }, error = function(e) { cat("   (question not answered - the defaults are used)\n"); G })
+    options(old_a) }
+  fdir &lt;- file.path(rd, "FINAL_MODEL"); dir.create(fdir, showWarnings = FALSE)
+  fin$par_file &lt;- tryCatch(fm_param_table(fin$fit_dir, fdir), error = function(e) NULL)
+  if (isTRUE(G$vpc)) fin$vpc_dir &lt;- tryCatch(fm_vpc(fin, dfit, A$idcol, A$tcol, G$vpc_by, A$host, "Linear", label = "categorical model (automatic route)", nrep = G$nrep),
+                                             error = function(e) { cat("VPC error:", conditionMessage(e), "\n"); NULL })
+  try(fm_finalize(fdir, fin))
+  for (x in c(fin$mmdl, fin$mdl, data_file, file.path(rd, "CATEGORY_MAP.csv"), file.path(ldir, c("logit_fit.png", "logit_fit_estimates.csv")), file.path(rd, "auto_logit_vs_categorical.csv")))
+    if (!is.null(x) &amp;&amp; file.exists(x)) file.copy(x, fdir, overwrite = TRUE)
+  lad &lt;- mg_df(Step = 1L, Model = sprintf("categorical %s (%s)", o, names(MG_CAT_EFF)[match(eff, MG_CAT_EFF)] %||% eff), `Compared with` = "", Test = "initial values from the fit of the logits",
+               NPar = fin$npar, `-2LL` = round(fin$ofv, 3), dOFV = NA, df = NA, p = NA, RetCode = fin$ret, Decision = "final model", Fit = basename(fin$fit_dir))
+  names(lad) &lt;- c("Step", "Model", "Compared with", "Test", "NPar", "-2LL", "dOFV", "df", "p", "RetCode", "Decision", "Fit")
+  utils::write.csv(lad, file.path(rd, "auto_structural_models.csv"), row.names = FALSE)
+  RES &lt;- list(ladder = lad, screen = NULL, base = fin$fit_dir, base_label = lad$Model, final = fin$fit_dir, kept = character(0), strata = G$vpc_by,
+              ref = list(), final_dir = normalizePath(fdir, winslash = "/"), scm_dir = NULL, t = Sys.time(), what = "cat")
+  saveRDS(RES, file.path(rd, "auto_result.rds"))
+  status("5. report (Word + HTML)")
+  rep &lt;- tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL })
+  if (!is.null(rep)) { RES$report &lt;- rep; saveRDS(RES, file.path(rd, "auto_result.rds")) }
+  try(writeLines(c(sprintf("AUTOMATIC CATEGORICAL RUN %s - finished %s", basename(rd), format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+    "ALL the results of this run are in this folder:", paste0("  ", normalizePath(rd, winslash = "\\")), "",
+    "REPORT (Word + HTML):", if (!is.null(rep)) paste0("  ", normalizePath(c(rep$docx, rep$html), winslash = "\\")) else "  (not made: see the log in tab 3)", "",
+    "FINAL MODEL:", paste0("  ", normalizePath(fdir, winslash = "\\")), "",
+    "  LOGIT_FIT\\logit_fit.png            step 2: empirical logits and the fitted approximate continuous model",
+    "  LOGIT_FIT\\logit_fit_estimates.csv  step 2: starting values and estimates",
+    "  auto_logit_vs_categorical.csv       the initial values (logit fit) next to the estimates of the categorical model",
+    "  CATEGORY_MAP.csv                    data level -&gt; code of the model (0, 1, 2 ...)",
+    "  fitmodel_auto_cat*                  the categorical fit;  VPC_*: the categorical VPC"), file.path(rd, "READ_ME_RESULTS.txt")), silent = TRUE)
+  status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else "DONE (no report: see the log)")
+  hr("AUTOMATIC CATEGORICAL ROUTE - DONE"); cat("FINAL folder:", fdir, "\n")
+  invisible(RES)
+}
+#&lt;&lt;&lt; QC piece G08
+</pre>
+<div class="pn"><span><a href="36_builder_quick_nca_and_pd_models.html">&larr; 36. Model builder: quick NCA, PD models, average PK</a></span><span><a href="38_builder_automatic_count.html">38. Model builder: automatic route, count data &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

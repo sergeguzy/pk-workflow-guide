@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 16 Nonparametric step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 16. Nonparametric step</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Reads and reports the nonparametric distribution of the random effects.</td></tr><tr><th>Input</th><td>A fit run with the nonparametric step</td></tr><tr><th>Output</th><td>NONPAR_SUMMARY.csv, NONPAR_SUPPORT.csv, NONPAR_PLOTS.pdf</td></tr><tr><th>To check</th><td>The support point probabilities add up to 1</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="16_nonparametric.R" download>Download 16_nonparametric.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 16 - Nonparametric step
+#
+#  Does:      Reads and reports the nonparametric distribution of the random effects.
+#  Input:     A fit run with the nonparametric step
+#  Output:    NONPAR_SUMMARY.csv, NONPAR_SUPPORT.csv, NONPAR_PLOTS.pdf
+#  Check:     The support point probabilities add up to 1
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_has_nonpar, fm_nonpar_density, fm_nonpar_peaks, fm_nonpar_report
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S26: lines 5094-5194 of step3_make_mmdl_from_mdl.R
+
+# ============================================================================
+# NONPARAMETRIC STEP of a fit (Phoenix NPEM, run by the engine after the parametric fit when the estimation settings
+# have numIterNonParametric &gt; 0; as NONMEM $NONPARAMETRIC). The parametric fit assumes eta ~ Normal(0, omega); the
+# nonparametric step drops that assumption: the distribution of the random effects is a set of SUPPORT POINTS (one
+# per subject to start) with probabilities. Engine files: nonParSupportResult.csv (points + p), nonParStackedResult.csv
+# (distribution of each eta), nonParEtaResult.csv (each subject's etas = mean over the points, weighted by how well
+# each point fits that subject), nonParOverallResult.csv (mean and covariance of the nonparametric distribution).
+# This report compares the two distributions:
+#   - variance: nonparametric vs omega; a large difference = the normal shape does not fit;
+#   - shape: the largest distance between the nonparametric cumulative distribution and the normal one (0 - 1);
+#     above 1.36 / sqrt(number of subjects) (Kolmogorov, 5 %) it is not normal (skewed, heavy tails, or subgroups: see the plot);
+#   - subgroups: two or more peaks in the smoothed distribution, each with at least 10 % of the subjects
+# Output in out_dir: NONPAR_SUMMARY.csv, NONPAR_SUPPORT.csv, NONPAR_INDIVIDUAL_ETAS.csv, NONPAR_PLOTS.pdf / .png, nonpar_result.rds
+# ============================================================================
+fm_has_nonpar &lt;- function(fit_dir) file.exists(file.path(fit_dir, "nonParSupportResult.csv"))
+
+# smoothed nonparametric density of one eta (support points x, probabilities p; Gaussian kernel of width f * SD of the
+# parametric fit) and its peaks: data frame at (eta of the peak), mass (share of the subjects between the valleys);
+# peaks with less than min_mass are dropped. f = 0.5 found the two clearance groups of example 69 and one peak elsewhere.
+fm_nonpar_density &lt;- function(x, p, w, f = 0.5, n = 512) { p &lt;- p / sum(p); bw &lt;- f * sqrt(w)
+  g &lt;- seq(min(x) - 3 * bw, max(x) + 3 * bw, length.out = n)
+  list(x = g, y = vapply(g, function(z) sum(p * stats::dnorm(z, x, bw)), 0)) }
+fm_nonpar_peaks &lt;- function(x, p, w, f = 0.5, min_mass = 0.1) { p &lt;- p / sum(p); D &lt;- fm_nonpar_density(x, p, w, f)
+  s &lt;- diff(sign(diff(D$y))); pk &lt;- which(s == -2) + 1; vl &lt;- which(s == 2) + 1
+  if (!length(pk)) return(NULL)
+  cuts &lt;- c(-Inf, D$x[vl], Inf)
+  mass &lt;- vapply(pk, function(i) { k &lt;- findInterval(D$x[i], cuts); sum(p[x &gt; cuts[k] &amp; x &lt;= cuts[k + 1]]) }, 0)
+  r &lt;- data.frame(at = D$x[pk], mass = mass); r[r$mass &gt;= min_mass, , drop = FALSE] }
+
+fm_nonpar_report &lt;- function(fit_dir, out_dir) {
+  fd &lt;- normalizePath(fit_dir, winslash = "/", mustWork = FALSE)
+  if (!fm_has_nonpar(fd)) { cat("   no nonparametric results in", fd, "(set numIterNonParametric &gt; 0 in the estimation settings).\n"); return(invisible(NULL)) }
+  hr(sprintf("NONPARAMETRIC DISTRIBUTION OF THE RANDOM EFFECTS - %s", basename(fd)))
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE); rd &lt;- normalizePath(out_dir, winslash = "/")
+  rdc &lt;- function(f) tryCatch(utils::read.csv(file.path(fd, f), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
+  sup &lt;- rdc("nonParSupportResult.csv"); stk &lt;- rdc("nonParStackedResult.csv"); ind &lt;- rdc("nonParEtaResult.csv"); ovl &lt;- rdc("nonParOverallResult.csv")
+  om &lt;- rdc("omega.csv")
+  if (is.null(sup) || !nrow(sup)) { cat("   the support file is empty.\n"); return(invisible(NULL)) }
+  etas &lt;- setdiff(names(sup), c("Scenario", "p"))
+  # parametric omega (diagonal) from omega.csv: the rows after "Omega", one per eta
+  om_var &lt;- stats::setNames(rep(NA_real_, length(etas)), etas)
+  if (!is.null(om) &amp;&amp; "Label" %in% names(om)) for (e in etas) { i &lt;- which(om$Label == e)[1]
+    if (!is.na(i) &amp;&amp; e %in% names(om)) om_var[[e]] &lt;- suppressWarnings(as.numeric(om[[e]][i])) }
+  p &lt;- sup$p / sum(sup$p)
+  nsub &lt;- if (!is.null(ind)) nrow(ind) else nrow(sup); kcrit &lt;- max(0.08, 1.36 / sqrt(nsub))      # Kolmogorov 5 % limit
+  # nonparametric mean / variance of each eta (from the support points), and the distance to the normal cdf
+  S &lt;- do.call(rbind, lapply(etas, function(e) { x &lt;- sup[[e]]; m &lt;- sum(p * x); v &lt;- sum(p * (x - m)^2)
+    o &lt;- order(x); xs &lt;- x[o]; cp &lt;- cumsum(p[o]); w &lt;- om_var[[e]]
+    ks &lt;- if (is.finite(w) &amp;&amp; w &gt; 0) max(abs(cp - stats::pnorm(xs, 0, sqrt(w))), abs(c(0, utils::head(cp, -1)) - stats::pnorm(xs, 0, sqrt(w)))) else NA_real_
+    # subgroups: the peaks of the smoothed distribution (each peak with at least 10 % of the subjects)
+    pk &lt;- if (is.finite(w) &amp;&amp; w &gt; 0) fm_nonpar_peaks(x, p, w) else NULL
+    sub2 &lt;- !is.null(pk) &amp;&amp; nrow(pk) &gt;= 2
+    nt &lt;- c(if (is.finite(ks) &amp;&amp; ks &gt; kcrit) sprintf("not normal (distance &gt; %.2f)", kcrit),
+            if (sub2) sprintf("%d groups: peaks at %s (%s of the subjects); parameter of each group / that of the largest group (exp(eta) form) = %s", nrow(pk), paste(signif(pk$at, 3), collapse = " and "),
+                              paste(sprintf("%.0f %%", 100 * pk$mass), collapse = " / "), paste(sprintf("%.2g", exp(pk$at - pk$at[which.max(pk$mass)])), collapse = " / ")),
+            if (is.finite(w) &amp;&amp; w &gt; 0 &amp;&amp; (v / w &gt; 1.5 || v / w &lt; 0.67)) sprintf("variance x %.2f of omega", v / w))
+    data.frame(Eta = e, `Omega (parametric variance)` = signif(w, 4), `Nonparametric mean` = signif(m, 3), `Nonparametric variance` = signif(v, 4),
+               `Variance ratio` = signif(v / w, 3), `Distance to the normal (0-1)` = round(ks, 3),
+               Note = if (length(nt)) paste(nt, collapse = "; ") else sprintf("close to the normal distribution (distance &lt; %.2f)", kcrit), check.names = FALSE) }))
+  utils::write.csv(S, file.path(rd, "NONPAR_SUMMARY.csv"), row.names = FALSE, na = "")
+  sp &lt;- sup[order(-sup$p), setdiff(names(sup), "Scenario"), drop = FALSE]; utils::write.csv(sp, file.path(rd, "NONPAR_SUPPORT.csv"), row.names = FALSE)
+  if (!is.null(ind)) utils::write.csv(ind[, setdiff(names(ind), "Scenario"), drop = FALSE], file.path(rd, "NONPAR_INDIVIDUAL_ETAS.csv"), row.names = FALSE)
+  # plots: one panel per eta = nonparametric cumulative distribution (steps) vs the normal one (curve), the support
+  # probabilities as spikes; last panel: the smoothed density of the least normal eta vs the normal density (subgroups = 2 peaks)
+  worst &lt;- S$Eta[which.max(replace(S[[6]], !is.finite(S[[6]]), -1))]
+  pl &lt;- function() { n &lt;- length(etas) + 1L; nc &lt;- min(3L, n)
+    graphics::par(mfrow = c(ceiling(n / nc), nc), mar = c(4, 4, 3.2, 1), oma = c(1.6, 0, 0, 0))
+    for (e in etas) { x &lt;- sup[[e]]; o &lt;- order(x); xs &lt;- x[o]; cp &lt;- cumsum(p[o]); w &lt;- om_var[[e]]
+      r &lt;- range(c(xs, if (is.finite(w) &amp;&amp; w &gt; 0) c(-3, 3) * sqrt(w))); g &lt;- seq(r[1], r[2], length.out = 200)
+      graphics::plot(c(r[1], xs, r[2]), c(0, cp, 1), type = "s", lwd = 2, col = "#1f5f8b", xlab = e, ylab = "Cumulative probability", main = "", ylim = c(0, 1))
+      graphics::title(main = e, line = 1.6)
+      if (is.finite(w) &amp;&amp; w &gt; 0) graphics::lines(g, stats::pnorm(g, 0, sqrt(w)), col = "#d62728", lwd = 2, lty = 2)
+      graphics::segments(xs, 0, xs, p[o] / max(p) * 0.25, col = "grey40", lwd = 2)
+      s &lt;- S[S$Eta == e, ]; graphics::mtext(sprintf("distance %.2f (limit %.2f), variance ratio %.2f", s[[6]], kcrit, s[[5]]), side = 3, line = 0.3, cex = 0.7,
+                                            col = if (is.finite(s[[6]]) &amp;&amp; s[[6]] &gt; kcrit) "#d62728" else "black") }
+    w &lt;- om_var[[worst]]
+    if (is.finite(w) &amp;&amp; w &gt; 0) { D &lt;- fm_nonpar_density(sup[[worst]], p, w); g &lt;- D$x
+      graphics::plot(g, D$y, type = "l", lwd = 2, col = "#1f5f8b", xlab = worst, ylab = "Density", main = "", ylim = c(0, max(D$y, stats::dnorm(0, 0, sqrt(w))) * 1.05))
+      graphics::title(main = paste("Shape of", worst, "(smoothed)"), line = 1.6)
+      graphics::lines(g, stats::dnorm(g, 0, sqrt(w)), col = "#d62728", lwd = 2, lty = 2)
+      pk &lt;- fm_nonpar_peaks(sup[[worst]], p, w)
+      if (!is.null(pk) &amp;&amp; nrow(pk)) graphics::abline(v = pk$at, col = "grey40", lty = 3, lwd = 1.5)
+      graphics::mtext(if (!is.null(pk) &amp;&amp; nrow(pk) &gt;= 2) sprintf("%d peaks: %s of the subjects", nrow(pk), paste(sprintf("%.0f %%", 100 * pk$mass), collapse = " / ")) else "one peak",
+                      side = 3, line = 0.3, cex = 0.7, col = if (!is.null(pk) &amp;&amp; nrow(pk) &gt;= 2) "#d62728" else "black") } else graphics::plot.new()
+    graphics::mtext("Blue = nonparametric distribution; red dashed = the normal distribution of the parametric fit (omega); grey spikes = probability of each support point",
+                    side = 1, line = 0.4, outer = TRUE, cex = 0.75) }
+  n &lt;- length(etas) + 1L; hgt &lt;- 3.4 * ceiling(n / min(3L, n)) + 0.6
+  try({ grDevices::pdf(file.path(rd, "NONPAR_PLOTS.pdf"), width = 10, height = hgt); pl(); grDevices::dev.off() }, silent = TRUE)
+  try({ grDevices::png(file.path(rd, "NONPAR_PLOTS.png"), width = 1000, height = 100 * hgt, res = 100); pl(); grDevices::dev.off() }, silent = TRUE)
+  try({ op &lt;- graphics::par(no.readonly = TRUE); pl(); graphics::par(op) }, silent = TRUE)       # Plots pane / Plots tab of the app
+  cat(sprintf("%d support points (one per subject to start); the parametric estimates and the -2LL are those of the parametric fit.\n\n", nrow(sup)))
+  print(S, row.names = FALSE, right = FALSE)
+  cat(sprintf("\nHow to read it: a distance below %.2f (1.36 / sqrt(%d subjects), Kolmogorov 5 %%) and a variance ratio near 1 = the normal assumption is fine.", kcrit, nsub),
+      "\nTwo peaks =",
+      "two groups (for example slow and fast metabolisers): look for a covariate that separates them, or fit a mixture (tab 8).\n")
+  cat("Files:", file.path(rd, "NONPAR_SUMMARY.csv"), "+ NONPAR_SUPPORT.csv, NONPAR_INDIVIDUAL_ETAS.csv, NONPAR_PLOTS.pdf / .png\n")
+  res &lt;- list(summary = S, support = sp, fit_dir = fd, t = Sys.time())
+  saveRDS(res, file.path(rd, "nonpar_result.rds"))
+  invisible(res)
+}
+#&lt;&lt;&lt; QC piece S26
+</pre>
+<div class="pn"><span><a href="15_likelihood_profile.html">&larr; 15. Likelihood profile</a></span><span><a href="17_simulation.html">17. Simulation of new dosing regimens &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

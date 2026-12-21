@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 11 Stepwise covariate search (SCM) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 11. Stepwise covariate search (SCM)</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Forward addition, then backward elimination of covariate effects.</td></tr><tr><th>Input</th><td>The final base model, the covariates</td></tr><tr><th>Output</th><td>scm_log.csv (every step), scm_final_covariate_effects.csv</td></tr><tr><th>To check</th><td>The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="11_covariate_search.R" download>Download 11_covariate_search.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 11 - Stepwise covariate search (SCM)
+#
+#  Does:      Forward addition, then backward elimination of covariate effects.
+#  Input:     The final base model, the covariates
+#  Output:    scm_log.csv (every step), scm_final_covariate_effects.csv
+#  Check:     The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: scm_lvid, scm_ths, scm_rid, scm_expr, scm_desc, scm_apply, scm_params,
+#             scm_setup, scm_fit1, scm_p, scm_run, scm_effects, run_scm
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S32: lines 6161-6569 of step3_make_mmdl_from_mdl.R
+
+# ============================================================================
+# COVARIATE ANALYSIS - stepwise covariate modeling (SCM) on the final base model
+#   covariates  : proposed from the dataset (one value per subject, no missing value)
+#                 type continuous / categorical (proposed from the data, can be changed)
+#                 categorical -&gt; levels + reference level (proposed from the data)
+#                 continuous  -&gt; centred on the median / the mean / a value of your choice, or not centred
+#   relations   : covariate x structural parameter (proposed: parameters with a random effect)
+#                 continuous  : power        P = tvP * (COV/center)^dPdCOV       (no centre: COV^dPdCOV)
+#                 categorical : exponential  P = tvP * exp(dPdCOVlev * (COV==lev))  per non-reference level
+#   forward     : each remaining relation added alone; the most significant one is kept if p &lt; alpha (0.05)
+#   backward    : each kept relation removed alone; the least significant one is removed if p &gt; alpha (0.01)
+#   p-value     : chi-square on the change in -2LL, df = number of effect parameters of the relation
+#   final       : FINAL_COVARIATE_MODEL folder (.mdl/.mmdl + dataset, estimates, GOF, VPC), scm_log.csv
+# ============================================================================
+SCM_FWD &lt;- 0.05; SCM_BWD &lt;- 0.01
+SCM_DESIGN &lt;- "DOSE|ROUTE|ADM|FORM|STUD|GRP|GROUP|ARM|TRT|COHORT|PERIOD|SEQ|VISIT|DAY|OCC"   # proposed NOT to test (design variables)
+
+scm_lvid  &lt;- function(x) make.unique(gsub("[^A-Za-z0-9]", "", as.character(x)), sep = "_")
+# effect names: dCldWT (continuous), dCldSEX (categorical with 2 levels), dCldRACE2, dCldRACE3 (more levels)
+scm_ths   &lt;- function(r) if (r$type == "cont" || length(r$levels) == 1L) paste0("d", r$par, "d", r$term) else paste0("d", r$par, "d", r$term, scm_lvid(r$levels))
+scm_rid   &lt;- function(r) paste0(r$par, "-", r$cov)
+scm_expr  &lt;- function(r, est = NULL) {
+  th &lt;- scm_ths(r)
+  if (r$type == "cont") return(if (is.na(r$center)) sprintf("%s^%s", r$term, th) else sprintf("(%s/%s)^%s", r$term, fm_fmt(r$center), th))
+  paste(sprintf("exp(%s*(%s==%s))", th, r$term, r$codes), collapse = " * ")
+}
+scm_desc  &lt;- function(r) if (r$type == "cont")
+  sprintf("%s ~ %s  (power%s)", r$par, if (is.na(r$center)) paste0(r$cov, "^theta") else sprintf("(%s/%s)^theta", r$cov, fm_fmt(r$center)),
+          if (is.na(r$center)) ", not centred" else "") else
+  sprintf("%s ~ exp(theta * (%s == %s))  (exponential, reference %s = %s)", r$par, r$cov, paste(r$levels, collapse = " / "), r$cov, r$ref)
+
+# adds the covariate relations to the model text: terms in the stparm, covariate declarations, effect fixef
+scm_apply &lt;- function(lines, rels, est) {
+  if (!length(rels)) return(lines)
+  for (p in unique(vapply(rels, `[[`, "", "par"))) {
+    terms &lt;- paste(vapply(Filter(function(r) r$par == p, rels), scm_expr, ""), collapse = " * ")
+    pat &lt;- sprintf("stparm\\(%s = tv%s(?![A-Za-z0-9_])", p, p)
+    if (!any(grepl(pat, lines, perl = TRUE))) { cat("   WARNING: parameter", p, "not found in the model - its covariate relation is skipped\n"); next }
+    lines &lt;- gsub(pat, sprintf("stparm(%s = tv%s * %s", p, p, terms), lines, perl = TRUE)
+  }
+  ct &lt;- unique(do.call(rbind, lapply(rels, function(r) data.frame(term = r$term, type = r$type, stringsAsFactors = FALSE))))
+  decl &lt;- sprintf("\tcovariate(%s%s)", ct$term, ifelse(ct$type == "cat", "()", ""))
+  # starting value: estimate of the previous fit if any, else the initial estimate of the relation (0 by default);
+  # a frozen relation keeps its value: fixef(dCldWT(freeze) = c(, 0.75, ))
+  fx &lt;- unlist(lapply(rels, function(r) vapply(scm_ths(r), function(t) {
+    v &lt;- if (!isTRUE(r$freeze) &amp;&amp; !is.null(est$th) &amp;&amp; !is.na(est$th[t])) est$th[[t]] else if (!is.null(r$init)) r$init else 0
+    sprintf("\tfixef(%s%s = c(, %s, ))%s", t, if (isTRUE(r$freeze)) "(freeze)" else "", fm_fmt(v), if (isTRUE(r$freeze)) "   # frozen (not tested in the SCM)" else "")
+  }, "")))
+  i &lt;- max(which(trimws(lines) == "}"))
+  append(lines, c("\t# --- covariate effects (stepwise covariate modeling) ---", decl, fx), after = i - 1L)
+}
+
+# structural parameters that can carry a covariate, read GENERICALLY from the code of the model
+# (every stparm(P = tvP ...) - also MTT, Ntr, Ktr1.., parameters you added by editing the code, PD parameters);
+# not the residual error (CMultStdev ...) nor the logit-domain parameters (logitbio, logitF1, dlogitF2: their
+# typical value can be 0, a multiplicative covariate effect would do nothing). Those with a random effect first.
+scm_params &lt;- function(M, base) {
+  mf &lt;- c(if (!is.null(base$fit_dir)) file.path(base$fit_dir, "fitted_model.mmdl"), base$mmdl, base$mdl)
+  mf &lt;- mf[!is.na(mf) &amp; file.exists(mf)]
+  if (length(mf)) {
+    l &lt;- readLines(mf[1], warn = FALSE); l &lt;- sub("#.*$", "", l)
+    st &lt;- regmatches(l, regexpr("stparm\\(\\s*[A-Za-z_][A-Za-z0-9_]*\\s*=\\s*tv[A-Za-z0-9_]+[^)]*", l))
+    nm &lt;- sub("^stparm\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=.*$", "\\1", st)
+    ok &lt;- nm == sub("^stparm\\(\\s*[A-Za-z_][A-Za-z0-9_]*\\s*=\\s*tv([A-Za-z0-9_]+).*$", "\\1", st) &amp;
+          !grepl("Stdev$|Eps$|^logit|^dlogit", nm)
+    if (any(ok)) {
+      all &lt;- unique(nm[ok]); has_eta &lt;- vapply(all, function(p) any(grepl(sprintf("stparm\\(\\s*%s\\s*=.*\\bn%s\\b", p, p), l)), logical(1))
+      return(list(all = c(all[has_eta], all[!has_eta]), eta = all[has_eta]))
+    }
+  }
+  el &lt;- fm_elim_of(base$elim); n &lt;- base$ncmt                     # fallback: the standard parameters
+  ab &lt;- fm_abs_of(if (!is.null(base$abs)) base$abs else M$abs)
+  ka &lt;- if (is.na(M$ev)) character(0) else if (ab$type == "weibull") paste0("Ktr", seq_len(ab$k)) else
+    if (ab$type == "split") paste0("Ka", seq_len(ab$k)) else "Ka"                                               # Weibull: no Ka
+  eta &lt;- c("V", if (el == "mm") "Vmax" else "Cl", ka)
+  all &lt;- c("V", if (el != "mm") "Cl", if (el != "linear") c("Vmax", "Km"), ka,
+           unlist(lapply(if (n &gt;= 2) 2:n else integer(0), function(j) c(paste0("V", j), paste0("Cl", j)))))
+  list(all = all, eta = intersect(eta, all))
+}
+
+# questions: covariates, type, levels / centre, parameters per covariate, alphas -&gt; relations
+scm_setup &lt;- function(S, ctx, base) {
+  d &lt;- S$data; idc &lt;- S$id
+  sub1 &lt;- d[!duplicated(d[[idc]]), , drop = FALSE]                      # one row per subject
+  cand &lt;- unique(c(S$conts, S$cats$name[!S$cats$within]))
+  cand &lt;- cand[!cand %in% c(ctx$dp, S$time, idc, unique(S$obs$.resp))]
+  if (!length(cand)) { cat("No covariate candidate (one value per subject, no missing value) in the dataset.\n"); return(NULL) }
+  hr("COVARIATE ANALYSIS - candidate covariates (one value per subject, no missing value)")
+  info &lt;- do.call(rbind, lapply(cand, function(cv) {
+    v &lt;- sub1[[cv]]; vn &lt;- eda_num(v); num &lt;- all(is.finite(vn[!is.na(v)]))
+    u &lt;- sort(unique(v[!is.na(v)]))
+    cont &lt;- cv %in% S$conts
+    data.frame(Covariate = cv, Proposed = if (cont) "continuous" else "categorical",
+               Summary = if (cont &amp;&amp; num) sprintf("median %s, mean %s, range %s - %s", signif(stats::median(vn), 4), signif(mean(vn), 4), signif(min(vn), 4), signif(max(vn), 4))
+                         else paste0(length(u), " levels: ", paste(utils::head(u, 8), collapse = ", "), if (length(u) &gt; 8) ", ..." else ""),
+               stringsAsFactors = FALSE)
+  }))
+  print(info, row.names = FALSE, right = FALSE)
+  def &lt;- cand[!grepl(SCM_DESIGN, toupper(cand))]
+  if (!length(def)) def &lt;- cand
+  cat(sprintf("(proposed: all except design variables such as dose / route / study: %s)\n",
+              if (length(setdiff(cand, def))) paste(setdiff(cand, def), collapse = ", ") else "none"))
+  covs &lt;- eda_ask_cols("Covariates to test (comma list)", names(d), paste(def, collapse = ", "))
+  P &lt;- scm_params(ctx$M, base)
+  spec &lt;- list(); recode &lt;- list(); per_kg &lt;- NULL
+  # proposed initial estimate of a relation: body weight -&gt; allometric (absolute dose: volumes 1, clearances 0.75;
+  # dose per kg: volumes 0, clearances -0.25); any other relation -&gt; 0 (no effect)
+  is_vol &lt;- function(p) grepl("^V[0-9]*$", p); is_cl &lt;- function(p) grepl("^Cl[0-9]*$|^Vmax$", p)
+  init_of &lt;- function(p, bw) if (!bw) 0 else if (is_vol(p)) (if (isTRUE(per_kg)) 0 else 1) else if (is_cl(p)) (if (isTRUE(per_kg)) -0.25 else 0.75) else 0
+  for (cv in covs) {
+    v &lt;- sub1[[cv]]; vn &lt;- eda_num(v); num &lt;- all(is.finite(vn[!is.na(v)])); u &lt;- sort(unique(v[!is.na(v)]))
+    hr(sprintf("COVARIATE %s", cv))
+    if (anyNA(v)) cat("   note: some subjects have no value of", cv, "\n")
+    tdef &lt;- if (cv %in% S$conts) "Continuous" else "Categorical"
+    type &lt;- ask_choice(sprintf("%s: continuous or categorical?", cv),
+                       c("Continuous", "Categorical"), tdef)
+    if (type == "Continuous" &amp;&amp; !num) { cat("  -&gt;", cv, "is not numeric -&gt; categorical\n"); type &lt;- "Categorical" }
+    term &lt;- if (make.names(cv) == cv &amp;&amp; grepl("^[A-Za-z]", cv)) cv else paste0("C", gsub("[^A-Za-z0-9]", "", cv))
+    if (type == "Continuous") {
+      med &lt;- signif(stats::median(vn, na.rm = TRUE), 4); mn &lt;- signif(mean(vn, na.rm = TRUE), 4)
+      cat(sprintf("   %s per subject: median %s, mean %s, range %s - %s\n", cv, med, mn, signif(min(vn, na.rm = TRUE), 4), signif(max(vn, na.rm = TRUE), 4)))
+      co &lt;- c(sprintf("Centred on the median (%s)", med), sprintf("Centred on the mean (%s)", mn), "Centred on a value of my choice",
+              sprintf("Not centred (power on the raw %s)", cv))
+      ch &lt;- match(ask_choice(sprintf("Power model P = tvP * (%s/center)^theta - centre of %s:", cv, cv), co, co[1]), co)
+      center &lt;- switch(ch, med, mn, ask_number(sprintf("  Centre of %s", cv), med), NA)
+      if (!is.na(center) &amp;&amp; center &lt;= 0) { cat("  -&gt; the centre must be &gt; 0 -&gt; median used\n"); center &lt;- med }
+      if (is.na(center) &amp;&amp; any(vn &lt;= 0, na.rm = TRUE)) cat("   WARNING:", cv, "has values &lt;= 0: a power on the raw value is not defined there\n")
+      base_r &lt;- list(cov = cv, term = term, col = cv, type = "cont", center = center)
+    } else {
+      tb &lt;- table(as.character(v)); tb &lt;- tb[order(-tb)]
+      cat("   levels (subjects):", paste(sprintf("%s (%d)", names(tb), as.integer(tb)), collapse = ", "), "\n")
+      repeat {
+        lv &lt;- trimws(strsplit(ask(sprintf("Levels of %s (comma list, as in the dataset)", cv), paste(u, collapse = ", ")), ",")[[1]])
+        lv &lt;- lv[nzchar(lv)]
+        bad &lt;- setdiff(lv, as.character(u))
+        if (length(bad)) { cat("  -&gt; not a value of", cv, ":", paste(bad, collapse = ", "), "\n"); next }
+        if (length(lv) &lt; 2L) { cat("  -&gt; at least 2 levels are needed\n"); next }
+        break
+      }
+      if (length(setdiff(as.character(u), lv))) cat("   subjects with another value (", paste(setdiff(as.character(u), lv), collapse = ", "), ") are in the reference group\n")
+      ref &lt;- ask_choice(sprintf("Reference level of %s (no effect; proposed = the lowest value):", cv), lv, lv[1])
+      oth &lt;- setdiff(lv, ref)
+      if (num) { col &lt;- cv; codes &lt;- as.character(eda_num(oth)) } else {
+        col &lt;- paste0(term, "_CODE"); term &lt;- col; codes &lt;- as.character(seq_along(oth))
+        recode[[col]] &lt;- list(src = cv, map = stats::setNames(seq_along(oth), oth))
+        cat(sprintf("   %s is not numeric: coded in column %s (%s; other values = 0)\n", cv, col,
+                    paste(sprintf("%s = %s", oth, codes), collapse = ", ")))
+      }
+      base_r &lt;- list(cov = cv, term = term, col = col, type = "cat", levels = oth, codes = codes, ref = ref)
+    }
+    cat(sprintf("\nParameters of the final model: %s   (with a random effect: %s)\n", paste(P$all, collapse = ", "), paste(P$eta, collapse = ", ")))
+    cat(sprintf("Relation: %s\n", if (base_r$type == "cont") sprintf("power  P = tvP * %s", sub("\\^.*$", "^theta", scm_expr(c(base_r, par = "P")))) else
+                sprintf("exponential  P = tvP * exp(theta * (%s == level))  for %s (reference %s)", cv, paste(base_r$levels, collapse = ", "), base_r$ref)))
+    repeat {
+      a &lt;- ask(sprintf("Parameters to test for %s (comma list; '-' = none)", cv), paste(P$eta, collapse = ", "))
+      if (trimws(a) == "-") { pp &lt;- character(0); break }
+      pp &lt;- trimws(strsplit(a, "[,; ]+")[[1]]); pp &lt;- pp[nzchar(pp)]
+      hit &lt;- P$all[match(tolower(pp), tolower(P$all))]
+      if (anyNA(hit)) { cat("  -&gt; not a parameter of the model:", paste(pp[is.na(hit)], collapse = ", "), "\n"); next }
+      pp &lt;- unique(hit); break
+    }
+    # body weight? -&gt; allometric proposals (dose per kg asked once)
+    bw &lt;- base_r$type == "cont" &amp;&amp;
+      ask_yn(sprintf("Is %s a body weight (-&gt; allometric initial estimates proposed)?", cv),
+             grepl("^(WT|WGT|BW|BWT|TBW|WEIGHT|BODYWEIGHT|BODYWT)$|WEIGHT|^B?WT", toupper(cv)))
+    if (bw &amp;&amp; is.null(per_kg) &amp;&amp; length(pp))
+      per_kg &lt;- ask_yn("Is the dose given per kg of body weight (mg/kg)?", FALSE)
+    if (bw &amp;&amp; length(pp)) cat(sprintf("   proposals for %s: volumes %s, clearances %s (dose %s); other parameters 0\n", cv,
+                                      if (per_kg) 0 else 1, if (per_kg) -0.25 else 0.75, if (per_kg) "per kg" else "absolute"))
+    for (p in pp) {
+      r &lt;- c(base_r, par = p)
+      th &lt;- scm_ths(r)
+      cat(sprintf("\n  %s:  %s = tv%s * %s\n", scm_rid(r), p, p, scm_expr(r)))
+      r$init &lt;- ask_number(sprintf("  initial estimate of %s", paste(th, collapse = " / ")), init_of(p, bw))
+      r$freeze &lt;- startsWith(ask_choice(sprintf("  %s in the SCM:", scm_rid(r)),
+                                        c("Tested (estimated; forward inclusion / backward elimination)",
+                                          sprintf("Frozen at %s (always in the model, not estimated, not tested)", fm_fmt(r$init))),
+                                        "Tested (estimated; forward inclusion / backward elimination)"), "Frozen")
+      spec[[length(spec) + 1L]] &lt;- r
+    }
+  }
+  if (!length(spec)) { cat("No relation to test.\n"); return(NULL) }
+  hr("COVARIATE ANALYSIS - relations")
+  for (r in spec) cat("  ", sprintf("%-10s", scm_rid(r)), sprintf("%-55s", scm_desc(r)),
+                      sprintf("initial %s%s", fm_fmt(r$init), if (isTRUE(r$freeze)) "  FROZEN (always in the model)" else "  tested"), "\n")
+  ntest &lt;- sum(!vapply(spec, function(r) isTRUE(r$freeze), logical(1)))
+  afwd &lt;- ask_number("Forward inclusion: significance level (p &lt;)", SCM_FWD, min = 1e-8)
+  abwd &lt;- ask_number("Backward elimination: significance level (p &lt;)", SCM_BWD, min = 1e-8)
+  cat(sprintf("%d relation(s) tested -&gt; up to %d forward fits + backward fits (finished fits are reused).\n", ntest, sum(seq_len(ntest))))
+  # non-numeric categorical covariates -&gt; numeric code columns in a copy of the dataset
+  if (length(recode)) {
+    for (cc in names(recode)) d[[cc]] &lt;- unname(ifelse(as.character(d[[recode[[cc]]$src]]) %in% names(recode[[cc]]$map),
+                                                        recode[[cc]]$map[as.character(d[[recode[[cc]]$src]])], 0))
+    np &lt;- file.path(ctx$mdir, paste0(tools::file_path_sans_ext(basename(S$path)), "_scm.csv"))
+    utils::write.csv(d, np, row.names = FALSE, na = ".")
+    ctx$S$path &lt;- normalizePath(np, winslash = "/"); ctx$S$data &lt;- d
+    cat("   dataset with the coded covariates:", np, "\n")
+  }
+  list(rels = spec, afwd = afwd, abwd = abwd, ctx = ctx)
+}
+
+# one SCM fit
+scm_fit1 &lt;- function(ctx, base, est, rels, estargs, host, tag) {
+  mname &lt;- paste0("scm_", tag)          # short names: the fit folders stay far below the Windows path limit
+  desc &lt;- paste0(fm_lab(base), " + covariates: ", if (length(rels)) paste(vapply(rels, scm_rid, ""), collapse = ", ") else "none", " (step 3 SCM)")
+  ctx$M$custom &lt;- base$custom; if (!is.null(base$abs)) ctx$M$abs &lt;- base$abs      # edited code / absorption of the base model
+  r &lt;- tryCatch(fm_fit(ctx, est, base$ncmt, estargs, host, base$elim, cov = rels, mname = mname, desc = desc, quiet = TRUE),
+                error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
+  if (!is.null(r)) { r$elim &lt;- base$elim; r$ncmt &lt;- base$ncmt }
+  r
+}
+scm_p &lt;- function(dofv, df) if (is.finite(dofv) &amp;&amp; df &gt; 0) (if (dofv &gt; 0) stats::pchisq(dofv, df, lower.tail = FALSE) else 1) else NA
+
+scm_run &lt;- function(ctx, base, spec, estargs, host) {
+  # frozen relations are always in the model (base already includes them); only the others are tested
+  frz &lt;- Filter(function(r) isTRUE(r$freeze), spec$rels)
+  rels &lt;- Filter(function(r) !isTRUE(r$freeze), spec$rels); cur &lt;- base; kept &lt;- list(); log &lt;- list(); step &lt;- 0L
+  if (length(frz)) cat("Frozen relations (always in the model):", paste(vapply(frz, scm_rid, ""), collapse = ", "), "\n")
+  .fit &lt;- scm_fit1
+  scm_fit1 &lt;- function(ctx, base, est, rels, estargs, host, tag) .fit(ctx, base, est, c(frz, rels), estargs, host, tag)
+  tagof &lt;- function(r) gsub("[^A-Za-z0-9]", "", paste0(r$par, "_", r$cov))
+  addlog &lt;- function(dir, s, r, m, dofv, df, p, sel) log[[length(log) + 1L]] &lt;&lt;- data.frame(
+    Direction = dir, Step = s, Relation = scm_rid(r), OFV = if (is.null(m)) NA else round(m$ofv, 3),
+    dOFV = round(dofv, 3), df = df, p_value = signif(p, 4), Selected = sel, Fit = if (is.null(m)) "FAILED" else basename(m$fit_dir),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  # ---- forward inclusion ----
+  repeat {
+    left &lt;- Filter(function(r) !scm_rid(r) %in% vapply(kept, scm_rid, ""), rels)
+    if (!length(left)) break
+    step &lt;- step + 1L
+    hr(sprintf("SCM FORWARD STEP %d  (%d relation%s to test; current -2LL = %.3f; include if p &lt; %s)", step, length(left),
+               if (length(left) &gt; 1) "s" else "", cur$ofv, spec$afwd))
+    if (length(kept)) cat("   current model:", paste(vapply(kept, scm_rid, ""), collapse = ", "), "\n")
+    res &lt;- lapply(seq_along(left), function(i) {
+      r &lt;- left[[i]]
+      cat(sprintf("\n[%d/%d] adding %s ...\n", i, length(left), scm_rid(r)))
+      m &lt;- scm_fit1(ctx, base, cur$est, c(kept, list(r)), estargs, host, sprintf("f%02d_%s", step, tagof(r)))
+      df &lt;- length(scm_ths(r)); dofv &lt;- if (is.null(m)) NA else cur$ofv - m$ofv
+      p &lt;- scm_p(dofv, df)
+      cat(sprintf("        -2LL = %s, drop = %s, df = %d, p = %s\n", if (is.null(m)) "FAILED" else sprintf("%.3f", m$ofv),
+                  if (is.na(dofv)) "-" else sprintf("%.3f", dofv), df, if (is.na(p)) "-" else format.pval(p, digits = 3)))
+      list(r = r, m = m, dofv = dofv, df = df, p = p)
+    })
+    ps &lt;- vapply(res, function(x) if (is.na(x$p)) Inf else x$p, numeric(1))
+    b &lt;- which.min(ps); ok &lt;- is.finite(ps[b]) &amp;&amp; ps[b] &lt; spec$afwd
+    tb &lt;- data.frame(Relation = vapply(res, function(x) scm_rid(x$r), ""), `-2LL` = vapply(res, function(x) if (is.null(x$m)) NA else round(x$m$ofv, 2), 0),
+                     `drop -2LL` = round(vapply(res, `[[`, 0, "dofv"), 2), df = vapply(res, `[[`, 0L, "df"),
+                     `p-value` = vapply(res, function(x) if (is.na(x$p)) "-" else format.pval(x$p, digits = 3), ""), check.names = FALSE)
+    tb &lt;- tb[order(ps), , drop = FALSE]; tb$Significant &lt;- ifelse(sort(ps) &lt; spec$afwd, "yes", "")
+    cat(sprintf("\nFORWARD STEP %d - results (sorted by p-value):\n", step)); print(tb, row.names = FALSE, right = FALSE)
+    for (i in seq_along(res)) addlog("forward", step, res[[i]]$r, res[[i]]$m, res[[i]]$dofv, res[[i]]$df, res[[i]]$p, ok &amp;&amp; i == b)
+    if (!ok) { cat(sprintf("\n-&gt; no relation with p &lt; %s: forward inclusion stops.\n", spec$afwd)); break }
+    cat(sprintf("\n-&gt; INCLUDED: %s  (p = %s)\n", scm_rid(res[[b]]$r), format.pval(ps[b], digits = 3)))
+    kept &lt;- c(kept, list(res[[b]]$r)); cur &lt;- res[[b]]$m
+  }
+  fwd &lt;- cur; fwd_rels &lt;- kept
+  # ---- backward elimination ----
+  bstep &lt;- 0L
+  while (length(kept)) {
+    bstep &lt;- bstep + 1L
+    hr(sprintf("SCM BACKWARD STEP %d  (current -2LL = %.3f; remove if p &gt; %s)", bstep, cur$ofv, spec$abwd))
+    cat("   current model:", paste(vapply(kept, scm_rid, ""), collapse = ", "), "\n")
+    res &lt;- lapply(seq_along(kept), function(i) {
+      r &lt;- kept[[i]]; rest &lt;- kept[-i]
+      cat(sprintf("\n[%d/%d] removing %s ...\n", i, length(kept), scm_rid(r)))
+      m &lt;- if (length(rest)) scm_fit1(ctx, base, cur$est, rest, estargs, host, sprintf("b%02d_no_%s", bstep, tagof(r))) else
+           { cat("        (= the base model)\n"); base }
+      df &lt;- length(scm_ths(r)); dofv &lt;- if (is.null(m)) NA else m$ofv - cur$ofv
+      p &lt;- scm_p(dofv, df)
+      cat(sprintf("        -2LL = %s, increase = %s, df = %d, p = %s\n", if (is.null(m)) "FAILED" else sprintf("%.3f", m$ofv),
+                  if (is.na(dofv)) "-" else sprintf("%.3f", dofv), df, if (is.na(p)) "-" else format.pval(p, digits = 3)))
+      list(r = r, m = m, dofv = dofv, df = df, p = p, rest = rest)
+    })
+    ps &lt;- vapply(res, function(x) if (is.na(x$p)) -Inf else x$p, numeric(1))
+    w &lt;- which.max(ps); rm_ok &lt;- is.finite(ps[w]) &amp;&amp; ps[w] &gt; spec$abwd
+    tb &lt;- data.frame(Relation = vapply(res, function(x) scm_rid(x$r), ""), `-2LL without` = vapply(res, function(x) if (is.null(x$m)) NA else round(x$m$ofv, 2), 0),
+                     `increase -2LL` = round(vapply(res, `[[`, 0, "dofv"), 2), df = vapply(res, `[[`, 0L, "df"),
+                     `p-value` = vapply(res, function(x) if (is.na(x$p)) "-" else format.pval(x$p, digits = 3), ""), check.names = FALSE)
+    tb$Kept &lt;- ifelse(ps &lt;= spec$abwd, "yes", "no")
+    cat(sprintf("\nBACKWARD STEP %d - results:\n", bstep)); print(tb, row.names = FALSE, right = FALSE)
+    for (i in seq_along(res)) addlog("backward", bstep, res[[i]]$r, res[[i]]$m, res[[i]]$dofv, res[[i]]$df, res[[i]]$p, rm_ok &amp;&amp; i == w)
+    if (!rm_ok) { cat(sprintf("\n-&gt; every relation has p &lt; %s: backward elimination stops.\n", spec$abwd)); break }
+    cat(sprintf("\n-&gt; REMOVED: %s  (p = %s)\n", scm_rid(res[[w]]$r), format.pval(ps[w], digits = 3)))
+    kept &lt;- res[[w]]$rest; cur &lt;- res[[w]]$m
+  }
+  list(final = cur, rels = c(frz, kept), fwd = fwd, fwd_rels = c(frz, fwd_rels), log = do.call(rbind, log))
+}
+
+# estimates of the covariate effects, in words
+scm_effects &lt;- function(m, rels) {
+  th &lt;- m$est$th
+  do.call(rbind, lapply(rels, function(r) {
+    t &lt;- scm_ths(r); e &lt;- if (!is.null(th)) unname(th[t]) else rep(NA_real_, length(t))
+    if (isTRUE(r$freeze)) e &lt;- rep(r$init, length(t))
+    data.frame(Relation = scm_rid(r), Parameter = t, Estimate = signif(e, 4), Status = if (isTRUE(r$freeze)) "frozen" else "estimated",
+               Meaning = if (r$type == "cont") {
+                 if (is.na(r$center)) sprintf("%s ~ %s^%s", r$par, r$cov, signif(e, 3)) else {
+                   q &lt;- r$center * c(0.75, 1.25)
+                   sprintf("%s ~ (%s/%s)^%s : x%s at %s = %s, x%s at %s", r$par, r$cov, fm_fmt(r$center), signif(e, 3),
+                           signif((q[1] / r$center)^e, 3), r$cov, signif(q[1], 3), signif((q[2] / r$center)^e, 3), signif(q[2], 3)) }
+               } else sprintf("%s for %s = %s: x%s vs %s = %s", r$par, r$cov, r$levels, signif(exp(e), 3), r$cov, r$ref),
+               stringsAsFactors = FALSE)
+  }))
+}
+
+run_scm &lt;- function(S, fm, yscale) {
+  base &lt;- fm$final; ctx &lt;- fm$ctx
+  hr("COVARIATE ANALYSIS - stepwise covariate modeling (SCM)")
+  if (!ask_yn(sprintf("Start the covariate analysis on the final base model (%s, -2LL = %.2f)?", fm_lab(base), base$ofv), TRUE)) return(invisible(NULL))
+  spec &lt;- scm_setup(S, ctx, base)
+  if (is.null(spec)) return(invisible(NULL))
+  ctx &lt;- spec$ctx
+  estargs &lt;- fm$estargs; host &lt;- fm$host
+  if (is.null(estargs) || !ask_yn("Same estimation settings as the final base model?", TRUE)) {
+    estargs &lt;- ask_estargs(ode_default = if (fm_elim_of(base$elim) != "linear") "DVERK" else "MatrixExponent")
+    hr("SCM - base model refitted with the new estimation settings")
+    b2 &lt;- scm_fit1(ctx, base, base$est, list(), estargs, host, "base")
+    if (is.null(b2)) { cat("The base model fit failed -&gt; stopping the covariate analysis.\n"); return(invisible(NULL)) }
+    base &lt;- b2
+  } else if (!identical(ctx$S$path, fm$ctx$S$path)) {       # dataset with coded covariates -&gt; base on the same dataset
+    b2 &lt;- scm_fit1(ctx, base, base$est, list(), estargs, host, "base"); if (!is.null(b2)) base &lt;- b2
+  }
+  frz &lt;- Filter(function(r) isTRUE(r$freeze), spec$rels)
+  if (length(frz)) {                                         # frozen relations -&gt; new base model (reference of the SCM)
+    hr(paste("SCM - base model with the frozen relation(s):", paste(vapply(frz, scm_rid, ""), collapse = ", ")))
+    b2 &lt;- scm_fit1(ctx, base, base$est, frz, estargs, host, "base_frozen")
+    if (is.null(b2)) { cat("This fit failed -&gt; stopping the covariate analysis.\n"); return(invisible(NULL)) }
+    fm_report(b2$fit_dir); base &lt;- b2
+  }
+  res &lt;- scm_run(ctx, base, spec, estargs, host)
+  logf &lt;- file.path(ctx$mdir, "scm_log.csv"); utils::write.csv(res$log, logf, row.names = FALSE)
+  hr("SCM SUMMARY")
+  cat(sprintf("Base model     : %s%s, -2LL = %.3f\n", fm_lab(base),
+              if (length(frz)) paste0(" + frozen ", paste(vapply(frz, scm_rid, ""), collapse = ", ")) else "", base$ofv))
+  cat(sprintf("After forward  : %s  (-2LL = %.3f)\n", if (length(res$fwd_rels)) paste(vapply(res$fwd_rels, scm_rid, ""), collapse = ", ") else "no covariate", res$fwd$ofv))
+  cat(sprintf("After backward : %s  (-2LL = %.3f)\n", if (length(res$rels)) paste(vapply(res$rels, scm_rid, ""), collapse = ", ") else "no covariate", res$final$ofv))
+  cat("All SCM fits and p-values:", logf, "\n")
+  fin &lt;- res$final
+  if (length(res$rels)) {
+    eff &lt;- scm_effects(fin, res$rels)
+    cat("\nCovariate effects of the SCM final model:\n"); print(eff, row.names = FALSE, right = FALSE)
+  } else cat("\nNo significant covariate: the SCM proposes the base model.\n")
+  # ---- final covariate model: the SCM proposal, or your own selection of relations ----
+  repeat {
+    fo &lt;- c(sprintf("Accept the SCM model: %s", if (length(res$rels)) paste(vapply(res$rels, scm_rid, ""), collapse = ", ") else "no covariate (= base model)"),
+            "Choose my own covariate model (relations of my choice; fitted, or reused if already fitted)",
+            "No final covariate model (stop here)")
+    fch &lt;- match(ask_choice("Final covariate model:", fo, fo[1]), fo)
+    if (fch == 3L) return(invisible(res))
+    if (fch == 1L) {
+      if (!length(res$rels)) { cat("The final model stays the base model (FINAL_MODEL folder).\n"); return(invisible(res)) }
+      break
+    }
+    ids &lt;- vapply(spec$rels, scm_rid, "")
+    cat("\nRelations defined (initial estimate; status):\n")
+    for (r in spec$rels) cat(sprintf("   %-10s %-55s %s\n", scm_rid(r), scm_desc(r), if (isTRUE(r$freeze)) "frozen" else "estimated"))
+    repeat {
+      a &lt;- ask("Relations of your final covariate model (comma list, e.g. Cl-WT, V-SEX)",
+               if (length(res$rels)) paste(vapply(res$rels, scm_rid, ""), collapse = ", ") else "")
+      pick &lt;- trimws(strsplit(a, ",")[[1]]); pick &lt;- pick[nzchar(pick)]
+      hit &lt;- ids[match(tolower(pick), tolower(ids))]
+      if (!length(pick) || anyNA(hit)) { cat("  -&gt; not a defined relation:", paste(pick[is.na(hit)], collapse = ", "), "\n"); next }
+      break
+    }
+    own &lt;- spec$rels[match(unique(hit), ids)]
+    hr(paste("OWN COVARIATE MODEL:", paste(vapply(own, scm_rid, ""), collapse = ", ")))
+    m &lt;- scm_fit1(ctx, fm$final, fin$est, own, estargs, host, paste0("own_", gsub("[^A-Za-z0-9]", "", paste(vapply(own, scm_rid, ""), collapse = "_"))))
+    if (is.null(m)) { cat("The fit of your covariate model failed - choose again.\n"); next }
+    fm_report(m$fit_dir)
+    cat(sprintf("\n   -2LL: base %.3f | SCM model %.3f | your model %.3f   (AIC: SCM %.2f, yours %.2f)\n",
+                base$ofv, res$final$ofv, m$ofv, if (is.null(res$final$aic)) NA else res$final$aic, if (is.null(m$aic)) NA else m$aic))
+    df0 &lt;- sum(vapply(Filter(function(r) !isTRUE(r$freeze), own), function(r) length(scm_ths(r)), 0L))
+    if (df0 &gt; 0) cat(sprintf("   vs base: drop in -2LL = %.3f, df = %d, p = %s\n", base$ofv - m$ofv, df0, format.pval(scm_p(base$ofv - m$ofv, df0), digits = 3)))
+    eff &lt;- scm_effects(m, own)
+    cat("\nCovariate effects of your model:\n"); print(eff, row.names = FALSE, right = FALSE)
+    if (ask_yn("Use YOUR model as the final covariate model?", TRUE)) {
+      fin &lt;- m; res$rels &lt;- own; res$final &lt;- m; res$own &lt;- TRUE
+      break
+    }
+  }
+  eff &lt;- scm_effects(fin, res$rels)
+  utils::write.csv(eff, file.path(ctx$mdir, "scm_final_covariate_effects.csv"), row.names = FALSE)
+  # ---- FINAL_COVARIATE_MODEL folder ----
+  M &lt;- ctx$M
+  fdir &lt;- file.path(ctx$mdir, "FINAL_COVARIATE_MODEL"); dir.create(fdir, showWarnings = FALSE)
+  file.copy(ctx$S$path, fdir, overwrite = TRUE)
+  lines &lt;- scm_apply(fm_mdl_lines(M, fin$est, fin$ncmt, fin$elim), res$rels, fin$est)
+  cname &lt;- paste0(ctx$stem, "_covariate_model")             # clear file names in the FINAL folder
+  mm &lt;- readLines(fin$mmdl, warn = FALSE); i1 &lt;- which(mm == "##MODEL"); i2 &lt;- which(mm == "##ESTARGS")
+  mm &lt;- c(mm[seq_len(i1)], lines, "", mm[i2:length(mm)])
+  mm &lt;- sub("^##DATA .*$", paste0("##DATA ", basename(ctx$S$path)), mm)
+  mm &lt;- sub("^##Based on: .*$", paste0("##Based on: ", cname, ".mdl"), mm)
+  mm &lt;- sub("^##Description: (.*)$", "##Description: FINAL COVARIATE MODEL - \\1 - initial values = final estimates", mm)
+  writeLines(lines, file.path(fdir, paste0(cname, ".mdl"))); writeLines(mm, file.path(fdir, paste0(cname, ".mmdl")))
+  fin$mdl &lt;- file.path(fdir, paste0(cname, ".mdl")); fin$mmdl &lt;- file.path(fdir, paste0(cname, ".mmdl"))
+  file.copy(c(logf, file.path(ctx$mdir, "scm_final_covariate_effects.csv")), fdir, overwrite = TRUE)
+  lab &lt;- paste0(fm_lab(fin), " + ", paste(vapply(res$rels, scm_rid, ""), collapse = ", "))
+  hr(paste("FINAL COVARIATE MODEL:", lab))
+  fm_final_box(fdir, fin, ctx$S, lab)
+  fin &lt;- fm_show_gof(fin, paste("FINAL COVARIATE MODEL -", lab), all = ask_yn("All GOF plots of the final covariate model?", TRUE))
+  fin &lt;- fm_final_extras(fin, ctx$S$data, S$id, S$time, host, yscale, fdir, paste("FINAL COVARIATE MODEL", ctx$r),
+                         excl = c(ctx$dp, unique(S$obs$.resp)),
+                         model_files = list(mmdl = file.path(fdir, basename(fin$mmdl)), mdl = file.path(fdir, basename(fin$mdl))),
+                         inplace = TRUE, final_dir = fdir)
+  cat("\nFINAL COVARIATE MODEL:\n   folder for Pirana: ", normalizePath(fdir, winslash = "/"), "\n", sep = "")
+  if (interactive() &amp;&amp; !isTRUE(.S3$muted) &amp;&amp; .Platform$OS.type == "windows") try(shell.exec(fdir), silent = TRUE)
+  invisible(c(res, list(dir = fdir, final_cov = fin)))
+}
+#&lt;&lt;&lt; QC piece S32
+</pre>
+<div class="pn"><span><a href="10_results_and_model_comparison.html">&larr; 10. Parameter estimates and comparison of models</a></span><span><a href="12_vpc.html">12. Visual predictive check (VPC) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

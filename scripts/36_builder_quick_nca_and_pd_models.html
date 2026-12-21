@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 36 Model builder: quick NCA, PD models, average PK - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 36. Model builder: quick NCA, PD models, average PK</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Starting values from a quick NCA; direct and indirect response models; the PK used by the automatic response routes.</td></tr><tr><th>Input</th><td>Dataset and mapping</td></tr><tr><th>Output</th><td>Starting values, PML code of the PD model</td></tr><tr><th>To check</th><td>CL and V against script 04; the indirect response equations</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="36_builder_quick_nca_and_pd_models.R" download>Download 36_builder_quick_nca_and_pd_models.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 36 - Model builder: quick NCA, PD models, average PK
+#
+#  Does:      Starting values from a quick NCA; direct and indirect response models; the PK
+#             used by the automatic response routes.
+#  Input:     Dataset and mapping
+#  Output:    Starting values, PML code of the PD model
+#  Check:     CL and V against script 04; the indirect response equations
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mb_quick_nca, mb_quick_nca_ivpo, mb_add_pd, mg_auto_pk_start, mg_auto_seq_on
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G07: lines 2345-2593 of model_graph.R
+
+# ---- QUICK NCA of the data (moved here from model_builder.R: used by the builder AND by the automatic routes run in tab 3,
+# which load this file only) - the average PK of every route (IV, oral, IV + oral, infusions)
+# d: dataset (RsNLME format: dose column with the amounts on dose rows, response column), route "oral" / "iv"
+# returns list(ok, tv = c(tvCl, tvV, tvKa), tab (per stratum), how (text), notes)
+# othc = the dose column of the OTHER route (IV + oral crossover): each profile ends at the next dose of the other route
+mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat = character(0), route = "oral", othc = NA) {
+  num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
+  id &lt;- as.character(d[[idc]]); tt &lt;- num(d[[tc]]); am &lt;- num(d[[dosec]]); y &lt;- num(d[[obsc]])
+  oa &lt;- if (!is.na(othc) &amp;&amp; othc %in% names(d)) num(d[[othc]]) else rep(NA_real_, nrow(d))
+  oth &lt;- split(tt[is.finite(oa) &amp; oa &gt; 0], id[is.finite(oa) &amp; oa &gt; 0])          # dose times of the other route, per subject
+  cut_at &lt;- function(s, t0, t1) { o &lt;- oth[[s]]; o &lt;- o[o &gt; t0]; if (length(o)) min(t1, o) else t1 }
+  ad &lt;- if (!is.na(addlc) &amp;&amp; addlc %in% names(d)) num(d[[addlc]]) else rep(0, nrow(d)); ii &lt;- if (!is.na(iic) &amp;&amp; iic %in% names(d)) num(d[[iic]]) else rep(0, nrow(d))
+  ad[!is.finite(ad)] &lt;- 0; ii[!is.finite(ii)] &lt;- 0
+  dr &lt;- which(is.finite(am) &amp; am &gt; 0 &amp; is.finite(tt))
+  if (!length(dr)) return(list(ok = FALSE, notes = "no dose amount found in the dose column"))
+  # dose events per subject (ADDL / II expanded)
+  ev &lt;- do.call(rbind, lapply(dr, function(i) { k &lt;- if (ad[i] &gt; 0 &amp;&amp; ii[i] &gt; 0) 0:ad[i] else 0
+    data.frame(id = id[i], t = tt[i] + k * ii[i], amt = am[i], ii = ii[i], stringsAsFactors = FALSE) }))
+  ev &lt;- ev[order(ev$id, ev$t), ]
+  sub &lt;- unique(ev$id)
+  # stratum of each subject
+  lab &lt;- if (length(strat)) { s1 &lt;- d[!duplicated(id), c(idc, strat), drop = FALSE]
+    stats::setNames(apply(s1[, strat, drop = FALSE], 1, function(r) paste(paste0(strat, "=", trimws(r)), collapse = ", ")), as.character(s1[[idc]])) } else
+    stats::setNames(rep("all subjects", length(sub)), sub)       # no strata: the data as they are, statistics across all subjects
+  how &lt;- if (length(strat)) paste("by", paste(strat, collapse = " and ")) else "all subjects together (no strata)"
+  ob &lt;- data.frame(id = id, t = tt, y = y, stringsAsFactors = FALSE)[is.finite(y) &amp; is.finite(tt) &amp; y &gt; 0 &amp; !(seq_len(nrow(d)) %in% dr) &amp; !(is.finite(oa) &amp; oa &gt; 0), ]
+  # time after the first / last dose, the profile window of each
+  prof &lt;- function(which) do.call(rbind, lapply(sub, function(s) { e &lt;- ev[ev$id == s, ]; o &lt;- ob[ob$id == s, ]; if (!nrow(o)) return(NULL)
+    if (which == "first") { t0 &lt;- e$t[1]; t1 &lt;- if (nrow(e) &gt; 1) e$t[2] else Inf } else { if (nrow(e) &lt; 2) return(NULL); t0 &lt;- e$t[nrow(e)]; t1 &lt;- Inf }
+    t1 &lt;- cut_at(s, t0, t1)
+    w &lt;- o$t &gt;= t0 &amp; o$t &lt; t1; if (!any(w)) return(NULL)
+    data.frame(id = s, st = lab[[s]], tad = o$t[w] - t0, y = o$y[w], amt = if (which == "first") e$amt[1] else e$amt[nrow(e)],
+               tau = if (nrow(e) &gt; 1) diff(e$t)[1] else NA_real_, stringsAsFactors = FALSE) }))
+  P1 &lt;- prof("first"); PL &lt;- prof("last")
+  # DESCRIPTIVE STATISTICS of a stratum: concentrations dose-normalised to the median dose of the stratum (doses may differ),
+  # then the mean per time point. NOMINAL times (the same times after the dose in most subjects): one point per time.
+  # Otherwise (actual / scattered times) AUTOMATIC BINNING: as many bins as the typical number of samples per profile,
+  # cut at the quantiles of the time after dose; each bin = mean concentration at the median time of the bin.
+  times_of &lt;- function(P) { tr &lt;- signif(P$tad, 3); ns &lt;- length(unique(P$id))
+    shared &lt;- tapply(P$id, tr, function(v) length(unique(v))); common &lt;- names(shared)[shared &gt;= max(2, 0.5 * ns)]
+    nominal &lt;- ns &gt;= 2 &amp;&amp; mean(as.character(tr) %in% common) &gt;= 0.8
+    if (nominal) return(list(bin = tr, how = sprintf("nominal times (%d)", length(unique(tr[as.character(tr) %in% common])))))
+    nb &lt;- max(4L, min(20L, round(stats::median(table(P$id)))))
+    br &lt;- unique(stats::quantile(P$tad, seq(0, 1, length.out = nb + 1L), names = FALSE))
+    if (length(br) &lt; 3) return(list(bin = tr, how = "times as they are"))
+    list(bin = cut(P$tad, br, include.lowest = TRUE, labels = FALSE), how = sprintf("binned: %d bins (times differ between subjects)", length(br) - 1L)) }
+  meanp &lt;- function(P) { if (is.null(P) || !nrow(P)) return(NULL); dref &lt;- stats::median(P$amt, na.rm = TRUE)
+    if (is.finite(dref) &amp;&amp; dref &gt; 0) P$y &lt;- P$y * dref / P$amt
+    B &lt;- times_of(P); P$bin &lt;- B$bin
+    a &lt;- stats::aggregate(cbind(tad, y) ~ bin, data = P, FUN = mean); a$tad &lt;- stats::aggregate(tad ~ bin, data = P, FUN = stats::median)$tad
+    a$n &lt;- stats::aggregate(y ~ bin, data = P, FUN = length)$y
+    a &lt;- a[order(a$tad), ]; a &lt;- a[a$y &gt; 0, c("tad", "y", "n")]; attr(a, "how") &lt;- B$how; a }
+  auc &lt;- function(t, c) { if (length(t) &lt; 2) return(NA_real_); s &lt;- 0
+    for (i in 2:length(t)) { dt &lt;- t[i] - t[i - 1]; s &lt;- s + if (c[i] &lt; c[i - 1] &amp;&amp; c[i] &gt; 0) dt * (c[i - 1] - c[i]) / log(c[i - 1] / c[i]) else dt * (c[i] + c[i - 1]) / 2 }; s }
+  lz &lt;- function(t, c) { im &lt;- which.max(c); best &lt;- NULL; n &lt;- length(t)
+    for (k in 3:min(6, n - im)) { if (k &lt; 3 || n - k + 1 &lt;= im) next; j &lt;- (n - k + 1):n; f &lt;- stats::lm(log(c[j]) ~ t[j]); b &lt;- -stats::coef(f)[[2]]
+      r2 &lt;- summary(f)$adj.r.squared; if (is.finite(b) &amp;&amp; b &gt; 0 &amp;&amp; (is.null(best) || r2 &gt; best$r2 - 1e-4)) best &lt;- list(k = b, r2 = r2, n = k) }
+    best }
+  rows &lt;- list()
+  for (s in unique(lab)) {
+    a1 &lt;- meanp(P1[P1$st == s, , drop = FALSE]); aL &lt;- meanp(PL[PL$st == s, , drop = FALSE])
+    dose &lt;- stats::median((if (!is.null(P1)) P1$amt[P1$st == s] else numeric(0)), na.rm = TRUE); tau &lt;- if (!is.null(PL)) stats::median(PL$tau[PL$st == s], na.rm = TRUE) else NA
+    if (is.null(a1) || nrow(a1) &lt; 3) next
+    tmax &lt;- a1$tad[which.max(a1$y)]; cmax &lt;- max(a1$y)
+    # FIRST DOSE first (single or multiple dosing): terminal slope and AUCinf of the first-dose profile; the last dosing
+    # interval (steady state) only when the first profile has no terminal phase or AUCinf is mostly extrapolated (&gt; 30 %)
+    L &lt;- lz(a1$tad, a1$y); if (is.null(L) &amp;&amp; !is.null(aL) &amp;&amp; nrow(aL) &gt;= 4) L &lt;- lz(aL$tad, aL$y); k &lt;- if (!is.null(L)) L$k else NA_real_
+    t0 &lt;- if (route == "oral") c(0, a1$tad) else a1$tad; c0 &lt;- if (route == "oral") c(0, a1$y) else a1$y
+    a1last &lt;- auc(t0, c0); aucinf &lt;- if (is.finite(k)) a1last + utils::tail(a1$y, 1) / k else NA_real_
+    ext &lt;- if (is.finite(aucinf) &amp;&amp; aucinf &gt; 0) 1 - a1last / aucinf else NA_real_
+    auct &lt;- NA_real_
+    if (!(is.finite(ext) &amp;&amp; ext &lt;= 0.3) &amp;&amp; !is.null(aL) &amp;&amp; is.finite(tau) &amp;&amp; tau &gt; 0) { w &lt;- aL$tad &lt;= tau + 1e-8; if (sum(w) &gt;= 4) { ct &lt;- aL$y[w]; tw &lt;- aL$tad[w]
+      cpre &lt;- if (tw[1] &gt; 0) utils::tail(ct, 1) else numeric(0); auct &lt;- auc(c(if (length(cpre)) 0, tw), c(cpre, ct)) } }
+    cl &lt;- if (is.finite(auct) &amp;&amp; auct &gt; 0) dose / auct else if (is.finite(aucinf) &amp;&amp; aucinf &gt; 0) dose / aucinf else NA_real_
+    v &lt;- if (is.finite(cl) &amp;&amp; is.finite(k)) cl / k else NA_real_
+    ka &lt;- NA_real_; tlag &lt;- 0
+    if (route == "oral" &amp;&amp; is.finite(k) &amp;&amp; tmax &gt; 0) {
+      # a visible delay (concentrations below 5 % of Cmax at the first samples): lag = half the time of the first
+      # concentration above 5 % of Cmax; Ka from the time from the lag to Tmax
+      up &lt;- a1$tad[a1$y &gt; 0.05 * cmax &amp; a1$tad &gt; 0]; if (length(up) &amp;&amp; min(up) &gt; 0 &amp;&amp; min(up) &lt; tmax &amp;&amp; any(a1$tad &lt; min(up))) tlag &lt;- 0.5 * min(up)
+      # no visible delay: the lag models still need a starting value, and the only honest one the data
+      # offers is the first time anything was measured - small, real, and never past the first sample
+      if (tlag &lt;= 0) { ft &lt;- a1$tad[a1$tad &gt; 0]; if (length(ft)) tlag &lt;- min(ft, na.rm = TRUE) }
+      f &lt;- function(x) log(x / k) / (x - k) - (tmax - tlag)
+      ka &lt;- tryCatch(stats::uniroot(f, c(k * 1.001, 200))$root, error = function(e) NA_real_) }
+    rows[[s]] &lt;- data.frame(Stratum = s, Subjects = length(unique(P1$id[P1$st == s])), Dose = signif(dose, 4), Times = attr(a1, "how"), Cmax = signif(cmax, 3), Tmax = signif(tmax, 3),
+                            lambda_z = signif(k, 3), `AUC basis` = if (is.finite(auct)) "last interval (steady state)" else sprintf("first dose, AUCinf (%.0f %% extrapolated)", 100 * ext),
+                            CL = signif(cl, 3), V = signif(v, 3), Ka = signif(ka, 3), Tlag = signif(tlag, 2), check.names = FALSE, stringsAsFactors = FALSE)
+  }
+  if (!length(rows)) return(list(ok = FALSE, how = how, notes = "fewer than 3 time points per profile: no NCA possible"))
+  tab &lt;- do.call(rbind, rows); rownames(tab) &lt;- NULL
+  md &lt;- function(x) { x &lt;- x[is.finite(x) &amp; x &gt; 0]; if (length(x)) signif(stats::median(x), 3) else NA_real_ }
+  tv &lt;- c(tvCl = md(tab$CL), tvV = md(tab$V), tvKa = if (route == "oral") md(tab$Ka) else NA_real_,
+          tvTlag = if (route == "oral" &amp;&amp; any(tab$Tlag &gt; 0)) signif(stats::median(tab$Tlag), 2) else NA_real_)
+  notes &lt;- character(0)
+  if (is.finite(tv[["tvTlag"]])) notes &lt;- c(notes, sprintf("the lag-time models start from Tlag = %s h (half the time of the first concentration above 5 %% of Cmax where a delay is visible, else the first sampling time); Ka computed from Tmax - Tlag", tv[["tvTlag"]]))
+  if (route == "oral" &amp;&amp; !is.finite(tv[["tvKa"]])) { tv[["tvKa"]] &lt;- 1; notes &lt;- c(notes, "Ka could not be found from Tmax and lambda_z: Ka = 1 proposed") }
+  list(ok = is.finite(tv[["tvCl"]]) &amp;&amp; is.finite(tv[["tvV"]]), tv = tv, tab = tab, how = how, notes = notes)
+}
+
+# IV + oral in the same study: the IV doses are the REFERENCE (CL, V from the IV profiles); the oral profiles give
+# Ka, the lag and CL/F -&gt; absolute bioavailability F = CL(IV) / (CL/F)(oral), dose-normalised by the NCA (CL = dose / AUC)
+mb_quick_nca_ivpo &lt;- function(d, idc, tc, ivc, poc, obsc, addlc = NA, iic = NA, strat = character(0)) {
+  iv &lt;- mb_quick_nca(d, idc, tc, ivc, obsc, addlc, iic, strat, "iv", othc = poc)
+  po &lt;- mb_quick_nca(d, idc, tc, poc, obsc, addlc, iic, strat, "oral", othc = ivc)
+  if (!isTRUE(iv$ok)) return(list(ok = FALSE, notes = c("IV profiles (the reference):", iv$notes)))
+  notes &lt;- c(iv$notes, po$notes); F &lt;- NA_real_; ka &lt;- NA_real_; tl &lt;- NA_real_
+  if (isTRUE(po$ok) || (!is.null(po$tv) &amp;&amp; is.finite(po$tv[["tvCl"]]))) {
+    F &lt;- iv$tv[["tvCl"]] / po$tv[["tvCl"]]; ka &lt;- po$tv[["tvKa"]]; tl &lt;- po$tv[["tvTlag"]] }
+  if (!is.finite(F)) { F &lt;- 0.5; notes &lt;- c(notes, "no usable oral profile: F = 0.5 proposed") }
+  else if (F &gt;= 0.98 || F &lt;= 0.02) { notes &lt;- c(notes, sprintf("F from the NCA = %.2f, outside (0.02, 0.98): set to %.2f", F, min(0.95, max(0.05, F)))); F &lt;- min(0.95, max(0.05, F)) }
+  if (!is.finite(ka)) ka &lt;- 1
+  tab &lt;- rbind(cbind(Route = "IV (reference)", iv$tab), if (!is.null(po$tab)) cbind(Route = "oral", po$tab))
+  list(ok = TRUE, tv = c(tvCl = iv$tv[["tvCl"]], tvV = iv$tv[["tvV"]], tvKa = ka, tvTlag = tl, F = signif(F, 3)), tab = tab,
+       how = iv$how, notes = c(notes, sprintf("F = CL(IV) / CL/F(oral) = %s / %s = %.2f", iv$tv[["tvCl"]], if (!is.null(po$tv)) po$tv[["tvCl"]] else "?", F))) }
+
+# ---- PD MODELS (moved here from model_builder.R: the builder AND the automatic PK/PD route of tab 3 use them)
+# ---- PD models (traditional), built from the usual pieces so that PML, diagram, sliders and fits need nothing special:
+# DIRECT effect = an expression E (Expressions tab) + a response EObs = E
+#   lin    E = E0 + Slope * C              loglin  E = E0 + Slope * log(1 + C)   (log(1 + C): C = 0 allowed)
+#   emax   E = E0 + Emax * C / (EC50 + C)  or, inhibition, E = E0 * (1 - Imax * C / (IC50 + C))
+#   sig    the same with the Hill coefficient Gam: C^Gam / (EC50^Gam + C^Gam)
+# INDIRECT response (Jusko) = an amount compartment R with a production input and a loss, response RObs = R
+#   1 inhibition of Kin   dR/dt = Kin * (1 - Imax*C/(IC50 + C)) - Kout * R
+#   2 inhibition of Kout  dR/dt = Kin - Kout * (1 - Imax*C/(IC50 + C)) * R
+#   3 stimulation of Kin  dR/dt = Kin * (1 + Emax*C/(EC50 + C)) - Kout * R
+#   4 stimulation of Kout dR/dt = Kin - Kout * (1 + Emax*C/(EC50 + C)) * R
+#   start "ss" (default) = at steady state: parameters R0 (baseline) and Kout, Kin = R0 * Kout, R(0) = R0
+#   start "base" = baseline NOT at steady state: Kin, Kout and R0 all estimated, R(0) = R0 (R moves from R0 to Kin / Kout)
+MB_PD_DIRECT &lt;- c("Linear: E = E0 + Slope x C" = "lin", "Log-linear: E = E0 + Slope x log(1 + C)" = "loglin",
+                  "Emax: E = E0 + Emax x C / (EC50 + C)" = "emax", "Sigmoid Emax (Hill coefficient Gam)" = "sig")
+MB_PD_INDIRECT &lt;- c("1 - inhibition of production (Kin)" = "1", "2 - inhibition of loss (Kout)" = "2",
+                    "3 - stimulation of production (Kin)" = "3", "4 - stimulation of loss (Kout)" = "4")
+mb_add_pd &lt;- function(m, kind = "direct", model = "emax", drv = "C", inhib = FALSE, sigmoid = FALSE, start = "ss", sfx = "", c50 = 1, ecomp = FALSE) {
+  if (nzchar(sfx) &amp;&amp; !grepl("^[A-Za-z0-9_]+$", sfx)) return("The name suffix: letters, digits or _ only.")
+  if (!drv %in% c(m$cmts$conc[nzchar(m$cmts$conc)], m$defs$name, m$cmts$name)) return(paste("Unknown driving concentration:", drv))
+  c50 &lt;- suppressWarnings(as.numeric(c50)); if (!length(c50) || !is.finite(c50) || c50 &lt;= 0) c50 &lt;- 1
+  N &lt;- function(x) paste0(x, sfx); C &lt;- drv
+  ecomp &lt;- isTRUE(ecomp)                                                       # any PD model through an effect compartment: dCe/dt = ke0 x (C - Ce)
+  if (ecomp) { ce &lt;- N("Ce"); dup &lt;- intersect(c(ce, N("ke0")), c(m$cmts$name, m$cmts$conc, m$defs$name, mg_params(m)$name))
+    if (length(dup)) return(sprintf("%s already used in the model: give a name suffix.", paste(dup, collapse = ", ")))
+    m &lt;- mg_add_cmt(m, ce, kind = "amount"); m &lt;- mg_add_flow(m, "", ce, "expr", expr = sprintf("%s * (%s - %s)", N("ke0"), drv, ce))
+    m &lt;- mg_set_par(m, N("ke0"), value = 0.3, lower = 0, eta = TRUE, omega = 0.1); C &lt;- ce }
+  if (kind == "dyn") return(mg_add_pdyn(m, model, C, sfx))                     # growth / tolerance / feedback (model_graph.R)
+  ind &lt;- kind == "indirect"
+  if (ind) { inhib &lt;- model %in% c("1", "2") } else if (model == "sig") sigmoid &lt;- TRUE
+  if (!ind &amp;&amp; model %in% c("lin", "loglin")) { inhib &lt;- FALSE; sigmoid &lt;- FALSE }
+  mx &lt;- N(if (inhib) "Imax" else "Emax"); c5 &lt;- N(if (inhib) "IC50" else "EC50"); g &lt;- N("Gam")
+  term &lt;- if (sigmoid) sprintf("%s * %s^%s / (%s^%s + %s^%s)", mx, C, g, c5, g, C, g) else sprintf("%s * %s / (%s + %s)", mx, C, c5, C)
+  if (!ind) {
+    E &lt;- N("E"); ob &lt;- paste0(E, "Obs")
+    ex &lt;- switch(model, lin = sprintf("%s + %s * %s", N("E0"), N("Slope"), C), loglin = sprintf("%s + %s * log(1 + %s)", N("E0"), N("Slope"), C),
+                 if (inhib) sprintf("%s * (1 - %s)", N("E0"), term) else sprintf("%s + %s", N("E0"), term))
+    new &lt;- c(E, ob); pars &lt;- setdiff(mg_ids(ex), c(C, MG_RESERVED))
+  } else {
+    R &lt;- N("R"); ob &lt;- paste0(R, "Obs"); kin &lt;- N("Kin"); kout &lt;- N("Kout"); r0 &lt;- N("R0")
+    pin &lt;- switch(model, "1" = sprintf("%s * (1 - %s)", kin, term), "3" = sprintf("%s * (1 + %s)", kin, term), kin)
+    pout &lt;- switch(model, "2" = sprintf("%s * (1 - %s) * %s", kout, term, R), "4" = sprintf("%s * (1 + %s) * %s", kout, term, R), sprintf("%s * %s", kout, R))
+    new &lt;- c(R, ob, if (start == "ss") kin); pars &lt;- setdiff(mg_ids(c(pin, pout, r0)), c(C, R, if (start == "ss") kin, MG_RESERVED))
+  }
+  # inhibition: Imax = ilogit(logitImax) -&gt; between 0 and 1 for every subject, even with a random effect on logitImax
+  lim &lt;- N("logitImax"); if (inhib &amp;&amp; mx %in% pars) { pars &lt;- c(setdiff(pars, mx), lim); new &lt;- c(new, mx) }
+  taken &lt;- c(m$cmts$name, m$cmts$conc[nzchar(m$cmts$conc)], m$obs$name, m$defs$name, mg_params(m)$name)
+  dup &lt;- intersect(c(new, pars), taken)
+  if (length(dup)) return(sprintf("%s already used in the model: give a name suffix (e.g. 2 -&gt; %s).", paste(dup, collapse = ", "), paste0(dup[1], "2")))
+  if (inhib &amp;&amp; lim %in% pars) m &lt;- mg_add_def(m, mx, sprintf("ilogit(%s)", lim))
+  if (!ind) { m &lt;- mg_add_def(m, E, ex); m &lt;- mg_add_obs(m, ob, E, err = "add", sd = 0.1) }
+  else {
+    m &lt;- mg_add_cmt(m, R, kind = "amount", init = r0)
+    if (start == "ss") m &lt;- mg_add_def(m, kin, sprintf("%s * %s", r0, kout))            # steady state at the start: Kin = R0 x Kout
+    m &lt;- mg_add_flow(m, "", R, "expr", expr = pin)
+    m &lt;- mg_add_flow(m, R, "elim", "expr", expr = pout)
+    m &lt;- mg_add_obs(m, ob, R, err = "add", sd = 0.1)
+    m &lt;- mg_set_par(m, kout, value = 0.1, lower = 0, eta = TRUE, omega = 0.1)
+    m &lt;- mg_set_par(m, r0, value = 1, lower = 0, eta = TRUE, omega = 0.1)
+    if (start != "ss") m &lt;- mg_set_par(m, kin, value = 0.1, lower = 0, eta = FALSE)
+  }
+  if (!ind) m &lt;- mg_set_par(m, N("E0"), value = 1, eta = TRUE, omega = 0.1)
+  if (!ind &amp;&amp; model %in% c("lin", "loglin")) m &lt;- mg_set_par(m, N("Slope"), value = 0.1, lower = -Inf, eta = FALSE)      # a slope can be negative
+  if (ind || model %in% c("emax", "sig")) {
+    m &lt;- if (inhib) mg_set_par(m, lim, value = 0, eta = FALSE, omega = 0.1)     # logit 0 = Imax 0.5 (no bounds needed: ilogit keeps 0 - 1)
+         else mg_set_par(m, mx, value = 1, lower = 0, eta = FALSE)
+    m &lt;- mg_set_par(m, c5, value = c50, lower = 0, eta = TRUE, omega = 0.1)
+    if (sigmoid) m &lt;- mg_set_par(m, g, value = 1, lower = 0.1, upper = 10, eta = FALSE) }
+  m
+}
+
+# ---- THE AVERAGE PK of the automatic response routes (categorical, count, Markov, time to event): when the model has a PK
+# part with mapped observations, its starting values come from the QUICK NCA of the data for the route of its dose points
+# (IV, oral, IV + oral; infusions as their route), the same algorithm as the PK route: per stratum, the profiles of the first
+# dose averaged (dose-normalised), CL = dose / AUC, V = CL / lambda_z, Ka from Tmax, Tlag, F = CL(IV) / CL/F(oral). Then each
+# route fits the typical curve of every stratum to the PK data (fm_fast_sim()$pk_fit, "the average PK") and FIXES it while the
+# PD part is automated. Returns the model (values set, or unchanged when the NCA is not possible) and prints the NCA table.
+mg_auto_pk_start &lt;- function(m, sdat, mp, pk_o, strata = character(0)) {
+  if (!length(pk_o) || !nrow(m$doses)) return(m)
+  dcm &lt;- m$doses$cmt; cen &lt;- m$cmts$name[m$cmts$kind == "volume"]
+  ivc &lt;- intersect(dcm, cen)[1]; poc &lt;- setdiff(dcm, cen)[1]
+  col &lt;- function(k) if (!is.na(k) &amp;&amp; k %in% names(mp) &amp;&amp; isTRUE(mp[[k]] %in% names(sdat))) mp[[k]] else NA_character_
+  route &lt;- if (!is.na(col(ivc)) &amp;&amp; !is.na(col(poc))) "ivoral" else if (!is.na(col(poc))) "oral" else if (!is.na(col(ivc))) "iv" else ""
+  if (!nzchar(route)) { cat("Average PK: the dose column is not mapped - the PK values of the model are kept.\n"); return(m) }
+  oc &lt;- mp[[pk_o[1]]]; ad &lt;- col("ADDL"); ii &lt;- col("II"); st &lt;- intersect(strata, names(sdat))
+  r &lt;- tryCatch(if (route == "ivoral") mb_quick_nca_ivpo(sdat, mp[["id"]], mp[["time"]], col(ivc), col(poc), oc, ad, ii, st)
+                else mb_quick_nca(sdat, mp[["id"]], mp[["time"]], col(if (route == "iv") ivc else poc), oc, ad, ii, st, route),
+                error = function(e) list(ok = FALSE, notes = conditionMessage(e)))
+  lab &lt;- c(iv = "IV", oral = "oral", ivoral = "IV + oral (IV = reference)")[[route]]
+  if (!isTRUE(r$ok)) {
+    why &lt;- if (!is.null(r$tab) &amp;&amp; "lambda_z" %in% names(r$tab) &amp;&amp; all(!is.finite(r$tab$lambda_z))) "no terminal slope (lambda_z): fewer than 3 samples after Tmax in the profiles (sparse sampling)" else paste(r$notes, collapse = "; ")
+    cat(sprintf("Average PK (%s): quick NCA not possible (%s) - the PK values of the model are kept and the PK pre-fit below refines them.\n", lab, why)); return(m) }
+  cat(sprintf("Average PK, step 1 - quick NCA (%s dosing, profiles %s), the same algorithm as the automatic PK route:\n", lab, r$how))
+  print(r$tab, row.names = FALSE); if (length(r$notes)) cat("  ", paste(r$notes, collapse = "; "), "\n")
+  tv &lt;- r$tv[intersect(names(r$tv), c("tvCl", "tvV", "tvKa"))]; tv &lt;- tv[is.finite(tv) &amp; tv &gt; 0]
+  m &lt;- mg_carry(m, list(th = tv))
+  if (is.finite(r$tv[["tvTlag"]] %||% NA) &amp;&amp; r$tv[["tvTlag"]] &gt; 0 &amp;&amp; "Tlag" %in% mg_params(m)$name) m &lt;- mg_set_par(m, "Tlag", value = r$tv[["tvTlag"]])
+  f &lt;- r$tv["F"]; if (length(f) &amp;&amp; is.finite(f) &amp;&amp; f &gt; 0 &amp;&amp; f &lt; 1 &amp;&amp; "logitF" %in% mg_params(m)$name) m &lt;- mg_set_par(m, "logitF", value = signif(log(f / (1 - f)), 4))
+  cat(sprintf("  starting values of the PK: %s%s. Step 2: the typical curve of each stratum fitted to the PK data (the average PK), then FIXED for the response.\n",
+              paste(sprintf("%s = %s", sub("^tv", "", names(tv)), tv), collapse = ", "), if (length(f) &amp;&amp; is.finite(f)) sprintf(", F = %s", f) else ""))
+  m }
+
+# ---- SEQUENTIAL AUTOMATIC ROUTES (A$seq): stage 1 = the PK alone in NLME (from the average PK values of the model m); its
+# post hoc values then fix the PK per subject in EVERY later fit of the route (fm2_fit reads options(pkwf.seq_ipp)): the
+# response stage estimates only the response parameters, the PK observations are not used again.
+# Call mg_auto_seq_on(A, m, pk_o, mstr, data_file, rd) before the first response fit; it returns the options to restore.
+mg_auto_seq_on &lt;- function(A, m, pk_o, mstr, data_file, rd) {
+  if (!isTRUE(A$seq) || !is.null(getOption("pkwf.seq_ipp")) || isTRUE(getOption("pkwf.seq_tried"))) return(NULL)
+  options(pkwf.seq_tried = TRUE)                          # tried once per route (a failed PK stage is not retried at every fit)
+  if (!length(pk_o)) { cat("Sequential fit asked, but there is no PK observation to fit first: the response is fitted alone (= the only stage).\n"); return(NULL) }
+  l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+  hr(sprintf("SEQUENTIAL FIT - STAGE 1: the PK (%s) alone in NLME", paste(pk_o, collapse = ", ")))
+  cat("Stage 2 (the response) then fixes the PK of each subject at its post hoc values; the PK observations are not used again.\n")
+  G &lt;- fm_seq_stage(l, pk_o, note = "SEQUENTIAL automatic route - STAGE 1: the PK alone")
+  mk &lt;- fm_seq_map(fm_map_parse(mstr), l, G)
+  ea &lt;- sub("method=[^ ]+", paste0("method=", if (G$has_eta) "FOCE-ELS" else "Naive-Pooled"), A$estargs)
+  r &lt;- tryCatch(fm2_fit(list(mdir = rd), "auto_stage1_PK", G$lines, paste0(names(mk), "=", mk), "Automatic route, sequential stage 1: the PK alone",
+                        data_file, ea, A$host, list(), list()), error = function(e) { cat("   PK stage error:", conditionMessage(e), "\n"); NULL })
+  if (is.null(r)) { cat("THE PK STAGE FAILED: the route goes on with the SIMULTANEOUS fit (PK and response together).\n"); return(NULL) }
+  ph &lt;- tryCatch(utils::read.csv(file.path(r$fit_dir, "posthoc.csv"), check.names = FALSE), error = function(e) NULL)
+  pars &lt;- intersect(G$stparms, names(ph))
+  if (is.null(ph) || !length(pars)) { cat("The PK stage has no post hoc values: the route goes on with the SIMULTANEOUS fit.\n"); return(NULL) }
+  cat(sprintf("PK stage: -2LL %s, RetCode %s -&gt; fit %s\n", round(r$ofv, 3), r$ret, basename(r$fit_dir)))
+  th &lt;- tryCatch(utils::read.csv(file.path(r$fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL)
+  if (!is.null(th)) print(th[, intersect(c("Parameter", "Estimate", "Stderr"), names(th)), drop = FALSE], row.names = FALSE)
+  try(fm_show_gof(list(fit_dir = r$fit_dir), "sequential stage 1 - the PK alone"), silent = TRUE)
+  cat(sprintf("Fixed per subject in the response fits (post hoc of the PK stage): %s\n", paste(pars, collapse = ", ")))
+  try(writeLines(c(sprintf("SEQUENTIAL automatic route: stage 1 = the PK alone (%s), fit %s", paste(pk_o, collapse = ", "), r$fit_dir),
+                   sprintf("The response fits (fitmodel_auto_*) fix %s per subject at these post hoc values (columns of *_ipp.csv).", paste(pars, collapse = ", "))),
+                 file.path(rd, "README_SEQUENTIAL.txt")), silent = TRUE)
+  options(pkwf.seq_ipp = list(ph = ph, pars = pars, pk_obs = pk_o, idcol = A$idcol, tcol = A$tcol, fit = r$fit_dir))
+}
+#&lt;&lt;&lt; QC piece G07
+</pre>
+<div class="pn"><span><a href="35_builder_automatic_pk.html">&larr; 35. Model builder: automatic PK route</a></span><span><a href="37_builder_automatic_categorical.html">37. Model builder: automatic route, categorical data &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

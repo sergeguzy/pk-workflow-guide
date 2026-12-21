@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 33 Model builder: from the drawing to the PML code - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 33. Model builder: from the drawing to the PML code</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Finds the parameters, adds the covariate effects, checks the model and writes the PML (for the fit, and for the VPC of a Markov model); saves and reads the drawing in the .mdl; makes the drawing from a PML text.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>Model file (.mdl)</td></tr><tr><th>To check</th><td>The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="33_builder_pml_code.R" download>Download 33_builder_pml_code.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 33 - Model builder: from the drawing to the PML code
+#
+#  Does:      Finds the parameters, adds the covariate effects, checks the model and writes
+#             the PML (for the fit, and for the VPC of a Markov model); saves and reads the
+#             drawing in the .mdl; makes the drawing from a PML text.
+#  Input:     The model description of script 30
+#  Output:    Model file (.mdl)
+#  Check:     The PML of a known model (function mg_pml); errors and warnings (function
+#             mg_check); a drawing is made from a text only when both give the same
+#             equations (function mg_same_pml)
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_pml_gamma, mg_ranef_main, mg_cov_used, mg_add_cov, mg_add_covrel, mg_lev,
+#             mg_levtag, mg_cov_model, mg_idx, mg_add_cmt, mg_add_flow, mg_add_dose,
+#             mg_add_obs, mg_add_def, mg_set_par, mg_flow_pars, mg_rate, mg_ids, mg_eps,
+#             mg_msd, mg_params, mg_repl_cand, mg_replaced, mg_replace_par,
+#             mg_unreplace_par, mg_check, mg_pml, mg_sec_lines, mg_sec_suggest, mg_to_json,
+#             mg_from_json, mg_write, mg_pml_stat, mg_pml_values, mg_pml_frame,
+#             mg_same_frame, mg_put_values, mg_same_values, mg_pml_rhs, mg_same_pml,
+#             withr_seed, mg_from_pml, mg_from_text, mg_read, mg_read_edited
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G04: lines 879-1602 of model_graph.R
+# PML expression of Gamma(1 + 1/b) (Stirling series after a shift of 5; error &lt; 1e-8), b = a name
+mg_pml_gamma &lt;- function(b) { z &lt;- sprintf("(1 + 1/%s)", b); w &lt;- sprintf("(6 + 1/%s)", b)
+  sprintf("exp((%1$s - 0.5)*log(%1$s) - %1$s + 0.918938533204673 + 1/(12*%1$s) - 1/(360*%1$s^3) + 1/(1260*%1$s^5) - log(%2$s*(%2$s+1)*(%2$s+2)*(%2$s+3)*(%2$s+4)))", w, z) }
+# the ranef() sections of the between-subject etas: diag(...) for the parameters alone, block(...) = c(lower triangle,
+# row by row: var1; cov21, var2; cov31, cov32, var3 ...) for each block of 2 or more
+mg_ranef_main &lt;- function(m, pv, fmt = function(x) format(signif(x, 6), scientific = FALSE, trim = TRUE)) {
+  e &lt;- pv$name[pv$eta]; if (!length(e)) return(character(0))
+  om &lt;- stats::setNames(pv$omega[pv$eta], e)
+  bl &lt;- stats::setNames(rep(0L, length(e)), e); ob &lt;- m$oblk %||% mg_empty()$oblk
+  k &lt;- match(e, ob$par); bl[!is.na(k)] &lt;- as.integer(ob$block[k[!is.na(k)]]); bl[is.na(bl)] &lt;- 0L
+  for (b in unique(bl[bl &gt; 0])) if (sum(bl == b) &lt; 2L) bl[bl == b] &lt;- 0L                   # a block of one = diagonal
+  oc &lt;- m$ocov %||% mg_empty()$ocov
+  cv &lt;- function(a, b) { i &lt;- which((oc$a == a &amp; oc$b == b) | (oc$a == b &amp; oc$b == a)); if (length(i) &amp;&amp; is.finite(oc$value[i[1]])) oc$value[i[1]] else 0 }
+  out &lt;- character(0)
+  d &lt;- e[bl == 0L]; if (length(d)) out &lt;- sprintf("diag(%s) = c(%s)", paste0("n", d, collapse = ", "), paste(vapply(om[d], fmt, ""), collapse = ", "))
+  for (b in sort(unique(bl[bl &gt; 0]))) { p &lt;- e[bl == b]
+    v &lt;- unlist(lapply(seq_along(p), function(i) c(vapply(seq_len(i - 1L), function(j) cv(p[i], p[j]), 0), om[[p[i]]])))
+    out &lt;- c(out, sprintf("block(%s) = c(%s)", paste0("n", p, collapse = ", "), paste(vapply(v, fmt, ""), collapse = ", "))) }
+  out }
+MG_COVFORM &lt;- c(power = "power: (COV/center)^d", exp = "exponential: exp(d x (COV - center))", lin = "linear: (1 + d x (COV - center))",
+                expr = "your own expression", cat = "categorical: exp(d_level) per level", iov = "occasion: IOV (one eta per occasion, same variance)")
+# covariates of the model used directly in an expression (flow, driver, logit, hazard ...): declared even without a covariate relation
+mg_cov_used &lt;- function(m) { cv &lt;- (m$covs %||% mg_empty()$covs)$name; if (!length(cv)) return(character(0))
+  pr &lt;- function(o) m$obs$pred[m$obs$name == o]
+  ex &lt;- c(m$flows$expr, m$flows$factor, m$doses$lag, m$doses$bio, m$doses$dur, m$obs$pred, m$defs$expr, m$cmts$init,   # initial values: sequence { A1 = ... WT ... }
+          unlist(lapply(m$obs$name[m$obs$err == "cat"], function(o) mg_cat_pml(m, o, pr(o))$expr)),
+          unlist(lapply(m$obs$name[m$obs$err == "tte"], function(o) mg_tte_hazard(m, o, pr(o)))),
+          unlist(lapply(m$obs$name[m$obs$err == "count"], function(o) mg_cnt_hazard(m, o, pr(o)))))
+  ex &lt;- ex[!is.na(ex) &amp; nzchar(ex)]; if (!length(ex)) return(character(0)); intersect(cv, mg_ids(ex)) }
+mg_add_cov &lt;- function(m, name, type = "cont", center = "", levels = "", ref = "") {
+  m$covs &lt;- rbind(m$covs %||% mg_empty()$covs, mg_df(name = name, type = type, center = as.character(center), levels = levels, ref = ref)); m }
+mg_add_covrel &lt;- function(m, par, cov, form = "power", expr = "", init = 0.04) {
+  m$covrel &lt;- rbind(m$covrel %||% mg_empty()$covrel, mg_df(par = par, cov = cov, form = form, expr = expr, init = init)); m }
+mg_lev &lt;- function(x) { v &lt;- trimws(strsplit(x %||% "", ",")[[1]]); v[nzchar(v)] }
+mg_levtag &lt;- function(l) gsub("[^A-Za-z0-9]", "", sub("^-", "m", gsub("\\.", "p", l)))           # level -&gt; part of a name
+# the covariate model: per parameter the multiplicative factors / additive terms / occasion etas, the fixed effects
+# (name, init, role), the ranef sections of the occasions, the covariates to declare
+mg_cov_model &lt;- function(m, pv = mg_params(m)) {
+  cv &lt;- m$covs %||% mg_empty()$covs; cr &lt;- m$covrel %||% mg_empty()$covrel
+  out &lt;- list(fac = list(), add = list(), iov = list(), fx = mg_df(name = character(0), value = numeric(0)), ran = character(0), decl = character(0))
+  if (!nrow(cr)) return(out)
+  num &lt;- function(x, d) { v &lt;- suppressWarnings(as.numeric(x)); if (length(v) &amp;&amp; is.finite(v)) v else d }
+  addfx &lt;- function(n, v) if (!n %in% out$fx$name) out$fx &lt;&lt;- rbind(out$fx, mg_df(name = n, value = v))
+  for (i in seq_len(nrow(cr))) { p &lt;- cr$par[i]; c0 &lt;- cr$cov[i]; k &lt;- match(c0, cv$name); if (is.na(k) || !p %in% pv$name) next
+    role &lt;- pv$role[pv$name == p]; addit &lt;- isTRUE(pv$eta[pv$name == p]) &amp;&amp; (grepl("^logit|^dlogit", p) || is.na(pv$lower[pv$name == p]) || pv$lower[pv$name == p] &lt; 0)
+    ctr &lt;- num(cv$center[k], 1); cs &lt;- format(signif(ctr, 6), scientific = FALSE, trim = TRUE)
+    f &lt;- cr$form[i]; dn &lt;- paste0("d", p, "d", c0)
+    if (f %in% c("power", "exp", "lin")) {
+      wt &lt;- grepl("^(WT|BW|WEIGHT|BODYW|BWT|WGT)", toupper(c0))
+      addfx(dn, if (f == "power" &amp;&amp; wt) (if (role == "volume") 1 else if (role %in% c("cle", "clf", "dist", "mm")) 0.75 else 0) else 0)
+      if (addit) out$add[[p]] &lt;- c(out$add[[p]], sprintf("%s * (%s - %s)", dn, c0, cs))
+      else out$fac[[p]] &lt;- c(out$fac[[p]], switch(f, power = sprintf("(%s/%s)^%s", c0, cs, dn), exp = sprintf("exp(%s * (%s - %s))", dn, c0, cs),
+                                                 lin = sprintf("(1 + %s * (%s - %s))", dn, c0, cs))) }
+    else if (f == "expr") { e &lt;- trimws(cr$expr[i]); if (!nzchar(e)) next
+      newp &lt;- setdiff(mg_ids(e), c(cv$name, pv$name, MG_RESERVED, "t")); for (n in newp) addfx(n, 0)
+      if (addit) out$add[[p]] &lt;- c(out$add[[p]], sprintf("(%s)", e)) else out$fac[[p]] &lt;- c(out$fac[[p]], sprintf("(%s)", e)) }
+    else if (f == "cat") { lv &lt;- setdiff(mg_lev(cv$levels[k]), cv$ref[k])
+      for (l in lv) { n &lt;- paste0(dn, mg_levtag(l)); addfx(n, 0)
+        if (addit) out$add[[p]] &lt;- c(out$add[[p]], sprintf("%s * (%s == %s)", n, c0, l)) else out$fac[[p]] &lt;- c(out$fac[[p]], sprintf("exp(%s * (%s == %s))", n, c0, l)) } }
+    else if (f == "iov") { lv &lt;- mg_lev(cv$levels[k]); if (length(lv) &lt; 2) next
+      en &lt;- paste0("n", p, "IOV", seq_along(lv))
+      out$iov[[p]] &lt;- c(out$iov[[p]], sprintf("(%s == %s) * %s", c0, lv, en))
+      out$ran &lt;- c(out$ran, sprintf("diag(%s) = c(%s)", en[1], format(signif(num(cr$init[i], 0.04), 6), scientific = FALSE, trim = TRUE)), sprintf("same(%s)", en[-1])) }
+    out$decl &lt;- union(out$decl, c0) }
+  # your values (Parameters tab / sliders) override the default initial values
+  out$fx$default &lt;- out$fx$value; out$fx$freeze &lt;- rep(FALSE, nrow(out$fx))
+  if (nrow(out$fx) &amp;&amp; nrow(m$pars)) for (j in seq_len(nrow(out$fx))) { i &lt;- match(out$fx$name[j], m$pars$name)
+    if (!is.na(i) &amp;&amp; is.finite(m$pars$value[i])) out$fx$value[j] &lt;- m$pars$value[i]
+    if (!is.na(i) &amp;&amp; isTRUE(m$pars$freeze[i])) out$fx$freeze[j] &lt;- TRUE }      # frozen effect (e.g. at 0 = base model)
+  out$decl &lt;- vapply(out$decl, function(c0) { k &lt;- match(c0, cv$name)
+    if (cv$type[k] == "cont") sprintf("\tcovariate(%s)", c0) else sprintf("\tfcovariate(%s())", c0) }, "")
+  out
+}
+
+# ---- building helpers (also used by the UI) ---------------------------------------------------------
+mg_idx &lt;- function(n) if (grepl("^A[0-9]+$", n)) sub("^A", "", n) else n            # A2 -&gt; 2, M1 -&gt; M1
+mg_add_cmt &lt;- function(m, name, kind = "volume", vol = NULL, conc = NULL, init = "") {
+  if (is.null(vol))  vol  &lt;- if (kind != "volume") "" else if (name == "A1") "V" else paste0("V", mg_idx(name))
+  if (is.null(conc)) conc &lt;- if (kind != "volume") "" else if (name == "A1") "C" else paste0("C", mg_idx(name))
+  m$cmts &lt;- rbind(m$cmts, mg_df(name = name, kind = kind, vol = vol, conc = conc, init = init)); m }
+mg_add_flow &lt;- function(m, from, to, type, par = "", expr = "", factor = "") {
+  m$flows &lt;- rbind(m$flows, mg_df(from = from, to = to, type = type, par = par, expr = expr, factor = factor)); m }
+# dur = zero-order input with an ESTIMATED duration (expression, e.g. D1); inf = duration read from the dataset column Dur
+mg_add_dose &lt;- function(m, cmt, inf = FALSE, lag = "", bio = "", clock = FALSE, col = cmt, dur = "") {
+  m$doses &lt;- rbind(m$doses, mg_df(cmt = cmt, inf = inf, lag = lag, bio = bio, clock = clock, col = col, dur = dur)); m }
+mg_add_obs &lt;- function(m, name, pred, err = "comb", sd = 0.1, psd = 0.3) {
+  m$obs &lt;- rbind(m$obs, mg_df(name = name, pred = pred, err = err, sd = sd, psd = psd)); m }
+mg_add_def &lt;- function(m, name, expr) { m$defs &lt;- rbind(m$defs, mg_df(name = name, expr = expr)); m }
+mg_set_par &lt;- function(m, name, value = NA, eta = NA, lower = NA, upper = NA, freeze = NA, omega = NA) {
+  p &lt;- m$pars; i &lt;- match(name, p$name)
+  if (is.na(i)) { p &lt;- rbind(p, mg_df(name = name, value = NA_real_, eta = NA, lower = NA_real_, upper = NA_real_, freeze = NA, omega = NA_real_)); i &lt;- nrow(p) }
+  if (!is.na(value)) p$value[i] &lt;- value; if (!is.na(eta)) p$eta[i] &lt;- eta; if (!is.na(lower)) p$lower[i] &lt;- lower
+  if (!is.na(upper)) p$upper[i] &lt;- upper; if (!is.na(freeze)) p$freeze[i] &lt;- freeze; if (!is.na(omega)) p$omega[i] &lt;- omega
+  m$pars &lt;- p; m }
+
+# ---- parameter names of the flows (Phoenix-like, unique) ---------------------------------------------
+mg_flow_pars &lt;- function(m) {
+  f &lt;- m$flows; out &lt;- vector("list", nrow(f)); used &lt;- character(0)
+  given &lt;- unlist(strsplit(f$par[nzchar(f$par)], "[,[:space:]]+"))
+  un &lt;- function(x) { y &lt;- x; k &lt;- 2L; while (y %in% c(used, given)) { y &lt;- paste0(x, "_", k); k &lt;- k + 1L }; used &lt;&lt;- c(used, y); y }
+  for (i in seq_len(nrow(f))) {
+    if (nzchar(f$par[i])) { out[[i]] &lt;- trimws(strsplit(f$par[i], "[,[:space:]]+")[[1]]); next }
+    a &lt;- f$from[i]; b &lt;- f$to[i]; ia &lt;- mg_idx(a); ib &lt;- if (b == "elim") "0" else mg_idx(b)
+    out[[i]] &lt;- switch(f$type[i],
+      k    = un(if (grepl("^Aa", a)) paste0("Ka", sub("^Aa", "", a)) else paste0("k", ia, ib)),
+      cl   = un(if (b == "elim") (if (a == "A1") "Cl" else paste0("Cl", ia)) else paste0("Clf", ib)),
+      dist = un(if (a == "A1") paste0("Cl", ib) else if (b == "A1") paste0("Cl", ia) else paste0("Q", ia, ib)),
+      mm   = { s &lt;- if (b == "elim" &amp;&amp; a == "A1") "" else paste0(ia, ib); c(un(paste0("Vmax", s)), un(paste0("Km", s))) },
+      expr = character(0))
+  }
+  out
+}
+mg_rate &lt;- function(m, i, fp = mg_flow_pars(m)) {
+  f &lt;- m$flows[i, ]; p &lt;- fp[[i]]
+  cf &lt;- function(n) { x &lt;- m$cmts$conc[m$cmts$name == n]; if (length(x) &amp;&amp; nzchar(x)) x else n }   # amount-only: Michaelis-Menten on the amount
+  switch(f$type, k = sprintf("%s * %s", p[1], f$from), cl = sprintf("%s * %s", p[1], cf(f$from)),
+         mm = sprintf("%s * %s / (%s + %s)", p[1], cf(f$from), p[2], cf(f$from)),
+         dist = sprintf("%s * (%s - %s)", p[1], cf(f$from), cf(f$to)), expr = sprintf("(%s)", f$expr))
+}
+mg_ids &lt;- function(x) { x &lt;- paste(x[nzchar(x)], collapse = " ; "); if (!nzchar(x)) return(character(0))
+  x &lt;- gsub("(?&lt;![A-Za-z0-9_.])[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?", " ", x, perl = TRUE)      # numbers (1e-6 is not a name 'e')
+  tok &lt;- regmatches(x, gregexpr("[A-Za-z_][A-Za-z0-9_]*\\s*\\(?", x))[[1]]
+  unique(trimws(tok[!grepl("\\($", tok)])) }                       # names followed by '(' are functions
+mg_eps &lt;- function(o) paste0(sub("Obs$", "", o), "Eps")
+mg_msd &lt;- function(o) paste0(sub("Obs$", "", o), "MultStdev")
+
+# all parameters with their settings (automatic + your settings in m$pars)
+mg_params &lt;- function(m) {
+  fp &lt;- mg_flow_pars(m); cm &lt;- m$cmts
+  role &lt;- character(0); nm &lt;- character(0)
+  # a parameter REPLACED by an expression of the same name (Expressions tab, e.g. Cl = Cl0 * (1 + Emax*C/(EC50 + C))) is no
+  # longer a structural parameter: the expression defines it; the names inside the expression become the parameters
+  rep_role &lt;- character(0)
+  addp &lt;- function(n, r) { rp &lt;- n %in% m$defs$name; rep_role[n[rp]] &lt;&lt;- r; n &lt;- n[!rp]
+    new &lt;- !n %in% nm; nm &lt;&lt;- c(nm, n[new]); role &lt;&lt;- c(role, rep(r, sum(new))) }
+  for (i in seq_len(nrow(cm))) if (cm$kind[i] == "volume") addp(cm$vol[i], "volume")
+  for (i in seq_along(fp)) if (length(fp[[i]])) { ty &lt;- m$flows$type[i]
+    addp(fp[[i]], switch(ty, k = if (grepl("^Ka", fp[[i]][1])) "ka" else "k", cl = if (m$flows$to[i] == "elim") "cle" else "clf",
+                         dist = "dist", mm = "mm")) }
+  co &lt;- m$obs$name[m$obs$err == "cat"]; cc &lt;- m$obs$name[m$obs$err == "count"]
+  cp &lt;- c(lapply(cc, function(o) mg_cnt_pml(m, o, m$obs$pred[m$obs$name == o])),
+          lapply(m$obs$name[m$obs$err == "tte"], function(o) mg_tte_pml(m, o, m$obs$pred[m$obs$name == o])))
+  known &lt;- c(cm$name, cm$conc[nzchar(cm$conc)], m$defs$name, "t", paste0("tad_", m$doses$cmt[m$doses$clock]), m$covs$name,
+             m$obs$name, mg_eps(m$obs$name), "Dur", unlist(lapply(cp, `[[`, "known")), mg_avar_names(m), mg_proc_vars(m), MG_PROC_WORDS,
+             unlist(lapply(mg_mkv(m)$obs, function(o) c(mg_mkv_pml(m, o)$known, mg_mkv_pml(m, o, sim = TRUE)$known))))
+  exprs &lt;- c(unlist(lapply(mg_act_live(m)$code, mg_act_rhs)), mg_avar(m)$init, mg_proc(m)$code, m$flows$expr, m$flows$factor, m$doses$lag, m$doses$bio, m$doses$dur, m$obs$pred[!m$obs$err %in% c("count", "tte")], m$defs$expr, cm$init,
+             mg_trans(m)$mtt, mg_trans(m)$ntr,
+             unlist(lapply(co, function(o) mg_cat_pml(m, o, m$obs$pred[m$obs$name == o])$expr)), unlist(lapply(cp, `[[`, "expr")))
+  unk &lt;- setdiff(mg_ids(exprs), c(known, nm, MG_RESERVED))
+  # a parameter inside the expression that replaces Cl and whose name starts with Cl (Cl0, ClBase) keeps the role of Cl
+  # (default eta, allometric exponent 0.75 for a clearance / 1 for a volume)
+  for (r in names(rep_role)) { e &lt;- m$defs$expr[m$defs$name == r][1]
+    for (u in intersect(unk, mg_ids(e))) if (startsWith(u, r) &amp;&amp; u != r) { addp(u, rep_role[[r]]); unk &lt;- setdiff(unk, u) } }
+  addp(unk, "custom")
+  dv &lt;- function(n, r) if (grepl("^logit|^dlogit", n)) 0 else switch(r, volume = 10, ka = 1, k = 0.1, cle = 1, clf = 1, dist = 1, mm = 1,
+                                                                    custom = if (grepl("^Tlag", n)) 0.5 else 1)
+  v1 &lt;- cm$vol[cm$kind == "volume"][1]
+  # default random effects: the first volume, absorption rates, elimination clearances (change them as you like)
+  np &lt;- length(nm)                      # 0 parameters (empty model): the columns stay of length 0
+  p &lt;- mg_df(name = nm, role = role, value = as.numeric(unlist(mapply(dv, nm, role, USE.NAMES = FALSE))),
+             eta = role %in% c("ka", "cle") | (role == "volume" &amp; (nm %in% v1 | (isTRUE(v1 %in% names(rep_role)) &amp; startsWith(nm, v1 %||% "")))),
+             lower = ifelse(grepl("^logit", nm), NA_real_, 0), upper = rep(NA_real_, np), freeze = rep(FALSE, np), omega = rep(0.1, np))
+  if (any(p$role == "mm")) p$value[p$role == "mm" &amp; grepl("^Vmax", p$name)] &lt;- 10
+  if (nrow(m$pars)) for (j in seq_len(nrow(m$pars))) { i &lt;- match(m$pars$name[j], p$name); if (is.na(i)) next
+    for (col in c("value", "eta", "lower", "upper", "freeze", "omega")) if (!is.na(m$pars[[col]][j])) p[[col]][i] &lt;- m$pars[[col]][j] }
+  # a bound of +-Inf (or +-1e300 after a save) = "no bound, on purpose" (NA = not set = the default)
+  p$lower[!is.finite(p$lower) | abs(p$lower) &gt;= 1e299] &lt;- NA; p$upper[!is.finite(p$upper) | abs(p$upper) &gt;= 1e299] &lt;- NA
+  # sequential PK/PD: the PK parameters given per subject (post hoc of the PK fit, a dataset column) are not estimated
+  if (length(m$ipp)) p &lt;- p[!p$name %in% m$ipp, , drop = FALSE]
+  p
+}
+if (!exists("%||%")) `%||%` &lt;- function(a, b) if (is.null(a) || !length(a) || is.na(a[1])) b else a
+
+# ---- PARAMETER REPLACED BY AN EXPRESSION (Phoenix: connect your expression to the structural parameter) ----------------
+# Rule: an expression (Expressions tab) with the SAME NAME as a parameter replaces it, e.g. Cl = Cl0 * (1 + Emax*C/(EC50 + C)):
+# the flow keeps "- Cl * C", stparm(Cl) is gone, Cl0 / Emax / EC50 become the parameters. Works for every parameter:
+# flow parameters and volumes by name; any other parameter (Tlag, F, Ntr, PD ...) through the opts key "repl" (the names
+# replaced with the button, so the builder can still show them and put them back).
+# mg_replaced(m): named character, parameter -&gt; its expression
+mg_repl_cand &lt;- function(m) { fp &lt;- mg_flow_pars(m); unique(c(m$cmts$vol[m$cmts$kind == "volume" &amp; nzchar(m$cmts$vol)], unlist(fp), mg_csv(mg_opt(m, "repl")))) }
+mg_replaced &lt;- function(m) { if (!nrow(m$defs)) return(stats::setNames(character(0), character(0)))
+  r &lt;- intersect(m$defs$name, mg_repl_cand(m)); stats::setNames(m$defs$expr[match(r, m$defs$name)], r) }
+# replace parameter p by the expression expr (default "p0": p0 takes the value, bounds, eta and omega of p, so the fit starts
+# where it was); covariate relations of p move to the base parameter; the omega block / covariances of p move too
+mg_replace_par &lt;- function(m, p, expr = NULL) {
+  pv &lt;- mg_params(m); k &lt;- match(p, pv$name); if (is.na(k)) stop(sprintf("%s is not a parameter of the model", p), call. = FALSE)
+  base &lt;- b0 &lt;- paste0(p, if (grepl("[0-9]$", p)) "_0" else "0"); j &lt;- 1L            # Cl -&gt; Cl0, k12 -&gt; k12_0
+  while (base %in% c(pv$name, m$defs$name, m$cmts$name, m$cmts$conc, m$obs$name)) { j &lt;- j + 1L; base &lt;- paste0(b0, "_", j) }   # name taken: Cl0_2 ...
+  e &lt;- trimws(expr %||% ""); if (!nzchar(e)) e &lt;- base
+  if (p %in% mg_ids(e)) stop(sprintf("the expression of %s cannot use %s itself (use %s for its base value)", p, p, base), call. = FALSE)
+  if (inherits(tryCatch(parse(text = e), error = function(x) x), "error")) stop(sprintf("not a valid expression: %s", e), call. = FALSE)
+  m$defs &lt;- rbind(m$defs[m$defs$name != p, , drop = FALSE], mg_df(name = p, expr = e))
+  m &lt;- mg_set_opt(m, "repl", paste(unique(c(mg_csv(mg_opt(m, "repl")), p)), collapse = ","))
+  m &lt;- mg_set_par(m, p, value = pv$value[k], eta = pv$eta[k], lower = if (is.na(pv$lower[k])) -Inf else pv$lower[k],
+                  upper = if (is.na(pv$upper[k])) Inf else pv$upper[k], freeze = pv$freeze[k], omega = pv$omega[k])   # kept for "back to estimated"
+  if (base %in% mg_ids(e)) {
+    m &lt;- mg_set_par(m, base, value = pv$value[k], eta = pv$eta[k], lower = if (is.na(pv$lower[k])) -Inf else pv$lower[k],
+                    upper = if (is.na(pv$upper[k])) Inf else pv$upper[k], freeze = pv$freeze[k], omega = pv$omega[k])
+    if (!is.null(m$covrel) &amp;&amp; nrow(m$covrel)) m$covrel$par[m$covrel$par == p] &lt;- base
+    if (!is.null(m$oblk) &amp;&amp; nrow(m$oblk)) m$oblk$par[m$oblk$par == p] &lt;- base
+    if (!is.null(m$ocov) &amp;&amp; nrow(m$ocov)) { m$ocov$a[m$ocov$a == p] &lt;- base; m$ocov$b[m$ocov$b == p] &lt;- base } }
+  m }
+# back to an estimated (structural) parameter: the expression is removed; the settings p had before come back
+mg_unreplace_par &lt;- function(m, p) {
+  e &lt;- m$defs$expr[m$defs$name == p][1]; m$defs &lt;- m$defs[m$defs$name != p, , drop = FALSE]
+  m &lt;- mg_set_opt(m, "repl", paste(setdiff(mg_csv(mg_opt(m, "repl")), p), collapse = ","))
+  base &lt;- grep(sprintf("^%s_?0(_[0-9]+)?$", p), mg_ids(e), value = TRUE)[1]
+  if (!is.na(base) &amp;&amp; !base %in% mg_params(m)$name) {        # the base parameter is gone: its covariates / omega block go back to p
+    if (!is.null(m$covrel) &amp;&amp; nrow(m$covrel)) m$covrel$par[m$covrel$par == base] &lt;- p
+    if (!is.null(m$oblk) &amp;&amp; nrow(m$oblk)) m$oblk$par[m$oblk$par == base] &lt;- p
+    if (!is.null(m$ocov) &amp;&amp; nrow(m$ocov)) { m$ocov$a[m$ocov$a == base] &lt;- p; m$ocov$b[m$ocov$b == base] &lt;- p } }
+  m }
+
+# ---- checks: returns list(errors, warnings) ----------------------------------------------------------
+mg_check &lt;- function(m) {
+  E &lt;- character(0); W &lt;- character(0); cm &lt;- m$cmts; f &lt;- m$flows
+  okname &lt;- function(x) grepl("^[A-Za-z_][A-Za-z0-9_]*$", x)
+  allnames &lt;- c(cm$name, cm$conc[nzchar(cm$conc)], m$obs$name, m$defs$name)
+  # no PK needed: IRT in time only, or only event / count / categorical responses driven by covariates or time (e.g. graded events)
+  # no PK: only discrete responses, no compartment other than the clock of a time-free score (Tclock, automatic categorical route)
+  nopk &lt;- (mg_has_irt(m) &amp;&amp; all(mg_irt(m)$drug == "none")) || (all(grepl("^Tclock", cm$name)) &amp;&amp; nrow(m$obs) &gt; 0 &amp;&amp; all(m$obs$err %in% c("tte", "count", "cat")))
+  if (!nrow(cm) &amp;&amp; !nopk) E &lt;- c(E, "no compartment")
+  bad &lt;- allnames[!okname(allnames)]; if (length(bad)) E &lt;- c(E, paste("not a valid name:", paste(bad, collapse = ", ")))
+  if (any(duplicated(allnames))) E &lt;- c(E, paste("name used twice:", paste(unique(allnames[duplicated(allnames)]), collapse = ", ")))
+  if (any(allnames %in% MG_RESERVED)) E &lt;- c(E, paste("reserved name:", paste(intersect(allnames, MG_RESERVED), collapse = ", ")))
+  vol &lt;- cm$name[cm$kind == "volume"]
+  for (i in seq_len(nrow(f))) { a &lt;- f$from[i]; b &lt;- f$to[i]; lab &lt;- sprintf("flow %s -&gt; %s", if (nzchar(a)) a else "(input)", b)
+    if (nzchar(a) &amp;&amp; !a %in% cm$name) E &lt;- c(E, paste(lab, ": unknown compartment", a))
+    if (b != "elim" &amp;&amp; !b %in% cm$name) E &lt;- c(E, paste(lab, ": unknown compartment", b))
+    if (!nzchar(a) &amp;&amp; f$type[i] != "expr") E &lt;- c(E, paste(lab, ": an input term (no source compartment) needs your own rate expression"))
+    if (f$type[i] %in% c("cl", "dist") &amp;&amp; nzchar(a) &amp;&amp; !a %in% vol) E &lt;- c(E, paste(lab, ": a clearance / distribution flow needs a compartment WITH a volume (concentration); for an amount use a first-order rate, Michaelis-Menten or your own expression"))
+    if (f$type[i] == "dist" &amp;&amp; !b %in% vol) E &lt;- c(E, paste(lab, ": a distribution flow links two compartments with a volume"))
+    if (f$type[i] == "expr" &amp;&amp; !nzchar(trimws(f$expr[i]))) E &lt;- c(E, paste(lab, ": your own rate expression is empty"))
+    if (nzchar(a) &amp;&amp; a == b) E &lt;- c(E, paste(lab, ": from and to are the same compartment")) }
+  if (!nrow(m$doses) &amp;&amp; !mg_has_markov(m) &amp;&amp; !nopk) E &lt;- c(E, "no dose point")
+  kd &lt;- mg_opt(m, "kind")                                    # the kind of model chosen first (Standard / Markov / Both)
+  if (identical(kd, "std") &amp;&amp; mg_has_markov(m)) E &lt;- c(E, "the model is a Standard model but has a Markov process: choose 'Markov process' or 'Both' as the kind of model")
+  if (identical(kd, "mkv") &amp;&amp; length(ns &lt;- setdiff(m$cmts$name, mg_mkv_states(m))))
+    W &lt;- c(W, sprintf("kind 'Markov process': %s %s not a state of the process (choose 'Both' for a standard model that drives the process)", paste(ns, collapse = ", "), if (length(ns) &gt; 1) "are" else "is"))
+  MK &lt;- mg_mkv_check(m); E &lt;- c(E, MK$errors); W &lt;- c(W, MK$warnings); IR &lt;- mg_irt_check(m); E &lt;- c(E, IR$E); W &lt;- c(W, IR$W); mks &lt;- mg_mkv_states(m)
+  if (!nrow(m$obs)) E &lt;- c(E, "no response (observation)")
+  for (i in seq_len(nrow(m$obs))) if (!nzchar(trimws(m$obs$pred[i])) &amp;&amp; m$obs$err[i] != "markov" &amp;&amp; !(m$obs$err[i] == "cat" &amp;&amp; isTRUE(mg_cat(m)$eff[mg_cat(m)$obs == m$obs$name[i]] == "none")))
+    E &lt;- c(E, sprintf("response %s: no predicted value", m$obs$name[i]))
+  CT &lt;- mg_cat(m)
+  for (o in m$obs$name[m$obs$err == "cat"]) { k &lt;- match(o, CT$obs)
+    if (is.na(k) || CT$nlev[k] &lt; 2L) E &lt;- c(E, sprintf("categorical response %s: its levels are unknown (choose its data column in the Responses tab)", o)) }
+  CN &lt;- mg_cnt(m)
+  for (o in m$obs$name[m$obs$err == "count"]) { k &lt;- match(o, CN$obs)
+    if (is.na(k)) { E &lt;- c(E, sprintf("count response %s: its settings are missing (add it again in the Responses tab)", o)); next }
+    h &lt;- mg_cnt_hazard(m, o, m$obs$pred[m$obs$name == o])
+    if (inherits(tryCatch(parse(text = h), error = function(e) e), "error")) E &lt;- c(E, sprintf("count response %s: the hazard is not a valid expression: %s", o, h))
+    if (CN$time[k] == "expr" &amp;&amp; !nzchar(trimws(CN$hazard[k])) &amp;&amp; !nzchar(trimws(CN$texpr[k]))) W &lt;- c(W, sprintf("count response %s: your time factor is empty (no time effect)", o)) }
+  TT &lt;- mg_tte(m)
+  for (o in m$obs$name[m$obs$err == "tte"]) { k &lt;- match(o, TT$obs)
+    if (is.na(k)) { E &lt;- c(E, sprintf("time-to-event response %s: its settings are missing (add it again in the Responses tab)", o)); next }
+    h &lt;- mg_tte_hazard(m, o, m$obs$pred[m$obs$name == o])
+    if (inherits(tryCatch(parse(text = h), error = function(e) e), "error")) E &lt;- c(E, sprintf("time-to-event response %s: the hazard is not a valid expression: %s", o, h))
+    if (grepl("?", h, fixed = TRUE) &amp;&amp; TT$form[k] == "LL") E &lt;- c(E, sprintf("time-to-event response %s: no ternary ? : in the hazard of the LL form (the engine cannot compile it)", o))
+    if (TT$time[k] == "expr" &amp;&amp; !nzchar(trimws(TT$hazard[k])) &amp;&amp; !nzchar(trimws(TT$texpr[k]))) W &lt;- c(W, sprintf("time-to-event response %s: your time factor is empty (constant hazard)", o)) }
+  OP &lt;- mg_oopt(m)
+  for (o in m$obs$name) { k &lt;- match(o, OP$obs); if (is.na(k)) next; er &lt;- m$obs$err[m$obs$name == o]
+    if (nzchar(OP$bql[k]) &amp;&amp; er %in% c("cat", "count", "tte", "markov")) E &lt;- c(E, sprintf("response %s: BQL handling is for continuous responses only", o))
+    if (nzchar(OP$bql[k]) &amp;&amp; OP$bql[k] != "flag" &amp;&amp; !isTRUE(suppressWarnings(as.numeric(OP$bql[k])) &gt; 0))
+      E &lt;- c(E, sprintf("response %s: the fixed LLOQ must be a number &gt; 0 (or use the BQL flag column)", o))
+    if (er == "pow" &amp;&amp; OP$powest[k] != "yes" &amp;&amp; !is.finite(suppressWarnings(as.numeric(OP$pow[k])))) E &lt;- c(E, sprintf("response %s: the exponent of the power error must be a number", o)) }
+  # action code (dobefore / doafter)
+  AX &lt;- mg_act(m)
+  for (i in seq_len(nrow(AX))) { lab &lt;- sprintf("%s code of %s %s", if (AX$when[i] == "before") "dobefore" else "doafter", if (AX$on[i] == "dose") "dose point" else "response", AX$target[i])
+    if (AX$on[i] == "obs" &amp;&amp; AX$target[i] %in% m$obs$name[m$obs$err %in% c("cat", "count", "tte", "markov")]) { E &lt;- c(E, paste(lab, ": only on continuous responses and dose points")); next }
+    if (!(AX$target[i] %in% c(m$doses$cmt, m$obs$name))) { W &lt;- c(W, paste(lab, ": its dose point / response no longer exists (ignored)")); next }
+    for (s in trimws(unlist(strsplit(AX$code[i], ";")))) {
+      if (!grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*=[^=]", s)) { E &lt;- c(E, sprintf("%s: '%s' is not an assignment (name = expression)", lab, s)); next }
+      if (inherits(tryCatch(parse(text = sub("^[^=]*=", "", s)), error = function(e) e), "error")) E &lt;- c(E, sprintf("%s: '%s' is not a valid expression", lab, s)) }
+    bad &lt;- intersect(mg_act_lhs(AX$code[i]), c(m$defs$name, cm$conc, m$obs$name, mg_params(m)$name, MG_RESERVED))
+    if (length(bad)) E &lt;- c(E, sprintf("%s: %s cannot be set here (an expression, response, parameter or reserved name); set a compartment or a new variable", lab, paste(bad, collapse = ", "))) }
+  if (identical(mg_opt(m, "closed"), "yes") &amp;&amp; nrow(cm) &amp;&amp; nrow(m$doses)) { CF &lt;- mg_cf(m)
+    if (!CF$ok) W &lt;- c(W, paste0(CF$why, " - written with differential equations (deriv) instead")) }
+  TB &lt;- mg_tabs(m); tv &lt;- mg_tab_vars(m)
+  for (i in seq_len(nrow(TB))) { r &lt;- TB[i, ]; lab &lt;- sprintf("output table %s", r$file)
+    if (!grepl("^[A-Za-z0-9_.-]+\\.csv$", r$file)) E &lt;- c(E, sprintf("%s: the file name must end in .csv (letters, digits, _ . -)", lab))
+    tt &lt;- suppressWarnings(as.numeric(mg_csv(r$times))); if (anyNA(tt)) E &lt;- c(E, sprintf("%s: the times must be numbers", lab))
+    if (!length(tt) &amp;&amp; !length(mg_csv(r$covr)) &amp;&amp; !length(mg_csv(r$dose)) &amp;&amp; !length(mg_csv(r$obs)) &amp;&amp; !identical(r$keep, "yes"))
+      E &lt;- c(E, sprintf("%s: say when the rows are written (times, covariate changes, doses, observations or one row per record)", lab))
+    if (length(b &lt;- setdiff(mg_csv(r$dose), m$doses$cmt))) W &lt;- c(W, sprintf("%s: no dose point %s (left out)", lab, paste(b, collapse = ", ")))
+    if (length(b &lt;- setdiff(mg_csv(r$obs), m$obs$name))) W &lt;- c(W, sprintf("%s: no response %s (left out)", lab, paste(b, collapse = ", ")))
+    if (length(b &lt;- setdiff(mg_csv(r$vars), tv))) E &lt;- c(E, sprintf("%s: %s is not a variable of the model", lab, paste(b, collapse = ", ")))
+    if (length(b &lt;- setdiff(mg_csv(r$covr), (m$covs %||% mg_empty()$covs)$name))) E &lt;- c(E, sprintf("%s: %s is not a declared covariate (Covariates tab)", lab, paste(b, collapse = ", ")))
+    if (any(c("IRES", "Weight", "IWRES") %in% mg_csv(r$spec)) &amp;&amp; !length(mg_csv(r$obs))) E &lt;- c(E, sprintf("%s: IRES / Weight / IWRES need the rows at the observations (choose the responses)", lab)) }
+  if (any(duplicated(TB$file))) E &lt;- c(E, "two output tables have the same file name")
+  PR &lt;- mg_proc(m)
+  for (i in seq_len(nrow(PR))) { lab &lt;- sprintf("procedure %s", PR$name[i]); cd &lt;- PR$code[i]
+    if (!grepl("^[A-Za-z_][A-Za-z0-9_]*$", PR$name[i])) E &lt;- c(E, sprintf("%s: the name must be letters, digits and _", lab))
+    cnt &lt;- function(ch) lengths(regmatches(cd, gregexpr(ch, cd, fixed = TRUE)))
+    if (cnt("{") != cnt("}")) E &lt;- c(E, sprintf("%s: the braces { } do not match", lab))
+    if (cnt("(") != cnt(")")) E &lt;- c(E, sprintf("%s: the parentheses ( ) do not match", lab))
+    bad &lt;- intersect(mg_proc_lhs(cd), c(m$defs$name, cm$conc, m$obs$name, mg_params(m)$name, MG_RESERVED))
+    if (length(bad)) E &lt;- c(E, sprintf("%s: %s cannot be set here (an expression, response, parameter or reserved name); set a compartment or a new variable", lab, paste(bad, collapse = ", ")))
+    if (!length(mg_proc_lhs(cd))) W &lt;- c(W, sprintf("%s: it sets nothing (no name = ... statement)", lab)) }
+  if (any(duplicated(PR$name))) E &lt;- c(E, "two procedures have the same name")
+  if (length(b &lt;- intersect(mg_proc_vars(m), c(m$covs$name)))) E &lt;- c(E, sprintf("procedure: %s is a covariate (read from the data), it cannot be set", paste(b, collapse = ", ")))
+  AV &lt;- mg_avar(m)
+  for (i in seq_len(nrow(AV))) if (inherits(tryCatch(parse(text = AV$init[i]), error = function(e) e), "error")) E &lt;- c(E, sprintf("initial value of %s: not a valid expression", AV$name[i]))
+  bd &lt;- setdiff(m$doses$cmt, cm$name); if (length(bd)) E &lt;- c(E, paste("dose into an unknown compartment:", paste(bd, collapse = ", ")))
+  # reachability from the doses (and inputs)
+  reach &lt;- unique(c(m$doses$cmt, f$to[!nzchar(f$from)])); repeat { nw &lt;- unique(c(reach, f$to[f$from %in% reach], f$from[f$type == "dist" &amp; f$to %in% reach]))
+    nw &lt;- setdiff(nw, "elim"); if (length(nw) == length(reach)) break; reach &lt;- nw }
+  nr &lt;- setdiff(cm$name, c(reach, mks)); if (length(nr)) W &lt;- c(W, paste("nothing reaches", paste(nr, collapse = ", "), "(no dose, no flow in): it stays at its initial value"))
+  used &lt;- mg_ids(c(m$obs$pred, m$defs$expr, f$expr, mg_proc(m)$code))      # a procedure may empty it (Aa = Aa + Gb)
+  for (n in setdiff(cm$name, mks)) { out &lt;- f$from == n | (f$type == "dist" &amp; f$to == n)
+    if (!any(out) &amp;&amp; !(n %in% used | cm$conc[cm$name == n] %in% used) ) W &lt;- c(W, sprintf("%s has no flow out and is not used in a response: the drug accumulates there", n)) }
+  # identifiability: an observed compartment WITH a volume that is never dosed -&gt; its volume and the parameters of
+  # the flows INTO it are not separately identifiable (only their ratio): fix the volume (e.g. = parent V) or the factor
+  pv &lt;- mg_params(m)
+  for (i in which(cm$kind == "volume")) { n &lt;- cm$name[i]
+    if (n %in% m$doses$cmt) next
+    obsd &lt;- any(grepl(sprintf("\\b%s\\b", cm$conc[i]), m$obs$pred)) || any(grepl(sprintf("\\b%s\\b", n), m$obs$pred))
+    # only a problem when the forming flow comes from a compartment that ALSO loses drug elsewhere (branching:
+    # the fraction formed is unknown); depot -&gt; central with a single way out keeps the mass (V = V/F, fine)
+    src &lt;- f$from[f$to == n &amp; f$type != "dist" &amp; nzchar(f$from)]
+    formed &lt;- any(vapply(src, function(s) sum(f$from == s &amp; f$type != "dist") &gt; 1, TRUE))
+    if (obsd &amp;&amp; formed &amp;&amp; !isTRUE(pv$freeze[pv$name == cm$vol[i]]))
+      W &lt;- c(W, sprintf("%s is observed but never dosed: its volume %s and the flow(s) forming it are not separately identifiable (only their ratio) - freeze %s (e.g. at the parent volume) or set the fraction formed", n, cm$vol[i], cm$vol[i])) }
+  # covariates
+  cv &lt;- m$covs %||% mg_empty()$covs; cr &lt;- m$covrel %||% mg_empty()$covrel
+  for (i in seq_len(nrow(cr))) { lab &lt;- sprintf("covariate %s on %s", cr$cov[i], cr$par[i]); k &lt;- match(cr$cov[i], cv$name)
+    if (!cr$par[i] %in% pv$name) W &lt;- c(W, paste(lab, ": the parameter no longer exists (ignored)"))
+    if (is.na(k)) { E &lt;- c(E, paste(lab, ": the covariate is not declared")); next }
+    lv &lt;- mg_lev(cv$levels[k])
+    if (cr$form[i] %in% c("cat", "iov") &amp;&amp; any(!is.finite(suppressWarnings(as.numeric(lv))))) E &lt;- c(E, paste(lab, ": the levels must be numbers (recode the column, e.g. 0 / 1)"))
+    if (cr$form[i] == "iov" &amp;&amp; length(lv) &lt; 2) E &lt;- c(E, paste(lab, ": an occasion needs at least 2 levels"))
+    if (cr$form[i] %in% c("power", "exp", "lin") &amp;&amp; !is.finite(suppressWarnings(as.numeric(cv$center[k])))) W &lt;- c(W, paste(lab, ": no center value (1 is used)")) }
+  if (any(duplicated(paste(cr$par, cr$cov)))) W &lt;- c(W, "the same covariate is put twice on a parameter")
+  # parameters replaced by an expression; expressions that (through other expressions) use themselves
+  RP &lt;- mg_replaced(m)
+  for (p in intersect(cr$par, names(RP))) E &lt;- c(E, sprintf("covariate on %s: %s is replaced by an expression (%s = %s) - put the covariate on a parameter inside the expression (e.g. %s0) or write it in the expression",
+                                                       p, p, p, RP[[p]], p))
+  for (i in seq_len(nrow(m$defs))) { n &lt;- m$defs$name[i]; ids &lt;- mg_ids(m$defs$expr[i]); seen &lt;- character(0)
+    while (length(nw &lt;- setdiff(ids, seen))) { seen &lt;- c(seen, nw); ids &lt;- unique(c(ids, mg_ids(m$defs$expr[m$defs$name %in% nw]))) }
+    if (n %in% ids) E &lt;- c(E, sprintf("expression %s = %s uses %s itself (directly or through another expression): a circular definition", n, m$defs$expr[i], n))
+    if (inherits(tryCatch(parse(text = m$defs$expr[i]), error = function(e) e), "error")) E &lt;- c(E, sprintf("expression %s: not a valid expression: %s", n, m$defs$expr[i])) }
+  list(errors = unique(E), warnings = unique(W))
+}
+
+# ---- the PML -------------------------------------------------------------------------------------
+# sim_dropout = TRUE: the SIMULATION copy (time to event: no event after the first one); the fitted model never has it
+mg_pml &lt;- function(m, name = "test", header = NULL, sim_dropout = FALSE, sim = FALSE) {
+  cm &lt;- m$cmts
+  for (o in mg_mkv(m)$obs) { X &lt;- mg_mkv_of(m, o); k &lt;- match(X$states, cm$name)      # Markov: 1 in the start state, 0 elsewhere
+    cm$init[k[!is.na(k)]] &lt;- (if (identical(X$start, "obs")) sprintf("(%s == %s)", X$cov, X$codes)        # start = the state observed at the first record (conditional likelihood)
+                              else ifelse(X$codes == X$start, "1", "0"))[!is.na(k)] }; f &lt;- m$flows; fp &lt;- mg_flow_pars(m); pv &lt;- mg_params(m)
+  fmt &lt;- function(x) format(signif(x, 6), scientific = FALSE, trim = TRUE)
+  terms &lt;- stats::setNames(vector("list", nrow(cm)), cm$name)
+  add &lt;- function(n, s) terms[[n]] &lt;&lt;- c(terms[[n]], s)
+  desc &lt;- character(0)
+  for (i in seq_len(nrow(f))) { a &lt;- f$from[i]; b &lt;- f$to[i]; r &lt;- mg_rate(m, i, fp)
+    fac &lt;- trimws(f$factor[i]); arr &lt;- if (nzchar(fac) &amp;&amp; f$type[i] != "dist") sprintf("%s * %s", fac, r) else r
+    if (nzchar(a)) add(a, paste("-", r)); if (b != "elim") add(b, paste("+", arr))
+    desc &lt;- c(desc, sprintf("\t#   %s -&gt; %s : %s%s", if (nzchar(a)) a else "(input)", if (b == "elim") "elimination" else b,
+                            switch(f$type[i], k = "first-order rate", cl = "clearance", mm = "Michaelis-Menten", dist = "distribution, both ways", expr = paste("rate =", f$expr[i])),
+                            if (nzchar(fac) &amp;&amp; f$type[i] != "dist") paste0(" (arrives x ", fac, ")") else "")) }
+  tr &lt;- mg_trans(m)
+  der &lt;- vapply(cm$name, function(n) { t &lt;- terms[[n]]; t &lt;- if (length(t)) sub("^\\+ ", "", paste(t, collapse = " ")) else "0"
+    k &lt;- match(n, tr$cmt)
+    if (!is.na(k)) sprintf("\ttransit(%s, %s, %s, max = 50, out = %s)       # dose -&gt; %s + 1 transit stages (mean transit time %s) -&gt; %s",
+                           n, tr$mtt[k], tr$ntr[k], t, tr$ntr[k], tr$mtt[k], n)
+    else sprintf("\tderiv(%s = %s)", n, t) }, "")
+  if (identical(mg_opt(m, "closed"), "yes")) { CF &lt;- mg_cf(m)            # closed form: the PK deriv() replaced by one cfMicro()
+    if (CF$ok) { k &lt;- match(CF$central, names(der)); pk &lt;- c(CF$central, CF$periph, CF$depot)
+      der &lt;- c(der[seq_len(k - 1L)][!names(der)[seq_len(k - 1L)] %in% pk], CF$line, der[-seq_len(k)][!names(der)[-seq_len(k)] %in% pk]) } }
+  # IRT in time only (no compartment): the engine defines the model time t only in a model with a differential equation
+  if (!length(der) &amp;&amp; mg_has_irt(m)) der &lt;- "\tderiv(Dtime = 1)                  # no compartment: one differential equation makes the model time t available"
+  clk &lt;- m$doses$cmt[m$doses$clock]
+  AL &lt;- mg_act_live(m); acode &lt;- function(on, tg, w) { k &lt;- which(AL$on == on &amp; AL$target == tg &amp; AL$when == w); if (length(k)) AL$code[k[1]] else "" }
+  # dobefore / doafter options of a dose point or an observe(): ", dobefore = {...}, doafter = {...}" ("" when none)
+  aopt &lt;- function(on, tg, extra_after = "") { b &lt;- acode(on, tg, "before"); a &lt;- paste(c(extra_after[nzchar(extra_after)], acode(on, tg, "after")[nzchar(acode(on, tg, "after"))]), collapse = "; ")
+    c(if (nzchar(b)) sprintf("dobefore = {%s}", b), if (nzchar(a)) sprintf("doafter = {%s}", a)) }
+  dose &lt;- vapply(seq_len(nrow(m$doses)), function(i) { d &lt;- m$doses[i, ]
+    o &lt;- c(if (nzchar(d$lag)) sprintf("tlag = (%s)", d$lag), if (nzchar(d$bio)) sprintf("bioavail = (%s)", d$bio),
+           if (nzchar(d$dur %||% "")) sprintf("duration = (%s)", d$dur) else if (isTRUE(d$inf)) "duration = (Dur)",
+           aopt("dose", d$cmt, if (isTRUE(d$clock)) sprintf("tad_%s = 0", d$cmt) else ""))
+    if (length(o)) sprintf("\tdosepoint(%s, %s)", d$cmt, paste(o, collapse = ", ")) else sprintf("\tdosepoint(%s)", d$cmt) }, "")
+  # combined error: sigma() = SD of the epsilon of THAT observe() (engine-checked with several responses:
+  # same -2LL as the explicit form), so the standard form works for any number of responses
+  errl &lt;- unlist(lapply(seq_len(nrow(m$obs)), function(i) { o &lt;- m$obs[i, ]; e &lt;- mg_eps(o$name); P &lt;- o$pred
+    pp &lt;- if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", P)) P else sprintf("(%s)", P)
+    if (o$err == "cat") { cp &lt;- mg_cat_pml(m, o$name, P); mp &lt;- mg_cat_map(m, o$name); K &lt;- nrow(mp) - 1L
+      lab &lt;- function(k) if (k == K) sprintf("P(%s = %s)", o$name, mp$original[k + 1L]) else sprintf("P(%s &gt;= %s)", o$name, mp$original[k + 1L])
+      return(c(sprintf("\t# %s: ordered categorical, %d levels coded 0 ... %d (data %s); no residual error",
+                       o$name, nrow(mp), K, paste(sprintf("%s -&gt; %d", mp$original, mp$code), collapse = ", ")),
+               vapply(rev(seq_len(K)), function(k) sprintf("\t#   logit %s = %s", lab(k), cp$logits[k]), ""),
+               { gv &lt;- mg_cat(m)$given[match(o$name, mg_cat(m)$obs)]; if (length(gv) &amp;&amp; !is.na(gv) &amp;&amp; nzchar(gv)) c(
+                 sprintf("\t#   SEVERITY of each event of %s: %s is observed only on the event rows (%s = 1), so this is", gv, o$name, gv),
+                 sprintf("\t#   P(%s = level | event). Joint likelihood = time to event x severity given the event (no Markov assumption:", o$name),
+                 "\t#   the severity does not depend on the previous severity). \"No event\" is the survival part of the time to event.") },
+               if (identical(cp$form, "LL")) c("\t#   LL() written out: the same likelihood as multi(), with its own simulate block", cp$ll)
+               else paste0("\t", cp$multi))) }
+    if (o$err == "count") return(mg_cnt_pml(m, o$name, P)$lines)
+    if (o$err == "tte") return(mg_tte_pml(m, o$name, P, dropout = sim_dropout)$lines)
+    if (o$err == "markov") return(mg_mkv_pml(m, o$name, sim = sim)$lines)
+    op &lt;- mg_oopt_of(m, o$name)
+    # BQL (M3): observe(..., bql) with the &lt;Obs&gt;BQL flag column mapped, or observe(..., bql = LLOQ) for one fixed limit
+    bq &lt;- if (identical(op$bql, "flag")) ", bql" else if (nzchar(op$bql) &amp;&amp; is.finite(suppressWarnings(as.numeric(op$bql)))) paste0(", bql = ", op$bql) else ""
+    bqc &lt;- if (identical(op$bql, "flag")) sprintf("; BQL (M3): %sBQL = 1 below the LLOQ (the LLOQ in the observation column)", o$name)
+           else if (nzchar(bq)) sprintf("; BQL (M3): censored below the LLOQ %s", op$bql) else ""
+    ao &lt;- aopt("obs", o$name); if (length(ao)) { bq &lt;- paste0(bq, ", ", paste(ao, collapse = ", ")); bqc &lt;- paste0(bqc, "; action code at each observation") }
+    pw &lt;- if (isTRUE(op$powest == "yes")) mg_pow_name(o$name) else { v &lt;- suppressWarnings(as.numeric(op$pow)); fmt(if (is.finite(v)) v else 1) }
+    switch(o$err,
+      add  = c(sprintf("\terror(%s = %s)", e, fmt(o$sd)), sprintf("\tobserve(%s = %s + %s%s)                # additive error%s", o$name, pp, e, bq, bqc)),
+      prop = c(sprintf("\terror(%s = %s)", e, fmt(o$psd)), sprintf("\tobserve(%s = %s * (1 + %s)%s)          # proportional error%s", o$name, pp, e, bq, bqc)),
+      log  = c(sprintf("\terror(%s = %s)", e, fmt(o$psd)), sprintf("\tobserve(%s = %s * exp(%s)%s)           # log-additive error (exponential)%s", o$name, pp, e, bq, bqc)),
+      # Phoenix power error: SD = sigma x prediction^power (power 1 = proportional, 0 = additive)
+      pow  = c(sprintf("\terror(%s = %s)", e, fmt(o$psd)), sprintf("\tobserve(%s = %s + %s^(%s) * %s%s)      # power error: SD = %s x prediction^%s%s", o$name, pp, pp, pw, e, bq, e, pw, bqc)),
+      c(sprintf("\terror(%s = %s)                    # additive SD", e, fmt(o$sd)),
+        sprintf("\tobserve(%s = %s + %s * sqrt(1 + %s^2 * (%s/sigma())^2)%s)    # additive + proportional error%s", o$name, pp, e, pp, mg_msd(o$name), bq, bqc))) }))
+  comb &lt;- m$obs$name[m$obs$err == "comb"]
+  pwe &lt;- m$obs$name[m$obs$err == "pow"]; pwe &lt;- pwe[vapply(pwe, function(o) identical(mg_oopt_of(m, o)$powest, "yes"), TRUE)]
+  pwv &lt;- vapply(pwe, function(o) { v &lt;- suppressWarnings(as.numeric(mg_oopt_of(m, o)$pow)); if (is.finite(v)) v else 1 }, 0)
+  CV &lt;- mg_cov_model(m, pv)
+  st &lt;- vapply(seq_len(nrow(pv)), function(i) { n &lt;- pv$name[i]
+    fa &lt;- CV$fac[[n]]; ad &lt;- CV$add[[n]]; io &lt;- CV$iov[[n]]
+    addit &lt;- grepl("^logit|^dlogit", n) || is.na(pv$lower[i]) || pv$lower[i] &lt; 0           # can be negative -&gt; additive eta / effects
+    eta &lt;- c(if (isTRUE(pv$eta[i])) paste0("n", n), io)
+    if (addit &amp;&amp; (isTRUE(pv$eta[i]) || length(ad) || length(io)))
+      sprintf("\tstparm(%s = %s)", n, paste(c(paste0("tv", n), ad, eta), collapse = " + "))
+    else sprintf("\tstparm(%s = %s)", n, paste(c(paste0("tv", n), fa, if (length(eta)) sprintf("exp(%s)", paste(eta, collapse = " + "))), collapse = " * ")) }, "")
+  fx &lt;- vapply(seq_len(nrow(pv)), function(i) { n &lt;- pv$name[i]
+    b &lt;- function(x) if (is.na(x)) "" else fmt(x)
+    sprintf("\tfixef(tv%s%s = c(%s, %s, %s))", n, if (isTRUE(pv$freeze[i])) "(freeze)" else "", b(pv$lower[i]), fmt(pv$value[i]), b(pv$upper[i])) }, "")
+  eta &lt;- pv$name[pv$eta]
+  init &lt;- cm$name[nzchar(cm$init)]
+  c(sprintf("%s(){", name), header,
+    "\t# drawn in the Model builder of the PK workflow app",
+    sprintf("\t# compartments: %s", paste(sprintf("%s (%s)", cm$name, ifelse(cm$kind == "volume", paste("volume", cm$vol), "amount")), collapse = ", ")),
+    if (length(desc)) c("\t# flows:", desc),
+    sprintf("\t# responses: %s", paste(sprintf("%s = %s", m$obs$name, ifelse(m$obs$err == "cat", paste0("categorical (driver ", m$obs$pred, ")"),
+                                                                            ifelse(m$obs$err == "count", paste0("count (driver ", m$obs$pred, ")"),
+                                                                            ifelse(m$obs$err == "tte", paste0("time to event (driver ", m$obs$pred, ")"),
+                                                                            ifelse(m$obs$err == "markov", "continuous-time Markov process", m$obs$pred))))), collapse = ", ")),
+    if (sim &amp;&amp; mg_has_markov(m)) "\t# SIMULATION version of the model (Markov: the states are drawn, not read from the data)",
+    {dc &lt;- m$doses[nzchar(m$doses$col) &amp; m$doses$col != m$doses$cmt, , drop = FALSE]      # read by step 3 for the ##MAP
+     if (nrow(dc)) sprintf("\t# dosecol %s = %s", dc$cmt, dc$col)},
+    {cfp &lt;- if (identical(mg_opt(m, "closed"), "yes")) { CF &lt;- mg_cf(m); if (CF$ok) CF$periph } else character(0)   # closed form: no peripheral amounts
+     vapply(which(cm$kind == "volume" &amp; !cm$name %in% cfp), function(i) sprintf("\t%s = %s / %s", cm$conc[i], cm$name[i], cm$vol[i]), "")},
+    if (nrow(m$defs)) { rpn &lt;- names(mg_replaced(m))
+      sprintf("\t%s = %s%s", m$defs$name, m$defs$expr, ifelse(m$defs$name %in% rpn, sprintf("                  # replaces the structural parameter %s", m$defs$name), "")) },
+    if (length(clk)) sprintf("\tderiv(tad_%s = 1)                 # time since the last dose reached %s", clk, clk),
+    der,
+    {av &lt;- mg_avar(m); av &lt;- av[av$name %in% mg_avar_names(m), , drop = FALSE]
+     if (nrow(av)) sprintf("\treal(%s)                  # variables set by the dobefore / doafter code", paste(av$name, collapse = ", "))},
+    {av &lt;- mg_avar(m); av &lt;- av[av$name %in% mg_avar_names(m), , drop = FALSE]
+     if (length(init) || nrow(av)) c("\tsequence {", if (length(init)) sprintf("\t\t%s = %s                  # initial value", init, cm$init[match(init, cm$name)]),
+                                     if (nrow(av)) sprintf("\t\t%s = %s                  # initial value (action variable)", av$name, av$init), "\t}")},
+    {prv_ &lt;- mg_proc_vars(m); if (length(prv_)) sprintf("\treal(%s)                  # variables set by the procedure blocks", paste(prv_, collapse = ", "))},
+    {prc_ &lt;- mg_proc(m); unlist(lapply(seq_len(nrow(prc_)), function(i) c(sprintf("\t# procedure %s (runs from time 0 for each subject; sleep() waits)", prc_$name[i]),
+      "\tsequence {", paste0("\t\t", unlist(strsplit(prc_$code[i], "\n"))), "\t}")))},
+    dose,
+    if (any(m$doses$inf &amp; !nzchar(m$doses$dur))) "\tcovariate(Dur)                      # infusion duration",
+    if (length(CV$decl)) unname(CV$decl),
+    {uc &lt;- setdiff(mg_cov_used(m), mg_ids(unname(CV$decl)))       # a covariate used directly in an expression (hazard, logit, driver ...)
+     if (length(uc)) vapply(uc, function(c0) if (identical(m$covs$type[match(c0, m$covs$name)], "cont")) sprintf("\tcovariate(%s)", c0)
+                                              else sprintf("\tfcovariate(%s())", c0), "")},
+    {tc &lt;- setdiff(unique(unlist(lapply(mg_tabs(m)$covr, mg_csv))), mg_ids(unname(CV$decl)))     # a covariate only listed in an output table
+     if (length(tc)) sprintf("\tcovariate(%s)                  # for the output table (rows when it changes)", tc)},
+    if (length(m$ipp)) sprintf("\tcovariate(%s)                  # sequential PK/PD: individual %s from the PK fit (post hoc)", m$ipp, m$ipp),
+    errl, st,
+    if (length(comb)) sprintf("\tstparm(%s = tv%s)", mg_msd(comb), mg_msd(comb)),
+    if (length(pwe)) sprintf("\tstparm(%s = tv%s)", mg_pow_name(pwe), mg_pow_name(pwe)),
+    fx,
+    if (nrow(CV$fx)) sprintf("\tfixef(%s%s = c(, %s, ))                # covariate effect%s", CV$fx$name, ifelse(CV$fx$freeze, "(freeze)", ""),
+                             vapply(CV$fx$value, fmt, ""), ifelse(CV$fx$freeze, " (FROZEN)", "")),
+    if (length(comb)) sprintf("\tfixef(tv%s = c(, %s, ))           # proportional SD of %s", mg_msd(comb), vapply(m$obs$psd[m$obs$err == "comb"], fmt, ""), comb),
+    if (length(pwe)) sprintf("\tfixef(tv%s = c(0, %s, ))           # exponent of the power error of %s", mg_pow_name(pwe), vapply(pwv, fmt, ""), pwe),
+    if (length(eta) || length(CV$ran)) sprintf("\tranef(%s)", paste(c(mg_ranef_main(m, pv, fmt), CV$ran), collapse = ", ")),
+    if (!sim) mg_sec_lines(m, c(fx, if (nrow(CV$fx)) paste0("fixef(", CV$fx$name, " ="), if (length(comb)) paste0("fixef(tv", mg_msd(comb), " ="),
+                                    if (length(pwe)) paste0("fixef(tv", mg_pow_name(pwe), " ="))),
+    "}")
+}
+# secondary() lines of the model: only those whose names are all fixed effects of the model (a parameter removed since =
+# the line is left out, with a comment)
+mg_sec_lines &lt;- function(m, fixef_lines) {
+  S &lt;- m$secs %||% mg_empty()$secs; S &lt;- S[nzchar(S$name) &amp; nzchar(S$expr), , drop = FALSE]; if (!nrow(S)) return(character(0))
+  fe &lt;- unique(sub("^\\s*fixef\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", fixef_lines))
+  c("\t# secondary parameters: functions of the fixed effects (estimate and standard error after the fit, Secondary.csv)",
+    vapply(seq_len(nrow(S)), function(i) { bad &lt;- setdiff(mg_ids(S$expr[i]), c(fe, "pi"))
+      if (length(bad)) sprintf("\t# secondary(%s = %s)   -- left out: %s not a fixed effect of the model", S$name[i], S$expr[i], paste(bad, collapse = ", "))
+      else sprintf("\tsecondary(%s = %s)", S$name[i], S$expr[i]) }, ""))
+}
+# SUGGESTED secondary parameters from the structure of the model (typical values = the tv fixed effects): elimination rate
+# constant and half-life (1 compartment), alpha / beta half-lives (2 compartments), Vss, AUC and (1 compartment, first-order
+# absorption) Tmax and Cmax of one dose D (D = the most frequent dose of the data). Only parameters still estimated (not
+# replaced by an expression) are used. Returns mg_df(name, expr).
+mg_sec_suggest &lt;- function(m, dose = NA) {
+  out &lt;- mg_empty()$secs; add &lt;- function(n, e) out &lt;&lt;- rbind(out, mg_df(name = n, expr = e))
+  pv &lt;- tryCatch(mg_params(m), error = function(e) NULL); if (is.null(pv)) return(out)
+  est &lt;- pv$name[!pv$name %in% names(mg_replaced(m))]; tv &lt;- function(p) paste0("tv", p)
+  f &lt;- m$flows; fp &lt;- mg_flow_pars(m); cm &lt;- m$cmts
+  vol &lt;- function(c0) { v &lt;- cm$vol[match(c0, cm$name)]; if (length(v) &amp;&amp; !is.na(v) &amp;&amp; v %in% est) v else NA }
+  # central = the volume compartment with the elimination (first-order rate or clearance)
+  el &lt;- which(f$to == "elim" &amp; f$type %in% c("cl", "k") &amp; cm$kind[match(f$from, cm$name)] == "volume")
+  if (!length(el)) return(out)
+  i &lt;- el[1]; c1 &lt;- f$from[i]; V &lt;- vol(c1); P &lt;- fp[[i]][1]; if (is.na(V) || !P %in% est) return(out)
+  Cl &lt;- if (f$type[i] == "cl") tv(P) else sprintf("%s * %s", tv(P), tv(V))                     # clearance
+  k10 &lt;- if (f$type[i] == "cl") sprintf("%s / %s", tv(P), tv(V)) else tv(P)
+  dist &lt;- which(f$type == "dist" &amp; (f$from == c1 | f$to == c1))
+  per &lt;- vapply(dist, function(j) { o &lt;- if (f$from[j] == c1) f$to[j] else f$from[j]; c(o, fp[[j]][1]) }, c("", ""))
+  ok_d &lt;- if (length(dist)) all(vapply(seq_len(ncol(per)), function(j) per[2, j] %in% est &amp;&amp; !is.na(vol(per[1, j])), TRUE)) else TRUE
+  mm &lt;- any(f$type == "mm")
+  if (!length(dist) &amp;&amp; !mm) { add("Ke", k10); add("Thalf", sprintf("log(2) / (%s)", k10)) }
+  if (length(dist) == 1L &amp;&amp; ok_d &amp;&amp; !mm) { Q &lt;- tv(per[2, 1]); V2 &lt;- tv(vol(per[1, 1]))
+    S &lt;- sprintf("(%s + %s / %s + %s / %s)", k10, Q, tv(V), Q, V2); P2 &lt;- sprintf("(%s) * %s / %s", k10, Q, V2)
+    add("Thalf_alpha", sprintf("log(2) / (0.5 * (%s + sqrt(%s^2 - 4 * %s)))", S, S, P2))
+    add("Thalf_beta",  sprintf("log(2) / (0.5 * (%s - sqrt(%s^2 - 4 * %s)))", S, S, P2)) }
+  if (length(dist) &amp;&amp; ok_d) add("Vss", paste(c(tv(V), vapply(per[1, ], function(c0) tv(vol(c0)), "")), collapse = " + "))
+  if (mm) return(out)
+  if (is.finite(dose) &amp;&amp; dose &gt; 0) { D &lt;- format(signif(dose, 6), scientific = FALSE, trim = TRUE); tag &lt;- gsub("\\.", "p", D)
+    add(paste0("AUC_", tag), sprintf("%s / (%s)", D, Cl))
+    ka &lt;- which(f$type == "k" &amp; f$to == c1 &amp; cm$kind[match(f$from, cm$name)] == "amount")
+    if (!length(dist) &amp;&amp; length(ka) &amp;&amp; fp[[ka[1]]][1] %in% est) { Ka &lt;- tv(fp[[ka[1]]][1]); ke &lt;- sprintf("(%s)", k10)
+      tm &lt;- sprintf("(log(%s / %s) / (%s - %s))", Ka, ke, Ka, ke)
+      add("Tmax", tm)
+      add(paste0("Cmax_", tag), sprintf("%s / %s * %s / (%s - %s) * (exp(-%s * %s) - exp(-%s * %s))", D, tv(V), Ka, Ka, ke, ke, tm, Ka, tm)) } }
+  out
+}
+
+# ---- save / open: the drawn model travels INSIDE the .mdl as one comment line (# mg_model {json}) ----------
+mg_to_json &lt;- function(m, pos = NULL) {
+  if (nrow(m$pars)) { m$pars$lower[is.infinite(m$pars$lower)] &lt;- -1e300; m$pars$upper[is.infinite(m$pars$upper)] &lt;- 1e300 }
+  as.character(jsonlite::toJSON(list(v = 1L, cmts = m$cmts, flows = m$flows, doses = m$doses, obs = m$obs, defs = m$defs, secs = m$secs %||% mg_empty()$secs,
+                                     pars = m$pars, covs = m$covs %||% mg_empty()$covs, covrel = m$covrel %||% mg_empty()$covrel,
+                                     oblk = m$oblk %||% mg_empty()$oblk, ocov = m$ocov %||% mg_empty()$ocov, trans = mg_trans(m), cat = mg_cat(m), cnt = mg_cnt(m), tte = mg_tte(m), oopt = mg_oopt(m),
+                                     act = mg_act(m), avar = mg_avar(m), proc = mg_proc(m), tabs = mg_tabs(m), opts = m$opts %||% mg_empty()$opts, mkv = mg_mkv(m), irt = mg_irt(m), pos = pos),
+                                dataframe = "columns", na = "null", digits = NA)) }
+mg_from_json &lt;- function(s) {
+  x &lt;- jsonlite::fromJSON(s, simplifyVector = TRUE); m &lt;- mg_empty()
+  for (part in names(m)) { tm &lt;- m[[part]]; d &lt;- x[[part]]
+    if (is.null(d) || !length(d) || all(lengths(d) == 0)) next
+    n &lt;- max(lengths(d)); out &lt;- tm[rep(NA_integer_, n), , drop = FALSE]; rownames(out) &lt;- NULL
+    for (col in names(tm)) { v &lt;- d[[col]]; if (is.null(v) || !length(v)) v &lt;- rep(NA, n)
+      v &lt;- unlist(lapply(v, function(z) if (is.null(z)) NA else z))
+      out[[col]] &lt;- switch(class(tm[[col]])[1], character = ifelse(is.na(v), "", as.character(v)), numeric = suppressWarnings(as.numeric(v)),
+                           logical = as.logical(v), v) }
+    m[[part]] &lt;- out }
+  pos &lt;- if (!is.null(x$pos) &amp;&amp; length(x$pos$name)) mg_df(name = as.character(x$pos$name), x = as.numeric(x$pos$x), y = as.numeric(x$pos$y)) else NULL
+  list(model = m, pos = pos)
+}
+mg_write &lt;- function(m, file, pos = NULL, name = "test")
+  writeLines(mg_pml(m, name, header = paste0("\t# mg_model ", mg_to_json(m, pos))), file)
+
+# ---- FROM THE PML TEXT BACK TO THE DRAWING -------------------------------------------------------------
+# Used when a model has no drawing (written by step 3) or when its text was edited: the statements are read (deriv, dosepoint,
+# observe, name = expression, stparm, fixef, ranef diag, covariate, transit, secondary, sequence) and the drawing is made.
+# It is used ONLY when the PML written from that drawing is the same model: every differential equation, dose option, initial
+# value, parameter and observation is computed at 3 random points with both texts, and the values are compared (mg_same_pml).
+# Anything else stops with the reason (a categorical response written by hand, a covariate in a stparm, a block of omegas ...).
+mg_pml_stat &lt;- function(txt) { l &lt;- unlist(strsplit(paste(txt, collapse = "\n"), "\n", fixed = TRUE)); l &lt;- trimws(sub("#.*$", "", l)); l &lt;- l[nzchar(l)]
+  o &lt;- character(0); cur &lt;- ""; dep &lt;- function(x) lengths(regmatches(x, gregexpr("(", x, fixed = TRUE))) - lengths(regmatches(x, gregexpr(")", x, fixed = TRUE)))
+  for (x in l) { cur &lt;- trimws(paste(cur, x)); if (dep(cur) &lt;= 0) { o &lt;- c(o, cur); cur &lt;- "" } }          # a statement on several lines = one
+  c(o, if (nzchar(cur)) cur) }
+# the numbers of a PML text: fixef (value, lower, upper), error SD, omegas of the diagonal ranef
+mg_pml_values &lt;- function(txt) { s &lt;- mg_pml_stat(txt); num &lt;- function(x) suppressWarnings(as.numeric(trimws(x)))
+  fx &lt;- NULL; er &lt;- numeric(0); om &lt;- numeric(0)
+  pf &lt;- "^fixef\\(\\s*(\\w+)\\s*(\\(\\s*freeze\\s*\\))?\\s*=\\s*c\\(([^,()]*),([^,()]*),([^,()]*)\\)\\s*\\)$"
+  for (x in grep(pf, s, value = TRUE, perl = TRUE)) { m &lt;- regmatches(x, regexec(pf, x, perl = TRUE))[[1]]
+    fx &lt;- rbind(fx, mg_df(name = m[2], value = num(m[5]), lower = num(m[4]), upper = num(m[6]), freeze = nzchar(m[3]))) }
+  pe &lt;- "^error\\(\\s*(\\w+)\\s*=\\s*([-0-9.eE+]+)\\s*\\)$"
+  for (x in grep(pe, s, value = TRUE, perl = TRUE)) { m &lt;- regmatches(x, regexec(pe, x, perl = TRUE))[[1]]; er[m[2]] &lt;- num(m[3]) }
+  for (x in grep("^ranef\\(", s, value = TRUE)) for (y in regmatches(x, gregexpr("diag\\([^()]*\\)\\s*=\\s*c\\([^()]*\\)", x))[[1]]) {
+    n &lt;- trimws(strsplit(sub("^diag\\(([^()]*)\\).*$", "\\1", y), ",")[[1]]); v &lt;- num(strsplit(sub("^.*c\\(([^()]*)\\)$", "\\1", y), ",")[[1]])
+    if (length(n) == length(v)) om[n] &lt;- v }
+  list(fx = if (is.null(fx)) mg_df(name = character(0), value = numeric(0), lower = numeric(0), upper = numeric(0), freeze = logical(0)) else fx, er = er, om = om) }
+# the text without its numbers of fixef / error / omega diagonal: equal for two texts = the same model, other values
+mg_pml_frame &lt;- function(txt) { s &lt;- gsub("\\s+", "", mg_pml_stat(txt)); s &lt;- sub("^\\w+\\(\\)\\{$", "test(){", s)
+  s &lt;- sub("^(fixef\\(\\w+)(\\(freeze\\))?=.*$", "\\1)", s); s &lt;- sub("^(error\\(\\w+)=[-0-9.eE+]+\\)$", "\\1)", s)
+  k &lt;- startsWith(s, "ranef("); s[k] &lt;- gsub("(diag\\([^()]*\\))=c\\([^()]*\\)", "\\1", s[k]); sort(s) }
+mg_same_frame &lt;- function(a, b) identical(mg_pml_frame(a), mg_pml_frame(b))
+# the values of a text into the model m (same parameter names)
+mg_put_values &lt;- function(m, txt, lower0 = character(0)) { V &lt;- mg_pml_values(txt); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name
+  for (i in seq_len(nrow(V$fx))) { n &lt;- V$fx$name[i]; b &lt;- sub("^tv", "", n); v &lt;- V$fx$value[i]; if (!is.finite(v)) next
+    if (n %in% cfx) m &lt;- mg_set_par(m, n, value = v)
+    else if (length(o &lt;- which(mg_msd(m$obs$name) == b))) m$obs$psd[o] &lt;- v
+    else if (length(o &lt;- which(mg_pow_name(m$obs$name) == b))) m &lt;- mg_set_oopt(m, m$obs$name[o], pow = v)
+    else if (b %in% pv$name) { lo &lt;- V$fx$lower[i]; up &lt;- V$fx$upper[i]; if (is.na(lo)) lo &lt;- if (b %in% lower0) 0 else -Inf
+      m &lt;- mg_set_par(m, b, value = v, lower = lo, upper = if (is.na(up)) Inf else up, freeze = V$fx$freeze[i]) } }
+  for (n in names(V$er)) if (length(o &lt;- which(mg_eps(m$obs$name) == n))) { if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] &lt;- V$er[[n]] else m$obs$sd[o] &lt;- V$er[[n]] }
+  for (n in names(V$om)) if (sub("^n", "", n) %in% pv$name) m &lt;- mg_set_par(m, sub("^n", "", n), omega = V$om[[n]])
+  m }
+mg_same_values &lt;- function(a, b, tol = 1e-4) { A &lt;- mg_pml_values(a); B &lt;- mg_pml_values(b)
+  eq &lt;- function(x, y) setequal(names(x), names(y)) &amp;&amp; all(abs(x - y[names(x)]) &lt;= tol * pmax(abs(x), 1e-12) | (is.na(x) &amp; is.na(y[names(x)])))
+  fr &lt;- function(z) z$fx$name[z$fx$freeze]
+  eq(stats::setNames(A$fx$value, A$fx$name), stats::setNames(B$fx$value, B$fx$name)) &amp;&amp; eq(A$er, B$er) &amp;&amp; eq(A$om, B$om) &amp;&amp; setequal(fr(A), fr(B)) }
+# the right-hand sides of a text, by kind, for the comparison
+mg_pml_rhs &lt;- function(txt) { s &lt;- mg_pml_stat(txt); R &lt;- list(); D &lt;- list(); sq &lt;- FALSE; put &lt;- function(k, e) R[[k]] &lt;&lt;- e
+  args &lt;- function(x) { x &lt;- sub("^\\w+\\((.*)\\)$", "\\1", x); ch &lt;- strsplit(x, "")[[1]]; d &lt;- cumsum((ch %in% c("(", "{")) - (ch %in% c(")", "}")))
+    cut &lt;- which(ch == "," &amp; d == 0); trimws(substring(x, c(1, cut + 1), c(cut - 1, nchar(x)))) }
+  rhs &lt;- function(x) trimws(sub("^[^=]*=", "", x)); lhs &lt;- function(x) trimws(sub("=.*$", "", x))
+  for (x in s) {
+    if (grepl("^\\w+\\s*\\(\\s*\\)\\s*\\{$", x)) next
+    if (grepl("^sequence\\s*\\{", x)) { x &lt;- trimws(sub("^sequence\\s*\\{", "", x)); sq &lt;- TRUE; if (!nzchar(x)) next }
+    if (x == "}") { sq &lt;- FALSE; next }
+    if (sq) { cl &lt;- grepl("\\}$", x); for (y in trimws(strsplit(sub("\\}$", "", x), ";")[[1]])) if (nzchar(y)) put(paste("init", lhs(y)), rhs(y)); if (cl) sq &lt;- FALSE; next }
+    f &lt;- if (grepl("^\\w+\\s*\\(.*\\)$", x) &amp;&amp; !grepl("^\\w+\\s*=", x)) sub("^(\\w+).*$", "\\1", x) else "="
+    if (f == "=") { if (!grepl("^\\w+\\s*=[^=]", x)) stop("not understood: ", x, call. = FALSE); D[[lhs(x)]] &lt;- rhs(x); next }
+    a &lt;- args(x)
+    if (f == "deriv") put(paste("deriv", lhs(a[1])), rhs(a[1]))
+    else if (f %in% c("dosepoint", "dosepoint1")) { put(paste("dose", a[1]), "1"); for (y in a[-1]) put(paste("dose", a[1], lhs(y)), rhs(y)) }
+    else if (f == "transit") { put(paste("transit mtt", a[1]), a[2]); put(paste("transit ntr", a[1]), a[3]); for (y in a[-(1:3)]) put(paste("transit", a[1], lhs(y)), rhs(y)) }
+    else if (f == "observe") { put(paste("observe", lhs(a[1])), rhs(a[1])); for (y in a[-1]) put(paste("observe", lhs(a[1]), y), "1") }
+    else if (f == "stparm") put(paste("stparm", lhs(a[1])), rhs(a[1]))
+    else if (f == "secondary") put(paste("secondary", lhs(a[1])), rhs(a[1]))
+    else if (f %in% c("covariate", "fcovariate")) for (y in a) put(paste("cov", sub("\\(.*$", "", y)), "1")
+    else if (!f %in% c("fixef", "error", "ranef")) stop(sprintf("the statement %s() is not drawn", f), call. = FALSE)
+    if (f == "ranef" &amp;&amp; grepl("block|same", x)) stop("a block of omegas is not read from the text", call. = FALSE) }
+  list(R = R, D = D) }
+mg_same_pml &lt;- function(a, b) { A &lt;- mg_pml_rhs(a); B &lt;- mg_pml_rhs(b)
+  # a covariate declared but used nowhere (a VPC stratum) and the proportional error with a tiny constant are not differences
+  ids &lt;- function(X) mg_ids(c(unlist(X$R), unlist(X$D)))
+  drop &lt;- function(X) { k &lt;- names(X$R); X$R[!(startsWith(k, "cov ") &amp; !sub("^cov ", "", k) %in% ids(X))] }
+  RA &lt;- drop(A); RB &lt;- drop(B); if (!setequal(names(RA), names(RB))) return(sprintf("different statements: %s", paste(c(setdiff(names(RA), names(RB)), setdiff(names(RB), names(RA))), collapse = ", ")))
+  nms &lt;- setdiff(unique(c(ids(A), ids(B), "t")), union(names(A$D), names(B$D)))
+  for (seed in 1:3) { v &lt;- withr_seed(seed, stats::setNames(as.list(stats::runif(length(nms), 0.2, 2)), nms))
+    val &lt;- function(X, e) { en &lt;- list2env(c(v, list(ilogit = stats::plogis, logit = stats::qlogis, sigma = function() 0.37, unif = function() 0.5)), parent = baseenv())
+      for (n in names(X$D)) local({ q &lt;- parse(text = X$D[[n]])[[1]]; delayedAssign(n, eval(q, en), assign.env = en) })
+      if (grepl("^\\{", e)) { for (q in as.list(parse(text = gsub(";", "\n", sub("\\}\\s*$", "", sub("^\\{", "", e)))))) eval(q, en); return(sum(vapply(q[-1], function(z) if (is.name(z)) nchar(as.character(z)) * eval(z, en) else 0, 0))) }
+      as.numeric(eval(parse(text = e)[[1]], en)) }
+    for (k in names(RA)) { x &lt;- tryCatch(val(A, RA[[k]]), error = function(e) NA); y &lt;- tryCatch(val(B, RB[[k]]), error = function(e) NA)
+      if (length(x) != 1L || length(y) != 1L || !is.finite(x) || !is.finite(y) || abs(x - y) &gt; 1e-7 * max(1, abs(x))) return(paste("not the same:", k)) } }
+  TRUE }
+# a value computed with a fixed random seed, the user's own random numbers untouched
+withr_seed &lt;- function(seed, expr) { old &lt;- get0(".Random.seed", globalenv(), inherits = FALSE); set.seed(seed)
+  on.exit(if (is.null(old)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old, envir = globalenv())); force(expr) }
+
+# the drawing of a PML text (or stop with the reason). old = the model it comes from: its output tables, options and declared
+# covariates are kept.
+mg_from_pml &lt;- function(txt, old = NULL) {
+  no &lt;- function(...) stop(paste0(...), call. = FALSE)
+  # names the builder writes its own way: the dose clocks (tad1 -&gt; tad_&lt;dose point&gt;), the residual error (&lt;Obs&gt;Eps, &lt;Obs&gt;MultStdev)
+  st &lt;- mg_pml_stat(txt); ren &lt;- function(a, b) st &lt;&lt;- gsub(sprintf("(?&lt;![A-Za-z0-9_])%s(?![A-Za-z0-9_])", a), b, st, perl = TRUE)
+  for (x in grep("^dosepoint", st, value = TRUE)) { c0 &lt;- sub("^dosepoint1?\\(\\s*(\\w+).*$", "\\1", x)
+    if (grepl("doafter\\s*=\\s*\\{\\s*\\w+\\s*=\\s*0\\s*\\}", x)) { k &lt;- sub("^.*doafter\\s*=\\s*\\{\\s*(\\w+)\\s*=\\s*0\\s*\\}.*$", "\\1", x)
+      if (any(grepl(sprintf("^deriv\\(\\s*%s\\s*=\\s*1\\s*\\)$", k), st)) &amp;&amp; k != paste0("tad_", c0)) ren(k, paste0("tad_", c0)) } }
+  ob &lt;- grep("^observe\\(", st, value = TRUE); W &lt;- "[A-Za-z_][A-Za-z0-9_]*"
+  for (x in ob) { o &lt;- sub("^observe\\(\\s*(\\w+).*$", "\\1", x); er &lt;- sub("^error\\(\\s*(\\w+).*$", "\\1", grep("^error\\(", st, value = TRUE))
+    e &lt;- intersect(mg_ids(sub("^[^=]*=", "", x)), er); if (length(e) != 1L) no("the residual error of ", o, " is not one of the usual forms"); if (e != mg_eps(o)) ren(e, mg_eps(o))
+    ms &lt;- regmatches(x, regexec(sprintf("(%s)\\s*/\\s*sigma\\(\\)", W), x))[[1]]
+    if (length(ms) == 2L &amp;&amp; ms[2] != mg_msd(o)) { ren(ms[2], mg_msd(o)); ren(paste0("tv", ms[2]), paste0("tv", mg_msd(o))) } }
+  P &lt;- mg_pml_rhs(st); R &lt;- P$R; D &lt;- P$D; of &lt;- function(k) { n &lt;- names(R)[startsWith(names(R), paste0(k, " "))]; stats::setNames(R[n], substring(n, nchar(k) + 2L)) }
+  m &lt;- mg_empty(); der &lt;- of("deriv"); clk &lt;- grepl("^tad_", names(der)); ds &lt;- names(der)[!clk]
+  tz &lt;- of("transit"); tc &lt;- sub("^mtt ", "", grep("^mtt ", names(tz), value = TRUE)); for (c0 in tc) der[[c0]] &lt;- tz[[paste(c0, "out")]]
+  if (any(of("transit")[grepl(" max$", names(tz))] != "50")) no("a transit statement with another max than 50")
+  ds &lt;- names(der)[!grepl("^tad_", names(der))]; if (!length(ds)) no("no differential equation")
+  sp &lt;- of("stparm"); par &lt;- names(sp)
+  conc &lt;- list(); for (n in names(D)) { r &lt;- gsub("\\s", "", D[[n]]); g &lt;- regmatches(r, regexec(sprintf("^(%s)/(%s)$", W, W), r))[[1]]
+    if (length(g) == 3L &amp;&amp; g[2] %in% ds &amp;&amp; g[3] %in% c(par, names(D)) &amp;&amp; is.null(conc[[g[2]]])) conc[[g[2]]] &lt;- c(n, g[3]) }
+  ini &lt;- of("init"); if (length(b &lt;- setdiff(names(ini), ds))) no("initial value of ", b[1], ", which is not a compartment")
+  for (n in ds) { v &lt;- conc[[n]]; m &lt;- mg_add_cmt(m, n, if (is.null(v)) "amount" else "volume", vol = v[2] %||% "", conc = v[1] %||% "", init = ini[[n]] %||% "") }
+  D &lt;- D[!names(D) %in% vapply(conc, `[`, "", 1L)]; for (n in names(D)) m &lt;- mg_add_def(m, n, D[[n]])
+  # each right-hand side as a sum of signed products; - x in one compartment and + x in another = an arrow
+  un &lt;- function(e) { while (is.call(e) &amp;&amp; identical(e[[1]], as.name("("))) e &lt;- e[[2]]; e }
+  tm &lt;- function(e, s = 1) { e &lt;- un(e); f &lt;- if (is.call(e)) as.character(e[[1]])[1] else ""
+    if (f %in% c("+", "-") &amp;&amp; length(e) == 3L) return(c(tm(e[[2]], s), tm(e[[3]], if (f == "-") -s else s)))
+    if (f %in% c("+", "-") &amp;&amp; length(e) == 2L) return(tm(e[[2]], if (f == "-") -s else s))
+    if (f == "*") { A &lt;- tm(e[[2]]); B &lt;- tm(e[[3]]); if (length(A) &gt; 1L || length(B) &gt; 1L || A[[1]]$s &lt; 0 || B[[1]]$s &lt; 0)
+      return(unlist(lapply(A, function(a) lapply(B, function(b) list(s = s * a$s * b$s, e = call("*", a$e, b$e)))), recursive = FALSE)) }
+    if (f == "/") { A &lt;- tm(e[[2]]); if (length(A) &gt; 1L || A[[1]]$s &lt; 0) return(lapply(A, function(a) list(s = s * a$s, e = call("/", a$e, e[[3]])))) }
+    list(list(s = s, e = e)) }
+  fac &lt;- function(e) { e &lt;- un(e); if (is.call(e) &amp;&amp; identical(e[[1]], as.name("*"))) c(fac(e[[2]]), fac(e[[3]])) else paste(deparse(e, width.cutoff = 500L), collapse = "") }
+  key &lt;- function(e) paste(sort(fac(e)), collapse = " * "); T &lt;- NULL
+  for (n in ds) { e &lt;- tryCatch(parse(text = der[[n]])[[1]], error = function(e) no("cannot read deriv(", n, ")"))
+    for (z in tm(e)) if (!identical(z$e, 0)) T &lt;- rbind(T, mg_df(c = n, s = z$s, k = key(z$e), x = paste(fac(z$e), collapse = " * "))) }
+  cn &lt;- function(n) { v &lt;- conc[[n]]; if (is.null(v)) n else v[1] }
+  used &lt;- rep(FALSE, NROW(T)); F &lt;- NULL; own &lt;- function(n, k) any(c(n, cn(n)) %in% mg_ids(k))
+  for (i in seq_len(NROW(T))) { if (used[i] || T$s[i] &gt; 0) next; j &lt;- which(!used &amp; T$s &gt; 0 &amp; T$k == T$k[i] &amp; T$c != T$c[i])
+    if (length(j) &amp;&amp; !own(T$c[i], T$k[i]) &amp;&amp; any(vapply(T$c[j], own, NA, k = T$k[i]))) next       # - Q * C2 in A1 belongs to A2 -&gt; A1 (taken from the other side)
+    used[c(i, j[1][length(j) &gt; 0])] &lt;- TRUE; F &lt;- rbind(F, mg_df(a = T$c[i], b = if (length(j)) T$c[j[1]] else "elim", x = T$x[i], k = T$k[i])) }
+  for (i in which(!used)) { if (T$s[i] &lt; 0) F &lt;- rbind(F, mg_df(a = T$c[i], b = "elim", x = T$x[i], k = T$k[i])) else F &lt;- rbind(F, mg_df(a = "", b = T$c[i], x = T$x[i], k = T$k[i])) }
+  cls &lt;- function(a, x) { if (!nzchar(a)) return(list("expr", "")); ff &lt;- strsplit(x, " * ", fixed = TRUE)[[1]]; ff &lt;- ff[nzchar(ff)]; ok &lt;- function(p) p %in% c(par, names(D))
+    if (length(ff) == 2L) { if (a %in% ff &amp;&amp; ok(p &lt;- setdiff(ff, a)[1] %||% "")) return(list("k", p)); if (cn(a) != a &amp;&amp; cn(a) %in% ff &amp;&amp; ok(p &lt;- setdiff(ff, cn(a))[1] %||% "")) return(list("cl", p)) }
+    g &lt;- regmatches(x, regexec(sprintf("^(%s) \\* (%s)/\\((%s) \\+ (%s)\\)$", W, W, W, W), x))[[1]]
+    if (length(g) == 5L &amp;&amp; g[3] == cn(a) &amp;&amp; g[5] == cn(a) &amp;&amp; ok(g[2]) &amp;&amp; ok(g[4])) return(list("mm", paste(g[2], g[4]))); list("expr", "") }
+  F$type &lt;- ""; F$par &lt;- ""; for (i in seq_len(NROW(F))) { z &lt;- cls(F$a[i], F$x[i]); F$type[i] &lt;- z[[1]]; F$par[i] &lt;- z[[2]] }
+  done &lt;- rep(FALSE, NROW(F))
+  for (i in seq_len(NROW(F))) { if (done[i]) next; j &lt;- which(!done &amp; F$type == "cl" &amp; F$a == F$b[i] &amp; F$b == F$a[i] &amp; F$par == F$par[i]); done[i] &lt;- TRUE
+    if (F$type[i] == "cl" &amp;&amp; length(j)) { done[j[1]] &lt;- TRUE; m &lt;- mg_add_flow(m, F$a[i], F$b[i], "dist", par = F$par[i]) }
+    else m &lt;- mg_add_flow(m, F$a[i], F$b[i], F$type[i], par = F$par[i], expr = if (F$type[i] == "expr") F$x[i] else "") }
+  if (length(tc)) m$trans &lt;- mg_df(cmt = tc, mtt = vapply(tc, function(c0) tz[[paste("mtt", c0)]], ""), ntr = vapply(tc, function(c0) tz[[paste("ntr", c0)]], ""))
+  z &lt;- of("dose"); strip &lt;- function(x) if (is.null(x)) "" else gsub("^\\((.*)\\)$", "\\1", x)
+  for (n in names(z)[!grepl(" ", names(z))]) { g &lt;- function(o) z[[paste(n, o)]]; du &lt;- strip(g("duration")); af &lt;- g("doafter"); cl &lt;- !is.null(af) &amp;&amp; grepl(sprintf("^\\{\\s*tad_%s\\s*=\\s*0\\s*\\}$", n), af)
+    if ((!is.null(af) &amp;&amp; !cl) || !is.null(g("dobefore"))) no("action code (dobefore / doafter) at the dose point ", n)
+    m &lt;- mg_add_dose(m, n, inf = identical(du, "Dur"), lag = strip(g("tlag")), bio = strip(g("bioavail")), clock = cl, dur = if (identical(du, "Dur")) "" else du) }
+  z &lt;- of("observe"); if (!length(z)) no("no observe() statement")
+  if (any(grepl(" ", names(z)))) no("an option of observe() (BQL, action code)")
+  for (o in names(z)) { x &lt;- gsub("\\s", "", z[[o]]); E &lt;- mg_eps(o); q &lt;- function(s) gsub("([][().^*+/$|?{}\\\\])", "\\\\\\1", s); M &lt;- mg_msd(o); pr &lt;- NULL; er &lt;- ""
+    if (endsWith(x, paste0("*(1+", E, ")"))) { er &lt;- "prop"; pr &lt;- substr(x, 1, nchar(x) - nchar(E) - 5L) }
+    else if (endsWith(x, sprintf("*exp(%s)", E))) { er &lt;- "log"; pr &lt;- substr(x, 1, nchar(x) - nchar(E) - 6L) }
+    else if (endsWith(x, paste0("+", E))) { er &lt;- "add"; pr &lt;- substr(x, 1, nchar(x) - nchar(E) - 1L) }
+    else { p &lt;- strsplit(x, paste0("+", E, "*sqrt("), fixed = TRUE)[[1]]; if (length(p) == 2L) { pr &lt;- p[1]
+        if (identical(p[2], sprintf("1+%s^2*(%s/sigma())^2)", pr, M))) er &lt;- "comb"
+        else if (grepl(paste0("^[0-9.eE-]+\\+", q(pr), "\\^2\\)$"), p[2]) &amp;&amp; as.numeric(sub("\\+.*$", "", sub("([eE])\\+", "\\1", p[2]))) &lt;= 1e-6) er &lt;- "prop" } }
+    if (!nzchar(er)) no("the residual error of ", o, " is not one of the usual forms"); pr &lt;- gsub("^\\((.*)\\)$", "\\1", pr)
+    m &lt;- mg_add_obs(m, o, pr, er) }
+  for (n in names(of("secondary"))) m$secs &lt;- rbind(m$secs, mg_df(name = n, expr = of("secondary")[[n]]))
+  cv &lt;- setdiff(names(of("cov")), "Dur"); oc &lt;- old$covs
+  for (n in cv) { k &lt;- match(n, oc$name); if (!is.na(k)) m$covs &lt;- rbind(m$covs, oc[k, , drop = FALSE]) else { ct &lt;- any(grepl(sprintf("covariate\\(\\s*%s\\s*\\(\\)", n), st)); m &lt;- mg_add_cov(m, n, if (ct) "cat" else "cont") } }
+  # stparm: P = tvP | tvP * exp(nP) | tvP + nP; V keeps a lower bound of 0 when its random effect is exponential
+  pv &lt;- mg_params(m); lo0 &lt;- character(0)
+  if (length(b &lt;- setdiff(pv$name, par))) no("no stparm for ", paste(b, collapse = ", ")); if (length(b &lt;- setdiff(par, c(pv$name, mg_msd(m$obs$name))))) no("a parameter used nowhere: ", paste(b, collapse = ", "))
+  for (n in par) { r &lt;- gsub("\\s", "", sp[[n]]); f &lt;- match(r, c(paste0("tv", n), sprintf("tv%s*exp(n%s)", n, n), sprintf("tv%s+n%s", n, n)))
+    if (is.na(f)) no("the parameter ", n, " = ", sp[[n]], " (a covariate or your own form)")
+    if (n %in% pv$name) m &lt;- mg_set_par(m, n, eta = f &gt; 1L, lower = if (f == 3L) -Inf else 0); if (f == 2L) lo0 &lt;- c(lo0, n) }
+  m &lt;- mg_put_values(m, st, lo0)
+  if (!is.null(old)) { m$tabs &lt;- mg_tabs(old); if (is.data.frame(old$opts)) m$opts &lt;- old$opts
+    for (i in seq_len(nrow(m$doses))) { k &lt;- match(m$doses$cmt[i], old$doses$cmt); if (!is.na(k)) m$doses$col[i] &lt;- old$doses$col[k] }
+    x &lt;- setdiff(oc$name, m$covs$name); if (length(x)) m$covs &lt;- rbind(m$covs, oc[oc$name %in% x, , drop = FALSE]) }
+  # the proof: the PML of the drawing = the text
+  new &lt;- mg_pml(m); a &lt;- st
+  for (i in which(m$obs$err == "prop")) { o &lt;- m$obs$name[i]; pp &lt;- m$obs$pred[i]; if (!grepl("^\\w+$", pp)) pp &lt;- sprintf("(%s)", pp)
+    a[grepl(sprintf("^observe\\(\\s*%s\\s*=", o), a)] &lt;- sprintf("observe(%s = %s * (1 + %s))", o, pp, mg_eps(o)) }
+  ok &lt;- mg_same_pml(a, new); if (!isTRUE(ok)) no(ok); if (!mg_same_values(a, new)) no("the initial values are not the same")
+  m }
+# TEXT -&gt; MODEL: only values changed -&gt; the old drawing with the new values; else the drawing made from the text
+mg_from_text &lt;- function(txt, old = NULL) {
+  if (!is.null(old)) { op &lt;- tryCatch(mg_pml(old), error = function(e) NULL)
+    if (!is.null(op) &amp;&amp; mg_same_frame(txt, op)) { m &lt;- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
+  mg_from_pml(txt, old) }
+#&lt;&lt;&lt; QC piece G04
+#&gt;&gt;&gt; QC piece G13: lines 3715-3723 of model_graph.R
+
+mg_read &lt;- function(file) { l &lt;- readLines(file, warn = FALSE); j &lt;- grep("^\\s*# mg_model ", l, value = TRUE)
+  if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }
+# a model edited by hand in the builder: its text (without the marker lines) + the last graphical model saved with it
+# (NULL when the file has no such graph = written outside the builder)
+mg_read_edited &lt;- function(file) { l &lt;- readLines(file, warn = FALSE); j &lt;- grep("^\\s*# mg_graph_before_edit ", l, value = TRUE)
+  if (!length(j)) return(NULL)
+  g &lt;- tryCatch(mg_from_json(sub("^\\s*# mg_graph_before_edit ", "", j[1])), error = function(e) NULL); if (is.null(g)) return(NULL)
+  list(model = g$model, pos = g$pos, text = l[!grepl("^\\s*# (mg_graph_before_edit|edited by hand in the Model builder)", l)]) }
+#&lt;&lt;&lt; QC piece G13
+</pre>
+<div class="pn"><span><a href="32_builder_time_to_event_and_markov.html">&larr; 32. Model builder: time-to-event and Markov responses</a></span><span><a href="34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

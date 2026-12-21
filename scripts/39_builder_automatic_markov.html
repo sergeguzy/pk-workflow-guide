@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 39 Model builder: automatic route, Markov data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 39. Model builder: automatic route, Markov data</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Observed transitions, starting values, continuous-time Markov model, VPC.</td></tr><tr><th>Input</th><td>Dataset with a state column</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>The observed transition table recomputed for one group</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="39_builder_automatic_markov.R" download>Download 39_builder_automatic_markov.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 39 - Model builder: automatic route, Markov data
+#
+#  Does:      Observed transitions, starting values, continuous-time Markov model, VPC.
+#  Input:     Dataset with a state column
+#  Output:    Fit folders, tables, VPC
+#  Check:     The observed transition table recomputed for one group
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_auto_mkv_run
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G10: lines 2969-3205 of model_graph.R
+
+# ---- AUTOMATIC CONTINUOUS-TIME MARKOV ROUTE (the builder's transition-proportion algorithm, made automatic):
+#   1. the Markov model from the data: one state per value of the column, transitions both ways between the states, one-way
+#      into a state nobody leaves in the data (dropout); start = the first observed state when it differs between subjects;
+#      initial rates = the matrix logarithm of the observed transition matrix; the drug effect on the chosen transitions
+#      (EC50 / IC50 = the median exposure); a random effect on the drug transitions (or the first rate out of the start state)
+#   2. POPULATION TRANSITION PROPORTIONS: per stratum x from-state x interval, the observed fraction of subjects in each state at
+#      the next record vs the typical-subject prediction (P &lt;- P expm(Q dt), the rates follow C); the transition parameters
+#      fitted by the multinomial deviance (PK pre-fitted first and then fixed) = fm_fast_sim()$mk_fit
+#   3. the CTMC model fitted in NLME from those values; optional: the very small rates removed (&lt; 5 % of the largest rate
+#      out of the same state, LRT) and the drug effect tested (LRT)
+#   4. Markov VPC (simulation PML, proportion of subjects in each state per time) by stratum, then the report
+mg_auto_mkv_run &lt;- function(A) {
+  on.exit(options(pkwf.seq_ipp = NULL, pkwf.seq_tried = NULL), add = TRUE)   # sequential fit: state of this route only
+  rd &lt;- A$rd; K &lt;- A$mkv; a_str &lt;- A$a_str %||% 0.05
+  status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC MARKOV ROUTE -", x)) }
+  num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+  sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+  y &lt;- num(sdat[[K$col]]); cd &lt;- sort(unique(y[is.finite(y)])); cds &lt;- format(cd, trim = TRUE, scientific = FALSE)
+  if (length(cd) &lt; 2L) stop("the state column ", K$col, " has fewer than 2 values", call. = FALSE)
+  # ---- 1. the Markov model
+  status("1. the Markov model from the data")
+  m &lt;- A$m; o &lt;- K$name; mp &lt;- A$map
+  m$obs &lt;- m$obs[m$obs$name != o, , drop = FALSE]
+  pk_o &lt;- m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]
+  pk_o &lt;- pk_o[pk_o %in% names(mp) &amp; vapply(pk_o, function(k) isTRUE(mp[[k]] %in% names(sdat)), TRUE)]
+  m$obs &lt;- m$obs[m$obs$name %in% pk_o, , drop = FALSE]; mp &lt;- mp[!names(mp) %in% setdiff(A$m$obs$name, pk_o)]
+  kind &lt;- K$drv_kind %||% "none"; drug &lt;- if (kind == "none") "none" else K$drug %||% "emax"
+  drv &lt;- if (kind == "column") K$drv else if (kind == "model") K$drv else ""
+  if (kind == "column") { cv &lt;- m$covs %||% mg_empty()$covs
+    if (!K$drv %in% cv$name) m$covs &lt;- rbind(cv, mg_df(name = K$drv, type = "cont", center = "", levels = "", ref = "")); mp[K$drv] &lt;- K$drv }
+  # the transitions seen in the data (consecutive records of a subject); a value nobody leaves = absorbing (dropout)
+  dd &lt;- data.frame(id = sdat[[A$idcol]], time = num(sdat[[A$tcol]]), y = y, stringsAsFactors = FALSE)
+  dd &lt;- dd[is.finite(dd$y) &amp; is.finite(dd$time), , drop = FALSE]; dd &lt;- dd[order(match(dd$id, unique(dd$id)), dd$time), , drop = FALSE]
+  n &lt;- nrow(dd); same &lt;- c(dd$id[-1] == dd$id[-n], FALSE)
+  N &lt;- table(factor(dd$y[same], cd), factor(c(dd$y[-1], NA)[same], cd), dnn = c("from", "to"))
+  ab &lt;- cds[vapply(seq_along(cd), function(i) sum(N[-i, i]) &gt; 0 &amp;&amp; sum(N[i, -i]) == 0, TRUE)]
+  first &lt;- dd$y[!duplicated(dd$id)]; start &lt;- if (length(unique(first)) &gt; 1L) "obs" else format(first[1], trim = TRUE)
+  taken &lt;- c(m$cmts$name, m$defs$name, mg_params(m)$name, m$obs$name, o)
+  states &lt;- paste0("S", mg_levtag(cds)); if (any(states %in% taken)) states &lt;- paste0("St", mg_levtag(cds))
+  m &lt;- mg_new_markov(m, o, states, cds, start, absorbing = states[cds %in% ab])
+  m &lt;- mg_set_opt(m, "kind", if (nrow(m$cmts) &gt; length(states)) "both" else "mkv")
+  mp[o] &lt;- K$col; mp[mg_mkv_cov(o)] &lt;- K$col
+  cat(sprintf("States of %s (column %s): %s%s. Start: %s.\n", o, K$col, paste(sprintf("%s = %s", states, cds), collapse = ", "),
+              if (length(ab)) sprintf("; absorbing (nobody leaves it in the data, e.g. dropout): %s", paste(states[cds %in% ab], collapse = ", ")) else "",
+              if (start == "obs") "the first observed state of each subject (the subjects start in different states)" else paste("everybody in", states[match(start, cds)])))
+  cat("Observed transitions between consecutive records (from \\ to):\n"); print(N)
+  # the drug effect on the chosen transitions ("0-&gt;1"; none chosen = the first transition out of the start state)
+  sname &lt;- function(c0) states[match(trimws(c0), cds)]
+  dtr &lt;- character(0)
+  if (drug != "none") { tr &lt;- K$drug_tr %||% character(0)
+    if (!length(tr)) { s0 &lt;- if (start == "obs") cds[1] else start; tr &lt;- paste0(s0, "-&gt;", setdiff(cds, c(s0, ab))[1]) }
+    mid &lt;- NA_real_
+    ex &lt;- if (kind == "column") num(sdat[[K$drv]]) else if (length(pk_o)) num(sdat[[mp[[pk_o[1]]]]]) else numeric(0)
+    ex &lt;- ex[is.finite(ex) &amp; ex &gt; 0]; if (length(ex)) mid &lt;- stats::median(ex)
+    for (t1 in tr) { ft &lt;- strsplit(t1, "-&gt;", fixed = TRUE)[[1]]; a &lt;- sname(ft[1]); b &lt;- sname(ft[2])
+      if (anyNA(c(a, b)) || !any(m$flows$from == a &amp; m$flows$to == b)) { cat("   (no transition", t1, "- skipped)\n"); next }
+      m &lt;- mg_mkv_drug(m, a, b, drv = drv, form = drug, init = mid); dtr &lt;- c(dtr, t1) }
+    cat(sprintf("Drug effect %s on %s, driven by %s; starting values Emax / Imax 1 / 0.5, EC50 / IC50 = %s (median of the exposure).\n",
+                names(MG_MKV_DRUG)[match(drug, MG_MKV_DRUG)], paste(dtr, collapse = ", "), drv, signif(mid, 3))) }
+  # initial rates: the matrix logarithm of the observed transition matrix
+  I &lt;- tryCatch(mg_mkv_init(m, o, dd), error = function(e) NULL)
+  if (!is.null(I)) { for (p in names(I$values)) m &lt;- mg_set_par(m, p, value = I$values[[p]], lower = 0)
+    cat(sprintf("Initial rates (%s, typical interval %s): %s\n", I$method, signif(I$dt, 3), paste(sprintf("%s = %s", names(I$values), I$values), collapse = ", "))) }
+  # random effect: the baseline rate of each drug transition, else the first rate out of the start state
+  ek &lt;- character(0)
+  if (isTRUE(K$eta)) { ek &lt;- vapply(dtr, function(t1) { ft &lt;- strsplit(t1, "-&gt;", fixed = TRUE)[[1]]; mg_mkv_base(sname(ft[1]), sname(ft[2])) }, "")
+    if (!length(ek)) { s0 &lt;- sname(if (start == "obs") cds[1] else start); i &lt;- which(m$flows$from == s0 &amp; m$flows$to %in% states &amp; !m$flows$to %in% states[cds %in% ab])[1]
+      if (!is.na(i)) ek &lt;- mg_flow_pars(m)[[i]][1] }
+    for (p in ek) m &lt;- mg_set_par(m, p, eta = TRUE, omega = 0.3)
+    if (length(ek)) cat("Random effect (omega^2 0.3 to start) on:", paste(ek, collapse = ", "), "\n") }
+  mstr &lt;- paste0(names(mp), "=", unlist(mp))
+  st &lt;- intersect(K$strata %||% character(0), names(sdat)); scol &lt;- NULL; fdat &lt;- sdat
+  if (length(st) == 1L) scol &lt;- st else if (length(st) &gt; 1L) {
+    fdat$STRATUM__ &lt;- do.call(paste, c(lapply(st, function(s) paste0(s, "=", fdat[[s]])), sep = ", ")); scol &lt;- "STRATUM__" }
+  m &lt;- mg_auto_pk_start(m, fdat, mp, pk_o, scol %||% character(0))   # the average PK: quick NCA starting values, then the PK pre-fit
+  ck &lt;- mg_check(m)$errors; if (length(ck)) { status("STOPPED: ", ck[1]); stop(ck[1], call. = FALSE) }
+  # ---- 2. the population transition proportions
+  status("2. population transition proportions: fit of the transition parameters")
+  cat(sprintf("Observed: per %s x from-state x interval, the fraction of the subjects in each state at the next record. Predicted: the typical subject (the rates follow its exposure).\n",
+              if (length(st)) paste(st, collapse = " + ") else "all subjects together"))
+  f &lt;- fm_fast_sim(mg_pml(m), mstr, fdat, max_groups = 40L, strat = scol)
+  par &lt;- list(); LT &lt;- NULL
+  if (length(f$pk_obs)) {
+    r &lt;- tryCatch(f$pk_fit(par), error = function(e) { cat("   PK pre-fit failed:", conditionMessage(e), "- the PK values of the model are kept\n"); NULL })
+    if (!is.null(r)) { par[names(r$par)] &lt;- as.list(r$par)
+      cat(sprintf("PK pre-fit (typical curve per stratum, log scale): %s\n", paste(sprintf("%s = %s", names(r$par), signif(r$par, 4)), collapse = ", ")))
+      LT &lt;- rbind(LT, data.frame(Step = "PK pre-fit", Parameter = names(r$par), Start = signif(unlist(r$start), 4), Estimate = signif(r$par, 4))) } }
+  inside &lt;- function(C) { se &lt;- sqrt(pmax(C$pred * (1 - C$pred), 1e-9) / C$n); round(100 * mean(abs(C$obs - C$pred) &lt;= 2 * se + 1e-9)) }
+  C0 &lt;- tryCatch(f$mk_cells(par), error = function(e) NULL)
+  r &lt;- f$mk_fit(par); par[names(r$par)] &lt;- as.list(r$par)
+  C1 &lt;- f$mk_cells(par)
+  LT &lt;- rbind(LT, data.frame(Step = "transition proportions (PK fixed)", Parameter = names(r$par), Start = signif(r$start, 4), Estimate = signif(r$par, 4)))
+  cat(sprintf("Multinomial deviance of the proportions: %s -&gt; %s (%d cells); cells within 2 binomial SE: %s %% -&gt; %s %%\n", signif(r$wsse0, 4), signif(r$wsse, 4), nrow(C1),
+              if (is.null(C0)) "?" else inside(C0), inside(C1)))
+  print(LT, row.names = FALSE)
+  tdir &lt;- file.path(rd, "TRANSITION_FIT"); dir.create(tdir, showWarnings = FALSE)
+  utils::write.csv(LT, file.path(tdir, "transition_fit_estimates.csv"), row.names = FALSE)
+  utils::write.csv(C1, file.path(tdir, "transition_proportions.csv"), row.names = FALSE)
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    P &lt;- C1; so &lt;- unique(P$dose); nv &lt;- suppressWarnings(as.numeric(sub("^.*?(-?[0-9.]+)[^0-9]*$", "\\1", so))); if (all(is.finite(nv))) so &lt;- so[order(nv)]
+    P$dose &lt;- factor(P$dose, so); P$from &lt;- factor(sprintf("from %s = %s", sname(P$from), P$from), sprintf("from %s = %s", states, cds))
+    P$to &lt;- factor(sprintf("%s = %s", sname(P$to), P$to), sprintf("%s = %s", states, cds))
+    p &lt;- ggplot2::ggplot(P, ggplot2::aes(t, colour = to)) + ggplot2::geom_point(ggplot2::aes(y = obs, size = n), alpha = 0.55) + ggplot2::geom_line(ggplot2::aes(y = pred), linewidth = 0.8) +
+      ggplot2::facet_grid(from ~ dose) + ggplot2::coord_cartesian(ylim = c(0, 1)) + ggplot2::theme_bw(base_size = 10) + ggplot2::scale_size_area(max_size = 3, name = "subjects") +
+      ggplot2::labs(title = "Population transition proportions: observed (points) and predicted with the fitted rates (lines)",
+                    subtitle = "P(state at the next record | state at this record): every panel = one stratum x the state at the start of the interval", x = "Time (end of the interval)", y = "proportion", colour = "state at the next record")
+    nd &lt;- length(so); suppressMessages(ggplot2::ggsave(file.path(tdir, "transition_fit.png"), p, width = min(18, 4 + 3 * nd), height = 2.5 + 2.2 * length(unique(P$from)), dpi = 120)); print(p) }
+  for (k in names(par)) { pn &lt;- sub("^tv", "", k); if (pn %in% mg_params(m)$name) m &lt;- mg_set_par(m, pn, value = signif(par[[k]], 4)) }
+  # ---- 3. the CTMC model in NLME
+  meth &lt;- if (any(mg_params(m)$eta)) "Laplacian" else "Naive-Pooled"
+  ea &lt;- sub("method=[^ ]+", paste0("method=", meth), A$estargs)
+  fitm &lt;- function(m, tag, lab) { mg_auto_seq_on(A, m, pk_o, mstr, A$data_file, rd)      # sequential: stage 1 = the PK alone (once)
+    l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+    r &lt;- tryCatch(fm2_fit(list(mdir = rd), paste0("auto_", tag), l, mstr, paste("Automatic Markov route:", lab), A$data_file, ea, A$host, list(), list()),
+                  error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(r)) { r$model &lt;- m; r$fit_dir &lt;- normalizePath(r$fit_dir, winslash = "/") }; r }
+  LOG &lt;- list(); step &lt;- 0L
+  addlog &lt;- function(lab, ref, test, t, dec, f) { step &lt;&lt;- step + 1L
+    LOG[[length(LOG) + 1L]] &lt;&lt;- data.frame(Step = step, Model = lab, `Compared with` = ref, Test = test, NPar = if (is.null(f)) NA else f$npar,
+      `-2LL` = if (is.null(f)) NA else round(f$ofv, 3), dOFV = if (is.null(t)) NA else round(-t$d, 3), df = if (is.null(t)) NA else t$df, p = if (is.null(t)) NA else signif(t$p, 4),
+      RetCode = if (is.null(f)) NA else f$ret, Decision = dec, Fit = if (is.null(f)) "FAILED" else basename(f$fit_dir), check.names = FALSE) }
+  lrt &lt;- function(s, b) { d &lt;- s$ofv - b$ofv; df &lt;- b$npar - s$npar; list(d = d, df = df, p = if (df &gt; 0) (if (d &gt; 0) stats::pchisq(d, df, lower.tail = FALSE) else 1) else NA_real_) }
+  ntr &lt;- function(m) sum(m$flows$from %in% states &amp; m$flows$to %in% states)
+  lab0 &lt;- sprintf("Markov %d states, %d transitions%s", length(states), ntr(m), if (length(dtr)) sprintf(", drug %s on %s", drug, paste(dtr, collapse = ", ")) else "")
+  status(sprintf("3. the Markov model in NLME (%s), from the transition-proportion estimates", meth))
+  full &lt;- fitm(m, "mkv", lab0)
+  if (is.null(full)) { status("STOPPED: the Markov fit failed (see the log)"); return(invisible(NULL)) }
+  addlog(lab0, "", "initial values from the transition proportions", NULL, "starting model", full); best &lt;- list(lab = lab0, fit = full)
+  cat(sprintf("-2LL = %s (%s)\n", round(full$ofv, 3), meth))
+  # 3b. very small rates removed (&lt; 5 % of the largest rate out of the same state; drug transitions kept), LRT
+  if (isTRUE(K$prune)) {
+    pv &lt;- mg_params(best$fit$model); fl &lt;- best$fit$model$flows; fp &lt;- mg_flow_pars(best$fit$model)
+    val &lt;- function(p) { v &lt;- best$fit$est$th[[paste0("tv", p)]]; if (is.null(v) || !is.finite(v)) pv$value[match(p, pv$name)] else v }
+    ii &lt;- which(fl$from %in% states &amp; fl$to %in% states)
+    rv &lt;- vapply(ii, function(i) { p &lt;- if (fl$type[i] == "k") fp[[i]][1] else mg_mkv_base(fl$from[i], fl$to[i]); v &lt;- val(p); if (is.null(v) || !is.finite(v)) NA_real_ else v }, 0)
+    mx &lt;- tapply(rv, fl$from[ii], max, na.rm = TRUE)
+    # rates INTO an absorbing state (dropout) are a process of their own, small by nature: never removed
+    small &lt;- ii[fl$type[ii] == "k" &amp; is.finite(rv) &amp; rv &lt; 0.05 * mx[fl$from[ii]] &amp; !fl$to[ii] %in% states[cds %in% ab]]
+    if (length(small)) {
+      lab &lt;- sprintf("Markov %d states, %d transitions (%s removed)%s", length(states), ntr(best$fit$model) - length(small),
+                     paste(sprintf("%s-&gt;%s", cds[match(fl$from[small], states)], cds[match(fl$to[small], states)]), collapse = ", "),
+                     if (length(dtr)) sprintf(", drug %s on %s", drug, paste(dtr, collapse = ", ")) else "")
+      cat(sprintf("Very small rates (&lt; 5 %% of the largest rate out of the same state; rates into an absorbing state are kept): %s\n", paste(sprintf("%s = %s", vapply(small, function(i) fp[[i]][1], ""), signif(rv[match(small, ii)], 3)), collapse = ", ")))
+      status("3. ", lab)
+      m2 &lt;- best$fit$model; m2$flows &lt;- m2$flows[-small, , drop = FALSE]; m2 &lt;- mg_carry(m2, best$fit$est)
+      f2 &lt;- fitm(m2, "mkv_reduced", lab)
+      if (!is.null(f2)) { t &lt;- lrt(f2, best$fit); keep &lt;- isTRUE(t$p &lt; a_str)
+        addlog(lab, best$lab, sprintf("LRT, simpler model (%d rates removed; rate = 0 is on the bound: conservative)", length(small)), t,
+               if (keep) "REJECTED: the rates are needed" else "ACCEPTED: the transitions removed", f2)
+        cat(sprintf("-&gt; small rates %s (p = %s)\n", if (keep) "kept" else "removed", signif(t$p, 3)))
+        if (!keep) best &lt;- list(lab = lab, fit = f2) }
+      else addlog(lab, best$lab, "", NULL, "FIT FAILED", NULL) }
+    else cat("No very small rate (every rate &gt;= 5 % of the largest rate out of its state, rates into an absorbing state not counted): all transitions kept.\n") }
+  # 3c. the drug effect: is it needed? (LRT)
+  if (length(dtr) &amp;&amp; isTRUE(K$drug_test)) {
+    lab &lt;- paste0(best$lab, ", without the drug effect"); status("3. ", lab)
+    m3 &lt;- best$fit$model
+    for (t1 in dtr) { ft &lt;- strsplit(t1, "-&gt;", fixed = TRUE)[[1]]; m3 &lt;- mg_mkv_drug(m3, sname(ft[1]), sname(ft[2]), form = "none") }
+    m3 &lt;- mg_carry(m3, best$fit$est); f3 &lt;- fitm(m3, "mkv_nodrug", lab)
+    if (!is.null(f3)) { t &lt;- lrt(f3, best$fit); keep &lt;- isTRUE(t$p &lt; a_str)
+      addlog(lab, best$lab, "LRT, simpler model (drug effect removed)", t, if (keep) "REJECTED: the drug effect is needed" else "ACCEPTED: no drug effect", f3)
+      cat(sprintf("-&gt; drug effect %s (p = %s)\n", if (keep) "kept" else "removed", signif(t$p, 3)))
+      if (!keep) best &lt;- list(lab = lab, fit = f3) }
+    else addlog(lab, best$lab, "", NULL, "FIT FAILED", NULL) }
+  lad &lt;- do.call(rbind, LOG); utils::write.csv(lad, file.path(rd, "auto_structural_models.csv"), row.names = FALSE)
+  fin &lt;- best$fit; cat(sprintf("\nFINAL MARKOV MODEL: %s, -2LL %s\n", best$lab, round(fin$ofv, 3)))
+  th &lt;- tryCatch(utils::read.csv(file.path(fin$fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL)
+  if (!is.null(th)) { cmp &lt;- data.frame(Parameter = th$Parameter, `Transition fit (start)` = vapply(th$Parameter, function(p) if (is.null(par[[p]])) NA_real_ else signif(as.numeric(par[[p]]), 4), 0),
+                                       `Markov model` = signif(num(th$Estimate), 4), check.names = FALSE)
+    print(cmp, row.names = FALSE); utils::write.csv(cmp, file.path(rd, "auto_transition_vs_markov.csv"), row.names = FALSE) }
+  # ---- 4. Markov VPC (simulation PML run by the engine on the design of the data)
+  status("4. Markov VPC")
+  G &lt;- list(vpc = TRUE, vpc_by = st, nrep = 100L)
+  if (isTRUE(A$ask_final)) {
+    scols &lt;- Filter(function(n) { x &lt;- sdat[[n]]; ok &lt;- !is.na(x); any(ok) &amp;&amp; length(unique(x[ok])) %in% 2:12 &amp;&amp;
+      all(tapply(as.character(x[ok]), sdat[[A$idcol]][ok], function(v) length(unique(v))) == 1) }, setdiff(names(sdat), c(A$idcol, A$tcol, K$col)))
+    hr("MODEL FOUND - choose the VPC")
+    cat("Columns that can stratify (one value per subject, 2 - 12 values):", if (length(scols)) paste(scols, collapse = ", ") else "none", "\n")
+    old_a &lt;- options(pkwf.auto = FALSE)
+    G &lt;- tryCatch({ v &lt;- ask_choice("Markov VPC (proportion of subjects in each state, observed vs simulated):", c("VPC", "No VPC"), "VPC")
+      vb &lt;- if (v == "VPC") ask_names("  Stratify the VPC by (comma-separated, blank = none)", paste(st, collapse = ", "), allowed = scols) else character(0)
+      nr &lt;- if (v == "VPC") as.integer(ask_number("  VPC replicates", 100, integer = TRUE, min = 20, max = 1000)) else 100L
+      list(vpc = v == "VPC", vpc_by = vb, nrep = nr) }, error = function(e) { cat("   (question not answered - the defaults are used)\n"); G })
+    options(old_a) }
+  fdir &lt;- file.path(rd, "FINAL_MODEL"); dir.create(fdir, showWarnings = FALSE)
+  fin$par_file &lt;- tryCatch(fm_param_table(fin$fit_dir, fdir), error = function(e) NULL)
+  if (isTRUE(G$vpc)) fin$vpc_dir &lt;- tryCatch({
+    mf &lt;- mg_carry(fin$model, fin$est)
+    S &lt;- mg_mkv_sim_run(mf, o, normalizePath(A$data_file, winslash = "/"), paste("##MAP ", paste(mstr, collapse = " ")), file.path(rd, "MARKOV_SIM"), nrep = G$nrep)
+    d2 &lt;- mg_mkv_extend(dd, "id", "time", "y", num(ab)); vdir &lt;- file.path(rd, paste0("VPC_", basename(fin$fit_dir), "_markov")); dir.create(vdir, showWarnings = FALSE)
+    vb &lt;- intersect(G$vpc_by, names(sdat)); sv &lt;- if (length(vb)) do.call(paste, c(lapply(vb, function(s) paste(s, "=", sdat[[s]])), sep = ", ")) else rep("all subjects", nrow(sdat))
+    smap &lt;- tapply(sv, as.character(sdat[[A$idcol]]), `[`, 1)
+    PR &lt;- NULL; TT &lt;- NULL
+    for (g in unique(smap)) { ids &lt;- names(smap)[smap == g]
+      V &lt;- mg_mkv_vpc_sum(d2[as.character(d2$id) %in% ids, , drop = FALSE], S[as.character(S$id) %in% ids, , drop = FALSE], cds)
+      PR &lt;- rbind(PR, cbind(stratum = g, V$prop))
+      po &lt;- prop.table(V$tobs, 1); ps &lt;- prop.table(V$tsim, 1)
+      TT &lt;- rbind(TT, data.frame(stratum = g, from = rep(rownames(po), ncol(po)), to = rep(colnames(po), each = nrow(po)), observed = round(as.vector(po), 3), simulated = round(as.vector(ps), 3))) }
+    utils::write.csv(PR, file.path(vdir, "markov_vpc_proportions.csv"), row.names = FALSE); utils::write.csv(TT, file.path(vdir, "markov_vpc_transitions.csv"), row.names = FALSE)
+    PR$inside &lt;- PR$obs &gt;= PR$lo - 1e-9 &amp; PR$obs &lt;= PR$hi + 1e-9
+    cat(sprintf("   %s (Markov): observed proportion inside the simulated 90%% interval in %d %% of the %d stratum x state x time points\n", o, round(100 * mean(PR$inside, na.rm = TRUE)), nrow(PR)))
+    if (requireNamespace("ggplot2", quietly = TRUE)) {
+      so &lt;- unique(PR$stratum); nv &lt;- suppressWarnings(as.numeric(sub("^.*?(-?[0-9.]+)[^0-9]*$", "\\1", so))); if (all(is.finite(nv))) so &lt;- so[order(nv)]
+      PR$stratum &lt;- factor(PR$stratum, so); PR$lab &lt;- factor(sprintf("%s = %s", sname(PR$state), PR$state), sprintf("%s = %s", states, cds))
+      p &lt;- ggplot2::ggplot(PR, ggplot2::aes(t)) + ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi), fill = "#3a7bd5", alpha = 0.25) +
+        ggplot2::geom_line(ggplot2::aes(y = md), colour = "#3a7bd5", linewidth = 0.8) + ggplot2::geom_line(ggplot2::aes(y = obs), colour = "black") + ggplot2::geom_point(ggplot2::aes(y = obs), size = 1.2) +
+        ggplot2::facet_grid(lab ~ stratum) + ggplot2::coord_cartesian(ylim = c(0, 1)) + ggplot2::theme_bw(base_size = 10) +
+        ggplot2::labs(title = sprintf("Markov VPC %s - %s (%d replicates)", o, if (length(vb)) paste("by", paste(vb, collapse = " + ")) else "all subjects", G$nrep),
+                      subtitle = "black = observed proportion of subjects in the state; blue = simulated median and 5-95 % (after an absorbing state the subject stays in it)", x = "Time", y = "proportion")
+      suppressMessages(ggplot2::ggsave(file.path(vdir, sprintf("VPC_%s_markov.png", o)), p, width = min(18, 4 + 3 * length(so)), height = 2.5 + 2 * length(states), dpi = 120)); print(p) }
+    vdir }, error = function(e) { cat("VPC error:", conditionMessage(e), "\n"); NULL })
+  try(fm_finalize(fdir, fin))
+  for (x in c(fin$mmdl, fin$mdl, A$data_file, file.path(tdir, c("transition_fit.png", "transition_fit_estimates.csv", "transition_proportions.csv")),
+              file.path(rd, c("auto_transition_vs_markov.csv", "auto_structural_models.csv")), if (!is.null(fin$vpc_dir)) list.files(fin$vpc_dir, full.names = TRUE)))
+    if (!is.null(x) &amp;&amp; file.exists(x)) file.copy(x, fdir, overwrite = TRUE)
+  REF &lt;- list(); for (i in seq_len(nrow(lad))) { a &lt;- lad$Fit[i]; b &lt;- lad$Fit[match(lad[["Compared with"]][i], lad$Model)]
+    if (!is.na(b) &amp;&amp; a != "FAILED" &amp;&amp; b != "FAILED") REF[[normalizePath(file.path(rd, a), winslash = "/")]] &lt;- normalizePath(file.path(rd, b), winslash = "/") }
+  RES &lt;- list(ladder = lad, screen = NULL, base = fin$fit_dir, base_label = best$lab, final = fin$fit_dir, kept = character(0), strata = G$vpc_by,
+              ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = NULL, t = Sys.time(), what = "markov")
+  saveRDS(RES, file.path(rd, "auto_result.rds"))
+  status("5. report (Word + HTML)")
+  rep &lt;- tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL })
+  if (!is.null(rep)) { RES$report &lt;- rep; saveRDS(RES, file.path(rd, "auto_result.rds")) }
+  try(writeLines(c(sprintf("AUTOMATIC MARKOV RUN %s - finished %s", basename(rd), format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+    "ALL the results of this run are in this folder:", paste0("  ", normalizePath(rd, winslash = "\\")), "",
+    "REPORT (Word + HTML):", if (!is.null(rep)) paste0("  ", normalizePath(c(rep$docx, rep$html), winslash = "\\")) else "  (not made: see the log in tab 3)", "",
+    "FINAL MODEL:", paste0("  ", normalizePath(fdir, winslash = "\\"), "   (", best$lab, ")"), "",
+    "  TRANSITION_FIT\\transition_fit.png           step 2: observed vs predicted transition proportions (fitted rates)",
+    "  TRANSITION_FIT\\transition_fit_estimates.csv  step 2: starting values and estimates",
+    "  auto_structural_models.csv                  step 3: the Markov models compared (LRT)",
+    "  auto_transition_vs_markov.csv               the initial values (proportion fit) next to the NLME estimates",
+    "  fitmodel_auto_*                             every fit;  VPC_*_markov: the Markov VPC"), file.path(rd, "READ_ME_RESULTS.txt")), silent = TRUE)
+  status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else "DONE (no report: see the log)")
+  hr("AUTOMATIC MARKOV ROUTE - DONE"); cat("FINAL folder:", fdir, "\n")
+  invisible(RES)
+}
+#&lt;&lt;&lt; QC piece G10
+</pre>
+<div class="pn"><span><a href="38_builder_automatic_count.html">&larr; 38. Model builder: automatic route, count data</a></span><span><a href="40_builder_automatic_time_to_event.html">40. Model builder: automatic route, time to event &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 07 Parameter settings: fixed effects, random effects, omega matrix - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 07. Parameter settings: fixed effects, random effects, omega matrix</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Freezes or frees the fixed effects, sets the random effects and the omega matrix before a fit.</td></tr><tr><th>Input</th><td>Model file (.mdl)</td></tr><tr><th>Output</th><td>The same model file with the chosen fixef / ranef lines</td></tr><tr><th>To check</th><td>The fixef() and ranef() lines of the model file against the choices made</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="07_parameter_settings.R" download>Download 07_parameter_settings.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 07 - Parameter settings: fixed effects, random effects, omega matrix
+#
+#  Does:      Freezes or frees the fixed effects, sets the random effects and the omega
+#             matrix before a fit.
+#  Input:     Model file (.mdl)
+#  Output:    The same model file with the chosen fixef / ranef lines
+#  Check:     The fixef() and ranef() lines of the model file against the choices made
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_stparms, fm_ranef_parse, fm_ranef_line, fm_param_etas, fm_eta_eligible,
+#             fm_ps_apply, fm_ps_state, fm_ps_from_answer, fm_ps_carry, fm_ps_summary,
+#             fm_param_settings, fm_ps_console, fm_ranef_items, fm_ranef_omega,
+#             fm_set_omegas
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S19: lines 3531-3731 of step3_make_mmdl_from_mdl.R
+# ============================================================================================
+# PARAMETER SETTINGS (before a fit): freeze fixed effects, random effects on/off per parameter,
+# the whole omega matrix (initial variances AND covariances) as diagonal / full / blocks, each
+# variance or block estimated or frozen. Works on the model TEXT, so it is generic: generated
+# models, edited code, covariate models. The choices are carried to the next models:
+# frozen values, random effects on/off and the omega structure (by eta name).
+# PML (engine-checked): fixef(tvKa(freeze) = c(, 1, ));
+#   ranef(diag(nKa)(freeze) = c(0.2), block(nV, nCl) = c(0.05, 0.01, 0.05))   (block = lower triangle by row)
+# ============================================================================================
+.FMPS &lt;- new.env()
+.FMPS$ps &lt;- NULL                                   # settings carried to the next fits
+
+# stparm statements: one per line -&gt; data.frame(line, name, expr)
+fm_stparms &lt;- function(l) {
+  pat &lt;- "^(\\s*)stparm\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)\\)\\s*(#.*)?$"
+  i &lt;- grep(pat, l, perl = TRUE)
+  if (!length(i)) return(data.frame(line = integer(0), name = character(0), expr = character(0), stringsAsFactors = FALSE))
+  m &lt;- regmatches(l[i], regexec(pat, l[i], perl = TRUE))
+  data.frame(line = i, name = vapply(m, `[`, "", 3), expr = trimws(vapply(m, `[`, "", 4)), stringsAsFactors = FALSE)
+}
+# ranef statements -&gt; etas, omega matrix (initial values), block number per eta (0 = diagonal), frozen flags
+fm_ranef_parse &lt;- function(l) {
+  idx &lt;- grep("^\\s*ranef\\s*\\(", l)
+  etas &lt;- character(0); vals &lt;- list(); blk &lt;- integer(0); frz &lt;- logical(0); bfrz &lt;- logical(0); nb &lt;- 0L
+  gp &lt;- "(diag|block|same)\\s*\\(([^()]*)\\)\\s*(\\(\\s*freeze\\s*\\))?\\s*(=\\s*c\\(([^()]*)\\))?"
+  for (i in idx) {
+    s &lt;- sub("#.*$", "", l[i]); g &lt;- regmatches(s, gregexpr(gp, s, perl = TRUE))[[1]]
+    for (x in g) { m &lt;- regmatches(x, regexec(gp, x, perl = TRUE))[[1]]
+      if (m[2] == "same") next
+      e &lt;- trimws(strsplit(m[3], ",")[[1]]); v &lt;- suppressWarnings(as.numeric(trimws(strsplit(m[6], ",")[[1]]))); fz &lt;- nzchar(m[4])
+      if (m[2] == "diag") { for (j in seq_along(e)) { etas &lt;- c(etas, e[j]); vals[[paste(e[j], e[j], sep = "|")]] &lt;- v[j]; blk[e[j]] &lt;- 0L; frz[e[j]] &lt;- fz } }
+      else { nb &lt;- nb + 1L; bfrz[as.character(nb)] &lt;- fz; k &lt;- 0L
+        for (r in seq_along(e)) for (cc in seq_len(r)) { k &lt;- k + 1L; vals[[paste(e[r], e[cc], sep = "|")]] &lt;- v[k] }
+        etas &lt;- c(etas, e); blk[e] &lt;- nb; frz[e] &lt;- fz } } }
+  Om &lt;- matrix(0, length(etas), length(etas), dimnames = list(etas, etas))
+  for (nm in names(vals)) { p &lt;- strsplit(nm, "|", fixed = TRUE)[[1]]; Om[p[1], p[2]] &lt;- Om[p[2], p[1]] &lt;- vals[[nm]] }
+  list(idx = idx, etas = etas, Om = Om, blk = blk[etas], frz = frz[etas], bfrz = bfrz)
+}
+# one ranef statement from etas, omega, block numbers (0 = diagonal), frozen variances (diag) and frozen blocks
+fm_ranef_line &lt;- function(etas, Om, blk, frz_eta = character(0), frz_blk = character(0)) {
+  if (!length(etas)) return(NULL)
+  g &lt;- character(0); d0 &lt;- etas[blk[etas] == 0]
+  for (fz in c(FALSE, TRUE)) { e &lt;- d0[(d0 %in% frz_eta) == fz]
+    if (length(e)) g &lt;- c(g, sprintf("diag(%s)%s = c(%s)", paste(e, collapse = ", "), if (fz) "(freeze)" else "",
+                                     paste(fm_fmt(diag(Om)[e]), collapse = ", "))) }
+  for (b in sort(unique(blk[blk &gt; 0]))) { e &lt;- etas[blk[etas] == b]
+    if (length(e) &lt; 2) { g &lt;- c(g, sprintf("diag(%s)%s = c(%s)", e, if (e %in% frz_eta || as.character(b) %in% frz_blk) "(freeze)" else "", fm_fmt(Om[e, e]))); next }
+    v &lt;- unlist(lapply(seq_along(e), function(r) vapply(seq_len(r), function(cc) Om[e[r], e[cc]], 0)))
+    g &lt;- c(g, sprintf("block(%s)%s = c(%s)", paste(e, collapse = ", "), if (as.character(b) %in% frz_blk) "(freeze)" else "",
+                      paste(fm_fmt(v), collapse = ", "))) }
+  paste0("\tranef(", paste(g, collapse = ", "), ")")
+}
+# the eta of each stparm (first n... token of the expression that is a ranef eta), "" if none
+fm_param_etas &lt;- function(st, etas) vapply(st$expr, function(x) {
+  tk &lt;- regmatches(x, gregexpr("[A-Za-z_][A-Za-z0-9_]*", x))[[1]]; e &lt;- intersect(tk, etas); if (length(e)) e[1] else "" }, "", USE.NAMES = FALSE)
+# parameters that can get a random effect (not the residual error ones)
+fm_eta_eligible &lt;- function(nm) !grepl("Stdev|Eps|^sigma", nm)
+
+# apply settings S to model lines. S = list(fix = data.frame(name, lower, value, upper, freeze, set),
+#   eta = named logical (parameter -&gt; random effect on), struct = "diag" / "full" / "blocks" (NULL = keep),
+#   blk = named integer (eta -&gt; block, 0 = diagonal), frz_eta, frz_blk (block numbers as text), om = named numeric "a|b" -&gt; value)
+fm_ps_apply &lt;- function(l, S, est = NULL) {
+  if (is.null(S)) return(l)
+  # ---- fixed effects: values / bounds (set = TRUE) and freeze
+  fx &lt;- S$fix
+  if (!is.null(fx) &amp;&amp; nrow(fx)) for (i in seq_len(nrow(fx))) {
+    pat &lt;- sprintf("fixef\\(\\s*%s\\s*(\\(\\s*freeze\\s*\\))?\\s*=\\s*c\\(([^,()]*),([^,()]*),([^,()]*)\\)\\s*\\)", fx$name[i])
+    j &lt;- grep(pat, l, perl = TRUE); if (!length(j)) next
+    m &lt;- regmatches(l[j[1]], regexec(pat, l[j[1]], perl = TRUE))[[1]]
+    # bounds from the panel (setb): a number, or empty = no bound; otherwise the bounds of the code are kept
+    bd &lt;- function(x, old) if (isTRUE(fx$setb[i])) { if (is.finite(x)) fm_fmt(x) else "" } else trimws(old)
+    new &lt;- sprintf("fixef(%s%s = c(%s, %s, %s))", fx$name[i], if (isTRUE(fx$freeze[i])) "(freeze)" else "",
+                   bd(fx$lower[i], m[3]), if (isTRUE(fx$set[i]) &amp;&amp; is.finite(fx$value[i])) fm_fmt(fx$value[i]) else trimws(m[4]), bd(fx$upper[i], m[5]))
+    l[j[1]] &lt;- sub(pat, new, l[j[1]], perl = TRUE)
+  }
+  # ---- random effects on / off per parameter
+  rp &lt;- fm_ranef_parse(l); st &lt;- fm_stparms(l); pe &lt;- fm_param_etas(st, rp$etas)
+  etas &lt;- rp$etas; Om &lt;- rp$Om; blk &lt;- rp$blk; frz &lt;- names(rp$frz)[rp$frz]; bfrz &lt;- names(rp$bfrz)[rp$bfrz]
+  frz &lt;- unique(c(frz, unlist(lapply(bfrz, function(b) names(blk)[blk == as.integer(b)]))))
+  fxl &lt;- fm_fixefs(l)
+  for (k in seq_len(nrow(st))) { p &lt;- st$name[k]; on &lt;- S$eta[p]; if (is.null(S$eta) || is.na(on) || !fm_eta_eligible(p)) next
+    e &lt;- pe[k]; x &lt;- st$expr[k]
+    if (!on &amp;&amp; nzchar(e)) {                                   # remove the eta from the expression
+      for (pt in c(sprintf("\\s*\\*\\s*exp\\(\\s*%s\\s*\\)", e), sprintf("exp\\(\\s*%s\\s*\\)\\s*\\*\\s*", e),
+                   sprintf("\\s*\\+\\s*%s\\b", e), sprintf("\\b%s\\s*\\+\\s*", e))) x &lt;- sub(pt, "", x, perl = TRUE)
+      if (grepl(sprintf("\\b%s\\b", e), x)) { cat(sprintf("   (cannot remove %s from stparm(%s) automatically - kept)\n", e, p)); next }
+      etas &lt;- setdiff(etas, e); Om &lt;- Om[etas, etas, drop = FALSE]; blk &lt;- blk[etas]
+    } else if (on &amp;&amp; !nzchar(e)) {                            # add one: exp() for a positive parameter, + for the others
+      e &lt;- paste0("n", p); while (e %in% etas) e &lt;- paste0(e, "x")
+      f &lt;- fxl[fxl$name == paste0("tv", p), , drop = FALSE]
+      mult &lt;- !grepl("logit", p) &amp;&amp; (!nrow(f) || (is.finite(f$value[1]) &amp;&amp; f$value[1] &gt; 0 &amp;&amp; (!is.finite(f$lower[1]) || f$lower[1] &gt;= 0)))
+      x &lt;- if (mult) paste0(x, " * exp(", e, ")") else paste0(x, " + ", e)
+      etas &lt;- c(etas, e); O2 &lt;- matrix(0, length(etas), length(etas), dimnames = list(etas, etas))
+      if (length(etas) &gt; 1) O2[rownames(Om), colnames(Om)] &lt;- Om; O2[e, e] &lt;- 0.1; Om &lt;- O2; blk[e] &lt;- 0L
+    } else next
+    l[st$line[k]] &lt;- sprintf("\tstparm(%s = %s)", p, x)
+  }
+  # ---- initial values: previous fit (whole matrix) then the values set by you
+  if (!is.null(est$omfull)) { o &lt;- est$omfull; cm &lt;- intersect(etas, rownames(o)); if (length(cm)) Om[cm, cm] &lt;- o[cm, cm] }
+  # ---- structure
+  if (!is.null(S$struct)) {
+    blk &lt;- stats::setNames(rep(0L, length(etas)), etas)
+    if (S$struct == "full" &amp;&amp; length(etas) &gt; 1) blk[] &lt;- 1L
+    if (S$struct == "blocks" &amp;&amp; !is.null(S$blk)) { b &lt;- S$blk[intersect(names(S$blk), etas)]; blk[names(b)] &lt;- as.integer(b)
+      for (bb in unique(blk[blk &gt; 0])) if (sum(blk == bb) &lt; 2) blk[blk == bb] &lt;- 0L }
+    frz &lt;- intersect(S$frz_eta, etas); bfrz &lt;- as.character(S$frz_blk)
+  }
+  for (nm in names(S$om)) { p &lt;- strsplit(nm, "|", fixed = TRUE)[[1]]
+    if (all(p %in% etas) &amp;&amp; is.finite(S$om[[nm]])) Om[p[1], p[2]] &lt;- Om[p[2], p[1]] &lt;- S$om[[nm]] }
+  for (i in seq_along(etas)) { if (!is.finite(Om[i, i]) || Om[i, i] &lt;= 0) Om[i, i] &lt;- 0.1 }
+  # a covariance with no value yet (a new block): correlation 0.1 to start
+  for (i in seq_along(etas)) for (j in seq_along(etas)) if (i != j &amp;&amp; blk[etas[i]] &gt; 0 &amp;&amp; blk[etas[i]] == blk[etas[j]] &amp;&amp; (!is.finite(Om[i, j]) || Om[i, j] == 0))
+    Om[i, j] &lt;- 0.1 * sqrt(Om[i, i] * Om[j, j])
+  for (i in seq_along(etas)) for (j in seq_along(etas)) if (i != j &amp;&amp; (blk[etas[i]] == 0 || blk[etas[i]] != blk[etas[j]])) Om[i, j] &lt;- 0
+  # ---- rewrite the ranef statement (where the first one was)
+  rl &lt;- fm_ranef_line(etas, Om, blk, frz, bfrz)
+  if (length(rp$idx)) { l[rp$idx[1]] &lt;- if (is.null(rl)) "" else rl; if (length(rp$idx) &gt; 1) l &lt;- l[-rp$idx[-1]] }
+  else if (!is.null(rl)) { z &lt;- max(which(trimws(l) == "}")); l &lt;- append(l, rl, z - 1L) }
+  l
+}
+
+# what the parameter question shows: fixefs, parameters with their eta, omega matrix, structure
+fm_ps_state &lt;- function(l) {
+  fx &lt;- fm_fixefs(l); rp &lt;- fm_ranef_parse(l); st &lt;- fm_stparms(l); pe &lt;- fm_param_etas(st, rp$etas)
+  ok &lt;- vapply(st$name, fm_eta_eligible, logical(1))
+  b &lt;- rp$blk; struct &lt;- if (!length(b) || all(b == 0)) "diag" else if (length(unique(b)) == 1 &amp;&amp; length(b) &gt; 1) "full" else "blocks"
+  frz &lt;- unique(c(names(rp$frz)[rp$frz], unlist(lapply(names(rp$bfrz)[rp$bfrz], function(x) names(b)[b == as.integer(x)]))))
+  list(fix = fx[, c("name", "lower", "value", "upper", "freeze")], par = data.frame(name = st$name[ok], eta = pe[ok], stringsAsFactors = FALSE),
+       etas = rp$etas, Om = rp$Om, blk = b, frz_eta = frz, frz_blk = names(rp$bfrz)[rp$bfrz], struct = struct)
+}
+# answer (JSON from the app / list from the console) -&gt; settings S
+fm_ps_from_answer &lt;- function(a) {
+  fx &lt;- a$fix
+  fx &lt;- if (length(fx)) data.frame(name = as.character(fx$name), lower = suppressWarnings(as.numeric(fx$lower)), value = suppressWarnings(as.numeric(fx$value)),
+                                   upper = suppressWarnings(as.numeric(fx$upper)), freeze = as.logical(fx$freeze), set = TRUE, setb = TRUE,
+                                   stringsAsFactors = FALSE) else NULL
+  list(fix = fx, eta = if (length(a$eta)) unlist(a$eta) else NULL, struct = a$struct,
+       blk = if (length(a$blk)) unlist(a$blk) else NULL, frz_eta = as.character(unlist(a$frz_eta)), frz_blk = as.character(unlist(a$frz_blk)),
+       om = if (length(a$om)) unlist(a$om) else NULL)
+}
+# what is carried to the next models: freeze (with its value), etas on/off, structure, frozen omega values
+fm_ps_carry &lt;- function(S) {
+  if (is.null(S)) return(NULL)
+  # frozen fixefs keep their value (bounds as in the code of the next model); the others start from the last estimates
+  # bounds set in the panel (a number or empty = none) are carried too
+  fx &lt;- S$fix; if (!is.null(fx) &amp;&amp; nrow(fx)) { fx$set &lt;- fx$freeze; if (is.null(fx$setb)) fx$setb &lt;- FALSE }
+  frz_names &lt;- S$frz_eta
+  om &lt;- S$om; if (length(om)) om &lt;- om[vapply(strsplit(names(om), "|", fixed = TRUE), function(p) all(p %in% frz_names), logical(1))]
+  list(fix = fx, eta = S$eta, struct = S$struct, blk = S$blk, frz_eta = S$frz_eta, frz_blk = S$frz_blk, om = om, carried = TRUE)
+}
+fm_ps_summary &lt;- function(S) {
+  if (is.null(S)) return("as generated (no fixed effect frozen, diagonal omega)")
+  fz &lt;- if (!is.null(S$fix) &amp;&amp; nrow(S$fix)) S$fix$name[S$fix$freeze] else character(0)
+  off &lt;- names(S$eta)[!S$eta]
+  paste0("frozen fixed effects: ", if (length(fz)) paste(fz, collapse = ", ") else "none",
+         "; random effects off: ", if (length(off)) paste(off, collapse = ", ") else "none",
+         "; omega: ", if (is.null(S$struct)) "as in the code" else S$struct,
+         if (length(S$frz_eta)) paste0(" (frozen: ", paste(S$frz_eta, collapse = ", "), ")") else "")
+}
+
+# the question before a fit (app: one panel; console: a few text questions); returns the final lines
+fm_param_settings &lt;- function(l, ctx, est, mname) {
+  l &lt;- fm_ps_apply(l, .FMPS$ps, est)                        # the settings carried from the previous fits
+  if (!ask_yn(sprintf("Parameter settings before fitting %s (freeze fixed effects, random effects, omega matrix: diagonal / full / blocks)?\n   current: %s\n  Change them?",
+                      mname, fm_ps_summary(.FMPS$ps)), FALSE)) return(l)
+  stt &lt;- fm_ps_state(l); bd &lt;- getOption("pkwf.bridge_dir")
+  if (!is.null(bd)) {
+    pf &lt;- file.path(bd, sprintf("params_%s.rds", gsub("[^A-Za-z0-9]", "", mname)))
+    saveRDS(c(stt, list(title = paste("Parameter settings -", mname), code = l)), pf)
+    .S3$params &lt;- pf; on.exit(.S3$params &lt;- NULL, add = TRUE)
+    ans &lt;- .read_line("Parameter settings [json]: "); .S3$params &lt;- NULL
+    a &lt;- tryCatch(jsonlite::fromJSON(ans, simplifyVector = TRUE), error = function(e) NULL)
+    if (is.null(a) || identical(ans, "cancel")) { cat("   (settings unchanged)\n"); return(l) }
+    S &lt;- fm_ps_from_answer(a)
+  } else S &lt;- fm_ps_console(stt)
+  l2 &lt;- tryCatch(fm_ps_apply(l, S, est), error = function(e) { cat("   could not apply the settings:", conditionMessage(e), "\n"); NULL })
+  if (is.null(l2)) return(l)
+  .FMPS$ps &lt;- fm_ps_carry(S)
+  cat("Parameter settings applied:\n"); cat(paste0("   ", grep("fixef\\(|ranef\\(|stparm\\(", l2, value = TRUE)), sep = "\n")
+  l2
+}
+# console version: freeze list, random effects on, structure, blocks, frozen variances / blocks
+fm_ps_console &lt;- function(stt) {
+  cat("\nFixed effects:\n"); print(stt$fix, row.names = FALSE)
+  cat("\nParameters and their random effect:\n"); print(stt$par, row.names = FALSE)
+  cat("\nOmega (initial values):\n"); print(signif(stt$Om, 4))
+  sp &lt;- function(x) { x &lt;- trimws(strsplit(x, ",")[[1]]); x[nzchar(x)] }
+  fz &lt;- sp(ask("Fixed effects to FREEZE (names, comma separated; Enter = none)", paste(stt$fix$name[stt$fix$freeze], collapse = ",")))
+  fx &lt;- stt$fix; fx$freeze &lt;- fx$name %in% fz; fx$set &lt;- FALSE; fx$set[fx$freeze] &lt;- TRUE
+  on &lt;- sp(ask("Parameters WITH a random effect (names, comma separated)", paste(stt$par$name[nzchar(stt$par$eta)], collapse = ",")))
+  eta &lt;- stats::setNames(stt$par$name %in% on, stt$par$name)
+  ch &lt;- ask_choice("Omega structure:", c("Diagonal (variances only)", "Full variance-covariance (one block)", "Blocks (you choose the groups)"),
+                   switch(stt$struct, diag = "Diagonal (variances only)", full = "Full variance-covariance (one block)", "Blocks (you choose the groups)"))
+  struct &lt;- c("diag", "full", "blocks")[match(substr(ch, 1, 4), c("Diag", "Full", "Bloc"))]
+  blk &lt;- NULL
+  if (struct == "blocks") { g &lt;- trimws(strsplit(ask("Blocks: etas of each block, blocks separated by ';' (e.g. nV,nCl; nKtr1,nKtr2)", ""), ";")[[1]])
+    blk &lt;- unlist(lapply(seq_along(g), function(i) stats::setNames(rep(i, length(sp(g[i]))), sp(g[i])))) }
+  fe &lt;- sp(ask(if (struct == "diag") "Variances to FREEZE (eta names; Enter = none)" else "Etas whose variance / block to FREEZE (eta names; Enter = none)", ""))
+  fb &lt;- if (struct == "full" &amp;&amp; length(fe)) "1" else if (struct == "blocks" &amp;&amp; length(fe)) as.character(unique(blk[intersect(fe, names(blk))])) else character(0)
+  list(fix = fx, eta = eta, struct = struct, blk = blk, frz_eta = fe, frz_blk = fb, om = NULL)
+}
+#&lt;&lt;&lt; QC piece S19
+#&gt;&gt;&gt; QC piece S21: lines 4621-4662 of step3_make_mmdl_from_mdl.R
+
+# the omega matrix of the between-subject etas from the text inside ranef(...): diag(nA, nB) = c(..), block(nA, nB) =
+# c(lower triangle row by row), nA = value; (freeze) kept as a value; same(...) / occasion etas are left out (0 in the curve)
+fm_ranef_items &lt;- function(txt) {
+  sp &lt;- function(s) { cc &lt;- strsplit(s, "")[[1]]; out &lt;- character(0); cu &lt;- character(0); d &lt;- 0L
+    for (c1 in cc) { if (c1 == "(") d &lt;- d + 1L; if (c1 == ")") d &lt;- d - 1L
+      if (c1 == "," &amp;&amp; d == 0L) { out &lt;- c(out, paste(cu, collapse = "")); cu &lt;- character(0) } else cu &lt;- c(cu, c1) }
+    trimws(c(out, paste(cu, collapse = ""))) }
+  it &lt;- list(); pcs &lt;- unlist(lapply(txt, sp)); pk &lt;- 0L
+  for (q in pcs) { pk &lt;- pk + 1L; if (!nzchar(q)) next
+    m &lt;- regexpr("(?&lt;![=&lt;&gt;!])=(?!=)", q, perl = TRUE)[1]; if (m &lt; 0) next
+    lhs &lt;- trimws(substr(q, 1L, m - 1L)); rhs &lt;- trimws(substr(q, m + 1L, nchar(q)))
+    lhs &lt;- gsub("\\(\\s*freeze\\s*\\)", "", lhs)
+    v &lt;- suppressWarnings(as.numeric(trimws(if (grepl("^c\\s*\\(", rhs)) sp(sub("^c\\s*\\((.*)\\)\\s*$", "\\1", rhs)) else rhs)))
+    if (grepl("^(diag|block)\\s*\\(", lhs)) { ty &lt;- sub("\\s*\\(.*$", "", lhs); nm &lt;- trimws(sp(sub("^[a-z]+\\s*\\((.*)\\)\\s*$", "\\1", lhs)))
+      it[[length(it) + 1L]] &lt;- list(type = ty, names = nm, values = v, k = pk) }
+    else if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", lhs)) it[[length(it) + 1L]] &lt;- list(type = "diag", names = lhs, values = v, k = pk) }
+  attr(it, "pieces") &lt;- pcs; it }
+fm_ranef_omega &lt;- function(txt) {
+  it &lt;- fm_ranef_items(txt); nm &lt;- unique(unlist(lapply(it, `[[`, "names")))
+  O &lt;- matrix(0, length(nm), length(nm), dimnames = list(nm, nm))
+  for (z in it) { k &lt;- length(z$names)
+    if (z$type == "diag") { if (length(z$values) == k) for (i in seq_len(k)) O[z$names[i], z$names[i]] &lt;- z$values[i] }
+    else if (length(z$values) == k * (k + 1) / 2) { p &lt;- 0L
+      for (i in seq_len(k)) for (j in seq_len(i)) { p &lt;- p + 1L; O[z$names[i], z$names[j]] &lt;- O[z$names[j], z$names[i]] &lt;- z$values[p] } } }
+  O[!is.finite(O)] &lt;- 0; O }
+# write new omega variances (named by eta) into the ranef(...) of PML lines (block: the correlations are kept)
+fm_set_omegas &lt;- function(lines, omd) {
+  fmt &lt;- function(x) format(signif(x, 6), scientific = FALSE, trim = TRUE)
+  for (i in grep("^\\s*ranef\\s*\\(", lines)) { s &lt;- lines[i]
+    body &lt;- sub("^\\s*ranef\\s*\\((.*)\\)\\s*(#.*|//.*)?$", "\\1", s); if (identical(body, s)) next
+    O &lt;- fm_ranef_omega(body); it &lt;- fm_ranef_items(body); if (!length(it)) next
+    for (k in intersect(names(omd), rownames(O))) { v &lt;- as.numeric(omd[[k]]); if (!is.finite(v) || v &lt; 0) next
+      o0 &lt;- O[k, k]; if (o0 &gt; 0) { f &lt;- sqrt(v / o0); O[k, ] &lt;- O[k, ] * f; O[, k] &lt;- O[, k] * f } else O[k, k] &lt;- v }
+    parts &lt;- attr(it, "pieces")
+    for (z in it) { n &lt;- z$names; if (grepl("freeze", parts[z$k])) next     # a frozen omega is left as written
+      if (!any(n %in% names(omd))) next
+      v &lt;- if (z$type == "diag") diag(O)[n] else unlist(lapply(seq_along(n), function(a) O[n[a], n[seq_len(a)]]))
+      parts[z$k] &lt;- sprintf("%s(%s) = c(%s)", z$type, paste(n, collapse = ", "), paste(vapply(v, fmt, ""), collapse = ", ")) }
+    tail &lt;- sub("^.*\\)\\s*((#|//).*)?$", "\\1", s); if (identical(tail, s)) tail &lt;- ""
+    lines[i] &lt;- paste0(sub("ranef.*$", "", s), "ranef(", paste(parts, collapse = ", "), ")", if (nzchar(tail)) paste0("   ", tail)) }
+  lines }
+#&lt;&lt;&lt; QC piece S21
+</pre>
+<div class="pn"><span><a href="06_structural_model.html">&larr; 06. Structural model: compartments, absorption, elimination, residual error</a></span><span><a href="08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

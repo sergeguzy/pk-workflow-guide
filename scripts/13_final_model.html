@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 13 Final model folder - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 13. Final model folder</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Collects the final model, its estimates, plots and VPC in one folder.</td></tr><tr><th>Input</th><td>The chosen fit</td></tr><tr><th>Output</th><td>FINAL_MODEL/ with README_FINAL.txt</td></tr><tr><th>To check</th><td>The estimates of FINAL_MODEL/ are those of the chosen fit folder</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="13_final_model.R" download>Download 13_final_model.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 13 - Final model folder
+#
+#  Does:      Collects the final model, its estimates, plots and VPC in one folder.
+#  Input:     The chosen fit
+#  Output:    FINAL_MODEL/ with README_FINAL.txt
+#  Check:     The estimates of FINAL_MODEL/ are those of the chosen fit folder
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_finalize, fm_final_extras
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S31: lines 6073-6160 of step3_make_mmdl_from_mdl.R
+
+# everything about the final model in ONE folder: csv results of the fit, GOF plots, VPC plots
+fm_finalize &lt;- function(fdir, m) {
+  dir.create(fdir, showWarnings = FALSE, recursive = TRUE)
+  fr &lt;- file.path(fdir, "fit_results"); dir.create(fr, showWarnings = FALSE)
+  csvs &lt;- file.path(m$fit_dir, c("Overall.csv", "theta.csv", "omega.csv", "omega_stderr.csv", "thetaCorrelation.csv",
+                                 "residuals.csv", "posthoc.csv", "Eta.csv"))
+  file.copy(csvs[file.exists(csvs)], fr, overwrite = TRUE)
+  if (!is.null(m$gof_dir) &amp;&amp; dir.exists(m$gof_dir)) {
+    g &lt;- file.path(fdir, "GOF"); unlink(g, recursive = TRUE); dir.create(g)
+    file.copy(list.files(m$gof_dir, "\\.(png|pdf)$", full.names = TRUE), g, overwrite = TRUE)
+  }
+  if (!is.null(m$vpc_dir) &amp;&amp; dir.exists(m$vpc_dir)) {
+    v &lt;- file.path(fdir, "VPC"); unlink(v, recursive = TRUE); dir.create(v)
+    file.copy(list.files(m$vpc_dir, "^VPC.*\\.png$|^vpc_.*stats.*\\.csv$", full.names = TRUE), v, overwrite = TRUE)
+  }
+  writeLines(c("FINAL MODEL - everything in this folder",
+               "  .mdl / .mmdl        : final model (initial values = final estimates), ready for Pirana",
+               "  final_*.csv         : parameter estimates (SE, RSE%, 95% CI) and random effects (CV%, shrinkage)",
+               "  fit_results/        : csv results of the final fit (Overall, theta, omega, residuals, posthoc, ...)",
+               "  GOF/                : GOF plots of the final fit",
+               "  VPC/                : VPC plots + statistics of the final fit",
+               paste("  from the fit folder :", normalizePath(m$fit_dir, winslash = "/"))),
+             file.path(fdir, "README_FINAL.txt"))
+  cat("   FINAL folder (model, csv results, GOF, VPC):", normalizePath(fdir, winslash = "/"), "\n")
+  invisible(fdir)
+}
+
+# final questions for any fitted model: parameter table with SE? VPC (+ strata)?
+# VPC strata:
+#   own .mdl (from_mdl = TRUE): categorical covariates of the .mdl with a value for every subject
+#   model built by step 3     : dataset columns with a value for every subject, not dosepoints / observations
+fm_final_extras &lt;- function(m, sdat, idcol, tcol, host, yscale, out_dir, label, from_mdl = FALSE, excl = character(0),
+                            model_files = NULL, inplace = FALSE, final_dir = NULL) {
+  if (ask_yn("Parameter estimates with standard errors (SE, RSE%, 95% CI, omegas, shrinkage)?", TRUE))
+    m$par_file &lt;- fm_param_table(m$fit_dir, out_dir)
+  if (fm_has_nonpar(m$fit_dir)) {                       # the fit ran the nonparametric step: compare it with the normal distribution
+    nd &lt;- file.path(dirname(m$fit_dir), paste0("NONPARAMETRIC_", basename(m$fit_dir)))
+    if (!is.null(tryCatch(fm_nonpar_report(m$fit_dir, nd), error = function(e) { cat("   nonparametric report failed:", conditionMessage(e), "\n"); NULL })))
+      m$nonpar_dir &lt;- nd
+  }
+  if (ask_yn(paste0("Likelihood profile of the fixed effects? (each one fixed at 13 values around its estimate, the others refitted:\n",
+                    "  95% confidence intervals from the -2LL, compared with the SE-based ones; one fit per value -&gt; takes a while)"), FALSE)) {
+    nc &lt;- if (is.list(host) &amp;&amp; !is.null(host$cores)) host$cores else 1L
+    pd &lt;- file.path(dirname(m$fit_dir), paste0("profile_", basename(m$fit_dir)))
+    pf &lt;- tryCatch(fm_profile(m$fit_dir, pd, cores = nc),
+                   error = function(e) { cat("   likelihood profile failed:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(pf)) m$prof_dir &lt;- pd
+  }
+  if (ask_yn("Simulate new dosing regimens with this model (what if: other doses or intervals)?", FALSE)) {
+    rg &lt;- ask("Regimens, separated by ';' (each = amount, interval, number of doses[, infusion duration]):", "100, 24, 7; 50, 12, 14")
+    ns &lt;- ask_number("Virtual subjects per regimen (drawn from the subjects of the data)", 200, integer = TRUE, min = 1)
+    lo &lt;- ask_number("Target concentration: low (0 = none)", 0, min = 0); hi &lt;- ask_number("Target concentration: high (0 = none)", 0, min = 0)
+    sd &lt;- file.path(dirname(m$fit_dir), paste0("simulation_", basename(m$fit_dir)))
+    sr &lt;- tryCatch(fm_simulate(m$fit_dir, sd, rg, nsub = ns, low = if (lo &gt; 0) lo else NA, high = if (hi &gt; 0) hi else NA),
+                   error = function(e) { cat("   simulation failed:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(sr)) m$sim_dir &lt;- sd
+  }
+  mk &lt;- !is.null(model_files$mmdl) &amp;&amp; fm_is_markov(model_files$mmdl)
+  if (mk) cat("   Continuous-time Markov model: its VPC needs the SIMULATION version of the model (the state drawn, not read from the data):\n",
+               "  Model builder &gt; Responses &gt; Markov process &gt; 'Simulate: Markov VPC' (after 'Take these estimates').\n")
+  if (!mk &amp;&amp; ask_yn("VPC of this model?", TRUE)) {
+    hr(paste("VPC -", label))
+    dcats &lt;- fm_cats_of(sdat, idcol, excl = excl)      # value for every subject, not dosepoint / observation
+    if (from_mdl) {
+      mc &lt;- fm_model_catcovs(m)
+      inm &lt;- dcats$name %in% mc$column
+      # the model's categorical covariates first, then the OTHER dataset columns (e.g. ARM / dose group: the usual VPC
+      # strata, even when they are not covariates of the model - they are declared in a _strata copy if chosen)
+      dcats &lt;- rbind(dcats[inm, , drop = FALSE], dcats[!inm, , drop = FALSE])
+      cat(if (any(inm)) "VPC strata: categorical covariates of the model first, then the other dataset columns with a value for every subject:\n"
+          else "VPC strata: dataset columns with a value for every subject (not dosepoints / observations):\n")
+    } else cat("VPC strata (columns with a value for every subject, not dosepoints):\n")
+    vst &lt;- if (nrow(dcats)) eda_ask_strata(dcats, "VPC") else character(0)
+    if (length(vst) &amp;&amp; !is.null(model_files$mmdl)) {        # strata not declared in the model -&gt; declare them
+      newc &lt;- setdiff(vst, fm_model_catcovs(m)$column)
+      if (length(newc)) m$strata_files &lt;- fm_add_catcovs(model_files$mmdl, model_files$mdl, newc, inplace = inplace)
+    }
+    # replicates: the time of the VPC grows with them (engine simulation + reading the simulated table)
+    nsub &lt;- length(unique(sdat[[idcol]]))
+    nrep &lt;- ask_number(sprintf("Number of VPC replicates (100 = quick; 200 or more for the report = about twice the time; %d subjects in the data)", nsub),
+                       100, integer = TRUE, min = 20, max = 5000)
+    m$vpc_dir &lt;- fm_vpc(m, sdat, idcol, tcol, vst, host, yscale, label = label, nrep = as.integer(nrep))
+  }
+  if (!is.null(final_dir)) fm_finalize(final_dir, m)
+  try(.s3_write_index(quiet = TRUE), silent = TRUE)
+  m
+}
+#&lt;&lt;&lt; QC piece S31
+</pre>
+<div class="pn"><span><a href="12_vpc.html">&larr; 12. Visual predictive check (VPC)</a></span><span><a href="14_next_response.html">14. Another response (for example a metabolite) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

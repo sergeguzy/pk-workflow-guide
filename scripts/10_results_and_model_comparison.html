@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 10 Parameter estimates and comparison of models - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 10. Parameter estimates and comparison of models</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Estimates with standard errors, -2LL, AIC, likelihood ratio test (LRT) between nested models, choice of the best model.</td></tr><tr><th>Input</th><td>Overall.csv, theta.csv, omega.csv of the fits</td></tr><tr><th>Output</th><td>final_parameter_estimates.csv, final_random_effects.csv, comparison table</td></tr><tr><th>To check</th><td>LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="10_results_and_model_comparison.R" download>Download 10_results_and_model_comparison.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 10 - Parameter estimates and comparison of models
+#
+#  Does:      Estimates with standard errors, -2LL, AIC, likelihood ratio test (LRT)
+#             between nested models, choice of the best model.
+#  Input:     Overall.csv, theta.csv, omega.csv of the fits
+#  Output:    final_parameter_estimates.csv, final_random_effects.csv, comparison table
+#  Check:     LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq
+#             (functions fm_lrt, fm_nested, fm_best)
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_report_weibull, fm_report_split, fm_se_hint, fm_report, fm_lrt, fm_nested,
+#             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S24: lines 4737-4950 of step3_make_mmdl_from_mdl.R
+
+# Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
+fm_report_weibull &lt;- function(tv, fit_dir = NULL) {
+  if (!is.na(tv["tvKa1"]) &amp;&amp; !is.na(tv["tvKa2"])) return(fm_report_split(tv, fit_dir))
+  if (is.na(tv["tvKtr1"]) || is.na(tv["tvNtr1"])) return(invisible(NULL))
+  k &lt;- if (!is.na(tv["tvKtr3"])) 3L else if (!is.na(tv["tvKtr2"])) 2L else 1L
+  fr &lt;- if (k == 1) 1 else fm_weib_fracs(tv[["tvlogitF1"]], if (k == 3) tv[["tvdlogitF2"]] else NULL)
+  bio &lt;- if (!is.na(tv["tvlogitbio"])) 1 / (1 + exp(-tv[["tvlogitbio"]])) else NA
+  W &lt;- do.call(rbind, lapply(seq_len(k), function(i) {
+    w &lt;- fm_weib_ab(tv[[paste0("tvNtr", i)]], tv[[paste0("tvKtr", i)]])
+    data.frame(Site = i, Ntr = signif(w[["n"]] - 1, 4), Ktr = signif(tv[[paste0("tvKtr", i)]], 4), MTT = signif(w[["MTT"]], 4),
+               shape_b = signif(w[["b"]], 4), scale_a = signif(w[["a"]], 4), T50 = signif(w[["a"]] * log(2)^(1 / w[["b"]]), 4),
+               Fraction = signif(fr[i], 4), Fabs = if (is.na(bio)) NA else signif(bio * fr[i], 4))
+  }))
+  if (is.na(bio)) W$Fabs &lt;- NULL
+  if (!is.na(tv["tvTlag1"])) {                              # lag per site: increment and start time after the dose
+    tl &lt;- vapply(seq_len(k), function(i) { x &lt;- tv[paste0("tvTlag", i)]; if (is.na(x)) 0 else max(x, 0) }, 0)
+    W$Tlag &lt;- signif(tl, 4); W$Start &lt;- signif(cumsum(tl), 4); W$T50 &lt;- signif(W$T50 + W$Start, 4)
+  }
+  cat(sprintf("\nWeibull absorption (%d release site%s) - classical Weibull parameters computed from Ntr, Ktr:\n", k, if (k &gt; 1) "s" else ""))
+  cat("   shape b = (Ntr + 1)^0.543,  scale a = MTT / Gamma(1 + 1/b),  T50 = Start + a * ln(2)^(1/b)  (time after dose, 50 % released)\n")
+  if (!is.null(W$Start)) cat("   Start = time after the dose when the site starts releasing = Tlag1 + ... + Tlag(site)\n")
+  print(W, row.names = FALSE)
+  if (!is.null(fit_dir)) try(utils::write.csv(W, file.path(fit_dir, "weibull_parameters.csv"), row.names = FALSE), silent = TRUE)
+  invisible(W)
+}
+
+# split first-order absorption: fraction, Ka, absorption half-life and start time of each site (typical values)
+fm_report_split &lt;- function(tv, fit_dir = NULL) {
+  k &lt;- if (!is.na(tv["tvKa3"])) 3L else 2L
+  fr &lt;- fm_weib_fracs(tv[["tvlogitF1"]], if (k == 3) tv[["tvdlogitF2"]] else NULL)
+  bio &lt;- if (!is.na(tv["tvlogitbio"])) 1 / (1 + exp(-tv[["tvlogitbio"]])) else NA
+  ka &lt;- vapply(seq_len(k), function(i) tv[[paste0("tvKa", i)]], 0)
+  W &lt;- data.frame(Site = seq_len(k), Ka = signif(ka, 4), T_half_abs = signif(log(2) / ka, 4), Fraction = signif(fr, 4))
+  if (!is.na(bio)) W$Fabs &lt;- signif(bio * fr, 4)
+  if (!is.na(tv["tvTlag1"])) {
+    tl &lt;- vapply(seq_len(k), function(i) { x &lt;- tv[paste0("tvTlag", i)]; if (is.na(x)) 0 else max(x, 0) }, 0)
+    W$Tlag &lt;- signif(tl, 4); W$Start &lt;- signif(cumsum(tl), 4)
+  }
+  cat(sprintf("\nSplit first-order absorption (%d sites) - fractions, Ka, absorption half-life = ln(2) / Ka%s:\n", k,
+              if (!is.null(W$Start)) "; Start = Tlag1 + ... + Tlag(site) after the dose" else ""))
+  print(W, row.names = FALSE)
+  if (!is.null(fit_dir)) try(utils::write.csv(W, file.path(fit_dir, "split_absorption_parameters.csv"), row.names = FALSE), silent = TRUE)
+  invisible(W)
+}
+
+# no standard errors at all after a real fit: say so, and point at the parameters that ran away (a part of the
+# model the data cannot see - e.g. a needless peripheral compartment whose volume goes to 0)
+fm_se_hint &lt;- function(th, fit_dir) {
+  est &lt;- eda_num(th$Estimate); se &lt;- eda_num(th$Stderr)
+  if (!length(est) || any(is.finite(se))) return(invisible(NULL))
+  ini &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "iniest.csv"), check.names = FALSE), error = function(e) NULL)
+  i0 &lt;- lo &lt;- hi &lt;- rep(NA_real_, length(est))
+  if (!is.null(ini) &amp;&amp; all(c("parameter", "init") %in% names(ini))) { j &lt;- match(th$Parameter, ini$parameter)
+    i0 &lt;- eda_num(ini$init[j]); if (!is.null(ini$low)) lo &lt;- eda_num(ini$low[j]); if (!is.null(ini$high)) hi &lt;- eda_num(ini$high[j]) }
+  moved &lt;- is.finite(i0) &amp; abs(est - i0) &gt; 1e-6 * pmax(abs(i0), 1e-12)
+  if (any(is.finite(i0)) &amp;&amp; !any(moved)) return(invisible(NULL))          # 0-iteration preview: nothing estimated
+  r &lt;- abs(est) / pmax(abs(i0), 1e-12)
+  near &lt;- function(b) is.finite(b) &amp; abs(est - b) &lt;= 1e-3 * pmax(abs(b), abs(i0), 1e-8)
+  bad &lt;- ((is.finite(r) &amp; (r &lt; 0.05 | r &gt; 20)) | near(lo) | near(hi)) &amp; moved     # a frozen parameter (not moved, e.g. IRT Dint = 0) is not the cause
+  cat("\nNOTE: no standard errors (all RSE = NA) - the covariance step failed. Usually a part of the model is NOT supported\n",
+      "by the data (e.g. a peripheral compartment or a flow the data cannot see): its parameter runs to 0 or to a bound.\n", sep = "")
+  if (any(bad)) cat("Look at: ", paste(sprintf("%s = %s (start %s%s)", th$Parameter[bad], signif(est[bad], 3), signif(i0[bad], 3),
+                                               ifelse(near(lo)[bad] | near(hi)[bad], ", at its bound", "")), collapse = ";  "), "\n", sep = "")
+  cat("Try: remove that part of the model (fewer compartments / flows), fix (freeze) the parameter, or start it closer; then fit again.\n")
+  invisible(th$Parameter[bad])
+}
+
+fm_report &lt;- function(fit_dir) {
+  ov &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "Overall.csv"), check.names = FALSE), error = function(e) NULL)
+  if (!is.null(ov)) { cat("\n"); print(ov[, intersect(c("RetCode", "-2LL", "AIC", "BIC", "nParm", "nObs", "nSub"), names(ov)), drop = FALSE], row.names = FALSE) }
+  th &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL)
+  if (!is.null(th)) {
+    tt &lt;- data.frame(Parameter = th$Parameter, Estimate = signif(eda_num(th$Estimate), 4),
+                     RSE_pct = signif(100 * eda_num(th$Stderr) / abs(eda_num(th$Estimate)), 3))
+    lb &lt;- tt$Parameter == "tvlogitbio"
+    if (any(lb)) tt &lt;- rbind(tt, data.frame(Parameter = "bio (= ilogit)", Estimate = signif(1 / (1 + exp(-tt$Estimate[lb])), 4), RSE_pct = NA))
+    cat("\nFixed effects (theta) and residual error:\n"); print(tt, row.names = FALSE)
+    fm_se_hint(th, fit_dir)
+    fm_report_weibull(stats::setNames(eda_num(th$Estimate), th$Parameter), fit_dir)
+    sc &lt;- fm_secondary(fit_dir)
+    if (!is.null(sc)) { cat("\nSecondary parameters (functions of the fixed effects):\n"); print(sc[, c("Parameter", "Estimate", "RSE_pct")], row.names = FALSE) }
+  }
+  # random effects: omega, CV% and shrinkage
+  om &lt;- if (!file.exists(file.path(fit_dir, "omega.csv"))) NULL else tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  if (!is.null(om)) {
+    etas &lt;- setdiff(names(om), c("Scenario", "Label")); i0 &lt;- which(om$Label == "Omega")[1]
+    if (!is.na(i0) &amp;&amp; length(etas)) {
+      blk &lt;- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]; blk &lt;- blk[blk$Label %in% etas, , drop = FALSE]
+      v &lt;- vapply(seq_len(nrow(blk)), function(i) eda_num(blk[i, blk$Label[i]])[1], numeric(1))
+      sh &lt;- om[om$Label == "Shrinkage", , drop = FALSE]
+      shv &lt;- if (nrow(sh)) vapply(blk$Label, function(e) eda_num(sh[[e]][1]), numeric(1)) else rep(NA, length(v))
+      cat("\nRandom effects (omega; CV% = 100*sqrt(exp(omega)-1)):\n")
+      print(data.frame(Eta = blk$Label, Omega = signif(v, 4), CV_pct = signif(100 * sqrt(exp(v) - 1), 3),
+                       Shrinkage_pct = signif(100 * shv, 3)), row.names = FALSE)
+    }
+  }
+  lg &lt;- file.path(fit_dir, "nlme7engine.log")
+  if (file.exists(lg)) { l &lt;- readLines(lg, warn = FALSE); cv &lt;- grep("onvergence|return code", l, value = TRUE)
+    if (length(cv)) cat(paste0("   ", trimws(utils::tail(cv, 2))), sep = "\n") }
+}
+
+# likelihood ratio test (chi-square) between nested models
+fm_lrt &lt;- function(a, b) {
+  d &lt;- a$ofv - b$ofv; df &lt;- b$npar - a$npar
+  p &lt;- if (is.finite(d) &amp;&amp; is.finite(df) &amp;&amp; df &gt; 0) (if (d &gt; 0) stats::pchisq(d, df, lower.tail = FALSE) else 1) else NA
+  la &lt;- fm_lab(a); lb &lt;- fm_lab(b)
+  hr(sprintf("LIKELIHOOD RATIO TEST: %s vs %s", lb, la))
+  cat(sprintf("   -2LL  %s = %.2f   |   %s = %.2f\n", la, a$ofv, lb, b$ofv))
+  cat(sprintf("   drop in -2LL = %.2f, degrees of freedom = %d (extra parameters)\n", d, df))
+  cat(sprintf("   chi-square p-value = %s  -&gt;  %s\n", format.pval(p, digits = 3),
+              if (isTRUE(p &lt; FM_ALPHA)) sprintf("the %s model is significantly better (p &lt; %s; critical drop %.2f)", lb, FM_ALPHA, stats::qchisq(1 - FM_ALPHA, df))
+              else sprintf("NOT significantly better (p &gt;= %s; a drop of %.2f is needed)", FM_ALPHA, stats::qchisq(1 - FM_ALPHA, df))))
+  cat(sprintf("   AIC: %.2f -&gt; %.2f\n", a$aic, b$aic))
+  list(d = d, df = df, p = p, ref_lab = if (is.null(a$elim)) sprintf("%d cmt", a$ncmt) else la, ref_fit = a$fit_dir)
+}
+
+# is model a nested in model b?  (one more compartment, same elimination; or linear / MM only -&gt; linear + MM)
+fm_nested &lt;- function(a, b) {
+  if (!is.null(a$custom) || !is.null(b$custom)) return(FALSE)     # edited code: nesting unknown -&gt; AIC comparison
+  ea &lt;- fm_elim_of(a$elim); eb &lt;- fm_elim_of(b$elim)
+  same_abs &lt;- identical(fm_abs_tag(a$abs), fm_abs_tag(b$abs))
+  (same_abs &amp;&amp; ((b$ncmt == a$ncmt + 1L &amp;&amp; ea == eb) || (b$ncmt == a$ncmt &amp;&amp; ea != "both" &amp;&amp; eb == "both"))) ||
+    (b$ncmt == a$ncmt &amp;&amp; ea == eb &amp;&amp; fm_abs_nested(a$abs, b$abs))      # absorption: first &lt; chain &lt; transit
+}
+# LRT of a new model vs the model it is nested in (the reference model first, else the last nested one);
+# not nested (e.g. MM only vs linear: no common sub-model) -&gt; AIC comparison, no p-value
+fm_lrt_ref &lt;- function(models, ref, nw) {
+  if (fm_nested(ref, nw)) return(fm_lrt(ref, nw))
+  nst &lt;- Filter(function(m) fm_nested(m, nw), models)
+  if (length(nst)) return(fm_lrt(nst[[length(nst)]], nw))
+  hr(sprintf("COMPARISON (not nested -&gt; AIC): %s vs %s", fm_lab(nw), fm_lab(ref)))
+  cat(sprintf("   -2LL: %.2f -&gt; %.2f   |   AIC: %.2f -&gt; %.2f   (%s)\n", ref$ofv, nw$ofv, ref$aic, nw$aic,
+              if (isTRUE(nw$aic &lt; ref$aic)) sprintf("lower AIC: the %s model is better", fm_lab(nw)) else sprintf("the %s model is not better", fm_lab(nw))))
+  NULL
+}
+# suggested model: start from the first (simplest); a model significantly better (LRT) than the current
+# suggestion, or with a lower AIC when it is not nested, becomes the suggestion
+fm_best &lt;- function(models) {
+  best &lt;- 1L
+  if (length(models) &gt; 1L) for (k in 2:length(models)) {
+    m &lt;- models[[k]]
+    if (!is.null(m$lrt)) { if (isTRUE(m$lrt$p &lt; FM_ALPHA) &amp;&amp; identical(m$lrt$ref_fit, models[[best]]$fit_dir)) best &lt;- k }
+    else if (isTRUE(m$aic &lt; models[[best]]$aic)) best &lt;- k
+  }
+  best
+}
+
+# where the final files are (printed when the final model is chosen, and at the very end)
+fm_final_box &lt;- function(fdir, final, S, cmt_txt) {
+  fdir &lt;- normalizePath(fdir, winslash = "/", mustWork = FALSE)
+  cat("\n", strrep("*", 78), "\n",
+      "  FINAL MODEL (", cmt_txt, ") - saved in ONE folder, ready for Pirana:\n",
+      "     ", fdir, "\n",
+      "       .mdl  (final estimates)  : ", file.path(fdir, basename(final$mdl)), "\n",
+      "       .mmdl (final estimates)  : ", file.path(fdir, basename(final$mmdl)), "\n",
+      "       dataset used for the fit : ", file.path(fdir, basename(S$path)), "\n",
+      "  The .mmdl reads the dataset in the same folder (##DATA ", basename(S$path), ").\n",
+      "  Pirana: open this folder, select the .mmdl and run it.\n",
+      strrep("*", 78), "\n", sep = "")
+  try(.s3_write_index(quiet = TRUE), silent = TRUE)      # keep RESULTS_INDEX.txt up to date
+}
+
+# SECONDARY PARAMETERS of a fit (PML secondary(name = expression of the fixed effects), as in Phoenix): the engine writes
+# Secondary.csv (estimate, SE by the delta method, CV%, 95 % CI). NULL when the model has none.
+fm_secondary &lt;- function(fit_dir) {
+  f &lt;- file.path(fit_dir, "Secondary.csv"); if (!file.exists(f)) return(NULL)
+  s &lt;- tryCatch(utils::read.csv(f, check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  if (is.null(s) || !nrow(s) || !"Secondary" %in% names(s)) return(NULL)
+  g &lt;- function(k) if (k %in% names(s)) eda_num(s[[k]]) else rep(NA_real_, nrow(s))
+  est &lt;- g("Estimate"); se &lt;- g("Stderr")
+  data.frame(Parameter = s$Secondary, Estimate = signif(est, 4), SE = signif(se, 3), RSE_pct = signif(100 * se / abs(est), 3),
+             CI95_low = signif(g("2.5% CI"), 4), CI95_high = signif(g("97.5% CI"), 4), check.names = FALSE)
+}
+
+# parameter table of a fit: estimates, SE, RSE%, 95% CI; omegas (CV%) and shrinkage
+fm_param_table &lt;- function(fit_dir, out_dir) {
+  rd &lt;- function(f) if (!file.exists(file.path(fit_dir, f))) NULL else tryCatch(utils::read.csv(file.path(fit_dir, f), check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  th &lt;- rd("theta.csv"); om &lt;- rd("omega.csv"); oms &lt;- rd("omega_stderr.csv")
+  if (is.null(th)) { cat("   no theta.csv -&gt; no parameter table.\n"); return(NULL) }
+  hr("PARAMETER ESTIMATES (final model)")
+  est &lt;- eda_num(th$Estimate); se &lt;- eda_num(th$Stderr)
+  lo &lt;- if ("2.5%CI" %in% names(th)) eda_num(th[["2.5%CI"]]) else est - 1.96 * se
+  hi &lt;- if ("97.5%CI" %in% names(th)) eda_num(th[["97.5%CI"]]) else est + 1.96 * se
+  tt &lt;- data.frame(Parameter = th$Parameter, Estimate = signif(est, 4), SE = signif(se, 3),
+                   RSE_pct = signif(100 * se / abs(est), 3), CI95_low = signif(lo, 4), CI95_high = signif(hi, 4))
+  lb &lt;- tt$Parameter == "tvlogitbio"
+  if (any(lb)) { il &lt;- function(x) 1 / (1 + exp(-x))
+    tt &lt;- rbind(tt, data.frame(Parameter = "bio = ilogit(tvlogitbio)", Estimate = signif(il(est[lb]), 4), SE = NA, RSE_pct = NA,
+                               CI95_low = signif(il(lo[lb]), 4), CI95_high = signif(il(hi[lb]), 4))) }
+  cat("Fixed effects and residual error:\n"); print(tt, row.names = FALSE)
+  ot &lt;- NULL
+  if (!is.null(om)) {
+    etas &lt;- setdiff(names(om), c("Scenario", "Label")); i0 &lt;- which(om$Label == "Omega")[1]
+    blk &lt;- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]; blk &lt;- blk[blk$Label %in% etas, , drop = FALSE]
+    v &lt;- vapply(seq_len(nrow(blk)), function(i) eda_num(blk[i, blk$Label[i]])[1], numeric(1))
+    sh &lt;- om[om$Label == "Shrinkage", , drop = FALSE]
+    shv &lt;- if (nrow(sh)) vapply(blk$Label, function(e) eda_num(sh[[e]][1]), numeric(1)) else rep(NA, length(v))
+    sev &lt;- if (!is.null(oms)) vapply(blk$Label, function(e) { r &lt;- oms[oms$Label == e, , drop = FALSE]; if (nrow(r) &amp;&amp; e %in% names(r)) eda_num(r[[e]][1]) else NA }, numeric(1)) else rep(NA, length(v))
+    ot &lt;- data.frame(Eta = blk$Label, Omega = signif(v, 4), SE = signif(sev, 3), RSE_pct = signif(100 * sev / v, 3),
+                     CV_pct = signif(100 * sqrt(exp(v) - 1), 3), Shrinkage_pct = signif(100 * shv, 3))
+    cat("\nRandom effects (CV% = 100*sqrt(exp(omega)-1)):\n"); print(ot, row.names = FALSE)
+  }
+  f &lt;- file.path(out_dir, "final_parameter_estimates.csv")
+  utils::write.csv(tt, f, row.names = FALSE)
+  if (!is.null(ot)) utils::write.csv(ot, file.path(out_dir, "final_random_effects.csv"), row.names = FALSE)
+  sc &lt;- fm_secondary(fit_dir)
+  if (!is.null(sc)) { cat("\nSecondary parameters (secondary() of the model: functions of the fixed effects; SE by the delta method):\n")
+    print(sc, row.names = FALSE); utils::write.csv(sc, file.path(out_dir, "final_secondary_parameters.csv"), row.names = FALSE) }
+  W &lt;- fm_report_weibull(stats::setNames(est, th$Parameter))           # Weibull absorption: classical parameters
+  if (!is.null(W)) utils::write.csv(W, file.path(out_dir, if ("Ka" %in% names(W)) "final_split_absorption_parameters.csv" else "final_weibull_parameters.csv"), row.names = FALSE)
+  cat("   written:", f, "\n")
+  f
+}
+#&lt;&lt;&lt; QC piece S24
+#&gt;&gt;&gt; QC piece S28: lines 5423-5437 of step3_make_mmdl_from_mdl.R
+
+fm_compare &lt;- function(models) {
+  hr("MODEL COMPARISON (likelihood ratio test, chi-square)")
+  tb &lt;- do.call(rbind, lapply(models, function(m) data.frame(
+    Model = fm_lab(m),
+    `-2LL` = sprintf("%.2f", m$ofv), AIC = sprintf("%.2f", m$aic), nParm = m$npar,
+    `vs` = if (is.null(m$lrt)) "" else if (!is.null(m$lrt$ref_lab)) m$lrt$ref_lab else sprintf("%d cmt", m$ncmt - 1),
+    `drop -2LL` = if (is.null(m$lrt)) "" else sprintf("%.2f", m$lrt$d),
+    df = if (is.null(m$lrt)) "" else as.character(m$lrt$df),
+    `p-value` = if (is.null(m$lrt)) "" else format.pval(m$lrt$p, digits = 3),
+    Significant = if (is.null(m$lrt)) "" else if (isTRUE(m$lrt$p &lt; FM_ALPHA)) sprintf("yes (p &lt; %s)", FM_ALPHA) else "no",
+    check.names = FALSE)))
+  print(tb, row.names = FALSE, right = FALSE)
+  cat(sprintf("   (p-value: chi-square on the drop in -2LL, df = number of extra parameters; significant if p &lt; %s)\n", FM_ALPHA))
+}
+#&lt;&lt;&lt; QC piece S28
+</pre>
+<div class="pn"><span><a href="09_goodness_of_fit.html">&larr; 09. Goodness-of-fit plots (GOF)</a></span><span><a href="11_covariate_search.html">11. Stepwise covariate search (SCM) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 23 Ordered categorical data: exploratory analysis - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 23. Ordered categorical data: exploratory analysis</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Proportions and logits per category; starting values of the categorical model. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>Dataset with a categorical response</td></tr><tr><th>Output</th><td>Tables and plots on the screen, starting values</td></tr><tr><th>To check</th><td>The proportions of one stratum recomputed by hand</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="23_categorical_data_analysis.R" download>Download 23_categorical_data_analysis.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 23 - Ordered categorical data: exploratory analysis
+#
+#  Does:      Proportions and logits per category; starting values of the categorical
+#             model. The end of the file is the app screen.
+#  Input:     Dataset with a categorical response
+#  Output:    Tables and plots on the screen, starting values
+#  Check:     The proportions of one stratum recomputed by hand
+#
+#  Source:    06_shiny_app/cat_eda.R (copied word for word; do not edit here)
+#
+#  Functions: ce_num, ce_ilogit, ce_logit, ce_guess_cols, ce_subject_value, ce_time_bins,
+#             ce_strata, %|na|%, ce_fit_cols, ce_fit_exposure, ce_labels, ce_long,
+#             ce_start, ce_lagged_h, ce_start_latent, ce_sse, ce_delay, ce_pred_time,
+#             ce_pred, ce_par_names, ce_par_table, ce_rhs, ce_multi_pml, CE_COL, ce_theme,
+#             ce_plot_props, ce_plot_logit_time, ce_plot_logit_conc, ce_logit_data, ce_ui,
+#             ce_server
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+# =============================================================================
+# Ordered categorical (multi-level) data - exploratory analysis on the LOGIT scale
+# (method of the course deck "Categorical responses with multi-level data", Part 2):
+#   1) one binary column per cumulative level: level &gt;= k  (k = 1 ... K; the top one is level = K)
+#   2) proportions p = y / n in every stratum (panel column, e.g. DOSE, x time)
+#   3) empirical logits ln(p / (1 - p))  ~ logit P(level &gt;= k)  (undefined at p = 0 or 1)
+#      or the corrected ln((y + 0.5) / (n - y + 0.5)) that keeps every stratum
+#   4) the cumulative logit model on these logits (same right-hand sides as multi()):
+#        logit P(level &gt;= k) = a + ft + (shifts of the levels above k, each &gt; 0)   ft = b * C / (C + ec50), b of any sign
+#      fitted by weighted least squares (weight = 1 / var of the logit) -&gt; starting values a, b, ec50, shifts
+# Functions ce_*; no Shiny needed (ce_ui / ce_server at the end are the app tab).
+# =============================================================================
+
+ce_num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+ce_ilogit &lt;- function(x) 1 / (1 + exp(-x))
+ce_logit &lt;- function(p) log(p / (1 - p))
+
+# columns that look like ordered levels: few small whole numbers (2 to 12 values, &gt;= 0)
+ce_guess_cols &lt;- function(d) {
+  nm &lt;- names(d); ok &lt;- vapply(nm, function(n) { x &lt;- ce_num(d[[n]]); x &lt;- x[is.finite(x)]
+    length(x) &gt; 10 &amp;&amp; all(x == round(x)) &amp;&amp; min(x) &gt;= 0 &amp;&amp; length(unique(x)) %in% 2:12 }, TRUE)
+  lev &lt;- nm[ok]
+  pref &lt;- grepl("^(i?obs|cat|score|level|grade|resp|dv)", lev, ignore.case = TRUE)
+  list(levels = c(lev[pref], lev[!pref]),
+       id = nm[grepl("^(id|subj|subject|usubjid|ptno)$", nm, ignore.case = TRUE)][1],
+       time = nm[grepl("^(time|tad|tim|t|hours?|days?|nomtime|ntime|tafd)$", nm, ignore.case = TRUE)][1],
+       dose = nm[grepl("^(dose|dosing|dosegrp|dosegroup|arm|trt|group|cohort)$", nm, ignore.case = TRUE)][1],
+       conc = nm[grepl("^(c|cobs|conc|cp|ipred|cpred|dv_?conc)$", nm, ignore.case = TRUE)][1])
+}
+
+# per-subject value of a stratification column: a value given only on some rows (e.g. AMT on the dose row) is carried
+# to all rows of the subject (first non-missing, non-zero value); a column that changes within subjects stays as it is
+ce_subject_value &lt;- function(x, id) {
+  xn &lt;- ce_num(x); isn &lt;- sum(is.finite(xn)) &gt;= sum(!is.na(x) &amp; nzchar(as.character(x))) * 0.99
+  out &lt;- x
+  for (s in unique(id)) { w &lt;- which(id == s); v &lt;- x[w]
+    good &lt;- if (isn) is.finite(xn[w]) &amp; xn[w] != 0 else !is.na(v) &amp; nzchar(as.character(v))
+    u &lt;- unique(as.character(v[good]))
+    if (length(u) == 1L) out[w] &lt;- v[good][1] }
+  out
+}
+
+# times -&gt; strata: kept as they are when there are few nominal times, else pooled into at most nb bins
+# (quantile bins; the label is the median time of the bin)
+ce_time_bins &lt;- function(t, nb = 25L) {
+  u &lt;- sort(unique(t[is.finite(t)])); if (length(u) &lt;= nb) return(t)
+  br &lt;- unique(stats::quantile(t, seq(0, 1, length.out = nb + 1L), na.rm = TRUE, names = FALSE))
+  g &lt;- findInterval(t, br, rightmost.closed = TRUE, all.inside = TRUE)
+  stats::ave(t, g, FUN = function(z) stats::median(z, na.rm = TRUE))
+}
+
+# the strata table: one row per (panel value, time bin) with n, counts y_k of level &gt;= k, proportions, both logits,
+# the variance of the corrected logit and the mean exposure; levels recoded 0 ... K when they are not (note returned)
+# d: data; lev: level column; id, time; panel: stratification column (or NULL); conc: exposure column (or NULL)
+# rows: optional rows of the level column (logical); crow: rows of the exposure (default: rows with a value)
+# cval: optional exposure of EVERY row of d (e.g. IPRED of a PK fit interpolated at the times of d, ce_fit_exposure);
+#       when given, the stratum exposure is its mean over the level rows of the stratum (exposure at the categorical times)
+ce_strata &lt;- function(d, lev, id, time, panel = NULL, conc = NULL, nb = 25L, rows = NULL, crow = NULL, cval = NULL) {
+  y &lt;- ce_num(d[[lev]]); tt &lt;- ce_num(d[[time]]); ids &lt;- d[[id]]
+  pv &lt;- if (!is.null(panel) &amp;&amp; nzchar(panel)) ce_subject_value(d[[panel]], ids) else rep("all", nrow(d))
+  r &lt;- is.finite(y) &amp; is.finite(tt); if (!is.null(rows)) r &lt;- r &amp; rows
+  if ("MDV" %in% names(d)) r &lt;- r &amp; !(ce_num(d$MDV) %in% 1)
+  if (!any(r)) stop("no level found in column ", lev, call. = FALSE)
+  lv &lt;- sort(unique(y[r])); note &lt;- character(0)
+  if (!identical(as.numeric(lv), as.numeric(seq_along(lv) - 1L))) {
+    note &lt;- sprintf("levels %s recoded 0 ... %d (multi() needs 0, 1, 2 ...)", paste(lv, collapse = ", "), length(lv) - 1L)
+    y[r] &lt;- match(y[r], lv) - 1L }
+  K &lt;- length(lv) - 1L; if (K &lt; 1L) stop("only one level in column ", lev, call. = FALSE)
+  tb &lt;- ce_time_bins(tt, nb)
+  key &lt;- paste(pv, tb, sep = "\r")
+  S &lt;- unique(data.frame(panel = as.character(pv[r]), t = tb[r], key = key[r], stringsAsFactors = FALSE))
+  pn &lt;- ce_num(S$panel); S &lt;- S[order(pn, S$panel, S$t), , drop = FALSE]                  # numeric panels in numeric order
+  S$panel &lt;- factor(S$panel, unique(S$panel))                                              # plots keep that order (0, 10, 30, 100)
+  S$n &lt;- as.integer(table(factor(key[r], S$key)))
+  for (k in 0:K) S[[paste0("n", k)]] &lt;- as.integer(table(factor(key[r &amp; y == k], S$key)))   # count of each level
+  for (k in 1:K) { yk &lt;- as.integer(table(factor(key[r &amp; y &gt;= k], S$key)))
+    S[[paste0("y", k)]] &lt;- yk; p &lt;- yk / S$n
+    S[[paste0("p", k)]] &lt;- p
+    S[[paste0("raw", k)]] &lt;- ifelse(p &gt; 0 &amp; p &lt; 1, ce_logit(p), NA_real_)                   # empirical logit (NA at 0 / 1)
+    S[[paste0("cor", k)]] &lt;- log((yk + 0.5) / (S$n - yk + 0.5))                             # corrected, every stratum
+    S[[paste0("var", k)]] &lt;- 1 / (yk + 0.5) + 1 / (S$n - yk + 0.5) }                        # variance of the corrected logit
+  S$C &lt;- NA_real_
+  if (!is.null(cval)) { cr &lt;- r &amp; is.finite(cval)
+    if (any(cr)) { m &lt;- tapply(cval[cr], key[cr], mean); S$C &lt;- as.numeric(m[S$key]) }
+  } else if (!is.null(conc) &amp;&amp; nzchar(conc) &amp;&amp; conc %in% names(d)) {
+    cc &lt;- ce_num(d[[conc]]); cr &lt;- is.finite(cc) &amp; is.finite(tt); if (!is.null(crow)) cr &lt;- cr &amp; crow
+    if (any(cr)) { m &lt;- tapply(cc[cr], key[cr], mean); S$C &lt;- as.numeric(m[S$key])
+      S$C[is.na(S$C) &amp; S$t &lt;= 0] &lt;- 0 } }                                                    # before the first dose: C = 0
+  # placebo: strata whose subjects never get a dose (AMT column) have exposure 0 (kept in the fit, they give the baseline)
+  am &lt;- names(d)[toupper(names(d)) == "AMT"][1]
+  if (!is.na(am) &amp;&amp; (any(is.finite(S$C)) || !is.null(cval))) { a &lt;- ce_num(d[[am]]); a[!is.finite(a)] &lt;- 0
+    dosed &lt;- ids %in% unique(ids[a &gt; 0]); und &lt;- tapply(!dosed[r], key[r], all)
+    S$C[is.na(S$C) &amp; as.logical(und[S$key])] &lt;- 0 }
+  attr(S, "K") &lt;- K; attr(S, "levels") &lt;- lv; attr(S, "note") &lt;- note
+  attr(S, "labels") &lt;- ce_labels(K); S
+}
+`%|na|%` &lt;- function(a, b) if (is.null(a) || is.na(a)) b else a
+# columns of a PK fit table (RsNLME residuals.csv: ID, IVAR, IPRED, ObsName; or any table with ID, TIME and a prediction)
+ce_fit_cols &lt;- function(f) { nm &lt;- names(f); g &lt;- function(p) nm[grepl(p, nm, ignore.case = TRUE)][1]
+  list(id = g("^(id|id1|subj|subject)$"), time = g("^(ivar|time|t)$"), pred = g("^ipred$") %|na|% g("^(c|conc|cp|cpred)$") %|na|% g("^pred$"),
+       obs = if ("ObsName" %in% nm) "ObsName" else NA_character_) }
+# exposure of every row of d from a PK fit: per subject, linear interpolation of the prediction in time
+# (before the first fitted time: 0 at or before time 0, else the first value; after the last: the last value)
+ce_fit_exposure &lt;- function(d, id, time, f, fid, ftime, fpred, fobs = NULL, obsname = NULL) {
+  if (!is.null(fobs) &amp;&amp; !is.na(fobs) &amp;&amp; !is.null(obsname) &amp;&amp; nzchar(obsname)) f &lt;- f[as.character(f[[fobs]]) == obsname, , drop = FALSE]
+  ft &lt;- ce_num(f[[ftime]]); fp &lt;- ce_num(f[[fpred]]); fi &lt;- as.character(f[[fid]]); ok &lt;- is.finite(ft) &amp; is.finite(fp)
+  ft &lt;- ft[ok]; fp &lt;- fp[ok]; fi &lt;- fi[ok]
+  di &lt;- as.character(d[[id]]); tt &lt;- ce_num(d[[time]]); out &lt;- rep(NA_real_, nrow(d))
+  for (s in unique(di[di %in% fi])) { w &lt;- which(di == s &amp; is.finite(tt)); v &lt;- which(fi == s)
+    o &lt;- order(ft[v]); x &lt;- ft[v][o]; y &lt;- fp[v][o]; u &lt;- !duplicated(x); x &lt;- x[u]; y &lt;- y[u]
+    out[w] &lt;- if (length(x) == 1L) y else stats::approx(x, y, tt[w], rule = 2)$y
+    out[w][tt[w] &lt;= 0 &amp; tt[w] &lt; x[1]] &lt;- 0 }
+  out }
+ce_labels &lt;- function(K) stats::setNames(c(vapply(seq_len(K - 1L), function(k) sprintf("logit P(level ≥ %d)", k), ""),
+                                           sprintf("logit P(level = %d)", K)), paste0("L", seq_len(K)))
+
+# long table of the logits: one row per stratum x cumulative level
+ce_long &lt;- function(S, corrected = FALSE) { K &lt;- attr(S, "K"); lab &lt;- attr(S, "labels")
+  do.call(rbind, lapply(seq_len(K), function(k) data.frame(panel = S$panel, t = S$t, C = S$C, n = S$n, k = k, lab = unname(lab[k]),
+    p = S[[paste0("p", k)]], y = if (corrected) S[[paste0("cor", k)]] else S[[paste0("raw", k)]],
+    raw = S[[paste0("raw", k)]], var = S[[paste0("var", k)]], stringsAsFactors = FALSE))) }
+
+# starting values of the cumulative logit model from the empirical logits (weighted least squares, corrected logits):
+#   L_k = a + sum_{j &gt;= k, j &lt; K} s_j + b * h(C)      h = C / (C + ec50) (emax) or C (linear)
+# a = logit P(level = K) without drug; s_j = shift of level j (&gt; 0, the deck's d, e ...); b = drug effect (&lt; 0 = fewer high levels)
+# without exposure: a and the shifts only, from the strata at the first time of each panel (before / at the dose)
+ce_start &lt;- function(S, form = c("emax", "linear")) {
+  form &lt;- match.arg(form); K &lt;- attr(S, "K"); L &lt;- ce_long(S, corrected = TRUE)
+  L$w &lt;- 1 / L$var
+  X0 &lt;- sapply(seq_len(K - 1L), function(j) as.numeric(L$k &lt;= j))                 # shift j acts on the levels k &lt;= j
+  if (K == 1L) X0 &lt;- matrix(0, nrow(L), 0)
+  X0 &lt;- matrix(X0, nrow(L)); colnames(X0) &lt;- if (K &gt; 1) paste0("s", seq_len(K - 1L)) else character(0)
+  hasC &lt;- any(is.finite(L$C) &amp; L$C &gt; 0)
+  fitw &lt;- function(h) { X &lt;- cbind(a = 1, X0, if (!is.null(h)) cbind(mb = h)); ok &lt;- stats::complete.cases(X) &amp; is.finite(L$y)
+    f &lt;- stats::lm.wfit(X[ok, , drop = FALSE], L$y[ok], L$w[ok]); list(coef = f$coefficients, sse = sum(L$w[ok] * f$residuals^2), ok = ok) }
+  res &lt;- list(form = form, K = K, labels = attr(S, "labels"))
+  if (!hasC) { t0 &lt;- L$t &lt;= stats::ave(L$t, L$panel, FUN = min)                     # baseline strata
+    L2 &lt;- L; L &lt;- L[t0, , drop = FALSE]; X0 &lt;- X0[t0, , drop = FALSE]
+    f &lt;- fitw(NULL); cf &lt;- f$coef
+    res$a &lt;- unname(cf["a"]); res$s &lt;- pmax(unname(cf[colnames(X0)]), 0.05); res$b &lt;- NA; res$ec50 &lt;- NA
+    res$msg &lt;- "no exposure column: a and the shifts from the first time of each stratum; b and ec50 need the concentration (PK)."
+    return(res) }
+  Ls &lt;- L[is.finite(L$C), , drop = FALSE]; X0 &lt;- X0[is.finite(L$C), , drop = FALSE]; L &lt;- Ls
+  if (form == "linear") { f &lt;- fitw(L$C); cf &lt;- f$coef; res$b &lt;- unname(cf["mb"]); res$ec50 &lt;- NA }
+  else { cp &lt;- L$C[L$C &gt; 0]; grid &lt;- exp(seq(log(min(cp) / 10), log(max(cp) * 10), length.out = 160))
+    ss &lt;- vapply(grid, function(e50) fitw(L$C / (L$C + e50))$sse, 0)
+    e50 &lt;- grid[which.min(ss)]; f &lt;- fitw(L$C / (L$C + e50)); cf &lt;- f$coef
+    res$b &lt;- unname(cf["mb"]); res$ec50 &lt;- e50
+    if (which.min(ss) &gt;= length(grid) - 2L) res$msg &lt;- "no saturation in the data: ec50 at the top of its range - consider the linear form b*C."
+    if (which.min(ss) &lt;= 2L) res$msg &lt;- "the effect is already maximal at the lowest concentrations: ec50 poorly defined." }
+  res$a &lt;- unname(cf["a"]); res$s &lt;- unname(cf[colnames(X0)])
+  if (any(res$s &lt;= 0, na.rm = TRUE)) { res$msg &lt;- c(res$msg, "a shift came out &lt;= 0 (levels too close / few data): set to 0.05, check the plot.")
+    res$s &lt;- pmax(res$s, 0.05) }
+  res$sign &lt;- if (isTRUE(res$b &lt; 0)) "b &lt; 0: the drug lowers the levels (fewer high levels as the exposure rises)" else if (isTRUE(res$b &gt; 0)) "b &gt; 0: the drug raises the levels" else NULL
+  res
+}
+
+# LATENT variable (deck Part 4): dR/dt = kin*(1 - C/(C + ec50)) - kin*R, R(0) = 1, ft = DE*(1 - R)
+# -&gt; 1 - R = H follows h = C/(C + ec50) with first-order rate kin: H' = kin*(h - H)  (C = stratum mean, linear in time)
+# grid over (ec50, kin); a, DE and the shifts by weighted least squares -&gt; starting values + the weighted SSE (vs direct)
+ce_lagged_h &lt;- function(S, ec50, kin, nfine = 1500L) {
+  out &lt;- rep(NA_real_, nrow(S))
+  for (pn in unique(S$panel)) { w &lt;- which(S$panel == pn &amp; is.finite(S$C)); if (length(w) &lt; 2L) next
+    tt &lt;- S$t[w]; o &lt;- order(tt); w &lt;- w[o]; tt &lt;- tt[o]; cc &lt;- S$C[w]
+    tg &lt;- seq(min(tt), max(tt), length.out = nfine); dt &lt;- tg[2] - tg[1]
+    h &lt;- stats::approx(tt, cc / (cc + ec50), tg, rule = 2)$y; h[!is.finite(h)] &lt;- 0
+    al &lt;- exp(-kin * dt)
+    H &lt;- as.numeric(stats::filter((1 - al) * h, al, method = "recursive", init = 0))
+    out[w] &lt;- stats::approx(tg, H, tt, rule = 2)$y }
+  out }
+ce_start_latent &lt;- function(S) {
+  K &lt;- attr(S, "K"); if (all(!is.finite(S$C))) return(NULL)
+  L &lt;- ce_long(S, corrected = TRUE); L$w &lt;- 1 / L$var
+  X0 &lt;- matrix(sapply(seq_len(K - 1L), function(j) as.numeric(L$k &lt;= j)), nrow(L))
+  span &lt;- diff(range(S$t)); cp &lt;- S$C[is.finite(S$C) &amp; S$C &gt; 0]; if (!length(cp) || span &lt;= 0) return(NULL)
+  eg &lt;- exp(seq(log(min(cp)), log(max(cp) * 5), length.out = 30)); kg &lt;- exp(seq(log(0.2 / span), log(200 / span), length.out = 30))
+  idx &lt;- match(paste(L$panel, L$t), paste(S$panel, S$t))
+  fitw &lt;- function(H) { X &lt;- cbind(1, X0, H[idx]); ok &lt;- stats::complete.cases(X) &amp; is.finite(L$y)
+    f &lt;- stats::lm.wfit(X[ok, , drop = FALSE], L$y[ok], L$w[ok]); list(cf = f$coefficients, sse = sum(L$w[ok] * f$residuals^2)) }
+  best &lt;- list(sse = Inf)
+  for (e50 in eg) for (kin in kg) { f &lt;- fitw(ce_lagged_h(S, e50, kin, 600L)); if (is.finite(f$sse) &amp;&amp; f$sse &lt; best$sse) best &lt;- c(f, list(ec50 = e50, kin = kin)) }
+  f &lt;- fitw(ce_lagged_h(S, best$ec50, best$kin)); cf &lt;- unname(f$cf)
+  list(form = "latent", K = K, labels = attr(S, "labels"), a = cf[1], s = pmax(cf[1L + seq_len(K - 1L)], 0.05), DE = cf[K + 1L], b = cf[K + 1L],
+       ec50 = best$ec50, kin = best$kin, sse = f$sse, kin_edge = best$kin &gt;= max(kg) * 0.99 || best$kin &lt;= min(kg) * 1.01)
+}
+# weighted SSE of a direct start (for the comparison with the latent model)
+ce_sse &lt;- function(S, st) { L &lt;- ce_long(S, corrected = TRUE); L &lt;- L[is.finite(L$C) &amp; is.finite(L$y), ]
+  ft &lt;- if (st$form == "linear") st$b * L$C else st$b * L$C / (L$C + st$ec50)
+  sh &lt;- vapply(L$k, function(k) if (k &lt; st$K) sum(st$s[k:(st$K - 1L)]) else 0, 0)
+  sum((L$y - (st$a + sh + ft))^2 / L$var) }
+# delay check: the latent model fits the logits better than the direct model (weighted SSE drop &gt; 3.84 = chi-square 1 df, 5 %)
+ce_delay &lt;- function(S, dir, lat) { if (is.null(lat) || is.null(dir) || is.na(dir$b)) return(NULL)
+  sd &lt;- ce_sse(S, dir); dl &lt;- sd - lat$sse
+  list(sse_direct = sd, sse_latent = lat$sse, drop = dl, delay = dl &gt; 3.84 &amp;&amp; !lat$kin_edge,
+       t_half = log(2) / lat$kin) }
+# predicted logits over time for each stratum (overlay on the logits-vs-time plot)
+ce_pred_time &lt;- function(S, st) { K &lt;- st$K; if (all(!is.finite(S$C))) return(NULL)
+  ft &lt;- if (identical(st$form, "latent")) st$DE * ce_lagged_h(S, st$ec50, st$kin) else if (st$form == "linear") st$b * S$C else st$b * S$C / (S$C + st$ec50)
+  do.call(rbind, lapply(seq_len(K), function(k) data.frame(panel = S$panel, t = S$t, k = k, lab = unname(st$labels[k]),
+    y = st$a + (if (k &lt; K) sum(st$s[k:(K - 1L)]) else 0) + ft, stringsAsFactors = FALSE))) }
+
+# the predicted logits of a start (for the overlay): C grid -&gt; long table
+ce_pred &lt;- function(st, C) {
+  h &lt;- if (is.na(st$b)) 0 else if (st$form == "linear") C else C / (C + st$ec50)
+  ft &lt;- if (is.na(st$b)) 0 else st$b * h
+  do.call(rbind, lapply(seq_len(st$K), function(k) data.frame(C = C, k = k, lab = unname(st$labels[k]),
+    y = st$a + (if (k &lt; st$K) sum(st$s[k:(st$K - 1L)]) else 0) + ft, stringsAsFactors = FALSE)))
+}
+
+# the parameter table in the deck's notation (a, b, ec50, d, e ...) and the PML of the continuous model and of multi()
+ce_par_names &lt;- function(K) { nm &lt;- c("d", "e", "f", "g", "h", "j", "k", "l", "m", "n", "o")
+  if (K - 1L &gt; length(nm)) paste0("s", seq_len(K - 1L)) else nm[seq_len(K - 1L)] }
+ce_par_table &lt;- function(st) { K &lt;- st$K; sn &lt;- ce_par_names(K)
+  # deck order: shift added for P(&gt;= K-1) is d, then e for P(&gt;= K-2) ... (s_j acts on levels &lt;= j: s_{K-1} = d)
+  sh &lt;- rev(st$s)
+  if (identical(st$form, "latent")) return(data.frame(
+    Parameter = c("a", "DE", "ec50", "Kin", sn),
+    Start = signif(c(st$a, st$DE, st$ec50, st$kin, sh), 4),
+    Meaning = c(sprintf("baseline logit of P(level = %d) (no drug)", K), "drug effect at full inhibition of R: ft = DE*(1 - R)",
+                "concentration giving half inhibition of the production of R", sprintf("turnover rate of R (kout = Kin; delay half-life %s)", signif(log(2) / st$kin, 3)),
+                vapply(seq_len(K - 1L), function(i) sprintf("shift &gt; 0 added for P(level ≥ %d)", K - i), "")), stringsAsFactors = FALSE))
+  data.frame(
+    Parameter = c("a", if (!is.na(st$b)) "b", if (!is.na(st$ec50)) "ec50", sn),
+    Start = signif(c(st$a, if (!is.na(st$b)) st$b, if (!is.na(st$ec50)) st$ec50, sh), 4),
+    Meaning = c(sprintf("baseline logit of P(level = %d) (no drug)", K),
+                if (!is.na(st$b)) "drug effect: largest shift of the logits", if (!is.na(st$ec50)) "concentration giving half of b",
+                vapply(seq_len(K - 1L), function(i) sprintf("shift &gt; 0 added for P(level ≥ %d)", K - i), "")),
+    stringsAsFactors = FALSE) }
+ce_rhs &lt;- function(K, form = "emax", cname = "C") { sn &lt;- ce_par_names(K)
+  ft &lt;- if (form == "latent") "ft" else if (form == "linear") sprintf("b*%s", cname) else sprintf("b*%s/(%s + ec50)", cname, cname)
+  vapply(seq_len(K), function(k) { add &lt;- if (k &lt; K) paste0(" + ", paste(sn[seq_len(K - k)], collapse = " + ")) else ""
+    sprintf("a + %s%s", ft, add) }, "") }   # rhs[k] = logit P(level &gt;= k)
+ce_multi_pml &lt;- function(K, lev = "iObs", form = "emax", cname = "C") { r &lt;- ce_rhs(K, form, cname)
+  m &lt;- sprintf("multi(%s, ilogit, %s)", lev, paste(r, collapse = ", "))
+  if (form != "latent") return(m)
+  c(sprintf("deriv(R = Kin*(1 - %s/(%s + ec50)) - kout*R)   # latent variable, production inhibited by the drug", cname, cname),
+    "sequence { R = Kin/kout }                    # = 1: ft = 0 before the dose", "kout = Kin", "ft = DE*(1 - R)", m) }
+
+# ---- plots (ggplot2) ----------------------------------------------------------------------------
+CE_COL &lt;- function(K) { base &lt;- c("#22884C", "#003366", "#C58B00", "#6A3D9A", "#B03A2E", "#1F77B4", "#8C564B", "#E377C2", "#17BECF", "#7F7F7F", "#BCBD22")
+  stats::setNames(c(base[seq_len(K - 1L)], "#FA4616"), ce_labels(K)) }
+ce_theme &lt;- function() ggplot2::theme_bw(base_size = 13) + ggplot2::theme(legend.position = "top", legend.title = ggplot2::element_blank(),
+  strip.text = ggplot2::element_text(face = "bold", size = 12), strip.background = ggplot2::element_rect(fill = "#e8eef5"))
+
+# 1) observed proportion of each level (stacked), x = time, one panel per stratum
+ce_plot_props &lt;- function(S, xlab = "Time") { K &lt;- attr(S, "K"); lv &lt;- attr(S, "levels")
+  ob &lt;- do.call(rbind, lapply(0:K, function(k) data.frame(panel = S$panel, t = S$t, p = S[[paste0("n", k)]] / S$n, k = paste("Level", k))))
+  ob$k &lt;- factor(ob$k, rev(paste("Level", 0:K)))
+  pal &lt;- grDevices::colorRampPalette(c("#9DB4CF", "#003366", "#C58B00", "#FA4616"))(K + 1L)
+  ggplot2::ggplot(ob, ggplot2::aes(t, p, fill = k)) + ggplot2::geom_area(position = "stack", colour = "white", linewidth = 0.3) +
+    ggplot2::facet_wrap(~panel) + ggplot2::scale_fill_manual(values = stats::setNames(rev(pal), levels(ob$k))) +
+    ggplot2::labs(x = xlab, y = "Observed proportion", caption = if (length(attr(S, "note"))) attr(S, "note")) + ce_theme()
+}
+# 2) empirical logits vs time (x = undefined logit, p = 0 or 1, drawn at the edge), with the mean exposure above
+ce_plot_logit_time &lt;- function(S, corrected = FALSE, xlab = "Time", show_n = TRUE, st = NULL) {
+  K &lt;- attr(S, "K"); L &lt;- ce_long(S, corrected); L$lab &lt;- factor(L$lab, ce_labels(K))
+  lim &lt;- max(abs(L$y[is.finite(L$y)]), 3) * 1.08; L$undef &lt;- !is.finite(L$y)
+  L$yp &lt;- ifelse(L$undef, ifelse(L$p &lt;= 0, -lim, lim), L$y)
+  g &lt;- ggplot2::ggplot(L, ggplot2::aes(t, yp, colour = lab)) +
+    ggplot2::geom_line(data = L[!L$undef, ], ggplot2::aes(y = y, group = lab), linewidth = 0.9) +
+    ggplot2::geom_point(data = L[!L$undef, ], ggplot2::aes(y = y), size = 1.8) +
+    ggplot2::geom_point(data = L[L$undef, ], shape = 4, size = 3, stroke = 1.3) +
+    ggplot2::facet_wrap(~panel) + ggplot2::scale_colour_manual(values = CE_COL(K)) +
+    ggplot2::coord_cartesian(ylim = c(-lim, lim) * 1.03) +
+    ggplot2::labs(x = xlab, y = if (corrected) "Empirical logit  ln((y+0.5)/(n-y+0.5))" else "Empirical logit  ln(p/(1-p))",
+                  caption = paste0(if (!corrected) "x = proportion 0 or 1: no logit (tick 'corrected' to keep every stratum). " else "",
+                                   sprintf("%d strata, n per stratum %s", nrow(S), paste(unique(range(S$n)), collapse = "-")),
+                                   if (!is.null(st)) "  Dashed = model at the starting values.")) + ce_theme()
+  if (!is.null(st) &amp;&amp; !is.na(st$b)) { pr &lt;- ce_pred_time(S, st)
+    if (!is.null(pr)) { pr$lab &lt;- factor(pr$lab, ce_labels(K)); pr &lt;- pr[order(pr$panel, pr$k, pr$t), ]
+      g &lt;- g + ggplot2::geom_line(data = pr, ggplot2::aes(t, y, colour = lab, group = lab), linetype = "dashed", linewidth = 0.8, inherit.aes = FALSE) } }
+  if (all(!is.finite(S$C))) return(g)
+  gc &lt;- ggplot2::ggplot(S[is.finite(S$C), ], ggplot2::aes(t, C)) + ggplot2::geom_line(colour = "grey45", linewidth = 0.9) +
+    ggplot2::geom_point(colour = "grey45", size = 1.6) + ggplot2::facet_wrap(~panel, scales = "free_y") +
+    ggplot2::labs(x = NULL, y = "Mean exposure") + ce_theme()
+  if (requireNamespace("patchwork", quietly = TRUE)) return(patchwork::wrap_plots(gc, g, ncol = 1, heights = c(1, 2.2)))
+  g
+}
+# 3) empirical logit vs mean exposure (the exposure-response on the logit scale): parallel curves = one drug effect
+# (proportional odds); a loop in time order (arrows) = the logits lag behind C -&gt; a latent (indirect response) variable
+ce_plot_logit_conc &lt;- function(S, st = NULL, corrected = TRUE, logx = TRUE, path = TRUE) {
+  K &lt;- attr(S, "K"); L &lt;- ce_long(S, corrected); L &lt;- L[is.finite(L$C) &amp; is.finite(L$y), , drop = FALSE]
+  if (!nrow(L)) return(NULL)
+  L$lab &lt;- factor(L$lab, ce_labels(K)); L &lt;- L[order(L$panel, L$k, L$t), ]
+  C0 &lt;- max(min(L$C[L$C &gt; 0]) / 2, max(L$C) / 1e4); L$Cx &lt;- if (logx) pmax(L$C, C0) else L$C   # below Cmax/10000 = at the left edge
+  g &lt;- ggplot2::ggplot(L, ggplot2::aes(Cx, y, colour = lab))
+  if (path) g &lt;- g + ggplot2::geom_path(ggplot2::aes(group = interaction(panel, lab)), alpha = 0.45,
+                                        arrow = grid::arrow(length = grid::unit(0.12, "cm"), type = "closed"))
+  g &lt;- g + ggplot2::geom_point(ggplot2::aes(shape = panel), size = 2.1)
+  if (!is.null(st) &amp;&amp; !is.na(st$b) &amp;&amp; !identical(st$form, "latent")) { cg &lt;- if (logx) exp(seq(log(C0), log(max(L$C)), length.out = 200)) else seq(0, max(L$C), length.out = 200)
+    pr &lt;- ce_pred(st, cg); pr$lab &lt;- factor(pr$lab, ce_labels(K))
+    g &lt;- g + ggplot2::geom_line(data = pr, ggplot2::aes(C, y, colour = lab), linewidth = 1.1, linetype = "dashed", inherit.aes = FALSE) }
+  if (logx) g &lt;- g + ggplot2::scale_x_log10()
+  g + ggplot2::scale_colour_manual(values = CE_COL(K)) +
+    ggplot2::labs(x = paste0("Mean exposure of the stratum", if (logx) " (log scale; C below Cmax/10000, incl. 0, drawn at the left edge)" else ""),
+                  y = "Empirical logit", shape = "Stratum",
+                  caption = paste("Arrows follow time. Dashed = cumulative logit model at the starting values.",
+                                  "Parallel curves = one drug effect shifted by the level gaps; a loop = delay (latent variable / indirect response).")) +
+    ce_theme() + ggplot2::guides(shape = ggplot2::guide_legend(nrow = 1))
+}
+
+# the continuous-model dataset of the deck (slide 19): one row per stratum, id = stratum, logit columns, mean exposure
+ce_logit_data &lt;- function(S, corrected = FALSE) { K &lt;- attr(S, "K")
+  out &lt;- data.frame(id = match(S$panel, unique(S$panel)), stratum = S$panel, time = S$t, n = S$n, Cmean = S$C)
+  for (k in seq_len(K)) out[[sprintf("logitlevel%d", k)]] &lt;- signif(if (corrected) S[[paste0("cor", k)]] else S[[paste0("raw", k)]], 6)
+  out }
+
+# ---- Shiny tab ----------------------------------------------------------------------------------
+ce_ui &lt;- function(id) { ns &lt;- NS(id)
+  bslib::layout_sidebar(
+    sidebar = bslib::sidebar(width = 360, title = "Categorical data (multi-level)",
+      div(class = "small text-muted", "Ordered levels (0, 1, 2 ...) seen on the LOGIT scale: proportions of level ≥ k by stratum ",
+          "(panel column x time) -&gt; empirical logits ~ logit P(level ≥ k) -&gt; starting values of the cumulative logit model."),
+      fileInput(ns("file"), "Dataset (csv)", accept = c(".csv", ".txt"), buttonLabel = "Load ..."),
+      textInput(ns("path"), "or paste its path", "", placeholder = "e.g. C:/data/pain_scores.csv"),
+      uiOutput(ns("cols")),
+      numericInput(ns("nb"), "Time strata (at most; more nominal times are pooled)", 25, min = 3, max = 200, step = 1),
+      checkboxInput(ns("cor"), "Corrected logits ln((y+0.5)/(n-y+0.5)): keep the strata with p = 0 or 1", FALSE),
+      radioButtons(ns("form"), "Drug effect ft (starting values)", c("Automatic: direct, or latent when the logits lag behind C" = "auto",
+                   "Direct Emax: b*C/(C + ec50)" = "emax", "Direct linear: b*C" = "linear", "Latent variable: ft = DE*(1 - R), R = indirect response" = "latent")),
+      uiOutput(ns("dl_ui"))),
+    bslib::navset_card_tab(
+      bslib::nav_panel("Proportions", uiOutput(ns("msg1")), plotOutput(ns("p_prop"), height = "auto")),
+      bslib::nav_panel("Logits vs time", checkboxInput(ns("ovl"), "Show the model at the starting values (dashed)", TRUE), plotOutput(ns("p_lt"), height = "auto")),
+      bslib::nav_panel("Logits vs exposure", uiOutput(ns("msg3")), plotOutput(ns("p_lc"), height = "auto"),
+                       checkboxInput(ns("logx"), "Log exposure axis", TRUE)),
+      bslib::nav_panel("Starting values", uiOutput(ns("st_ui"))),
+      bslib::nav_panel("Strata table", DT::DTOutput(ns("tab")))))
+}
+# to_mb: reactiveVal shared with the Model builder: the button sends the starting values there (parameters of the categorical response)
+ce_server &lt;- function(id, to_mb = NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
+  src &lt;- reactiveVal(NULL)                                   # the last one chosen: uploaded file or pasted path
+  observeEvent(input$file, src(input$file$datapath))
+  observeEvent(input$path, { p &lt;- trimws(gsub("\\\\", "/", gsub('"', "", input$path %||% ""))); if (nzchar(p) &amp;&amp; file.exists(p)) src(p) })
+  dat &lt;- reactive({ f &lt;- src(); req(f)
+    d &lt;- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)
+    names(d) &lt;- trimws(names(d)); d[, nzchar(names(d)), drop = FALSE] })
+  output$cols &lt;- renderUI({ d &lt;- dat(); g &lt;- ce_guess_cols(d); nm &lt;- names(d)
+    tagList(selectInput(ns("lev"), "Level column (0, 1, 2 ...)", c(g$levels, setdiff(nm, g$levels)), g$levels[1]),
+      div(class = "d-flex gap-2", div(style = "flex: 1;", selectInput(ns("id"), "ID", nm, g$id %||% nm[1])),
+          div(style = "flex: 1;", selectInput(ns("time"), "Time", nm, g$time %||% nm[2]))),
+      selectInput(ns("panel"), "Panel = stratum (e.g. dose group)", c("(none)" = "", nm), g$dose %||% ""),
+      radioButtons(ns("csrc"), "Exposure (mean per stratum)", c("Observed column of this dataset" = "col", "Previous PK fit (IPRED)" = "fit"), "col", inline = TRUE),
+      conditionalPanel(sprintf("input['%s'] == 'col'", ns("csrc")),
+        selectInput(ns("conc"), "Exposure column (concentration, optional)", c("(none)" = "", nm), g$conc %||% "")),
+      conditionalPanel(sprintf("input['%s'] == 'fit'", ns("csrc")),
+        fileInput(ns("ffile"), "PK fit table (residuals.csv of the fit, or any table ID, TIME, IPRED)", accept = c(".csv", ".txt"), buttonLabel = "Load ..."),
+        textInput(ns("fpath"), "or paste its path", "", placeholder = "e.g. C:/project/runs/pk_fit/residuals.csv"),
+        uiOutput(ns("fcols"))),
+      div(class = "d-flex gap-2", div(style = "flex: 1;", selectInput(ns("fcol"), "Level rows only where", c("(all rows)" = "", nm), "")),
+          div(style = "flex: 1;", textInput(ns("fval"), "equals", "")))) })
+  # exposure from a previous PK fit: IPRED interpolated at the times of the categorical observations
+  fsrc &lt;- reactiveVal(NULL)
+  observeEvent(input$ffile, fsrc(input$ffile$datapath))
+  observeEvent(input$fpath, { p &lt;- trimws(gsub("\\\\", "/", gsub('"', "", input$fpath %||% ""))); if (nzchar(p) &amp;&amp; file.exists(p)) fsrc(p) })
+  fdat &lt;- reactive({ f &lt;- fsrc(); req(f); x &lt;- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)
+    names(x) &lt;- trimws(names(x)); x })
+  output$fcols &lt;- renderUI({ f &lt;- fdat(); g &lt;- ce_fit_cols(f); nm &lt;- names(f)
+    tagList(div(class = "d-flex gap-2", div(style = "flex: 1;", selectInput(ns("f_id"), "ID", nm, g$id %||% nm[1])),
+                div(style = "flex: 1;", selectInput(ns("f_t"), "Time", nm, g$time %||% nm[2])),
+                div(style = "flex: 1;", selectInput(ns("f_p"), "Prediction", nm, g$pred %||% nm[3]))),
+      if (!is.na(g$obs)) selectInput(ns("f_o"), "Observation (ObsName) of the PK", unique(as.character(f[[g$obs]])),
+                                     { u &lt;- unique(as.character(f[[g$obs]])); u[grepl("^c", u, ignore.case = TRUE)][1] %||% u[1] }),
+      div(class = "small text-muted", "Per subject, the prediction is interpolated linearly at the times of the categorical observations, then averaged per stratum.")) })
+  cfit &lt;- reactive({ if (!identical(input$csrc, "fit")) return(NULL); d &lt;- dat(); f &lt;- tryCatch(fdat(), error = function(e) NULL)
+    if (is.null(f) || is.null(input$f_id) || !all(c(input$f_id, input$f_t, input$f_p) %in% names(f))) return(NULL)
+    ce_fit_exposure(d, input$id, input$time, f, input$f_id, input$f_t, input$f_p, if ("ObsName" %in% names(f)) "ObsName", input$f_o) })
+  S &lt;- reactive({ d &lt;- dat(); req(input$lev, input$id, input$time)
+    rows &lt;- if (nzchar(input$fcol %||% "")) as.character(d[[input$fcol]]) == trimws(input$fval %||% "") else NULL
+    tryCatch(ce_strata(d, input$lev, input$id, input$time, input$panel, if (identical(input$csrc, "fit")) NULL else input$conc,
+                       nb = input$nb %||% 25L, rows = rows, cval = cfit()),
+             error = function(e) structure(list(msg = conditionMessage(e)), class = "cefail")) })
+  # direct (Emax and linear) and latent starts; the delay check decides in "automatic"
+  fits &lt;- reactive({ s &lt;- S(); req(!inherits(s, "cefail"))
+    dir &lt;- tryCatch(ce_start(s, "emax"), error = function(e) NULL); lin &lt;- tryCatch(ce_start(s, "linear"), error = function(e) NULL)
+    lat &lt;- if (any(is.finite(s$C))) withProgress(message = "Latent variable model on the logits ...", tryCatch(ce_start_latent(s), error = function(e) NULL)) else NULL
+    list(emax = dir, linear = lin, latent = lat, delay = tryCatch(ce_delay(s, dir, lat), error = function(e) NULL)) })
+  st &lt;- reactive({ f &lt;- fits(); fm &lt;- input$form %||% "auto"
+    if (fm == "auto") fm &lt;- if (isTRUE(f$delay$delay)) "latent" else "emax"
+    f[[fm]] %||% f$emax })
+  hh &lt;- function(s) 160 + 260 * ceiling(length(unique(s$panel)) / 3)
+  output$msg1 &lt;- renderUI({ s &lt;- S(); if (inherits(s, "cefail")) div(class = "alert alert-warning", s$msg) else
+    div(class = "small text-muted", sprintf("%d levels (0 ... %d), %d strata (panel x time), %d observations.", attr(s, "K") + 1L, attr(s, "K"), nrow(s), sum(s$n)),
+        if (length(attr(s, "note"))) tags$b(" ", attr(s, "note"))) })
+  output$p_prop &lt;- renderPlot({ s &lt;- S(); req(!inherits(s, "cefail")); ce_plot_props(s, input$time) }, height = function() { s &lt;- S(); if (inherits(s, "cefail")) 100 else hh(s) })
+  output$p_lt &lt;- renderPlot({ s &lt;- S(); req(!inherits(s, "cefail")); ce_plot_logit_time(s, isTRUE(input$cor), input$time, st = if (isTRUE(input$ovl)) st()) },
+                            height = function() { s &lt;- S(); if (inherits(s, "cefail")) 100 else hh(s) * (if (any(is.finite(s$C))) 1.5 else 1) })
+  output$msg3 &lt;- renderUI({ s &lt;- S(); req(!inherits(s, "cefail")); if (all(!is.finite(s$C)))
+    div(class = "alert alert-info small", "Choose an exposure column (observed concentration, or IPRED / C of a PK fit) to see the logits against exposure.") })
+  output$p_lc &lt;- renderPlot({ s &lt;- S(); req(!inherits(s, "cefail")); p &lt;- ce_plot_logit_conc(s, st(), corrected = TRUE, logx = isTRUE(input$logx)); req(p); p }, height = 560)
+  output$st_ui &lt;- renderUI({ x &lt;- st(); req(x); s &lt;- S(); K &lt;- x$K; dl &lt;- fits()$delay
+    tagList(div(class = "small text-muted mb-2", "Weighted least squares on the corrected empirical logits (weight = 1 / variance of each logit, every stratum kept): ",
+                "the same right-hand sides as the categorical model, so these values start multi()."),
+      if (!is.null(dl)) div(class = paste("alert small py-1 px-2", if (dl$delay) "alert-warning" else "alert-success"),
+        if (dl$delay) HTML(sprintf("&lt;b&gt;The logits lag behind the concentration&lt;/b&gt;: the latent variable model (indirect response, deck Part 4) fits the logits better than the direct model (weighted SSE %s vs %s, drop %s &gt; 3.84). Delay half-life about %s (time units of the data).",
+                                   signif(dl$sse_latent, 4), signif(dl$sse_direct, 4), signif(dl$drop, 3), signif(dl$t_half, 3)))
+        else HTML(sprintf("&lt;b&gt;No clear delay&lt;/b&gt;: the direct model is enough (weighted SSE direct %s, latent %s).", signif(dl$sse_direct, 4), signif(dl$sse_latent, 4)))),
+      div(class = "small fw-bold", switch(x$form, latent = "Latent variable model", linear = "Direct linear model", "Direct Emax model")),
+      tableOutput(ns("st_tab")),
+      if (!is.null(to_mb)) div(class = "mb-2", actionButton(ns("to_mb"), "Use these starting values in the Model builder", class = "btn-primary btn-sm", icon = icon("share")),
+        div(class = "small text-muted", "Sets a, b (DE), ec50, Kin and the shifts of the categorical response of the Model builder (add it first in Responses &gt; Categorical).")),
+      if (length(x$msg)) div(class = "alert alert-warning small", HTML(paste(x$msg, collapse = "&lt;br&gt;"))),
+      if (!is.null(x$sign)) div(class = "alert alert-info small", x$sign),
+      div(class = "small fw-bold mt-2", "Cumulative logits (the deck's model)"),
+      tags$pre(paste(sprintf("%s = %s", ce_labels(K), ce_rhs(K, x$form)), collapse = "\n")),
+      div(class = "small fw-bold", "PML of the categorical observation"),
+      tags$pre(paste(ce_multi_pml(K, input$lev, x$form), collapse = "\n"))) })
+  output$st_tab &lt;- renderTable(ce_par_table(st()), digits = 4)
+  if (!is.null(to_mb)) observeEvent(input$to_mb, { x &lt;- st(); req(x); tb &lt;- ce_par_table(x)
+    to_mb(list(vals = stats::setNames(tb$Start, tb$Parameter), lev = input$lev, form = x$form, K = x$K, when = Sys.time()))
+    showNotification("Starting values sent: open 4 Model builder (Parameters tab shows them).", type = "message", duration = 6) })
+  output$tab &lt;- DT::renderDT({ s &lt;- S(); req(!inherits(s, "cefail")); K &lt;- attr(s, "K")
+    v &lt;- c("panel", "t", "n", paste0("n", 0:K), paste0("p", 1:K), paste0("raw", 1:K), paste0("cor", 1:K), "C")
+    x &lt;- s[, v]; for (k in grep("^(p|raw|cor)", v, value = TRUE)) x[[k]] &lt;- signif(x[[k]], 4); x$C &lt;- signif(x$C, 4)
+    DT::datatable(x, rownames = FALSE, options = list(pageLength = 25, scrollX = TRUE)) })
+  # the logit dataset is made as soon as the strata exist; the button shows only then (no dataset -&gt; nothing to download)
+  output$dl_ui &lt;- renderUI({ s &lt;- tryCatch(S(), error = function(e) NULL)
+    if (is.null(s) || inherits(s, "cefail")) return(div(class = "small text-muted", "The logit dataset of the continuous model is made automatically once a dataset is loaded and stratified."))
+    tagList(downloadButton(ns("dl"), "Download the logit dataset (continuous model)", class = "btn-sm btn-outline-primary"),
+            div(class = "small text-muted mt-1", sprintf("%d strata (panel x time)%s, one row each: logits, n, mean exposure.", nrow(s),
+                                                      if (all(!is.finite(s$C))) ", no exposure yet" else ""))) })
+  output$dl &lt;- downloadHandler(filename = function() "empirical_logits.csv",
+    content = function(file) { s &lt;- S(); req(!inherits(s, "cefail")); utils::write.csv(ce_logit_data(s, isTRUE(input$cor)), file, row.names = FALSE, na = ".") })
+})
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="22_gof_and_vpc_of_a_fit.html">&larr; 22. Stand-alone: GOF and VPC of an existing fit</a></span><span><a href="24_mixture_model.html">24. Mixture model (sub-populations), EM algorithm in R &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

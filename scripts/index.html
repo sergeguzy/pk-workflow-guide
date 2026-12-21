@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R scripts for QC - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>R scripts for QC: one script per step</h1>
+<p>The code of each step of the workflow, in the order of the steps, copied word for word from the app. This page is written again at each new version of the app, so the scripts always match it; the column <i>Code last changed</i> shows what is new.</p>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<p class="files"><a href="QC_step_scripts.zip"><b>Download all (QC_step_scripts.zip)</b></a> <a href="QC_SIGN_OFF.csv" download>Sign-off sheet</a> <a href="RUN_ALL_STEPS.R" download>RUN_ALL_STEPS.R</a> <a href="CHECK_SAME_AS_APP.R" download>CHECK_SAME_AS_APP.R</a></p>
+<h2>How to check</h2><ol><li>Download all and unzip. In <code>CHECK_SAME_AS_APP.R</code>, set <code>APP_FOLDER</code> to the PK_workflow folder of the app, then Source it: it must end with <b>OK</b> (the scripts are the code of the app).</li><li>Take the steps in order: read the script and do the check of the table.</li><li>To run the steps, Source <code>RUN_ALL_STEPS.R</code> and answer the questions, on a copy of the project.</li><li>Fill in the sign-off sheet.</li></ol>
+<h2>The workflow (steps 00 to 27)</h2>
+<table><tr><th>Step</th><th>Script</th><th>What to check</th><th>Code last changed</th><th>File</th></tr>
+<tr><td>00</td><td><a href="00_shared_questions_and_files.html">Shared tools: questions, answers, files</a><br><span style="color:var(--muted)">Asks the questions (console or app), records every answer with its question, replays saved answers, picks files and folders, writes the index of the results. No calculation.</span></td><td>A saved answer is reused only when its question is unchanged (function .read_line)</td><td>2026-12-21</td><td><a href="00_shared_questions_and_files.R" download>.R</a></td></tr>
+<tr><td>01</td><td><a href="01_dataset_conversion.html">Dataset: NONMEM layout to RsNLME layout</a><br><span style="color:var(--muted)">Reads a NONMEM dataset, checks it, and writes one column per dose point and per observation.</span></td><td>Number of subjects, doses and observations before and after the conversion</td><td>2026-12-21</td><td><a href="01_dataset_conversion.R" download>.R</a></td></tr>
+<tr><td>02</td><td><a href="02_column_mapping.html">Column mapping: the dataset columns the model uses</a><br><span style="color:var(--muted)">Reads the model file, finds its dose points, covariates and observations, and links each one to a dataset column. Also the output tables.</span></td><td>ID, time, dose and observation columns; units; covariates</td><td>2026-12-21</td><td><a href="02_column_mapping.R" download>.R</a></td></tr>
+<tr><td>03</td><td><a href="03_exploratory_data_analysis.html">Exploratory data analysis (EDA)</a><br><span style="color:var(--muted)">Dataset set-up, descriptive statistics and concentration-time plots, overall and by stratum.</span></td><td>N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1)</td><td>2026-12-21</td><td><a href="03_exploratory_data_analysis.R" download>.R</a></td></tr>
+<tr><td>04</td><td><a href="04_nca.html">Non-compartmental analysis (NCA)</a><br><span style="color:var(--muted)">AUC, Cmax, Tmax, terminal slope, CL and V for each subject, plus the naive pooled NCA for sparse data.</span></td><td>One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope</td><td>2026-12-21</td><td><a href="04_nca.R" download>.R</a></td></tr>
+<tr><td>05</td><td><a href="05_initial_estimates.html">Initial estimates</a><br><span style="color:var(--muted)">Starting values from the NCA (CL, V, Ka from Tmax), Michaelis-Menten starting values, predicted curves over the observed data, sliders.</span></td><td>The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv)</td><td>2026-12-21</td><td><a href="05_initial_estimates.R" download>.R</a></td></tr>
+<tr><td>06</td><td><a href="06_structural_model.html">Structural model: compartments, absorption, elimination, residual error</a><br><span style="color:var(--muted)">Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</span></td><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td><td>2026-12-21</td><td><a href="06_structural_model.R" download>.R</a></td></tr>
+<tr><td>07</td><td><a href="07_parameter_settings.html">Parameter settings: fixed effects, random effects, omega matrix</a><br><span style="color:var(--muted)">Freezes or frees the fixed effects, sets the random effects and the omega matrix before a fit.</span></td><td>The fixef() and ranef() lines of the model file against the choices made</td><td>2026-12-21</td><td><a href="07_parameter_settings.R" download>.R</a></td></tr>
+<tr><td>08</td><td><a href="08_run_fit.html">Fit of the model with the NLME engine (Certara.RsNLME)</a><br><span style="color:var(--muted)">Estimation settings, cores, the .mmdl file, the run itself, reading of the results, early stop.</span></td><td>Estimation method, iterations, standard error method and return code of the run</td><td>2026-12-21</td><td><a href="08_run_fit.R" download>.R</a></td></tr>
+<tr><td>09</td><td><a href="09_goodness_of_fit.html">Goodness-of-fit plots (GOF)</a><br><span style="color:var(--muted)">Observed against predicted, weighted residuals against time and prediction, random effects against covariates.</span></td><td>The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv</td><td>2026-12-21</td><td><a href="09_goodness_of_fit.R" download>.R</a></td></tr>
+<tr><td>10</td><td><a href="10_results_and_model_comparison.html">Parameter estimates and comparison of models</a><br><span style="color:var(--muted)">Estimates with standard errors, -2LL, AIC, likelihood ratio test (LRT) between nested models, choice of the best model.</span></td><td>LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best)</td><td>2026-12-21</td><td><a href="10_results_and_model_comparison.R" download>.R</a></td></tr>
+<tr><td>11</td><td><a href="11_covariate_search.html">Stepwise covariate search (SCM)</a><br><span style="color:var(--muted)">Forward addition, then backward elimination of covariate effects.</span></td><td>The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv</td><td>2026-12-21</td><td><a href="11_covariate_search.R" download>.R</a></td></tr>
+<tr><td>12</td><td><a href="12_vpc.html">Visual predictive check (VPC)</a><br><span style="color:var(--muted)">Simulates the study many times with the final estimates and compares the percentiles with the data: continuous, categorical, count and time-to-event data.</span></td><td>Number of replicates, seed, strata, percentiles, time bins</td><td>2026-12-21</td><td><a href="12_vpc.R" download>.R</a></td></tr>
+<tr><td>13</td><td><a href="13_final_model.html">Final model folder</a><br><span style="color:var(--muted)">Collects the final model, its estimates, plots and VPC in one folder.</span></td><td>The estimates of FINAL_MODEL/ are those of the chosen fit folder</td><td>2026-12-21</td><td><a href="13_final_model.R" download>.R</a></td></tr>
+<tr><td>14</td><td><a href="14_next_response.html">Another response (for example a metabolite)</a><br><span style="color:var(--muted)">Adds a second response to the final model of the first one.</span></td><td>Which parameters are fixed and which are estimated again</td><td>2026-12-21</td><td><a href="14_next_response.R" download>.R</a></td></tr>
+<tr><td>15</td><td><a href="15_likelihood_profile.html">Likelihood profile</a><br><span style="color:var(--muted)">Confidence intervals from the -2LL profile of each parameter.</span></td><td>The -2LL limit used for the confidence level</td><td>2026-12-21</td><td><a href="15_likelihood_profile.R" download>.R</a></td></tr>
+<tr><td>16</td><td><a href="16_nonparametric.html">Nonparametric step</a><br><span style="color:var(--muted)">Reads and reports the nonparametric distribution of the random effects.</span></td><td>The support point probabilities add up to 1</td><td>2026-12-21</td><td><a href="16_nonparametric.R" download>.R</a></td></tr>
+<tr><td>17</td><td><a href="17_simulation.html">Simulation of new dosing regimens</a><br><span style="color:var(--muted)">Simulates new doses and intervals with a finished fit.</span></td><td>Doses, intervals, number of subjects, variability included or not (design.csv)</td><td>2026-12-21</td><td><a href="17_simulation.R" download>.R</a></td></tr>
+<tr><td>18</td><td><a href="18_sequential_fit.html">Sequential fit of several responses</a><br><span style="color:var(--muted)">Fits the responses in stages (for example PK first, then PD with the individual PK parameters).</span></td><td>What each stage estimates and what it takes from the stage before</td><td>2026-12-21</td><td><a href="18_sequential_fit.R" download>.R</a></td></tr>
+<tr><td>19</td><td><a href="19_nonmem_translation.html">Translation NONMEM to RsNLME and back</a><br><span style="color:var(--muted)">Translates a control stream into PML and a model into a control stream, with a report of what could not be translated.</span></td><td>Every E, U and W line of the translation report</td><td>2026-12-21</td><td><a href="19_nonmem_translation.R" download>.R</a></td></tr>
+<tr><td>20</td><td><a href="20_main_workflow.html">The order of the steps</a><br><span style="color:var(--muted)">Calls the steps above one after the other. Starts nothing by itself here (use RUN_ALL_STEPS.R).</span></td><td>The order of the steps (functions run_eda and have_mdl_path)</td><td>2026-12-21</td><td><a href="20_main_workflow.R" download>.R</a></td></tr>
+<tr><td>21</td><td><a href="21_run_a_model_file.html">Stand-alone: run an existing .mmdl</a><br><span style="color:var(--muted)">Writes a short R script that runs one .mmdl, and runs it on request.</span></td><td>Estimation settings and cores</td><td>2026-12-21</td><td><a href="21_run_a_model_file.R" download>.R</a></td></tr>
+<tr><td>22</td><td><a href="22_gof_and_vpc_of_a_fit.html">Stand-alone: GOF and VPC of an existing fit</a><br><span style="color:var(--muted)">Goodness-of-fit plots and VPC of any fit folder.</span></td><td>Settings at the top of the script: replicates, seed, percentiles</td><td>2026-12-21</td><td><a href="22_gof_and_vpc_of_a_fit.R" download>.R</a></td></tr>
+<tr><td>23</td><td><a href="23_categorical_data_analysis.html">Ordered categorical data: exploratory analysis</a><br><span style="color:var(--muted)">Proportions and logits per category; starting values of the categorical model. The end of the file is the app screen.</span></td><td>The proportions of one stratum recomputed by hand</td><td>2026-12-21</td><td><a href="23_categorical_data_analysis.R" download>.R</a></td></tr>
+<tr><td>24</td><td><a href="24_mixture_model.html">Mixture model (sub-populations), EM algorithm in R</a><br><span style="color:var(--muted)">Fits a PK model with several sub-populations.</span></td><td>The simulated example 66 against its true parameters</td><td>2026-12-21</td><td><a href="24_mixture_model.R" download>.R</a></td></tr>
+<tr><td>25</td><td><a href="25_bioequivalence_and_sampling_design.html">Bioequivalence and optimal sampling times</a><br><span style="color:var(--muted)">Bioequivalence test and trial simulation, choice of sampling times.</span></td><td>The 90 % confidence interval of examples 73 and 74</td><td>2026-12-21</td><td><a href="25_bioequivalence_and_sampling_design.R" download>.R</a></td></tr>
+<tr><td>26</td><td><a href="26_report.html">Report of the analysis</a><br><span style="color:var(--muted)">Collects every fit of the project, writes the model development table and the report (Word, HTML). The end of the file is the app screen.</span></td><td>The numbers of the report against the fit folders</td><td>2026-12-21</td><td><a href="26_report.R" download>.R</a></td></tr>
+<tr><td>27</td><td><a href="27_submission_package.html">Submission package</a><br><span style="color:var(--muted)">Copies and describes the dataset, the models and the runs in the submission folder layout. The end of the file is the app screen.</span></td><td>The files of the package against the files of the project</td><td>2026-12-21</td><td><a href="27_submission_package.R" download>.R</a></td></tr>
+</table>
+<h2>The Model builder (steps 30 to 46)</h2>
+<table><tr><th>Step</th><th>Script</th><th>What to check</th><th>Code last changed</th><th>File</th></tr>
+<tr><td>30</td><td><a href="30_builder_model_description.html">Model builder: how a drawn model is stored</a><br><span style="color:var(--muted)">The model as tables: compartments, flows, doses, responses, expressions, action code, output tables, options.</span></td><td>The kinds of flow and their equations (top of the script)</td><td>2026-12-21</td><td><a href="30_builder_model_description.R" download>.R</a></td></tr>
+<tr><td>31</td><td><a href="31_builder_categorical_irt_count.html">Model builder: categorical, item response and count responses</a><br><span style="color:var(--muted)">Writes the probability model of ordered categories, of questionnaire items and of counts.</span></td><td>The formula of each distribution and drug effect</td><td>2026-12-21</td><td><a href="31_builder_categorical_irt_count.R" download>.R</a></td></tr>
+<tr><td>32</td><td><a href="32_builder_time_to_event_and_markov.html">Model builder: time-to-event and Markov responses</a><br><span style="color:var(--muted)">Writes the hazard and likelihood of events, and the continuous-time Markov model with its starting values and VPC.</span></td><td>Hazard and likelihood formulas; the transitions allowed</td><td>2026-12-21</td><td><a href="32_builder_time_to_event_and_markov.R" download>.R</a></td></tr>
+<tr><td>33</td><td><a href="33_builder_pml_code.html">Model builder: from the drawing to the PML code</a><br><span style="color:var(--muted)">Finds the parameters, adds the covariate effects, checks the model and writes the PML (for the fit, and for the VPC of a Markov model); saves and reads the drawing in the .mdl; makes the drawing from a PML text.</span></td><td>The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)</td><td>2026-12-21</td><td><a href="33_builder_pml_code.R" download>.R</a></td></tr>
+<tr><td>34</td><td><a href="34_builder_covariates_bootstrap_scenarios.html">Model builder: covariate search, bootstrap, profile, simulation, scenarios</a><br><span style="color:var(--muted)">Runs these analyses on a finished fit; the covariate search, profile and simulation use scripts 11, 15 and 17.</span></td><td>p-value limits; number of bootstrap replicates and how many converged</td><td>2026-12-21</td><td><a href="34_builder_covariates_bootstrap_scenarios.R" download>.R</a></td></tr>
+<tr><td>35</td><td><a href="35_builder_automatic_pk.html">Model builder: automatic PK route</a><br><span style="color:var(--muted)">Structural models in order, tests of random effects against covariates, covariate search, final run, report.</span></td><td>The decision at each stage: -2LL, degrees of freedom, p-value</td><td>2026-12-21</td><td><a href="35_builder_automatic_pk.R" download>.R</a></td></tr>
+<tr><td>36</td><td><a href="36_builder_quick_nca_and_pd_models.html">Model builder: quick NCA, PD models, average PK</a><br><span style="color:var(--muted)">Starting values from a quick NCA; direct and indirect response models; the PK used by the automatic response routes.</span></td><td>CL and V against script 04; the indirect response equations</td><td>2026-12-21</td><td><a href="36_builder_quick_nca_and_pd_models.R" download>.R</a></td></tr>
+<tr><td>37</td><td><a href="37_builder_automatic_categorical.html">Model builder: automatic route, categorical data</a><br><span style="color:var(--muted)">Logits by group, approximate continuous model, true categorical model, VPC.</span></td><td>Starting values against final estimates; the VPC proportions</td><td>2026-12-21</td><td><a href="37_builder_automatic_categorical.R" download>.R</a></td></tr>
+<tr><td>38</td><td><a href="38_builder_automatic_count.html">Model builder: automatic route, count data</a><br><span style="color:var(--muted)">Rates by group, approximate continuous model, count models, VPC.</span></td><td>The rates of one group; the choice between count models</td><td>2026-12-21</td><td><a href="38_builder_automatic_count.R" download>.R</a></td></tr>
+<tr><td>39</td><td><a href="39_builder_automatic_markov.html">Model builder: automatic route, Markov data</a><br><span style="color:var(--muted)">Observed transitions, starting values, continuous-time Markov model, VPC.</span></td><td>The observed transition table recomputed for one group</td><td>2026-12-21</td><td><a href="39_builder_automatic_markov.R" download>.R</a></td></tr>
+<tr><td>40</td><td><a href="40_builder_automatic_time_to_event.html">Model builder: automatic route, time to event</a><br><span style="color:var(--muted)">Hazard model, Kaplan-Meier search of the starting values, fit, Kaplan-Meier VPC.</span></td><td>The Kaplan-Meier curve of one group; how censoring is coded</td><td>2026-12-21</td><td><a href="40_builder_automatic_time_to_event.R" download>.R</a></td></tr>
+<tr><td>41</td><td><a href="41_builder_automatic_pkpd.html">Model builder: automatic route, PK/PD</a><br><span style="color:var(--muted)">Average PK, starting values of the PD, PK and PD fit together, VPC. Also the sequential fit with individual PK parameters.</span></td><td>Which PK parameters are fixed in the sequential fit</td><td>2026-12-21</td><td><a href="41_builder_automatic_pkpd.R" download>.R</a></td></tr>
+<tr><td>42</td><td><a href="42_builder_diagram.html">Model builder: the picture of the model</a><br><span style="color:var(--muted)">Places the boxes and draws the diagram. No calculation.</span></td><td>The diagram shows every compartment and flow of the PML</td><td>2026-12-21</td><td><a href="42_builder_diagram.R" download>.R</a></td></tr>
+<tr><td>43</td><td><a href="43_builder_library.html">Model builder: the built-in models of the library</a><br><span style="color:var(--muted)">The PK, PD and continuous-time Markov models delivered with the app.</span></td><td>The structure and starting values of the models you use</td><td>2026-12-21</td><td><a href="43_builder_library.R" download>.R</a></td></tr>
+<tr><td>44</td><td><a href="44_builder_data_and_mapping.html">Model builder: files, dataset, mapping, results of a fit</a><br><span style="color:var(--muted)">Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</span></td><td>The mapping proposed for each column (function mb_auto_map)</td><td>2026-12-21</td><td><a href="44_builder_data_and_mapping.R" download>.R</a></td></tr>
+<tr><td>45</td><td><a href="45_builder_screen.html">Model builder: the screen</a><br><span style="color:var(--muted)">The boxes, lists and buttons of tab 4. No calculation.</span></td><td>Default values shown on the screen</td><td>2026-12-21</td><td><a href="45_builder_screen.R" download>.R</a></td></tr>
+<tr><td>46</td><td><a href="46_builder_actions.html">Model builder: what each button does</a><br><span style="color:var(--muted)">One single function (mb_server), so it is not cut: it reacts to the screen, writes the .mdl and .mmdl and starts the runs. Its sections are listed below.</span></td><td>The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS</td><td>2026-12-21</td><td><a href="46_builder_actions.R" download>.R</a></td></tr>
+</table>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

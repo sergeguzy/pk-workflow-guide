@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 08 Fit of the model with the NLME engine (Certara.RsNLME) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 08. Fit of the model with the NLME engine (Certara.RsNLME)</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Estimation settings, cores, the .mmdl file, the run itself, reading of the results, early stop.</td></tr><tr><th>Input</th><td>Model (.mdl), mapping, dataset</td></tr><tr><th>Output</th><td>The .mmdl and the fit folder fitmodel_&lt;model&gt;_NN (Overall.csv, theta.csv, omega.csv, residuals.csv ...)</td></tr><tr><th>To check</th><td>Estimation method, iterations, standard error method and return code of the run</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="08_run_fit.R" download>Download 08_run_fit.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 08 - Fit of the model with the NLME engine (Certara.RsNLME)
+#
+#  Does:      Estimation settings, cores, the .mmdl file, the run itself, reading of the
+#             results, early stop.
+#  Input:     Model (.mdl), mapping, dataset
+#  Output:    The .mmdl and the fit folder fitmodel_&lt;model&gt;_NN (Overall.csv, theta.csv,
+#             omega.csv, residuals.csv ...)
+#  Check:     Estimation method, iterations, standard error method and return code of the
+#             run
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: ask_estargs, ask_simargs, mpi_available, ask_cores, host_json_lines,
+#             run_bat_lines, fm_read_fit, .fm_norm, fm_short_mname, fm_dosing_map, fm_fit,
+#             .stop_bat_lines, .request_stop_early, run_metamodel_stoppable,
+#             fm_run_existing
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S03: lines 982-1133 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# 5. Estimation settings (Phoenix "Run options")
+# ----------------------------------------------------------------------------
+ask_estargs &lt;- function(ode_default = "MatrixExponent", method_default = "FOCE-ELS", niter_default = 1000, se_default = "Fisher-Score", np_default = 0) {
+  hr("ESTIMATION SETTINGS  (press Enter to accept the defaults)")
+  methods &lt;- c("FOCE-ELS", "FOCE-LB", "FO", "Laplacian", "Naive-Pooled", "QRPEM", "IT2S-EM")
+  method &lt;- ask_choice("Estimation method:", methods, if (method_default %in% methods) method_default else "FOCE-ELS")
+  niter  &lt;- ask_number("Max number of iterations", niter_default, integer = TRUE, min = 0)
+  if (ode_default != "MatrixExponent") cat("(the model may be nonlinear: MatrixExponent cannot be used -&gt; default", ode_default, ")\n")
+  ode    &lt;- ask_choice("ODE solver:",
+                       c("MatrixExponent", "DVERK", "DOPRI5", "AutoDetect", "Stiff", "LSODE"),
+                       ode_default)
+  fast   &lt;- ask_yn("Fast optimization?", TRUE)
+  ses    &lt;- c("Fisher-Score", "Sandwich", "Hessian", "Auto-Detect", "None")
+  se     &lt;- ask_choice("Standard error method:", ses, if (se_default %in% ses) se_default else "Fisher-Score")
+  args &lt;- c(sort = "FALSE", method = method, numIterations = niter, ODE = ode,
+            stdErr = se, fastOptimization = if (fast) "TRUE" else "FALSE")
+  if (se != "None") {
+    central &lt;- ask_choice("SE finite difference:", c("Central", "Forward"), "Central")
+    args["isCentralDiffStdErr"] &lt;- if (central == "Central") "TRUE" else "FALSE"
+    args["stepSizeStdErr"] &lt;- ask_number("SE step size", 0.01, min = 0)
+  }
+  if (method %in% c("FOCE-ELS", "Laplacian")) {
+    args["numIntegratePtsAGQ"] &lt;- ask_number("N AGQ (adaptive Gaussian quadrature points)", 1, integer = TRUE, min = 1)
+  }
+  if (method == "QRPEM") {
+    args["iSample"]   &lt;- ask_number("QRPEM number of sample points", 300, integer = TRUE, min = 1)
+    args["impDist"]   &lt;- ask_choice("QRPEM importance sampling distribution:",
+                                    c("Normal", "DoubleExponential", "Direct", "T", "Mixture-2", "Mixture-3"), "Normal")
+    args["numBurnIn"] &lt;- ask_number("QRPEM burn-in iterations", 0, integer = TRUE, min = 0)
+    args["MCPEM"]     &lt;- if (ask_yn("Use MCPEM (Monte-Carlo instead of quasi-random)?", FALSE)) "TRUE" else "FALSE"
+    args["runAllIterations"] &lt;- if (ask_yn("Run all iterations?", FALSE)) "TRUE" else "FALSE"
+    args["scramble"]  &lt;- ask_choice("Scrambling method:", c("Owen", "Tezuka-Faur", "None"), "Owen")
+  }
+  # NONPARAMETRIC step (Phoenix NPEM, as NONMEM $NONPARAMETRIC): run after the parametric fit, it replaces the normal
+  # distribution of the random effects by a discrete one (support points = the subjects' etas, weights estimated)
+  if (method != "Naive-Pooled") {
+    np &lt;- ask_number(paste0("Nonparametric step after the fit: number of iterations (0 = none, 500 = usual; the random-effect\n",
+                            "  distribution is then estimated without assuming it is normal - useful for subgroups or skewed etas)"),
+                     np_default, integer = TRUE, min = 0)
+    if (np &gt; 0) args["numIterNonParametric"] &lt;- np
+  }
+  if (ask_yn("Change advanced options (ODE tolerances, PCWRES replicates, MAP-NP, ...)?", FALSE)) {
+    args["rtolODE"]     &lt;- ask_number("ODE relative tolerance", 1e-6, min = 0)
+    args["atolODE"]     &lt;- ask_number("ODE absolute tolerance", 1e-6, min = 0)
+    args["maxStepsODE"] &lt;- ask_number("ODE max steps", 50000, integer = TRUE, min = 1)
+    args["numRepPCWRES"] &lt;- ask_number("PCWRES replicates", 0, integer = TRUE, min = 0)
+    args["numIterMAPNP"] &lt;- ask_number("MAP-NP iterations", 0, integer = TRUE, min = 0)
+    args["stepSizeLinearize"] &lt;- ask_number("Linearization step size", 0.002, min = 0)
+    args["numDigitLaplacian"] &lt;- ask_number("Laplacian digits of precision", 7, integer = TRUE, min = 1)
+    args["numDigitBlup"] &lt;- ask_number("BLUP digits of precision", 13, integer = TRUE, min = 1)
+    args["allowSyntheticGradient"] &lt;- if (ask_yn("Allow synthetic gradient?", FALSE)) "TRUE" else "FALSE"
+    args["sort"] &lt;- if (ask_yn("Sort input data?", FALSE)) "TRUE" else "FALSE"
+  }
+  paste(paste0(names(args), "=", args), collapse = " ")
+}
+
+ask_simargs &lt;- function() {
+  hr("SIMULATION SETTINGS")
+  nrep &lt;- ask_number("Number of replicates", 100, integer = TRUE, min = 1)
+  seed &lt;- ask_number("Random seed", 1234, integer = TRUE)
+  ode  &lt;- ask_choice("ODE solver:", c("MatrixExponent", "DVERK", "DOPRI5", "AutoDetect", "Stiff"),
+                     "MatrixExponent")
+  args &lt;- c(numReplicates = nrep, seed = seed, sort = "FALSE", ODE = ode)
+  if (ask_yn("Change ODE tolerances / max steps?", FALSE)) {
+    args["rtolODE"]     &lt;- ask_number("ODE relative tolerance", 1e-6, min = 0)
+    args["atolODE"]     &lt;- ask_number("ODE absolute tolerance", 1e-6, min = 0)
+    args["maxStepsODE"] &lt;- ask_number("ODE max steps", 50000, integer = TRUE, min = 1)
+  }
+  paste(paste0(names(args), "=", args), collapse = " ")
+}
+
+# ----------------------------------------------------------------------------
+# 5b. Cores / parallel host (not part of the .mmdl format)
+# ----------------------------------------------------------------------------
+mpi_available &lt;- function() {
+  if (.Platform$OS.type != "windows") return(nzchar(Sys.which("mpiexec")))
+  # same MPI the NLME engine / Phoenix use: Certara's bundled MS-MPI,
+  # located by the PhoenixMSMPIDir variable set by the Certara installer
+  # (usually C:/Program Files (x86)/Certara/MPI)
+  certara &lt;- Sys.getenv("PhoenixMSMPIDir")
+  bin &lt;- Sys.getenv("MSMPI_BIN")
+  (nzchar(certara) &amp;&amp; file.exists(file.path(certara, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles(x86)", "C:/Program Files (x86)"),
+                          "Certara", "MPI", "mpiexec.exe")) ||
+    nzchar(Sys.which("mpiexec")) ||
+    (nzchar(bin) &amp;&amp; file.exists(file.path(bin, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles", "C:/Program Files"),
+                          "Microsoft MPI", "Bin", "mpiexec.exe"))
+}
+
+ask_cores &lt;- function() {
+  hr("NUMBER OF CORES")
+  n_avail &lt;- tryCatch(parallel::detectCores(logical = TRUE), error = function(e) NA)
+  cat("Cores on this computer:", if (is.na(n_avail)) "unknown" else n_avail, "\n")
+  cat("1 = no parallelization. More than 1 uses MPI (splits the subjects over the cores).\n")
+  n &lt;- ask_number("Number of cores to use", 1, integer = TRUE, min = 1)
+  if (!is.na(n_avail) &amp;&amp; n &gt; n_avail) {
+    cat("  -&gt; only", n_avail, "cores available; using", n_avail, "\n"); n &lt;- n_avail
+  }
+  mode &lt;- "None"
+  if (n &gt; 1) {
+    mode &lt;- "LOCAL_MPI"
+    if (mpi_available()) {
+      cat("  MPI found - the run will use", n, "cores.\n")
+    } else {
+      redist &lt;- file.path(Sys.getenv("ProgramFiles", "C:/Program Files"),
+                          "Certara", "Redistributables", "msmpisetup.exe")
+      cat("\n  WARNING: MPI (mpiexec) was not found on this computer (neither Certara's\n",
+          "  bundled MPI - variable PhoenixMSMPIDir - nor Microsoft MPI).\n",
+          "  Runs with more than 1 core need it. Install it once",
+          if (file.exists(redist)) paste0(" from:\n    ", normalizePath(redist, winslash = "/"), "\n")
+          else " (download 'Microsoft MPI' from Microsoft).\n", sep = "")
+      if (!ask_yn("  Keep the cores anyway (install MS-MPI before running)?", TRUE)) {
+        n &lt;- 1; mode &lt;- "None"
+      }
+    }
+  }
+  list(cores = as.integer(n), mode = mode)
+}
+
+# json read by Certara.RsNLME::run_metamodel(nlme_hostPath = ...) - same
+# fields as a Pirana NLME host profile
+host_json_lines &lt;- function(cores, mode) c(
+  "{",
+  '  "profile_name": "local",',
+  '  "hostname": "localhost",',
+  sprintf('  "os": "%s",', if (.Platform$OS.type == "windows") "Windows" else "Linux"),
+  sprintf('  "parallel_mode": "%s",', mode),
+  sprintf('  "cores_number": "%d"', cores),
+  "}")
+
+run_bat_lines &lt;- function(mmdl_name, json_name, cores, sim) c(
+  "@echo off",
+  "REM =====================================================================",
+  sprintf("REM  Runs %s  (%s)  with %d core(s).", mmdl_name, if (sim) "simulation" else "fit", cores),
+  "REM  Same engine call as Pirana (Certara.RsNLME::run_metamodel).",
+  "REM  Results go to a new sub-folder  fitmodel_&lt;name&gt;_NN  next to this file.",
+  "REM  To change the cores: edit cores_number in the .json file.",
+  "REM =====================================================================",
+  "cd /d \"%~dp0\"",
+  "set \"RSCRIPT=\"",
+  "for /d %%D in (\"%ProgramFiles%\\R\\R-*\") do if exist \"%%D\\bin\\x64\\Rscript.exe\" set \"RSCRIPT=%%D\\bin\\x64\\Rscript.exe\"",
+  "if not defined RSCRIPT for /d %%D in (\"%LOCALAPPDATA%\\Programs\\R\\R-*\") do if exist \"%%D\\bin\\x64\\Rscript.exe\" set \"RSCRIPT=%%D\\bin\\x64\\Rscript.exe\"",
+  "if not defined RSCRIPT for /f \"delims=\" %%P in ('where Rscript.exe 2^&gt;nul') do set \"RSCRIPT=%%P\"",
+  "if not defined RSCRIPT ( echo Could not find R. &amp; pause &amp; exit /b 1 )",
+  sprintf("\"%%RSCRIPT%%\" -e \"invisible(Certara.RsNLME::run_metamodel(mmdlfile = '%s', nlme_hostPath = normalizePath('%s', winslash = '/')))\"",
+          mmdl_name, json_name),
+  "echo.",
+  "echo Finished. Results are in the newest fitmodel_* folder.",
+  "pause")
+#&lt;&lt;&lt; QC piece S03
+#&gt;&gt;&gt; QC piece S11: lines 2737-2768 of step3_make_mmdl_from_mdl.R
+
+# final estimates of a fit -&gt; starting values of the next model
+fm_read_fit &lt;- function(fit_dir, est) {
+  rd &lt;- function(f) if (!file.exists(file.path(fit_dir, f))) NULL else tryCatch(utils::read.csv(file.path(fit_dir, f), check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  ov &lt;- rd("Overall.csv"); th &lt;- rd("theta.csv"); om &lt;- rd("omega.csv")
+  if (is.null(th)) return(NULL)
+  tv &lt;- stats::setNames(eda_num(th$Estimate), th$Parameter)
+  g &lt;- function(n, d) if (!is.na(tv[n])) unname(tv[n]) else d
+  e &lt;- est
+  e$V &lt;- g("tvV", e$V); e$Cl &lt;- g("tvCl", e$Cl); e$Ka &lt;- g("tvKa", e$Ka)
+  if (!is.na(tv["tvMTT"])) e$MTT &lt;- unname(tv["tvMTT"]); if (!is.na(tv["tvNtr"])) e$Ntr &lt;- unname(tv["tvNtr"])
+  if (!is.na(tv["tvTlag"])) e$Tlag &lt;- unname(tv["tvTlag"])
+  for (p in c(fm_weib_pars(3, TRUE), paste0("Ka", 1:3))) if (!is.na(tv[paste0("tv", p)])) e[[p]] &lt;- unname(tv[paste0("tv", p)])     # Weibull / split absorption
+  if (!is.na(tv["tvVmax"])) e$Vmax &lt;- unname(tv["tvVmax"]); if (!is.na(tv["tvKm"])) e$Km &lt;- unname(tv["tvKm"])
+  e$th &lt;- tv[is.finite(tv)]                       # all thetas (covariate effects -&gt; starting values of the next SCM step)
+  for (j in 2:3) { e[[paste0("V", j)]] &lt;- g(paste0("tvV", j), e[[paste0("V", j)]]); e[[paste0("Cl", j)]] &lt;- g(paste0("tvCl", j), e[[paste0("Cl", j)]]) }
+  if (!is.na(tv["tvlogitbio"])) e$F &lt;- 1 / (1 + exp(-tv[["tvlogitbio"]]))
+  # CEps = proportional SD in the proportional error model, else the additive SD
+  if (identical(e$err, "prop")) e$prop &lt;- g("CEps", e$prop) else { e$prop &lt;- g("tvCMultStdev", e$prop); e$add &lt;- g("CEps", e$add) }
+  if (!is.null(om)) {
+    etas &lt;- setdiff(names(om), c("Scenario", "Label")); i0 &lt;- which(om$Label == "Omega")[1]
+    if (!is.na(i0)) {
+      blk &lt;- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]; blk &lt;- blk[blk$Label %in% etas, , drop = FALSE]
+      e$om &lt;- stats::setNames(vapply(seq_len(nrow(blk)), function(i) eda_num(blk[i, blk$Label[i]])[1], numeric(1)), blk$Label)
+      # whole omega matrix (variances + covariances) -&gt; initial values of blocks in the next model
+      e$omfull &lt;- matrix(vapply(blk$Label, function(r) vapply(blk$Label, function(cc) eda_num(blk[blk$Label == r, cc])[1], 0), numeric(length(blk$Label))),
+                         nrow(blk), dimnames = list(blk$Label, blk$Label))
+    }
+  }
+  list(est = e, ofv = if (!is.null(ov)) eda_num(ov[["-2LL"]])[1] else NA, npar = if (!is.null(ov)) eda_num(ov$nParm)[1] else NA,
+       ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
+}
+#&lt;&lt;&lt; QC piece S11
+#&gt;&gt;&gt; QC piece S16: lines 3297-3386 of step3_make_mmdl_from_mdl.R
+
+.fm_norm &lt;- function(x) { x &lt;- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x &lt;- sub("[[:space:]]+$", "", x)
+  x &lt;- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
+  x[nzchar(x)] }
+
+# write .mdl + .mmdl of an n-compartment model and fit it (an identical earlier fit is reused)
+# model / run names short enough for the Windows 260-character path limit: the engine writes
+#   &lt;dir&gt;/fitmodel_&lt;name&gt;_NN/GENyymmddhhmmss.ss/Shared/&lt;files&gt;  (also vpcmodel_ / bootstrap folders from the same name)
+# -&gt; at most 40 characters, and less when the folder is long; a 4-character code keeps shortened names unique
+fm_short_mname &lt;- function(mname, dir = "") {
+  room &lt;- min(40L, 150L - nchar(dir)); room &lt;- max(room, 16L)
+  if (nchar(mname) &lt;= room) return(mname)
+  h &lt;- sprintf("%04x", sum(utf8ToInt(mname) * seq_len(nchar(mname))) %% 65536L)
+  paste0(sub("_+$", "", substr(mname, 1L, room - 5L)), "_", h)
+}
+# repeated-dose columns of the dataset -&gt; ##MAP ADDL=col II=col SS=col (= Phoenix addlcol() / iicol() / sscol());
+# found by name (ADDL / ADDDOSE ..., II / TAU ..., SS); ADDL or SS only together with II. Engine-checked 2026-12-06.
+fm_dosing_map &lt;- function(cols) {
+  f &lt;- function(nms) { j &lt;- match(toupper(nms), toupper(cols)); j &lt;- j[!is.na(j)]; if (length(j)) cols[j[1]] else "" }
+  a &lt;- f(c("ADDL", "ADDDOSE", "ADDDOSES", "NADDL", "NADD", "ADD_DOSES")); i &lt;- f(c("II", "TAU", "INTERVAL", "DOSINT", "DOSE_INT", "DOSING_INTERVAL"))
+  s &lt;- f(c("SS", "STEADYSTATE", "STEADY_STATE"))
+  if (!nzchar(i) || (!nzchar(a) &amp;&amp; !nzchar(s))) return(character(0))
+  c(if (nzchar(a)) paste0("ADDL=", a), paste0("II=", i), if (nzchar(s)) paste0("SS=", s)) }
+fm_fit &lt;- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, mname = NULL, desc = NULL, quiet = FALSE) {
+  S &lt;- ctx$S; M &lt;- ctx$M; elim &lt;- fm_elim_of(elim)
+  estargs &lt;- fm_fix_ode(estargs, elim)
+  if (fm_abs_of(M$abs)$type %in% c("transit", "weibull") &amp;&amp; grepl("ODE=MatrixExponent", estargs, fixed = TRUE)) {
+    cat("   (transit / Weibull absorption: MatrixExponent cannot be used -&gt; ODE solver set to DVERK)\n")
+    estargs &lt;- sub("ODE=MatrixExponent", "ODE=DVERK", estargs, fixed = TRUE)
+  }
+  if (is.null(mname)) mname &lt;- sprintf("%s_%dcmt%s%s", ctx$stem, ncmt, fm_elim_tag(elim), fm_abs_tag(M$abs))
+  mname &lt;- fm_short_mname(mname, ctx$mdir)                       # Windows 260-character path limit (MPI: GEN.../Shared)
+  if (is.null(desc) &amp;&amp; fm_abs_of(M$abs)$type != "first")
+    desc &lt;- paste0(ncmt, "-compartment model, ", fm_elim_short(elim), " elimination, ", fm_abs_short(M$abs), " (step 3)")
+  mdl_file &lt;- file.path(ctx$mdir, paste0(mname, ".mdl")); mmdl_file &lt;- file.path(ctx$mdir, paste0(mname, ".mmdl"))
+  lines &lt;- fm_mdl_lines(M, est, ncmt, elim)
+  if (length(cov)) lines &lt;- scm_apply(lines, cov, est)          # covariate relations (SCM)
+  # parameter settings: carried ones always; the question (freeze / random effects / omega matrix) when not quiet
+  lines &lt;- if (quiet) fm_ps_apply(lines, .FMPS$ps, est) else fm_param_settings(lines, ctx, est, mname)
+  writeLines(lines, mdl_file)
+  # portable: the dataset sits NEXT TO the .mmdl and ##DATA is the bare file name,
+  # so the .mmdl + dataset pair works wherever the two files are copied together
+  if (!identical(tolower(normalizePath(dirname(S$path), winslash = "/")), tolower(ctx$mdir)))
+    file.copy(S$path, ctx$mdir, overwrite = TRUE)
+  cols &lt;- names(S$data); mdv &lt;- eda_find(cols, "MDV")
+  map &lt;- if (!is.null(M$custom$map)) M$custom$map else          # edited code: its own mapping
+    c(paste0("id=", S$id), paste0("time=", S$time), fm_dp_map(ctx, M), if (M$inf) paste0("Dur=", M$durcol),
+      paste0("CObs=", ctx$r), if (nzchar(mdv)) paste0("MDV=", mdv), fm_dosing_map(cols))
+  if (length(cov)) map &lt;- unique(c(map, vapply(cov, function(x) paste0(x$term, "=", x$col), "")))
+  txt &lt;- c(paste0("##Author: ", Sys.getenv("USERNAME", "consultant")),
+           paste0("##Description: ", if (!is.null(desc)) desc else paste0(ncmt, "-compartment model, ", fm_elim_short(elim), " elimination (step 3; first estimates from the NCA of ", ctx$src, ", ", ctx$nca$route$label, ")"),
+                  sprintf(" - cores: %d (%s; engine/Pirana: %s_nlme_host.json)", as.integer(host$cores), if (host$cores &gt; 1) "MPI" else "no parallelization", mname)),
+           paste0("##Based on: ", basename(mdl_file)), "",
+           paste0("##DATA ", basename(S$path)), "",
+           paste0("##MAP  ", paste(map, collapse = " ")), "",
+           "##MODEL", lines, "", "##ESTARGS", estargs, "")
+  writeLines(txt, mmdl_file); if (!is.null(.S3$tr_preset)) .S3$last_mmdl &lt;- mmdl_file
+  cat("Model files:", basename(mdl_file), "+", basename(mmdl_file), "  (", ctx$mdir, ")\n")
+  json &lt;- file.path(ctx$mdir, paste0(mname, "_nlme_host.json"))
+  writeLines(host_json_lines(host$cores, host$mode), json)
+  # same model already fitted (e.g. answers replayed)? -&gt; reuse
+  fd &lt;- list.dirs(ctx$mdir, recursive = FALSE); fd &lt;- fd[grepl(paste0("^fitmodel_", mname, "_[0-9]+$"), basename(fd))]
+  same &lt;- fd[vapply(fd, function(d) { f &lt;- file.path(d, "fitted_model.mmdl")
+    file.exists(f) &amp;&amp; file.exists(file.path(d, "theta.csv")) &amp;&amp; identical(.fm_norm(readLines(f, warn = FALSE)), .fm_norm(txt)) }, logical(1))]
+  if (length(same)) {
+    fit_dir &lt;- same[1]; cat("   (this model was already fitted - results reused from", basename(fit_dir), ")\n")
+  } else {
+    ok &lt;- tryCatch({ suppressMessages(Certara.RsNLME::read_mmdl(mmdl_file, directoryToRun = file.path(tempdir(), "fm_check"))); TRUE },
+                   error = function(e) { cat("  VALIDATION ERROR:", conditionMessage(e), "\n"); FALSE })
+    if (!ok) return(NULL)
+    t0 &lt;- Sys.time()
+    run_metamodel_stoppable(mmdl_file, json)
+    fd &lt;- list.dirs(ctx$mdir, recursive = FALSE); fd &lt;- fd[grepl(paste0("^fitmodel_", mname, "_[0-9]+$"), basename(fd))]
+    if (!length(fd)) { cat("No fit folder found in", ctx$mdir, "\n"); return(NULL) }
+    fit_dir &lt;- fd[order(file.info(fd)$mtime, decreasing = TRUE)][1]
+    cat(sprintf("\nFit finished in %.1f min -&gt; %s\n", as.numeric(difftime(Sys.time(), t0, units = "mins")), fit_dir))
+    if (!file.exists(file.path(fit_dir, "theta.csv"))) {
+      ef &lt;- list.files(fit_dir, "^err[0-9]*\\.txt$", full.names = TRUE)
+      msg &lt;- unique(unlist(lapply(ef, readLines, warn = FALSE))); msg &lt;- msg[nzchar(trimws(msg))]
+      cat("\nTHE FIT FAILED. Engine messages:\n", paste0("   ", utils::head(msg, 6)), sep = "\n")
+      return(NULL)
+    }
+    writeLines(txt, file.path(fit_dir, "fitted_model.mmdl"))
+  }
+  rf &lt;- fm_read_fit(fit_dir, est)
+  if (!quiet) fm_report(fit_dir)
+  res &lt;- c(list(ncmt = ncmt, elim = elim, abs = M$abs, custom = M$custom, mdl = mdl_file, mmdl = mmdl_file, fit_dir = fit_dir, cov = cov), rf)
+  if (!quiet) res &lt;- fm_offer_edit(ctx, res, ncmt, estargs, host, elim, mname)    # edit the code -&gt; fit again
+  res
+}
+#&lt;&lt;&lt; QC piece S16
+#&gt;&gt;&gt; QC piece S33: lines 6570-6681 of step3_make_mmdl_from_mdl.R
+
+# ============================================================================
+# NEXT RESPONSE (e.g. a metabolite) after the final model of the first one
+#   A) a .mdl exists  -&gt; window (.mdl + dataset), settings as before, run, GOF
+#   B) no .mdl        -&gt; expand the final model: post hoc (optional), new
+#      response only or simultaneous, formation link (linear / saturable),
+#      elimination (linear / saturable), error, preview + initial estimates,
+#      fit, GOF, optional peripheral compartment + LRT, final choice
+# ============================================================================
+
+# ---- STOP EARLY: like Phoenix "Stop early". A file stop.txt in the running engine's folders makes
+# the NLME engine finish the current iteration and write ALL the results (RetCode 6).
+# (nlme.cmd = STOP would cancel the run WITHOUT results.) While a fit runs the R Console is busy, so
+# the request comes from STOP_FIT_EARLY.bat (double-click) or the "Stop fit early" button of the app.
+.stop_bat_lines &lt;- function() c(
+  "@echo off",
+  "REM Stop the running NLME fit EARLY and KEEP the current results (like Phoenix 'Stop early').",
+  "REM The engine finishes the current iteration, writes all the results (RetCode 6) and step 3 goes on.",
+  "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$n = 0; $root = '%~dp0'.TrimEnd('\\'); Get-ChildItem -LiteralPath $root -Recurse -Directory -Filter 'GEN*' -ErrorAction SilentlyContinue | ForEach-Object { $g = $_.FullName; @($g, (Split-Path $g -Parent)) + @(Get-ChildItem -LiteralPath $g -Recurse -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) } | Select-Object -Unique | ForEach-Object { Set-Content -LiteralPath (Join-Path $_ 'stop.txt') -Value '' -ErrorAction SilentlyContinue; $n++ }; if ($n) { 'Stop early requested: the fit finishes its current iteration and returns the results.' } else { 'No running fit found in this folder.' }\"",
+  "timeout /t 6")
+.request_stop_early &lt;- function(root) {           # same as the .bat, from R (used by the app)
+  g &lt;- list.dirs(root, recursive = TRUE); g &lt;- g[grepl("^GEN", basename(g))]
+  if (!length(g)) return(0L)
+  d &lt;- unique(c(g, dirname(g), unlist(lapply(g, list.dirs, recursive = TRUE))))
+  for (x in d) try(file.create(file.path(x, "stop.txt")), silent = TRUE)
+  length(d)
+}
+run_metamodel_stoppable &lt;- function(mmdl_file, json) {
+  root &lt;- normalizePath(dirname(mmdl_file), winslash = "/")
+  bat &lt;- file.path(root, "STOP_FIT_EARLY.bat")
+  try(writeLines(.stop_bat_lines(), bat), silent = TRUE)
+  bd &lt;- getOption("pkwf.bridge_dir")
+  if (!is.null(bd)) try(writeLines(root, file.path(bd, "fit_running.txt")), silent = TRUE)
+  cat("\n  To STOP EARLY and keep the current results (finishes the current iteration):\n",
+      "    ", if (!is.null(bd)) "click 'Stop fit early' in the app, or " else "", "double-click  ",
+      normalizePath(bat, winslash = "\\", mustWork = FALSE), "\n\n", sep = "")
+  flush.console()
+  on.exit(if (!is.null(bd)) unlink(file.path(bd, "fit_running.txt")), add = TRUE)
+  res &lt;- Certara.RsNLME::run_metamodel(mmdlfile = mmdl_file, nlme_hostPath = json)
+  # early stop? (RetCode 6) - and remove the request file so it never affects another run
+  fd &lt;- list.dirs(root, recursive = FALSE); fd &lt;- fd[grepl("^fitmodel_", basename(fd))]
+  if (length(fd)) {
+    f &lt;- fd[order(file.info(fd)$mtime, decreasing = TRUE)][1]
+    st &lt;- file.path(f, "stop.txt")
+    if (file.exists(st)) {
+      unlink(st)
+      rc &lt;- tryCatch(utils::read.csv(file.path(f, "Overall.csv"))$RetCode[1], error = function(e) NA)
+      cat("\n  &gt;&gt;&gt; STOPPED EARLY on your request", if (!is.na(rc)) sprintf("(RetCode %s)", rc) else "",
+          "- the results of the last iteration are used.\n      (refine later in Pirana with the .mmdl if needed)\n")
+    }
+  }
+  invisible(res)
+}
+
+# run an existing .mmdl now (results + GOF), next to the .mmdl
+fm_run_existing &lt;- function(mmdl_file, json, host, sim = FALSE, data_path = NULL, idcol = NULL, tcol = NULL, yscale = "Both", excl = character(0)) {
+  if (!requireNamespace("Certara.RsNLME", quietly = TRUE)) { cat("Certara.RsNLME is not installed -&gt; not run.\n"); return(NULL) }
+  .S3$dirs$extra &lt;- unique(c(.S3$dirs$extra, normalizePath(dirname(mmdl_file), winslash = "/")))   # for RESULTS_INDEX.txt
+  hr(paste("RUNNING", basename(mmdl_file)))
+  t0 &lt;- Sys.time()
+  run_metamodel_stoppable(mmdl_file, json)
+  stem &lt;- tools::file_path_sans_ext(basename(mmdl_file))
+  fd &lt;- list.dirs(dirname(mmdl_file), recursive = FALSE); fd &lt;- fd[grepl(paste0("^fitmodel_", stem, "_[0-9]+$"), basename(fd))]
+  if (!length(fd)) { cat("No result folder found next to", mmdl_file, "\n"); return(NULL) }
+  fit_dir &lt;- fd[order(file.info(fd)$mtime, decreasing = TRUE)][1]
+  cat(sprintf("\nFinished in %.1f min -&gt; %s\n", as.numeric(difftime(Sys.time(), t0, units = "mins")), fit_dir))
+  if (sim) {
+    st &lt;- list.files(fit_dir, "\\.csv$"); cat("Simulation tables:", paste(st, collapse = ", "), "\n")
+    return(invisible(list(fit_dir = fit_dir)))
+  }
+  if (!file.exists(file.path(fit_dir, "theta.csv"))) { cat("THE FIT FAILED - see the err*.txt files in", fit_dir, "\n"); return(NULL) }
+  try(file.copy(mmdl_file, file.path(fit_dir, "fitted_model.mmdl"), overwrite = TRUE), silent = TRUE)   # the exact model of this fit (report, traceability)
+  fm_report(fit_dir)
+  is_cat &lt;- fm_is_multi(mmdl_file)
+  # categorical response (multi): the level map (codes of the model -&gt; levels of the data) goes with every result folder
+  catf &lt;- file.path(dirname(mmdl_file), c("CATEGORY_MAP.csv", "READ_ME_CATEGORIES.txt")); catf &lt;- catf[file.exists(catf)]
+  if (length(catf)) try(file.copy(catf, fit_dir, overwrite = TRUE), silent = TRUE)
+  if (is_cat) {
+    hr(paste("CATEGORICAL RESPONSE -", basename(mmdl_file)))
+    cat("   multi(): no residuals and no continuous GOF plots (the categorical VPC below shows the fit).\n")
+    mp &lt;- fm_cat_map_of(fit_dir)
+    if (!is.null(mp) &amp;&amp; nrow(mp)) { cat("   Levels of the model -&gt; levels of your data (inverse of the recoding):\n")
+      for (i in seq_len(nrow(mp))) cat(sprintf("      %s: code %s  -&gt;  %s = %s\n", mp$response[i], mp$code[i], mp$column[i], mp$original[i])) }
+    else cat("   The data levels are already 0, 1, 2 ... (no recoding).\n")
+    m &lt;- list(fit_dir = fit_dir)
+  } else m &lt;- fm_show_gof(list(fit_dir = fit_dir), basename(mmdl_file))
+  if (!is.null(data_path) &amp;&amp; length(idcol) == 1L &amp;&amp; length(tcol) == 1L) {
+    sdat &lt;- utils::read.csv(data_path, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+    if (grepl("^#", names(sdat)[1])) names(sdat)[1] &lt;- sub("^#\\s*", "", names(sdat)[1])
+    if (!is_cat || file.exists(file.path(fit_dir, "Eta.csv"))) {
+      hr(paste("ETA VERSUS COVARIATES -", basename(mmdl_file)))
+      try(fm_eta_cov(fit_dir, sdat, idcol, m$gof_dir %||% file.path(dirname(fit_dir), paste0("GOF_", basename(fit_dir))),
+                     excl = excl, model_file = mmdl_file)) }
+    stem0 &lt;- tools::file_path_sans_ext(basename(mmdl_file))
+    fdir0 &lt;- file.path(dirname(mmdl_file), paste0("FINAL_", stem0)); dir.create(fdir0, showWarnings = FALSE)
+    if (length(catf)) try(file.copy(catf, fdir0, overwrite = TRUE), silent = TRUE)
+    file.copy(c(mmdl_file, data_path), fdir0, overwrite = TRUE)          # the .mmdl + its dataset ...
+    mm0 &lt;- readLines(file.path(fdir0, basename(mmdl_file)), warn = FALSE)   # ... reading the dataset in the same folder
+    writeLines(sub("^##DATA .*$", paste0("##DATA ", basename(data_path)), mm0), file.path(fdir0, basename(mmdl_file)))
+    m &lt;- fm_final_extras(m, sdat, idcol, tcol, host, yscale, fdir0, stem0,
+                         from_mdl = TRUE, excl = excl, model_files = list(mmdl = file.path(fdir0, basename(mmdl_file))), inplace = FALSE,
+                         final_dir = fdir0)
+  }
+  if (is_cat) { mp &lt;- fm_cat_map_of(fit_dir)
+    if (!is.null(mp) &amp;&amp; nrow(mp)) {
+      hr("LEVEL MAP OF THE CATEGORICAL RESPONSE (model code -&gt; your data)")
+      for (o in unique(mp$response)) { z &lt;- mp[mp$response == o, , drop = FALSE]
+        cat(sprintf("   %s: %s\n", o, paste(sprintf("%s -&gt; %s", z$code, z$original), collapse = ",  "))) }
+      cat("   P(level &gt;= k) and the VPC levels of the outputs are these codes. Saved as CATEGORY_MAP.csv + READ_ME_CATEGORIES.txt",
+          "in the run, fit and FINAL folders.\n") } }
+  invisible(m)
+}
+#&lt;&lt;&lt; QC piece S33
+</pre>
+<div class="pn"><span><a href="07_parameter_settings.html">&larr; 07. Parameter settings: fixed effects, random effects, omega matrix</a></span><span><a href="09_goodness_of_fit.html">09. Goodness-of-fit plots (GOF) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

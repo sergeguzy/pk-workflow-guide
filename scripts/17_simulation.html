@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 17 Simulation of new dosing regimens - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 17. Simulation of new dosing regimens</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Simulates new doses and intervals with a finished fit.</td></tr><tr><th>Input</th><td>A finished fit, the regimens</td></tr><tr><th>Output</th><td>SIM_SUMMARY.csv, SIM_SUBJECTS.csv, SIM_PROFILES.csv, SIM_PLOTS.pdf</td></tr><tr><th>To check</th><td>Doses, intervals, number of subjects, variability included or not (design.csv)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="17_simulation.R" download>Download 17_simulation.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 17 - Simulation of new dosing regimens
+#
+#  Does:      Simulates new doses and intervals with a finished fit.
+#  Input:     A finished fit, the regimens
+#  Output:    SIM_SUMMARY.csv, SIM_SUBJECTS.csv, SIM_PROFILES.csv, SIM_PLOTS.pdf
+#  Check:     Doses, intervals, number of subjects, variability included or not
+#             (design.csv)
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_sim_regimens, fm_simulate
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S27: lines 5195-5422 of step3_make_mmdl_from_mdl.R
+
+# table of all fitted models with the likelihood ratio tests (chi-square, df = extra parameters)
+# ============================================================================
+# SIMULATION OF NEW DOSING REGIMENS with a finished fit ("what if", as a Phoenix simulation run)
+#   The model with its final estimates is simulated by the NLME engine (##SIMARGS + simtbl) on a NEW design: virtual
+#   subjects drawn (with replacement) from the subjects of the data (their covariates, first value), each given every
+#   regimen (same subjects for every regimen: the regimens are compared on the same people). Options: between-subject
+#   variability (etas) on/off (off = typical subject of each covariate set), parameter uncertainty (each virtual subject
+#   gets its own fixed effects drawn from the covariance matrix of the estimates: the fixed effects become covariates of
+#   the design), a target window (low / high concentration).
+#   regimens: data.frame(amt, tau, n, dur) or text, one per line: "amount, interval, number of doses[, infusion duration]"
+#   Summary per regimen (from the prediction without residual error, first response): Cmax and AUC of the first and the
+#   last interval, Tmax, trough (end of the last interval), Cavg, accumulation (AUC last / first), % of subjects in the window.
+# Output in out_dir: SIM_SUMMARY.csv, SIM_SUBJECTS.csv, SIM_PROFILES.csv (percentiles by time), SIM_PLOTS.pdf / .png,
+#   design.csv + simulation.mmdl (rerun in Pirana), sim_result.rds
+# ============================================================================
+fm_sim_regimens &lt;- function(x) {
+  if (is.data.frame(x)) { r &lt;- x } else {
+    l &lt;- trimws(unlist(strsplit(paste(x, collapse = "\n"), "[\n;]"))); l &lt;- l[nzchar(l) &amp; !grepl("^#", l)]
+    r &lt;- do.call(rbind, lapply(l, function(s) { v &lt;- suppressWarnings(as.numeric(trimws(strsplit(s, "[,[:space:]]+")[[1]])))
+      if (length(v) &lt; 3 || any(!is.finite(v[1:3]))) stop("regimen '", s, "': write amount, interval, number of doses[, infusion duration]", call. = FALSE)
+      data.frame(amt = v[1], tau = v[2], n = as.integer(v[3]), dur = if (length(v) &gt;= 4 &amp;&amp; is.finite(v[4])) v[4] else 0) })) }
+  if (is.null(r) || !nrow(r)) stop("no regimen given", call. = FALSE)
+  if (is.null(r$dur)) r$dur &lt;- 0
+  if (any(r$amt &lt;= 0 | r$tau &lt;= 0 | r$n &lt; 1)) stop("amount, interval and number of doses must be &gt; 0", call. = FALSE)
+  f &lt;- function(v) format(signif(v, 6), scientific = FALSE, trim = TRUE)
+  r$label &lt;- sprintf("%s every %s x %d%s", f(r$amt), f(r$tau), as.integer(r$n), ifelse(r$dur &gt; 0, paste0(", infusion ", f(r$dur)), ""))
+  r
+}
+fm_simulate &lt;- function(fit_dir, out_dir, regimens, dose_to = NULL, nsub = 200L, iiv = TRUE, unc = FALSE, tend = NA, dt = NA,
+                        low = NA, high = NA, seed = 1234L) {
+  t0 &lt;- Sys.time(); R &lt;- fm_sim_regimens(regimens); nsub &lt;- max(1L, as.integer(nsub))
+  rds &lt;- list.files(fit_dir, "^fitmodel_.*\\.rds$", full.names = TRUE)
+  if (!length(rds)) rds &lt;- list.files(fit_dir, "\\.rds$", full.names = TRUE)
+  x &lt;- if (length(rds)) tryCatch(readRDS(rds[order(file.info(rds)$mtime, decreasing = TRUE)][1]), error = function(e) NULL) else NULL
+  if (is.null(x$model)) stop("no fitted model (.rds) in ", fit_dir, call. = FALSE)
+  mod &lt;- x$model; sdat &lt;- as.data.frame(mod@inputData, stringsAsFactors = FALSE)
+  cm &lt;- mod@columnMapping@mapping
+  map &lt;- stats::setNames(vapply(cm, function(z) as.character(z@columnName)[1], ""), vapply(cm, function(z) as.character(z@variableName)[1], ""))
+  map &lt;- map[!is.na(map) &amp; nzchar(map) &amp; map != "?" &amp; map %in% names(sdat)]
+  idcol &lt;- unname(map["id"]); tcol &lt;- unname(map["time"])
+  if (is.na(idcol) || is.na(tcol)) stop("ID / time columns not found in the mapping of the fit", call. = FALSE)
+  mf &lt;- file.path(fit_dir, "fitted_model.mmdl")
+  pml &lt;- if (file.exists(mf)) tr_mmdl_section(readLines(mf, warn = FALSE), "MODEL") else readLines(file.path(fit_dir, "test.mdl"), warn = FALSE)
+  pml &lt;- tr_pml_set_final(pml, fit_dir)
+  pml &lt;- pml[!grepl("^\\s*secondary\\s*\\(", pml)]
+  code &lt;- gsub("#.*$", "", pml)
+  g1 &lt;- function(rx) unique(sub(rx, "\\1", grep(rx, code, value = TRUE, perl = TRUE), perl = TRUE))
+  dps &lt;- g1("^\\s*dosepoint2?\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$"); dps &lt;- dps[dps %in% names(map)]
+  if (!length(dps)) stop("no dose point of the model is mapped to a dataset column", call. = FALSE)
+  if (is.null(dose_to) || !dose_to %in% dps) {                                # the dose point used most in the data
+    nd &lt;- vapply(dps, function(d) sum(suppressWarnings(as.numeric(sdat[[map[[d]]]])) &gt; 0, na.rm = TRUE), 0); dose_to &lt;- dps[which.max(nd)] }
+  obs &lt;- g1("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=.*$"); obs &lt;- obs[obs %in% names(map)]
+  if (!length(obs)) stop("the simulation is for continuous responses (observe()); this model has none", call. = FALSE)
+  pred &lt;- vapply(obs, function(o) { l &lt;- grep(sprintf("^\\s*observe\\s*\\(\\s*%s\\s*=", o), code, value = TRUE)[1]
+    e &lt;- trimws(sub(sprintf("^\\s*observe\\s*\\(\\s*%s\\s*=", o), "", l)); p &lt;- sub("^\\(?\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", e)
+    if (grepl("^\\(?\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", e) || identical(p, e)) NA_character_ else p }, "")
+  # infusion: the duration of this dose point read from a covariate (duration = (Dur))
+  dl &lt;- grep(sprintf("^\\s*dosepoint2?\\s*\\(\\s*%s\\b", dose_to), code, value = TRUE)[1]
+  durv &lt;- if (!is.na(dl) &amp;&amp; grepl("duration\\s*=", dl)) sub("^.*duration\\s*=\\s*\\(?\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", dl) else NA_character_
+  if (!is.na(durv) &amp;&amp; !durv %in% names(map)) durv &lt;- NA_character_
+  if (any(R$dur &gt; 0) &amp;&amp; is.na(durv)) cat("   Note: dose point", dose_to, "has no infusion duration in the model (duration = covariate): the durations given are ignored.\n")
+  if (is.na(durv) &amp;&amp; any(R$dur &gt; 0)) R$dur &lt;- 0
+  # covariates of the model: one value per subject (the first one: time-varying covariates are taken at their first value)
+  covv &lt;- unique(trimws(unlist(strsplit(gsub("\\(\\s*\\)|\\*", "", g1("^\\s*f?covariate\\s*\\((.*)\\)\\s*$")), ","))))
+  covv &lt;- setdiff(covv[covv %in% names(map)], durv)
+  ids &lt;- unique(sdat[[idcol]])
+  first &lt;- function(col) vapply(ids, function(i) { v &lt;- sdat[[col]][sdat[[idcol]] == i]; v &lt;- v[!is.na(v) &amp; v != "."]; if (length(v)) as.character(v[1]) else NA_character_ }, "")
+  CV &lt;- if (length(covv)) as.data.frame(stats::setNames(lapply(covv, function(v) first(map[[v]])), covv), stringsAsFactors = FALSE) else NULL
+  set.seed(seed); pick &lt;- sample(seq_along(ids), nsub, replace = TRUE)
+  # parameter uncertainty: the estimated fixed effects drawn from N(estimate, covariance), one draw per virtual subject
+  TH &lt;- NULL
+  if (isTRUE(unc)) {
+    cvf &lt;- file.path(fit_dir, "thetaCovariance.csv"); th &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL)
+    if (!file.exists(cvf) || is.null(th)) stop("parameter uncertainty needs the covariance matrix of the estimates (thetaCovariance.csv): this fit has no standard errors", call. = FALSE)
+    cv &lt;- utils::read.csv(cvf, check.names = FALSE); nm &lt;- setdiff(names(cv), "Scenario"); M &lt;- as.matrix(cv[, nm]); M[is.na(M)] &lt;- 0
+    M &lt;- M + t(M) - diag(diag(M)); dimnames(M) &lt;- list(nm, nm)
+    fx &lt;- fm_profile_fixefs(pml); fx &lt;- fx[!fx$freeze &amp; fx$name %in% nm, , drop = FALSE]
+    if (!nrow(fx)) stop("no estimated fixed effect in the covariance matrix", call. = FALSE)
+    mu &lt;- stats::setNames(as.numeric(th$Estimate[match(fx$name, th$Parameter)]), fx$name); S &lt;- M[fx$name, fx$name, drop = FALSE]
+    Lc &lt;- tryCatch(chol(S), error = function(e) { ev &lt;- eigen(S, symmetric = TRUE); chol(ev$vectors %*% diag(pmax(ev$values, 1e-12), nrow(S)) %*% t(ev$vectors)) })
+    draw &lt;- function(k) sweep(matrix(stats::rnorm(k * length(mu)), k) %*% Lc, 2, mu, "+")
+    TH &lt;- draw(nsub); colnames(TH) &lt;- fx$name
+    okb &lt;- function(T) apply(T, 1, function(r) all((is.na(fx$lo) | r &gt; fx$lo) &amp; (is.na(fx$hi) | r &lt; fx$hi)))
+    for (it in 1:50) { bad &lt;- which(!okb(TH)); if (!length(bad)) break; TH[bad, ] &lt;- draw(length(bad)) }
+    bad &lt;- which(!okb(TH)); if (length(bad)) TH[bad, ] &lt;- matrix(mu, length(bad), length(mu), byrow = TRUE)
+    # each drawn fixed effect = its estimate (the fixef, not refitted: zero iterations) + a shift per virtual subject (covariate
+    # d_&lt;name&gt; = draw - estimate). The engine needs a fixed effect inside the structural parameters (a covariate alone, or
+    # every fixef frozen, does not compile), so the fixef stays and the shift is added to it
+    fxl &lt;- grepl("^\\s*fixef\\s*\\(", pml)
+    for (p in fx$name) { rx &lt;- sprintf("(?&lt;![A-Za-z0-9_.])%s(?![A-Za-z0-9_])", p)
+      pml[!fxl] &lt;- gsub(rx, sprintf("(%s + d_%s)", p, p), pml[!fxl], perl = TRUE) }
+    e &lt;- max(grep("^\\s*\\}\\s*$", pml))
+    pml &lt;- append(pml, sprintf("\tcovariate(d_%s)                  # drawn from the uncertainty of the estimate (shift from it)", fx$name), e - 1L)
+    TH &lt;- sweep(TH, 2, mu, "-"); colnames(TH) &lt;- paste0("d_", fx$name)
+    map &lt;- c(map, stats::setNames(colnames(TH), colnames(TH))) }
+  # no between-subject variability: every omega x 1e-8 (the typical subject of each covariate set)
+  if (!isTRUE(iiv)) for (k in grep("^\\s*ranef\\s*\\(", pml)) { s &lt;- pml[k]
+    m0 &lt;- gregexpr("c\\([^)]*\\)", s)[[1]]; if (m0[1] &lt; 0) next
+    regmatches(s, list(m0)) &lt;- list(vapply(regmatches(s, list(m0))[[1]], function(z) {
+      v &lt;- suppressWarnings(as.numeric(trimws(strsplit(sub("^c\\((.*)\\)$", "\\1", z), ",")[[1]])))
+      paste0("c(", paste(format(v * 1e-8, scientific = TRUE), collapse = ", "), ")") }, ""))
+    pml[k] &lt;- s }
+  # the design: every regimen x the same virtual subjects; dose records only (the outputs come from simtbl)
+  rows &lt;- list(); kk &lt;- 0L
+  for (r in seq_len(nrow(R))) for (i in seq_len(nsub)) { kk &lt;- kk + 1L
+    tt &lt;- (seq_len(R$n[r]) - 1) * R$tau[r]
+    # + ONE observation record (time tau/2, a typical observed value): without any observation the engine draws no
+    # random effects (every subject = the typical one); the value only enters the zero-iteration evaluation
+    d &lt;- data.frame(ID = (r - 1L) * nsub + i, TIME = c(tt, R$tau[r] / 2), AMT = c(rep(R$amt[r], length(tt)), NA), OBSROW = c(rep(FALSE, length(tt)), TRUE))
+    d$REG &lt;- r; d$SUBJ &lt;- ids[pick[i]]
+    rows[[kk]] &lt;- d[order(d$TIME, d$OBSROW), , drop = FALSE] }
+  D &lt;- do.call(rbind, rows); names(D)[1:3] &lt;- c(idcol, tcol, map[[dose_to]])
+  ov1 &lt;- suppressWarnings(as.numeric(sdat[[map[[obs[1]]]]])); ov1 &lt;- stats::median(ov1[is.finite(ov1) &amp; ov1 &gt; 0])
+  if (!is.finite(ov1)) ov1 &lt;- 1
+  D[[map[[obs[1]]]]] &lt;- ifelse(D$OBSROW, format(signif(ov1, 6), scientific = FALSE, trim = TRUE), ".")
+  for (v in setdiff(names(map), c("id", "time", dose_to))) { col &lt;- map[[v]]; if (col %in% names(D)) next
+    D[[col]] &lt;- if (v %in% covv) CV[[v]][match(D$SUBJ, ids)] else if (!is.null(TH) &amp;&amp; v %in% colnames(TH)) TH[(D[[idcol]] - 1L) %% nsub + 1L, v]
+                else if (identical(v, durv)) ifelse(D$OBSROW, ".", R$dur[D$REG]) else if (tolower(v) == "mdv") as.integer(!D$OBSROW)
+                else if (tolower(v) %in% c("addl", "ii", "ss")) 0 else "." }
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE); out_dir &lt;- normalizePath(out_dir, winslash = "/")
+  wd &lt;- file.path(out_dir, "work"); unlink(wd, recursive = TRUE); dir.create(wd)
+  utils::write.csv(D[, setdiff(names(D), c("REG", "SUBJ", "OBSROW")), drop = FALSE], file.path(wd, "design.csv"), row.names = FALSE, quote = FALSE, na = ".")
+  # output times: a grid + the dose times and the ends of the dosing intervals (exact first / last intervals)
+  te &lt;- if (is.finite(tend) &amp;&amp; tend &gt; 0) tend else max(R$n * R$tau)
+  stp &lt;- if (is.finite(dt) &amp;&amp; dt &gt; 0) dt else max(min(R$tau) / 12, te / 600)
+  tg &lt;- sort(unique(signif(c(seq(0, te, by = stp), unlist(lapply(seq_len(nrow(R)), function(r) (0:R$n[r]) * R$tau[r])), te), 8)))
+  tg &lt;- tg[tg &lt;= te + 1e-9]
+  vars &lt;- unique(c(stats::na.omit(pred), obs))
+  meth &lt;- if (any(grepl("^\\s*ranef\\s*\\(", pml))) "FOCE-ELS" else "Naive-Pooled"
+  L &lt;- c("##DATA design.csv", "", paste0("##MAP  ", paste(paste0(names(map), "=", map), collapse = " ")), "", "##MODEL", pml, "",
+         "##TABLES", sprintf('simtbl(file="sim_out.csv", time(%s), %s)', paste(format(tg, scientific = FALSE, trim = TRUE, drop0trailing = TRUE), collapse = ", "), paste(vars, collapse = ", ")), "",
+         "##ESTARGS", sprintf("sort=FALSE method=%s numIterations=0 stdErr=None", meth), "",
+         "##SIMARGS", sprintf("numReplicates=1 seed=%d sort=FALSE", as.integer(seed)), "")
+  mfile &lt;- file.path(wd, "simulation.mmdl"); writeLines(L, mfile)
+  hj &lt;- file.path(wd, "host.json")
+  writeLines(c("{", '  "profile_name": "local",', '  "hostname": "localhost",', sprintf('  "os": "%s",', if (.Platform$OS.type == "windows") "Windows" else "Linux"),
+               '  "parallel_mode": "None",', '  "cores_number": "1"', "}"), hj)
+  cat(sprintf("Simulating %d regimen(s) x %d virtual subjects (%s%s), %d output times ...\n", nrow(R), nsub,
+              if (isTRUE(iiv)) "with between-subject variability" else "typical subjects (no between-subject variability)",
+              if (isTRUE(unc)) ", with parameter uncertainty" else "", length(tg)))
+  owd &lt;- setwd(wd); on.exit(setwd(owd), add = TRUE)
+  utils::capture.output(suppressMessages(try(Certara.RsNLME::run_metamodel(mfile, nlme_hostPath = hj), silent = TRUE)))
+  setwd(owd)
+  f &lt;- list.files(wd, "^sim_out\\.csv$", recursive = TRUE, full.names = TRUE)[1]
+  if (is.na(f) || file.size(f) &lt; 50) {
+    ef &lt;- list.files(wd, "^err[0-9]*\\.txt$|compilelog\\.txt$", recursive = TRUE, full.names = TRUE)
+    msg &lt;- unique(unlist(lapply(ef, readLines, warn = FALSE))); stop(paste(c("the simulation gave no table:", utils::head(msg[nzchar(msg)], 4)), collapse = "\n"), call. = FALSE) }
+  Sx &lt;- utils::read.csv(f, check.names = FALSE); nm &lt;- names(Sx)
+  ic &lt;- rev(grep("^id[0-9]", nm, value = TRUE)); ic &lt;- ic[vapply(ic, function(c0) length(unique(Sx[[c0]])) &gt; 1, TRUE)][1]
+  if (is.na(ic)) ic &lt;- grep("^id", nm, value = TRUE)[1]
+  S &lt;- data.frame(ID = as.integer(Sx[[ic]]), time = as.numeric(Sx$time)); for (v in vars) S[[v]] &lt;- as.numeric(Sx[[v]])
+  S$REG &lt;- (S$ID - 1L) %/% nsub + 1L; S$SUBJ &lt;- (S$ID - 1L) %% nsub + 1L
+  S &lt;- S[order(S$ID, S$time), , drop = FALSE]; S &lt;- S[!duplicated(S[, c("ID", "time")], fromLast = TRUE), , drop = FALSE]   # after a dose at the same time
+  P1 &lt;- if (!is.na(pred[1])) pred[1] else obs[1]
+  # per subject: metrics of the first and the last dosing interval (prediction without residual error)
+  auc &lt;- function(t, y) if (length(t) &lt; 2) NA_real_ else sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+  per &lt;- do.call(rbind, lapply(split(S, S$ID), function(s) { r &lt;- s$REG[1]; tau &lt;- R$tau[r]; n &lt;- R$n[r]
+    i1 &lt;- s$time &gt;= 0 &amp; s$time &lt;= tau + 1e-9; a &lt;- (n - 1) * tau; iL &lt;- s$time &gt;= a - 1e-9 &amp; s$time &lt;= a + tau + 1e-9
+    y1 &lt;- s[[P1]][i1]; yL &lt;- s[[P1]][iL]; tL &lt;- s$time[iL]
+    inw &lt;- if (length(yL) &gt; 1 &amp;&amp; (is.finite(low) || is.finite(high))) { w &lt;- (!is.finite(low) | yL &gt;= low) &amp; (!is.finite(high) | yL &lt;= high)
+      auc(tL, as.numeric(w)) / tau * 100 } else NA_real_
+    data.frame(REG = r, SUBJ = s$SUBJ[1], Cmax_first = if (length(y1)) max(y1) else NA, AUC_first = auc(s$time[i1], y1),
+               Cmax_last = if (length(yL)) max(yL) else NA, Tmax_last = if (length(yL)) tL[which.max(yL)] - a else NA,
+               Ctrough_last = if (any(abs(tL - (a + tau)) &lt; 1e-6)) yL[which.min(abs(tL - (a + tau)))] else NA,
+               AUC_last = if (max(tL, -Inf) &gt;= a + tau - 1e-6) auc(tL, yL) else NA, pct_time_in_window = inw) }))
+  per$Cavg_last &lt;- per$AUC_last / R$tau[per$REG]; per$Accumulation &lt;- per$AUC_last / per$AUC_first
+  if (!is.null(TH)) per &lt;- cbind(per, TH[per$SUBJ, , drop = FALSE])
+  met &lt;- c("Cmax_first", "AUC_first", "Cmax_last", "Tmax_last", "Ctrough_last", "AUC_last", "Cavg_last", "Accumulation", if (is.finite(low) || is.finite(high)) "pct_time_in_window")
+  qf &lt;- function(v) { v &lt;- v[is.finite(v)]; if (!length(v)) return("") ; q &lt;- stats::quantile(v, c(0.5, 0.05, 0.95), names = FALSE)
+    sprintf("%s (%s - %s)", format(signif(q[1], 4)), format(signif(q[2], 4)), format(signif(q[3], 4))) }
+  SUM &lt;- data.frame(Metric = met, check.names = FALSE, stringsAsFactors = FALSE)
+  for (r in seq_len(nrow(R))) SUM[[R$label[r]]] &lt;- vapply(met, function(k) qf(per[[k]][per$REG == r]), "")
+  names(SUM) &lt;- c("Metric", R$label)
+  addrow &lt;- function(lab, v) { z &lt;- as.data.frame(as.list(c(lab, v)), stringsAsFactors = FALSE); names(z) &lt;- names(SUM); rbind(SUM, z) }
+  if (is.finite(low)) SUM &lt;- addrow(sprintf("%% subjects with trough &gt;= %s", format(low)),
+                                    vapply(seq_len(nrow(R)), function(r) sprintf("%.0f %%", 100 * mean(per$Ctrough_last[per$REG == r] &gt;= low, na.rm = TRUE)), ""))
+  if (is.finite(high)) SUM &lt;- addrow(sprintf("%% subjects with Cmax &lt;= %s", format(high)),
+                                     vapply(seq_len(nrow(R)), function(r) sprintf("%.0f %%", 100 * mean(per$Cmax_last[per$REG == r] &lt;= high, na.rm = TRUE)), ""))
+  # percentiles by time for every output and regimen
+  PR &lt;- do.call(rbind, lapply(vars, function(v) do.call(rbind, lapply(split(S, list(S$REG, S$time), drop = TRUE), function(s) {
+    q &lt;- stats::quantile(s[[v]], c(0.05, 0.5, 0.95), na.rm = TRUE, names = FALSE)
+    data.frame(output = v, REG = s$REG[1], regimen = R$label[s$REG[1]], time = s$time[1], p05 = q[1], median = q[2], p95 = q[3]) }))))
+  PR &lt;- PR[order(PR$output, PR$REG, PR$time), , drop = FALSE]
+  utils::write.csv(SUM, file.path(out_dir, "SIM_SUMMARY.csv"), row.names = FALSE)
+  utils::write.csv(cbind(regimen = R$label[per$REG], per), file.path(out_dir, "SIM_SUBJECTS.csv"), row.names = FALSE)
+  utils::write.csv(PR, file.path(out_dir, "SIM_PROFILES.csv"), row.names = FALSE)
+  file.copy(c(mfile, file.path(wd, "design.csv")), out_dir, overwrite = TRUE)
+  # plots: one panel per regimen (median and 90 % interval of the prediction; lighter: with the residual error), then the medians together
+  # (the PDF: one set of pages per response of the model, linear then log; the PNG: the first response)
+  draw &lt;- function(logy = FALSE, P = P1) { ob1 &lt;- obs[match(P, pred)]; tg &lt;- identical(P, P1)        # target window: first response only
+    np &lt;- nrow(R) + (nrow(R) &gt; 1); nc &lt;- min(3L, np); nr &lt;- ceiling(np / nc)
+    graphics::par(mfrow = c(nr, nc), mar = c(4, 4.2, 2.6, 1), oma = c(1.8, 0, 0, 0))
+    yl &lt;- range(c(PR$p05[PR$output %in% c(P, ob1)], PR$p95[PR$output %in% c(P, ob1)], if (tg) c(low, high)), na.rm = TRUE)
+    if (logy) yl[1] &lt;- max(yl[1], min(PR$median[PR$output == P &amp; PR$median &gt; 0], na.rm = TRUE) / 20, 1e-6)
+    ylv &lt;- if (logy) "y" else ""
+    for (r in seq_len(nrow(R))) { p &lt;- PR[PR$output == P &amp; PR$REG == r, ]; if (logy) p &lt;- p[p$p05 &gt; 0, ]
+      graphics::plot(p$time, p$median, type = "n", ylim = yl, log = ylv, xlab = "Time", ylab = P, main = R$label[r], cex.main = 0.95)
+      if (!is.na(ob1)) { o &lt;- PR[PR$output == ob1 &amp; PR$REG == r, ]; if (logy) o &lt;- o[o$p05 &gt; 0, ]
+        graphics::polygon(c(o$time, rev(o$time)), c(o$p05, rev(o$p95)), col = "#dbe9f6", border = NA) }
+      graphics::polygon(c(p$time, rev(p$time)), c(p$p05, rev(p$p95)), col = "#9ecae1", border = NA)
+      graphics::lines(p$time, p$median, lwd = 2, col = "#08519c")
+      if (tg &amp;&amp; is.finite(low)) graphics::abline(h = low, lty = 2, col = "#2ca02c", lwd = 1.5)
+      if (tg &amp;&amp; is.finite(high)) graphics::abline(h = high, lty = 2, col = "#d62728", lwd = 1.5) }
+    if (nrow(R) &gt; 1) { cl &lt;- grDevices::hcl.colors(nrow(R), "Dark 3")
+      p &lt;- PR[PR$output == P, ]; if (logy) p &lt;- p[p$median &gt; 0, ]
+      graphics::plot(p$time, p$median, type = "n", ylim = yl, log = ylv, xlab = "Time", ylab = paste(P, "(median)"), main = "Medians of the regimens", cex.main = 0.95)
+      for (r in seq_len(nrow(R))) { q &lt;- p[p$REG == r, ]; graphics::lines(q$time, q$median, lwd = 2, col = cl[r]) }
+      graphics::legend("topleft", R$label, col = cl, lwd = 2, bty = "n", cex = 0.75) }
+    graphics::mtext(sprintf("%d virtual subjects per regimen%s%s. Dark band = 90 %% interval of %s (no residual error)%s; line = median%s.",
+                            nsub, if (isTRUE(iiv)) "" else " (typical, no IIV)", if (isTRUE(unc)) " with parameter uncertainty" else "", P,
+                            if (!is.na(ob1)) paste0("; light = with the residual error (", ob1, ")") else "",
+                            if (tg &amp;&amp; (is.finite(low) || is.finite(high))) "; dashed = target window" else ""), side = 1, outer = TRUE, line = 0.4, cex = 0.75) }
+  nr &lt;- ceiling((nrow(R) + (nrow(R) &gt; 1)) / min(3L, nrow(R) + (nrow(R) &gt; 1)))
+  grDevices::pdf(file.path(out_dir, "SIM_PLOTS.pdf"), width = 11, height = 3.6 * nr + 0.6)
+  for (v in unique(stats::na.omit(pred))) { draw(FALSE, v); draw(TRUE, v) }; grDevices::dev.off()
+  grDevices::png(file.path(out_dir, "SIM_PLOTS.png"), width = 1100, height = 360 * nr + 60); draw(FALSE); grDevices::dev.off()
+  mins &lt;- as.numeric(difftime(Sys.time(), t0, units = "mins"))
+  hr("SIMULATION OF NEW DOSING REGIMENS - SUMMARY")
+  cat(sprintf("Model: %s (final estimates). Dose into %s%s. %s per regimen; median (5th - 95th percentile) of the prediction %s:\n\n",
+              fit_dir, dose_to, if (!is.na(durv)) sprintf(" (infusion duration from %s)", durv) else "", nsub, P1))
+  print(SUM, row.names = FALSE, right = FALSE)
+  cat(sprintf("\n(%.1f min). Files: %s/SIM_SUMMARY.csv, SIM_SUBJECTS.csv (every subject), SIM_PROFILES.csv, SIM_PLOTS.pdf / .png,\n  simulation.mmdl + design.csv (the same simulation, to rerun)\n", mins, out_dir))
+  res &lt;- list(summary = SUM, regimens = R, nsub = nsub, iiv = iiv, unc = unc, low = low, high = high, dose_to = dose_to, output = P1,
+              fit_dir = fit_dir, out_dir = out_dir, mins = mins, t = Sys.time())
+  saveRDS(res, file.path(out_dir, "sim_result.rds"))
+  invisible(res)
+}
+#&lt;&lt;&lt; QC piece S27
+</pre>
+<div class="pn"><span><a href="16_nonparametric.html">&larr; 16. Nonparametric step</a></span><span><a href="18_sequential_fit.html">18. Sequential fit of several responses &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

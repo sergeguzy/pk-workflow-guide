@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 20 The order of the steps - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 20. The order of the steps</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Calls the steps above one after the other. Starts nothing by itself here (use RUN_ALL_STEPS.R).</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>The order of the steps (functions run_eda and have_mdl_path)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="20_main_workflow.R" download>Download 20_main_workflow.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 20 - The order of the steps
+#
+#  Does:      Calls the steps above one after the other. Starts nothing by itself here (use
+#             RUN_ALL_STEPS.R).
+#  Input:     -
+#  Output:    -
+#  Check:     The order of the steps (functions run_eda and have_mdl_path)
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: run_eda, no_mdl_route, .ensure_pkgs, make_mmdl, .make_mmdl_body,
+#             have_mdl_path
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S37: lines 7468-7573 of step3_make_mmdl_from_mdl.R
+
+run_eda &lt;- function() {
+  hr("EDA - EXPLORATORY DATA ANALYSIS (before building the model)")
+  S &lt;- eda_setup()
+  # in the app: the whole model can be made in the Model builder (dataset + mapping handed over, guided steps)
+  bd &lt;- getOption("pkwf.bridge_dir")
+  if (!is.null(bd) &amp;&amp; requireNamespace("jsonlite", quietly = TRUE) &amp;&amp;
+      ask_yn(paste0("Use the Model builder (graphical interface)? Yes = the builder opens with this dataset loaded and mapped, ",
+                    "then guides you: structure -&gt; initial estimates (sliders) -&gt; covariates -&gt; fit, GOF, VPC -&gt; covariate search -&gt; final model. ",
+                    "No = EDA, NCA and models step by step here"), is.null(.S3$tr_preset))) {   # translated model: No (it is used here)
+    h &lt;- list(path = normalizePath(S$path, winslash = "/"), id = S$id, time = S$time, mdv = S$mdv %||% "",
+              doses = as.character(S$dosepoints %||% character(0)), resps = as.character(S$resp_cols %||% character(0)),
+              cats = S$cats$name[!S$cats$within], occs = S$cats$name[S$cats$within], conts = as.character(S$conts), base = S$base)
+    # NCA right after the dataset, before any model ("Do you want an NCA?"): CL and V (geometric means over all
+    # profiles; naive pooled NCA when sampling is sparse) + Ka = 1 -&gt; initial values in the builder
+    nca &lt;- tryCatch(run_nca(S, list(), "Both"), error = function(e) { cat("NCA failed:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(nca) &amp;&amp; length(nca$res)) {
+      g &lt;- function(v) { v &lt;- suppressWarnings(as.numeric(v)); v &lt;- v[is.finite(v) &amp; v &gt; 0]; if (length(v)) signif(exp(mean(log(v))), 4) else -1 }
+      cv &lt;- t(vapply(names(nca$res), function(r) { N &lt;- nca$res[[r]]; ind &lt;- N$ind; src &lt;- if (isTRUE(N$sparse)) N$pooled else ind
+        clc &lt;- if ("CL" %in% names(ind)) "CL" else "CL_F"; vc &lt;- if ("Vz" %in% names(ind)) "Vz" else "Vz_F"
+        c(g(src[[clc]]), g(src[[vc]])) }, c(0, 0)))
+      # parallel vectors (simple JSON): one entry per response; -1 = not computed
+      h$nca_resp &lt;- names(nca$res); h$nca_cl &lt;- unname(cv[, 1]); h$nca_v &lt;- unname(cv[, 2])
+      # extravascular: Ka from Tmax and lambda_z. 1-compartment oral: tmax = ln(a/b)/(a - b) with b = lambda_z (slowest rate)
+      # -&gt; a = the faster rate (uniroot, per profile, geometric mean). Usual case ka = a, V/F = CL/F / lambda_z;
+      # FLIP-FLOP (ka &lt; k, not identifiable without IV data) = the alternative: ka = lambda_z, V/F = CL/F / a
+      h$nca_ka &lt;- rep(-1, length(h$nca_resp)); h$nca_ka_ff &lt;- h$nca_ka; h$nca_v_ff &lt;- h$nca_ka
+      if (identical(nca$type, "Extravascular")) for (i in seq_along(h$nca_resp)) { N &lt;- nca$res[[h$nca_resp[i]]]; src &lt;- if (isTRUE(N$sparse)) N$pooled else N$ind
+        if (!all(c("Tmax", "Lambda_z") %in% names(src))) next
+        kk &lt;- nca_ka_tmax(src$Tmax, src$Lambda_z); if (is.null(kk)) next
+        ka &lt;- kk[1]; kz &lt;- kk[2]
+        if (ka &gt; 0 &amp;&amp; kz &gt; 0) { h$nca_ka[i] &lt;- ka; h$nca_ka_ff[i] &lt;- kz; if (h$nca_cl[i] &gt; 0) h$nca_v_ff[i] &lt;- signif(h$nca_cl[i] / ka, 4)
+          cat(sprintf("NCA %s: Ka = %s /h from Tmax and lambda_z (absorption faster than elimination). Flip-flop alternative (not identifiable without IV): Ka = %s, V = %s\n",
+                      h$nca_resp[i], format(ka), format(kz), format(h$nca_v_ff[i]))) } }
+      h$nca_route &lt;- nca$route$label; h$nca_type &lt;- nca$type; h$nca_dir &lt;- normalizePath(file.path(S$out, "NCA"), winslash = "/", mustWork = FALSE)
+      for (i in seq_along(h$nca_resp)) cat(sprintf("NCA %s (%s, %s): CL = %s, V = %s -&gt; initial values in the Model builder\n",
+                                                   h$nca_resp[i], h$nca_route, h$nca_type, format(h$nca_cl[i]), format(h$nca_v[i])))
+    }
+    writeLines(jsonlite::toJSON(h, auto_unbox = FALSE), file.path(bd, "builder_handoff.json"))
+    hr("MODEL BUILDER")
+    cat("The dataset", basename(S$path), "is handed over to the Model builder (tab 4) with its mapping.\n",
+        "Follow the guided steps there (Back / Next). Step 3 stops here.\n")
+    return(invisible(list(out = S$out, route = "builder")))
+  }
+  resps &lt;- unique(S$obs$.resp)
+  log_txt &lt;- c("EDA (step 3, no .mdl yet)", paste("Date:", format(Sys.time(), "%Y-%m-%d %H:%M")),
+               paste("Dataset:", S$path), paste("ID / time:", S$id, "/", S$time))
+  eda_strata &lt;- list(); yscale &lt;- "Both"
+  for (r in resps) {
+    hr(sprintf("EDA - response %s%s", r, if (length(resps) &gt; 1) sprintf("  (%d of %d)", match(r, resps), length(resps)) else ""))
+    ob &lt;- S$obs[S$obs$.resp == r, , drop = FALSE]
+    rdir &lt;- file.path(S$out, r)
+    dir.create(rdir, showWarnings = FALSE)
+    opts &lt;- c("Descriptive statistics only",
+              "Plots only",
+              "Both (descriptive statistics, then plots)")
+    what &lt;- ask_choice(sprintf("EDA of %s - what do you want?", r), opts, opts[3])
+    order_ &lt;- switch(match(what, opts), "stats", "plots", c("stats", "plots"))
+    # strata asked ONCE per response; used for the statistics and the plots
+    cat("\nStratification of", r, if (length(order_) == 2L) "(used for the statistics AND the plots)" else "", "\n")
+    strata &lt;- eda_ask_strata(S$cats, if (length(order_) == 2L) "statistics and plots" else if (order_ == "stats") "descriptive statistics" else "plots")
+    eda_strata[[r]] &lt;- strata
+    for (w in order_) {
+      if (w == "plots") {
+        cat("\nPlots of", r, if (length(strata)) paste("- stratified by", paste(strata, collapse = ", ")) else "", "\n")
+        yscale &lt;- ask_choice("  Y axis of the plots:", c("Linear", "Log", "Both"), "Both")
+        by_id  &lt;- ask_yn(sprintf("  Also individual profiles by %s (one panel per subject)?", S$id), TRUE)
+        eda_plots(S, ob, r, rdir, by_id, strata, yscale)
+        log_txt &lt;- c(log_txt, sprintf("%s plots: y axis = %s; by ID = %s; strata = %s", r, yscale, by_id, if (length(strata)) paste(strata, collapse = ", ") else "none"))
+      } else {
+        cat("\nDescriptive statistics of ", r, " (overall", if (length(strata)) paste0(" + by ", paste(strata, collapse = ", ")), ")\n", sep = "")
+        eda_descriptive(S, ob, r, rdir, strata)
+        log_txt &lt;- c(log_txt, sprintf("%s descriptive statistics: strata = %s", r, if (length(strata)) paste(strata, collapse = ", ") else "none"))
+      }
+    }
+  }
+  writeLines(log_txt, file.path(S$out, "eda_log.txt"))
+  nca &lt;- run_nca(S, eda_strata, yscale)
+  fm &lt;- if (!is.null(nca) &amp;&amp; length(nca$res)) run_first_model(S, nca, yscale) else NULL
+  if (!is.null(fm$final)) fm$scm &lt;- run_scm(S, fm, yscale)          # covariate analysis (SCM) on the final base model
+  if (!is.null(fm$final)) fm$next_resp &lt;- run_next_responses(S, fm, nca, yscale)
+  hr("EDA complete")
+  cat("EDA results (one folder per response", if (!is.null(nca)) ", NCA in folder NCA", ") in:\n  ", S$out, "\n", sep = "")
+  if (!is.null(fm)) cat("Models (.mdl, .mmdl, previews, fits, GOF", if (!is.null(fm$final)) ", VPC, FINAL_MODEL", ") in:\n  ", fm$dir, "\n", sep = "")
+  cat("\nAny .mdl can also go through STEP 3 ('Yes, I have a .mdl'), and any fit through STEP 5 (GOF + VPC).\n")
+  if (!is.null(fm$final))
+    fm_final_box(file.path(fm$dir, "FINAL_MODEL"), fm$final, S,
+                 sprintf("%s, %s", fm$ctx$r, fm_lab(fm$final)))
+  for (nr in fm$next_resp) if (is.list(nr) &amp;&amp; !is.null(nr$box)) do.call(fm_final_box, nr$box)
+  if (.Platform$OS.type == "windows" &amp;&amp; interactive()) try(shell.exec(if (!is.null(fm)) fm$dir else S$out), silent = TRUE)
+  invisible(list(out = S$out, responses = resps, nca = nca, first_model = fm))
+}
+
+no_mdl_route &lt;- function() {
+  how &lt;- ask_choice(paste0("No model yet. How do you want to build it?\n",
+                           "  R      = exploratory data analysis (plots, descriptive statistics) here, then the model\n",
+                           "  Pirana = do the EDA and build the model in Pirana (this script stops here)"),
+                    c("R", "Pirana"), "R")
+  if (how == "Pirana") {
+    cat("\nPirana: open the folder of your RsNLME dataset, do the EDA and build the model there.\n",
+        "When you have a .mdl: run STEP 3 again (answer Yes) to get the .mmdl, or run it from Pirana.\n",
+        "Stopping here.\n", sep = "")
+    return(invisible(list(route = "pirana")))
+  }
+  invisible(c(list(route = "R"), run_eda()))
+}
+#&lt;&lt;&lt; QC piece S37
+#&gt;&gt;&gt; QC piece S39: lines 8896-9188 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# 6. Main
+# ----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+# Missing R packages are installed automatically (CRAN). The Certara NLME
+# engine itself comes with the Certara installer (not from CRAN).
+# ----------------------------------------------------------------------------
+.ensure_pkgs &lt;- function(pkgs) {
+  miss &lt;- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  if (!length(miss)) return(invisible(TRUE))
+  cat("\nInstalling missing R package(s):", paste(miss, collapse = ", "), "(once per laptop) ...\n")
+  repos &lt;- getOption("repos"); if (is.null(repos) || any(repos %in% c("", "@CRAN@"))) repos &lt;- c(CRAN = "https://cloud.r-project.org")
+  tryCatch(utils::install.packages(miss, repos = repos, quiet = TRUE),
+           error = function(e) cat("   installation problem:", conditionMessage(e), "\n"))
+  still &lt;- miss[!vapply(miss, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(still)) cat("   NOT installed:", paste(still, collapse = ", "),
+                         "- install them by hand: install.packages(c(", paste0('"', still, '"', collapse = ", "), "))\n")
+  else cat("   done.\n")
+  invisible(!length(still))
+}
+
+make_mmdl &lt;- function() {
+  .ensure_pkgs(c("rstudioapi", "ggplot2", "gridExtra", "tidyvpc", "Certara.RsNLME"))
+  .S3$hist &lt;- character(0); .S3$qs &lt;- character(0); .S3$qkey &lt;- NULL
+  .S3$dirs &lt;- list(); .S3$nolog &lt;- FALSE; .S3$visible &lt;- FALSE; .S3$t0 &lt;- Sys.time()
+  on.exit(.s3_close(), add = TRUE)
+  rerun &lt;- getOption("step3.answers")
+  if (!is.null(rerun)) {                     # called by a generated step3_rerun_all_answers.R
+    options(step3.answers = NULL)
+    .S3$hist &lt;- as.character(rerun); .S3$qs &lt;- rep(NA_character_, length(.S3$hist)); .S3$visible &lt;- TRUE
+    hr("STEP 3 - RE-RUN with the saved answers (no questions)")
+  }
+  # saved answers of the last session -&gt; continue where you stopped?
+  sv &lt;- if (is.null(rerun)) tryCatch(readRDS(.s3_file()), error = function(e) NULL) else NULL
+  if (!is.null(sv) &amp;&amp; length(sv$hist)) {
+    hr("STEP 3 - answers of your last session found")
+    cat(sprintf("Saved %s: %d answers%s.\n", format(sv$time, "%Y-%m-%d %H:%M"), length(sv$hist),
+                if (isTRUE(sv$complete)) " (that session went to the end)" else ""))
+    cat("  1) Start from scratch   (default)\n",
+        "  2) Continue where I stopped - the saved answers are replayed silently and you\n",
+        "     get the first question not answered yet", if (isTRUE(sv$complete)) " (= the last question)", "\n", sep = "")
+    .S3$cur_key &lt;- paste0("Answers of your last session found (", length(sv$hist), " answers) - what now? || ",
+                          "Start from scratch | Continue where I stopped (the saved answers are replayed, you get the first new question)")
+    a &lt;- trimws(.read_line_raw("Choice [1]: "))
+    if (a == "2") {
+      qs &lt;- if (length(sv$qs) == length(sv$hist)) sv$qs else rep(NA_character_, length(sv$hist))
+      nk &lt;- if (isTRUE(sv$complete)) length(sv$hist) - 1L else length(sv$hist)
+      .S3$hist &lt;- utils::head(sv$hist, nk); .S3$qs &lt;- utils::head(qs, nk)
+      .S3$dirs &lt;- if (is.list(sv$dirs)) sv$dirs else list()
+      cat("   replaying", length(.S3$hist), "answers ... (finished fits are reused, not re-run)\n")
+      .S3$why &lt;- "continuing: here is the first question you did not answer yet"
+      nold &lt;- sum(is.na(.S3$qs))
+      if (nold) cat("\n   NOTE: ", nold, " of these answers come from an older version of step 3 (their question was not\n",
+                    "   stored), so they cannot be checked. If questions changed since then, the replay may answer the\n",
+                    "   wrong question. If the result looks wrong: Esc, Source again and choose 1) Start from scratch.\n", sep = "")
+    }
+  }
+  repeat {
+    .S3$pos &lt;- 0L
+    if (length(.S3$hist) &amp;&amp; !isTRUE(.S3$visible)) .s3_mute()   # replay the answers silently
+    res &lt;- withCallingHandlers(
+      tryCatch(list(ok = TRUE, v = .make_mmdl_body()), s3_back = function(cnd) list(ok = FALSE)),
+      warning = function(w) if (isTRUE(.S3$muted)) invokeRestart("muffleWarning"))
+    if (isTRUE(res$ok) &amp;&amp; isTRUE(.S3$muted)) {          # the whole session was replayed: show how it ended
+      left &lt;- length(.S3$hist) - .S3$pos
+      .S3$why &lt;- "end of the replayed session"
+      .s3_unmute()
+      if (left &gt; 0) cat("\n   WARNING: ", left, " saved answer(s) were NOT used - the questions changed since that session.\n",
+                        "   Check the result; if in doubt, Source again and choose 1) Start from scratch.\n", sep = "")
+    }
+    .s3_close()
+    if (isTRUE(res$ok)) { .s3_save(complete = TRUE); .s3_write_rerun(); .s3_write_index(); return(invisible(res$v)) }
+    .S3$visible &lt;- FALSE                     # after a "b", replays are silent again
+    if (!length(.S3$hist)) cat("\n   (this is the first question)\n")
+    .s3_cut(max(0L, length(.S3$hist) - 1L))   # drop the last answer -&gt; that question is asked again
+    if (!length(.S3$hist)) cat("\n   &lt;&lt; back to the previous question &gt;&gt;\n")
+  }
+}
+
+.make_mmdl_body &lt;- function() {
+  hr("STEP 3 - MMDL GENERATOR  -  .mdl + dataset  -&gt;  .mmdl (Pirana / RsNLME metamodel)")
+
+  # --- Q0: is there a model already? ------------------------------------------
+  .S3$last_mmdl &lt;- NULL
+  if (!ask_yn("Do you already have a model file (.mdl)?", TRUE)) {
+    # no .mdl: a NONMEM control stream to translate (model + dataset), else the EDA / Pirana route
+    imp &lt;- nm_import_route()
+    if (is.null(imp)) res &lt;- no_mdl_route()
+    else if (isTRUE(imp$stop)) return(invisible(imp))
+    else {
+      wf &lt;- c("Full workflow: exploration (EDA, NCA), then THIS model: mapping, initial estimates with sliders, parameter settings, fit, GOF, VPC",
+              "Run the translated model as it is: mapping, settings, fit")
+      full &lt;- !is.null(imp$data) &amp;&amp; identical(ask_choice("What do you want to do with the translated model?", wf, wf[1]), wf[1])
+      if (full) {
+        # the EDA route with the translated dataset and model already chosen (eda_setup, "How do you want to build
+        # the model?" and fm_custom_start read .S3$tr_preset); every .mmdl it writes is the final model for the export
+        .S3$tr_preset &lt;- imp; on.exit(.S3$tr_preset &lt;- NULL, add = TRUE)
+        res &lt;- invisible(c(list(route = "R"), run_eda()))
+      } else res &lt;- have_mdl_path(mdl_path = imp$mdl, data_path = imp$data, est_default = imp$est)
+    }
+  } else res &lt;- have_mdl_path()
+
+  # --- the end: the final model -&gt; a NONMEM control stream (+ the dataset -&gt; a NONMEM dataset) ---
+  if (!is.null(.S3$last_mmdl)) nm_export_route(.S3$last_mmdl)
+  invisible(res)
+}
+
+# the ".mdl already exists" route: files, run type, cores, mapping, settings -&gt; .mmdl
+# run_now = TRUE: the .mmdl is run at once (results + GOF), e.g. for a second response
+# mdl_path / data_path / est_default: given by the NONMEM translation (not asked again)
+have_mdl_path &lt;- function(run_now = NA, yscale = "Both", mdl_path = NULL, data_path = NULL, est_default = NULL) {
+  # --- Q1: files -----------------------------------------------------------
+  if (is.null(mdl_path))
+    mdl_path  &lt;- ask_file("Select the PML model file (.mdl)", exts = "mdl",
+                          start_dir = getwd(), filter_name = "PML model")
+  if (is.null(data_path))
+    data_path &lt;- ask_file("Select the dataset (fitting data or simulation template)",
+                          exts = c("csv", "txt", "dat"), start_dir = dirname(mdl_path),
+                          filter_name = "Dataset")
+
+  model_text &lt;- paste(readLines(mdl_path, warn = FALSE), collapse = "\n")
+  model_text &lt;- sub("^﻿", "", model_text)
+  pml  &lt;- parse_pml(model_text)
+  data &lt;- utils::read.csv(data_path, check.names = FALSE, stringsAsFactors = FALSE,
+                          na.strings = c("", "NA", "."))
+  if (all(grepl("^#", names(data)[1]))) names(data)[1] &lt;- sub("^#\\s*", "", names(data)[1])
+
+  cat("\nModel   :", basename(mdl_path), " (", pml$model_name, ")\n")
+  cat("  dosepoints   :", if (nrow(pml$dose_info)) paste0(pml$dose_info$term,
+      ifelse(pml$dose_info$n == 2, " (dosepoint2)", ""), collapse = ", ") else "none", "\n")
+  cat("  covariates   :", if (length(pml$covariates)) paste0(pml$covariates, ifelse(pml$cov_categorical, "()", ""), collapse = ", ") else "none", "\n")
+  cat("  observations :", if (length(pml$observations)) paste(pml$observations, collapse = ", ") else "none", "\n")
+  cat("Dataset :", basename(data_path), " (", nrow(data), "rows x", ncol(data), "columns )\n")
+
+  # --- Q2: run type ----------------------------------------------------------
+  run_type &lt;- ask_choice(paste0("Run type:\n",
+    "  Fitting    = estimate the parameters (data with observations)\n",
+    "  Simulation = simulate with the values in the .mdl (the .mmdl gets ##SIMARGS + simulation tables)"),
+    c("Fitting", "Simulation"), "Fitting")
+  sim &lt;- run_type == "Simulation"
+
+  # --- Q2b: cores --------------------------------------------------------------
+  host &lt;- ask_cores()
+
+  # --- Q3: mapping -------------------------------------------------------------
+  hr(paste("COLUMN MAPPING  -", run_type))
+  cat("Defaults = dataset column with the same name (case-insensitive).\n",
+      "Optional items left blank are simply NOT written to the .mmdl.\n", sep = "")
+  mf2 &lt;- file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_mapping.rds"))
+  mp2 &lt;- if (file.exists(mf2)) tryCatch(readRDS(mf2), error = function(e) NULL)
+  map &lt;- build_mapping(pml, data, sim = sim, time_hint = mp2$time_col)
+  tcol &lt;- map$column[map$term == "time"]
+  map$tmax &lt;- if (length(tcol) == 1) suppressWarnings(max(as.numeric(data[[tcol]]), na.rm = TRUE)) else NA
+
+  map_line &lt;- paste(paste0(map$term, "=", map$column), collapse = " ")
+
+  # --- Q4: settings / tables -------------------------------------------------
+  estargs &lt;- character(0); simargs &lt;- character(0); tables &lt;- character(0)
+  if (!sim) {
+    estargs &lt;- if (is.null(est_default)) ask_estargs() else {
+      cat("\nNONMEM $ESTIMATION / $COVARIANCE -&gt; RsNLME defaults: method ", est_default$method %||% "FOCE-ELS",
+          ", iterations ", est_default$numIterations %||% 1000, ", standard errors ", est_default$stdErr %||% "None",
+          if (isTRUE((est_default$numIterNonParametric %||% 0) &gt; 0)) paste0(", nonparametric step ", est_default$numIterNonParametric, " iterations ($NONPARAMETRIC)") else "",
+          "\n", sep = "")
+      ask_estargs(ode_default = "DVERK", method_default = est_default$method %||% "FOCE-ELS",
+                  niter_default = est_default$numIterations %||% 1000, se_default = est_default$stdErr %||% "None",
+                  np_default = est_default$numIterNonParametric %||% 0) }
+    hr("OUTPUT TABLES (after fitting)")
+    i &lt;- 0L
+    while (ask_yn(if (i == 0L) "Add an output table?" else "Add another table?", i == 0L &amp;&amp; FALSE)) {
+      i &lt;- i + 1L
+      tables &lt;- c(tables, ask_table(i, pml, map, sim = FALSE, data_cols = names(data)))
+      cat("  -&gt;", tail(tables, 1), "\n")
+    }
+  } else {
+    simargs &lt;- ask_simargs()
+    hr("SIMULATION TABLES")
+    cat("At least one simulation table is needed to get simulated output.\n")
+    i &lt;- 0L
+    repeat {
+      i &lt;- i + 1L
+      tables &lt;- c(tables, ask_table(i, pml, map, sim = TRUE, data_cols = names(data)))
+      cat("  -&gt;", tail(tables, 1), "\n")
+      if (!ask_yn("Add another simulation table?", FALSE)) break
+    }
+  }
+
+  # --- Q5: output location ---------------------------------------------------
+  hr("OUTPUT")
+  cat("Default output folder (same as the .mdl):\n   ", dirname(mdl_path), "\n")
+  out_dir &lt;- if (ask_yn("Write the .mmdl in this folder?", TRUE)) dirname(mdl_path) else
+    if (interactive()) ask_dir("Select the folder where the .mmdl is written", dirname(mdl_path)) else
+      ask("Folder where the .mmdl is written", dirname(mdl_path))
+  out_dir &lt;- gsub("^[\"']|[\"']$", "", out_dir)
+  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+  out_dir &lt;- normalizePath(out_dir, winslash = "/")
+  def_name &lt;- paste0(tools::file_path_sans_ext(basename(mdl_path)), if (sim) "_sim" else "_fit", ".mmdl")
+  out_name &lt;- ask("File name of the .mmdl", def_name)
+  if (!grepl("\\.mmdl$", out_name, ignore.case = TRUE)) out_name &lt;- paste0(out_name, ".mmdl")
+  out_file &lt;- file.path(out_dir, out_name)
+  if (file.exists(out_file) &amp;&amp; !ask_yn(paste0("'", out_name, "' exists. Overwrite?"), FALSE))
+    stop("Stopped: output file not overwritten.", call. = FALSE)
+
+  # dataset path: relative when the data sits in the .mmdl folder (portable for Pirana)
+  # dataset path: bare name if next to the .mmdl, RELATIVE path if in a subfolder
+  # of the .mmdl folder (e.g. input/data.csv) - both stay valid when the folder
+  # is moved/copied; full path only when the dataset is somewhere else
+  data_norm &lt;- normalizePath(data_path, winslash = "/")
+  prefix    &lt;- paste0(tolower(out_dir), "/")
+  data_ref  &lt;- if (startsWith(tolower(data_norm), prefix))
+    substring(data_norm, nchar(prefix) + 1L) else data_norm
+
+  # --- write ------------------------------------------------------------------
+  mmdl &lt;- c(
+    paste0("##Author: ", Sys.getenv("USERNAME", Sys.getenv("USER", ""))),
+    sprintf("##Description: %s generated from %s on %s (cores: %d, see %s)", run_type,
+            basename(mdl_path), format(Sys.time(), "%Y-%m-%d %H:%M"), host$cores,
+            paste0(tools::file_path_sans_ext(out_name), "_nlme_host.json")),
+    sprintf("##Based on: %s", basename(mdl_path)),
+    "",
+    paste("##DATA", data_ref),            # must be on the same line as the key
+    "",
+    paste("##MAP ", map_line),
+    "",
+    "##MODEL", model_text,
+    ""
+  )
+  if (sim) {
+    # RsNLME/Pirana insert a DEFAULT FIT when a metamodel has ##SIMARGS but no
+    # ##ESTARGS. A zero-iteration evaluation keeps the .mdl estimates untouched,
+    # so the simulation uses exactly the parameter values written in the model.
+    ode_sim &lt;- sub("^.*ODE=([^ ]+).*$", "\\1", simargs[1])
+    estargs &lt;- sprintf("sort=FALSE method=FOCE-ELS numIterations=0 stdErr=None ODE=%s", ode_sim)
+  }
+  for (e in estargs) mmdl &lt;- c(mmdl, "##ESTARGS", e, "")
+  for (s in simargs) mmdl &lt;- c(mmdl, "##SIMARGS", s, "")
+  if (length(tables)) mmdl &lt;- c(mmdl, "##TABLES", tables, "")
+
+  writeLines(mmdl, out_file, useBytes = TRUE)
+  .S3$last_mmdl &lt;- out_file                 # for the NONMEM translation offered at the end
+  stem      &lt;- tools::file_path_sans_ext(out_name)
+  json_name &lt;- paste0(stem, "_nlme_host.json")
+  bat_name  &lt;- paste0("RUN_", stem, ".bat")
+  writeLines(host_json_lines(host$cores, host$mode), file.path(out_dir, json_name))
+  writeLines(run_bat_lines(out_name, json_name, host$cores, sim), file.path(out_dir, bat_name))
+  hr("DONE")
+  cat("Written:", out_file, "\n")
+  cat("        ", file.path(out_dir, json_name), " (", host$cores, " core(s), ", host$mode, ")\n", sep = "")
+  cat("        ", file.path(out_dir, bat_name), " (double-click to run)\n\n", sep = "")
+  cat(mmdl, sep = "\n")
+
+  # --- optional validation with RsNLME -----------------------------------------
+  if (requireNamespace("Certara.RsNLME", quietly = TRUE)) {
+    cat("\nValidating with Certara.RsNLME::read_mmdl() ...\n")
+    # read_mmdl() creates an empty folder named after the model (in the .mmdl
+    # folder and/or the current working folder) - remove it again afterwards
+    stem &lt;- tools::file_path_sans_ext(out_name)
+    side_dirs &lt;- unique(normalizePath(c(file.path(out_dir, stem), file.path(getwd(), stem)),
+                                      winslash = "/", mustWork = FALSE))
+    side_existed &lt;- dir.exists(side_dirs)
+    ok &lt;- tryCatch({ suppressMessages(Certara.RsNLME::read_mmdl(out_file)); TRUE },
+                   error = function(e) { cat("  VALIDATION ERROR:", conditionMessage(e), "\n"); FALSE })
+    for (k in seq_along(side_dirs))
+      if (!side_existed[k] &amp;&amp; dir.exists(side_dirs[k]) &amp;&amp;
+          length(list.files(side_dirs[k], all.files = TRUE, no.. = TRUE)) == 0L)
+        unlink(side_dirs[k], recursive = TRUE)
+    if (ok) cat("  OK - the metamodel parses and the mapping matches the dataset.\n")
+  }
+  cat("\nTo run:\n",
+      "  a) double-click ", bat_name, "  (uses ", host$cores, " core(s))\n",
+      "  b) in Pirana: open the folder ", out_dir, ", select ", out_name,
+      " and run it as a metamodel (NLME).\n",
+      "     Pirana takes the cores from its NLME host profile (Settings &gt; NLME hosts:\n",
+      "     parallel_mode = MPI, cores_number = ", host$cores, "), not from the .mmdl.\n",      "\nNext: STEP 4 - step4_run_mmdl.R (run it with Pirana or with an R script).\n", sep = "")
+  if (is.na(run_now)) run_now &lt;- ask_yn("Run it now (results, GOF, parameter estimates with SE, VPC)?", FALSE)
+  # several responses: simultaneous, or sequential in stages (asked: which response(s) first, which next ...)
+  if (run_now &amp;&amp; !sim) {
+    O &lt;- tryCatch(fm_seq_obs(model_text), error = function(e) NULL)
+    if (!is.null(O) &amp;&amp; nrow(O) &gt;= 2L) { st &lt;- fm_seq_ask_stages(O)
+      if (length(st) &gt;= 2L) return(invisible(fm_seq_run(out_file, json = file.path(out_dir, json_name), host = host, stages = st,
+                                                       data_path = data_path, idcol = map$column[map$term == "id"], tcol = map$column[map$term == "time"],
+                                                       yscale = yscale, excl = map$column[grepl("dose|observation", map$role)]))) } }
+  if (run_now) return(invisible(fm_run_existing(out_file, json = file.path(out_dir, json_name), host = host, sim = sim,
+                                                 data_path = data_path, idcol = map$column[map$term == "id"],
+                                                 tcol = map$column[map$term == "time"], yscale = yscale,
+                                                 excl = map$column[grepl("dose|observation", map$role)])))
+  invisible(out_file)
+}
+
+# KEEP THIS AS THE LAST LINE OF THE FILE: with "select all + Run" any code
+# after it would be read as answers to the questions.
+if (!isTRUE(getOption("step3.no_autorun")) &amp;&amp; (sys.nframe() == 0L || interactive())) make_mmdl()
+#&lt;&lt;&lt; QC piece S39
+</pre>
+<div class="pn"><span><a href="19_nonmem_translation.html">&larr; 19. Translation NONMEM to RsNLME and back</a></span><span><a href="21_run_a_model_file.html">21. Stand-alone: run an existing .mmdl &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

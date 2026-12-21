@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 19 Translation NONMEM to RsNLME and back - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 19. Translation NONMEM to RsNLME and back</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Translates a control stream into PML and a model into a control stream, with a report of what could not be translated.</td></tr><tr><th>Input</th><td>NONMEM control stream and dataset, or .mdl and dataset</td></tr><tr><th>Output</th><td>.mdl or .ctl, dataset, _translation_report.txt</td></tr><tr><th>To check</th><td>Every E, U and W line of the translation report</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="19_nonmem_translation.R" download>Download 19_nonmem_translation.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 19 - Translation NONMEM to RsNLME and back
+#
+#  Does:      Translates a control stream into PML and a model into a control stream, with
+#             a report of what could not be translated.
+#  Input:     NONMEM control stream and dataset, or .mdl and dataset
+#  Output:    .mdl or .ctl, dataset, _translation_report.txt
+#  Check:     Every E, U and W line of the translation report
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: tr_new, tr_msg, tr_report, tr_recname, tr_nm_records, tr_f2r, tr_upper,
+#             tr_nm_code, tr_vars, tr_subst, tr_ifelse, tr_simp, tr_num, tr_same,
+#             tr_num_txt, tr_pml_expr, tr_ssa, tr_state, %or%, tr_label, tr_nm_theta,
+#             tr_om_tokens, tr_nm_omega, tr_omega_value, tr_omega_fixed, tr_advan,
+#             tr_nm2pml, tr_nm_est, tr_pml_statements, tr_split_args, tr_inner, tr_p2r_txt,
+#             tr_p2r, tr_nm_num, tr_nm_expr, tr_nm_assign, tr_boolfix, tr_nm_hoist,
+#             tr_wrap_nm, tr_pml2nm, tr_D, tr_parse_estargs, tr_parse_map, tr_read_csv,
+#             tr_data_nm2rs, tr_nm_dose_cmts, tr_data_rs2nm, tr_write_nm, tr_read_nm,
+#             tr_pml_set_final, tr_show_report, tr_mmdl_section, nm_import_route,
+#             nm_export_route
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S38: lines 7574-8895 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# 5b. NONMEM &lt;-&gt; RsNLME translator (start: a NONMEM control stream -&gt; .mdl + dataset;
+#     end: the final model -&gt; a NONMEM control stream + dataset; E/U/W/I message codes)
+# ----------------------------------------------------------------------------
+###############################################################################
+#  NONMEM &lt;-&gt; RsNLME TRANSLATOR
+#    tr_nm2pml(ctl)           NONMEM control stream -&gt; PML (.mdl) + report + dosing / observation map
+#    tr_pml2nm(pml)           PML (.mdl)            -&gt; NONMEM control stream + report + CMT map
+#    tr_data_nm2rs(d, tr)     NONMEM dataset  -&gt; RsNLME dataset (one column per dose point / response)
+#    tr_data_rs2nm(d, tr, map) RsNLME dataset -&gt; NONMEM dataset (ID TIME AMT CMT EVID MDV DV ...), CMT as in the .ctl
+#  Every point that is not a plain translation is a MESSAGE with a code:
+#    E-RSNLME-..  the NONMEM feature has NO equivalent in RsNLME   (NONMEM -&gt; RsNLME)
+#    E-NONMEM-..  the RsNLME feature has NO equivalent in NONMEM   (RsNLME -&gt; NONMEM)
+#    U-..         both have it, but this translator does not write it: to do by hand
+#    W-..         translated, with a change or a point to check
+#    I-..         information
+#  Base R only.
+###############################################################################
+
+TR_CODES &lt;- c(
+  # ---- NONMEM -&gt; RsNLME: no RsNLME equivalent
+  "E-RSNLME-01" = "Verbatim Fortran code (lines starting with \"). RsNLME cannot run Fortran: rewrite this code in PML.",
+  "E-RSNLME-02" = "Bayesian estimation (METHOD=BAYES or NUTS). RsNLME has no MCMC Bayesian estimation.",
+  "E-RSNLME-03" = "Population mixture model ($MIX). RsNLME has no mixture for general models (only inside count likelihoods).",
+  "E-RSNLME-04" = "Priors ($PRIOR, $THETAP, $OMEGAP ...). RsNLME has no prior distributions on the parameters.",
+  "E-RSNLME-05" = "Nested random-effect levels ($LEVEL). RsNLME has subject (and occasion) random effects only.",
+  "E-RSNLME-06" = "Differential-algebraic equations (ADVAN9 / ADVAN15). PML has no algebraic equation solver.",
+  "E-RSNLME-07" = "User Fortran subroutines (OTHER=, $INFN, user PRED/ERROR files). RsNLME cannot call Fortran.",
+  "E-RSNLME-09" = "NONMEM-only internal variables (COMRES, COM(), ICALL other than simulation, MIXNUM, IREP ...).",
+  # ---- RsNLME -&gt; NONMEM: no NONMEM equivalent
+  "E-NONMEM-01" = "Gamma / Weibull distributed delay (delay(), delayInfCpt()). NONMEM has no distributed delay.",
+  "E-NONMEM-02" = "Linear interpolation of a covariate (interpolate()). NONMEM uses the value of the record only.",
+  "E-NONMEM-03" = "QRPEM / IT2S-EM estimation method. NONMEM has no such method (closest: IMP / ITS).",
+  "E-NONMEM-04" = "sequence{} code with sleep() (actions at times not in the data). NONMEM needs MTIME or extra records.",
+  "E-NONMEM-05" = "The transit() statement with a non-integer number of compartments (analytic gamma input).",
+  "E-NONMEM-06" = "A PML statement with no NONMEM counterpart.",
+  # ---- both have it, not written by this translator
+  "U-NM2PML-01" = "Control flow that is not IF/ELSE (DO loops, EXIT, RETURN): rewrite by hand.",
+  "U-NM2PML-02" = "Model event times (MTIME, MNOW, MPAST): write a sequence{} block with sleep() in PML by hand.",
+  "U-NM2PML-03" = "Residual error with this combination of EPS: rewrite with one epsilon per observation.",
+  "U-NM2PML-04" = "This ADVAN / TRANS is not translated yet.",
+  "U-NM2PML-05" = "A NONMEM function with no PML function here.",
+  "U-NM2PML-06" = "A record that is not translated.",
+  "U-NM2PML-07" = "Delay differential equations (ADVAN16-18).",
+  "U-PML2NM-01" = "A PML statement that this translator does not write in NONMEM yet.",
+  "U-PML2NM-02" = "A PML function with no NONMEM function here.",
+  # ---- translated, check
+  "W-01" = "A variable has no value when no IF branch applies (NONMEM keeps the value of the previous record): 0 is used.",
+  "W-02" = "Estimation method mapped to the closest method of the other software.",
+  "W-03" = "Exponential residual error: NONMEM linearizes it (proportional), RsNLME fits it on the log scale (LTBS).",
+  "W-04" = "One EPS is shared by several observations: each observation gets its own residual error.",
+  "W-05" = "Several observations: one response per value of the record type; the dataset gets one column per response.",
+  "W-06" = "BLQ (M3) translated: the censoring flag becomes the &lt;Obs&gt;BQL column, the LOQ is in the observation column.",
+  "W-07" = "Protective function (PEXP, PLOG ...) replaced by the plain function.",
+  "W-08" = "Simulation-only code (ICALL.EQ.4, CALL SIMETA ...) left out.",
+  "W-09" = "A random effect declared but not used: left out.",
+  "W-10" = "Infusion: NONMEM uses Rn / Dn only for doses with RATE = -1 / -2; in RsNLME rate / duration apply to every dose of that dose point.",
+  "W-11" = "Covariate effects written as plain code: the covariate search of RsNLME will not see them as structured effects.",
+  "W-12" = "Integer / modulo arithmetic translated with floor(): check the sign convention.",
+  "W-13" = "Reset / other events (EVID 2, 3, 4): check the dataset conversion.",
+  "W-14" = "Standard errors mapped to the closest option.",
+  "W-16" = "Transit absorption written with the Savic (2007) gamma input in $DES: each dose restarts the transit input (RsNLME adds up overlapping doses; same result when the transit input of a dose is over before the next dose).",
+  "W-17" = "Action code (dobefore / doafter) written in $PK: the value changes at the dose / observation record and applies from that time on.",
+  "W-18" = "Time to event: one record per event / censoring time (DV = 1 event, 0 censored); the survival is computed since the previous record of this event.",
+  "W-19" = "Compartments set at an observation (doafter): written as dataset records after the observation (EVID=2 CMT=-k then CMT=k, then AMT=1 into the observed state); a dummy observation compartment is added.",
+  "W-20" = paste("Nonparametric step: both run it after the parametric fit. NONMEM $NONPARAMETRIC &lt;-&gt; RsNLME numIterNonParametric (NPEM, here 500 iterations).",
+                 "NONMEM puts the support points at the individual etas; Phoenix starts from them and moves their probabilities (and points) by EM:",
+                 "the distributions are close, not identical. The parametric estimates are the same."),
+  "W-15" = "ADVAN10 (Michaelis-Menten): concentration taken as A1/S1 (S1 = 1 when not set).",
+  "I-01" = "Closed-form library model (ADVAN) written as differential equations: same model.",
+  "I-02" = "Fixed effect bounds INF / -INF written as no bound.")
+
+tr_new &lt;- function() { e &lt;- new.env(); e$msg &lt;- data.frame(code = character(0), where = character(0), detail = character(0), stringsAsFactors = FALSE); e }
+tr_msg &lt;- function(tr, code, where = "", detail = "") {
+  if (!nrow(tr$msg[tr$msg$code == code &amp; tr$msg$where == where &amp; tr$msg$detail == detail, ]))
+    tr$msg[nrow(tr$msg) + 1L, ] &lt;- c(code, where, detail)
+  invisible(NULL) }
+tr_report &lt;- function(tr) {
+  m &lt;- tr$msg; if (!nrow(m)) return("No message: everything was translated directly.")
+  ord &lt;- order(match(substr(m$code, 1, 1), c("E", "U", "W", "I")), m$code)
+  m &lt;- m[ord, ]
+  c(sprintf("%d message(s): %d error(s) (feature missing on the other side), %d to do by hand, %d warning(s), %d information",
+            nrow(m), sum(substr(m$code, 1, 1) == "E"), sum(substr(m$code, 1, 1) == "U"), sum(substr(m$code, 1, 1) == "W"), sum(substr(m$code, 1, 1) == "I")),
+    sprintf("%-12s %s%s%s", m$code, TR_CODES[m$code], ifelse(nzchar(m$where), paste0("  [", m$where, "]"), ""), ifelse(nzchar(m$detail), paste0("  ", m$detail), ""))) }
+
+# =============================================================================
+#  PART 1: NONMEM -&gt; PML
+# =============================================================================
+TR_NM_RECORDS &lt;- c("PROBLEM", "INPUT", "DATA", "SUBROUTINES", "MODEL", "PK", "DES", "ERROR", "PRED", "THETA", "OMEGA", "SIGMA",
+                   "ESTIMATION", "ESTM", "COVARIANCE", "TABLE", "SIMULATION", "MIX", "PRIOR", "LEVEL", "ABBREVIATED", "INFN", "AES", "AESINITIAL",
+                   "SCATTERPLOT", "MSFI", "NONPARAMETRIC", "ETAS", "PHIS", "THETAI", "THETAR", "THETAP", "THETAPV", "OMEGAP", "OMEGAPD", "SIGMAP",
+                   "SIGMAPD", "SIZES", "ANNEAL", "DESIGN", "TTDF", "RCOV", "RCOVI", "FORMAT", "OLKJDF", "SLKJDF", "OVARF", "SVARF", "CHAIN",
+                   "BIND", "CONTR", "COVR", "OMIT", "SUPER", "WARNINGS", "TOL", "FIND", "SUBS")
+tr_recname &lt;- function(nm) { nm &lt;- toupper(nm)
+  if (nm %in% TR_NM_RECORDS) return(switch(nm, ESTM = "ESTIMATION", SUBS = "SUBROUTINES", nm))
+  if (nchar(nm) &gt;= 3) { k &lt;- TR_NM_RECORDS[startsWith(TR_NM_RECORDS, nm)]; if (length(k)) return(switch(k[1], ESTM = "ESTIMATION", k[1])) }
+  nm }
+
+# split a control stream into records: list(name, lines (code without comments), comments, lno)
+tr_nm_records &lt;- function(txt) {
+  l &lt;- unlist(strsplit(paste(txt, collapse = "\n"), "\r?\n")); l &lt;- sub("^\ufeff", "", l)
+  st &lt;- grep("^\\s*\\$[A-Za-z]", l); recs &lt;- list()
+  for (i in seq_along(st)) { a &lt;- st[i]; b &lt;- if (i &lt; length(st)) st[i + 1L] - 1L else length(l)
+    first &lt;- sub("^\\s*\\$", "", l[a]); nm &lt;- sub("^([A-Za-z]+).*$", "\\1", first)
+    body &lt;- c(substring(first, nchar(nm) + 1L), if (b &gt; a) l[(a + 1L):b])
+    code &lt;- sub(";.*$", "", body); com &lt;- ifelse(grepl(";", body), sub("^[^;]*;", "", body), "")
+    recs[[length(recs) + 1L]] &lt;- list(name = tr_recname(nm), raw = toupper(nm), code = code, com = com, lno = a:b) }
+  recs }
+
+# ---- Fortran-like expression -&gt; R language object -------------------------------------------------
+TR_NM_FUN &lt;- c(EXP = "exp", DEXP = "exp", LOG = "log", DLOG = "log", ALOG = "log", LOG10 = "log10", DLOG10 = "log10", ALOG10 = "log10",
+               SQRT = "sqrt", DSQRT = "sqrt", ABS = "abs", DABS = "abs", SIN = "sin", COS = "cos", TAN = "tan", ASIN = "asin", ACOS = "acos",
+               ATAN = "atan", SINH = "sinh", COSH = "cosh", TANH = "tanh", MIN = "min", MAX = "max", DMIN1 = "min", DMAX1 = "max", AMIN1 = "min", AMAX1 = "max",
+               PHI = "phi", GAMLN = "lgamm", INT = "tr_int", MOD = "tr_mod", PEXP = "exp", PLOG = "log", PLOG10 = "log10", PSQRT = "sqrt", PDZ = "tr_id",
+               PZR = "tr_id", PNP = "tr_id", PHE = "tr_id", PNGZ = "tr_id", PAL = "tr_id", PAR = "tr_id", SIGN = "tr_sign", FLOOR = "floor", CEILING = "ceiling")
+tr_f2r &lt;- function(s, tr = NULL, where = "") {
+  s0 &lt;- s; s &lt;- trimws(s)
+  s &lt;- gsub("(?&lt;![A-Za-z0-9_])([0-9]+\\.?[0-9]*|\\.[0-9]+)[dD]([+-]?[0-9]+)", "\\1e\\2", s, perl = TRUE)
+  for (p in list(c("EQ", "=="), c("NE", "!="), c("GE", "&gt;="), c("LE", "&lt;="), c("GT", "&gt;"), c("LT", "&lt;"), c("AND", "&amp;"), c("OR", "|"), c("NOT", "!")))
+    s &lt;- gsub(paste0("\\.", p[1], "\\."), paste0(" ", p[2], " "), s, ignore.case = TRUE)
+  s &lt;- gsub("/=", "!=", s, fixed = TRUE); s &lt;- gsub("**", "^", s, fixed = TRUE)
+  s &lt;- gsub("\\b(THETA|ETA|EPS|ERR|A_0|A|DADT|MU)\\s*\\(\\s*([0-9]+)\\s*\\)", "\\1__\\2", s, ignore.case = TRUE, perl = TRUE)
+  s &lt;- gsub("\\bERR__", "EPS__", s, ignore.case = TRUE)
+  # functions
+  fn &lt;- unique(regmatches(s, gregexpr("[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()", s, perl = TRUE))[[1]])
+  for (f in fn) { F &lt;- toupper(f)
+    if (!is.na(TR_NM_FUN[F])) { s &lt;- gsub(paste0("\\b", f, "(?=\\s*\\()"), TR_NM_FUN[[F]], s, perl = TRUE)
+      if (F %in% c("PEXP", "PLOG", "PLOG10", "PSQRT", "PDZ", "PZR", "PNP", "PHE", "PNGZ", "PAL", "PAR") &amp;&amp; !is.null(tr)) tr_msg(tr, "W-07", where, F)
+      if (F %in% c("INT", "MOD") &amp;&amp; !is.null(tr)) tr_msg(tr, "W-12", where, F)
+    } else if (!is.null(tr)) tr_msg(tr, "U-NM2PML-05", where, f) }
+  e &lt;- tryCatch(str2lang(s), error = function(e) NULL)
+  if (is.null(e)) stop(sprintf("cannot read the expression '%s'", s0))
+  tr_upper(e) }
+# NONMEM is case-insensitive: every name in upper case (functions excepted)
+tr_upper &lt;- function(e) {
+  if (is.name(e)) { n &lt;- as.character(e); if (nzchar(n)) return(as.name(toupper(n))); return(e) }
+  if (is.call(e)) { for (i in seq_along(e)[-1]) if (!is.null(e[[i]])) e[[i]] &lt;- tr_upper(e[[i]]); return(e) }
+  e }
+
+# ---- abbreviated code -&gt; statement tree --------------------------------------------------------
+# statement: list(type = "assign", lhs, rhs, line) | list(type = "if", conds = list(), bodies = list(), else_body, line)
+#            | list(type = "skip", what, line)
+tr_nm_code &lt;- function(rec, tr) {
+  lines &lt;- rec$code; lno &lt;- rec$lno
+  # continuation: a line ending with &amp; goes on the next line
+  i &lt;- 1L; L &lt;- character(0); N &lt;- integer(0)
+  while (i &lt;= length(lines)) { s &lt;- lines[i]; n &lt;- lno[i]
+    while (grepl("&amp;\\s*$", s) &amp;&amp; i &lt; length(lines)) { i &lt;- i + 1L; s &lt;- paste(sub("&amp;\\s*$", "", s), lines[i]) }
+    L &lt;- c(L, s); N &lt;- c(N, n); i &lt;- i + 1L }
+  raw &lt;- L; L &lt;- trimws(L)
+  for (k in seq_along(L)) if (grepl("^\"", raw[k]) || grepl("^\"", L[k])) { tr_msg(tr, "E-RSNLME-01", sprintf("line %d", N[k]), trimws(raw[k])); L[k] &lt;- "" }
+  keep &lt;- nzchar(L); L &lt;- L[keep]; N &lt;- N[keep]
+  pos &lt;- 1L
+  match_paren &lt;- function(s, from) { d &lt;- 0L; for (j in from:nchar(s)) { ch &lt;- substr(s, j, j); if (ch == "(") d &lt;- d + 1L else if (ch == ")") { d &lt;- d - 1L; if (d == 0L) return(j) } }; NA_integer_ }
+  one &lt;- function(s, n) {          # one simple statement (no block IF)
+    S &lt;- toupper(s)
+    if (grepl("^CALL\\s+(SIMETA|SIMEPS|RANDOM)", S)) { tr_msg(tr, "W-08", sprintf("line %d", n), s); return(list(type = "skip", line = n)) }
+    if (grepl("^CALL\\s+(SUPP|PASS|GETETA)", S)) return(list(type = "skip", line = n))
+    if (grepl("^(EXIT|RETURN|DO\\b|DOWHILE|END\\s*DO|ENDDO|CONTINUE|GO\\s*TO)", S)) { tr_msg(tr, "U-NM2PML-01", sprintf("line %d", n), s); return(list(type = "skip", line = n)) }
+    if (grepl("^(COMRES|COM\\s*\\()", S)) { tr_msg(tr, "E-RSNLME-09", sprintf("line %d", n), s); return(list(type = "skip", line = n)) }
+    if (grepl("^MTIME|MNOW|MPAST", S)) { tr_msg(tr, "U-NM2PML-02", sprintf("line %d", n), s); return(list(type = "skip", line = n)) }
+    m &lt;- regmatches(s, regexec("^([A-Za-z_][A-Za-z0-9_]*(\\s*\\(\\s*[0-9]+\\s*\\))?)\\s*=(.*)$", s))[[1]]
+    if (!length(m)) { tr_msg(tr, "U-NM2PML-06", sprintf("line %d", n), s); return(list(type = "skip", line = n)) }
+    lhs &lt;- toupper(gsub("\\s", "", m[2])); lhs &lt;- sub("^(THETA|ETA|EPS|ERR|A_0|A|DADT|MU)\\(([0-9]+)\\)$", "\\1__\\2", lhs)
+    list(type = "assign", lhs = lhs, rhs = tr_f2r(m[4], tr, sprintf("line %d", n)), line = n) }
+  block &lt;- function(stop_at) {      # reads statements until a token of stop_at (ELSE / ELSEIF / ENDIF)
+    out &lt;- list()
+    while (pos &lt;= length(L)) { s &lt;- L[pos]; n &lt;- N[pos]; S &lt;- toupper(s)
+      if (grepl("^(ELSE\\s*IF|ELSEIF)\\b", S) || grepl("^ELSE$", S) || grepl("^END\\s*IF$", S)) return(out)
+      if (grepl("^IF\\s*\\(", S)) {
+        j &lt;- match_paren(s, regexpr("\\(", s)); cond &lt;- substr(s, regexpr("\\(", s) + 1L, j - 1L); rest &lt;- trimws(substring(s, j + 1L))
+        if (toupper(rest) == "THEN") {                         # block IF
+          pos &lt;&lt;- pos + 1L; conds &lt;- list(tr_f2r(cond, tr, sprintf("line %d", n))); bodies &lt;- list(block()); els &lt;- NULL
+          repeat { s2 &lt;- L[pos]; S2 &lt;- toupper(s2)
+            if (is.na(s2)) break
+            if (grepl("^(ELSE\\s*IF|ELSEIF)\\b", S2)) { j2 &lt;- match_paren(s2, regexpr("\\(", s2))
+              conds[[length(conds) + 1L]] &lt;- tr_f2r(substr(s2, regexpr("\\(", s2) + 1L, j2 - 1L), tr, sprintf("line %d", N[pos])); pos &lt;&lt;- pos + 1L
+              bodies[[length(bodies) + 1L]] &lt;- block(); next }
+            if (grepl("^ELSE$", S2)) { pos &lt;&lt;- pos + 1L; els &lt;- block(); next }
+            if (grepl("^END\\s*IF$", S2)) { pos &lt;&lt;- pos + 1L; break } }
+          out[[length(out) + 1L]] &lt;- list(type = "if", conds = conds, bodies = bodies, else_body = els, line = n)
+        } else {                                               # one-line IF
+          pos &lt;&lt;- pos + 1L
+          out[[length(out) + 1L]] &lt;- list(type = "if", conds = list(tr_f2r(cond, tr, sprintf("line %d", n))), bodies = list(list(one(rest, n))), else_body = NULL, line = n) }
+        next }
+      out[[length(out) + 1L]] &lt;- one(s, n); pos &lt;&lt;- pos + 1L }
+    out }
+  block() }
+
+# ---- R expression helpers ------------------------------------------------------------------------
+tr_vars &lt;- function(e) all.vars(e)
+tr_subst &lt;- function(e, map) {      # map: named list name -&gt; language/symbol
+  if (!length(map)) return(e)
+  if (is.name(e)) { n &lt;- as.character(e); if (nzchar(n) &amp;&amp; !is.null(map[[n]])) return(map[[n]]); return(e) }
+  if (is.call(e)) { for (i in seq_along(e)[-1]) if (!is.null(e[[i]])) e[[i]] &lt;- tr_subst(e[[i]], map); return(e) }
+  e }
+tr_ifelse &lt;- function(c, a, b) { if (identical(a, b)) return(a); as.call(list(as.name("ifelse"), c, a, b)) }
+tr_simp &lt;- function(e) {            # light simplification (after D() or substitution)
+  if (!is.call(e)) return(e)
+  for (i in seq_along(e)[-1]) e[[i]] &lt;- tr_simp(e[[i]])
+  f &lt;- as.character(e[[1]]); num &lt;- function(x) is.numeric(x) &amp;&amp; length(x) == 1
+  if (f == "(" &amp;&amp; (is.name(e[[2]]) || num(e[[2]]))) return(e[[2]])
+  if (length(e) == 3) { a &lt;- e[[2]]; b &lt;- e[[3]]
+    if (f == "*") { if ((num(a) &amp;&amp; a == 0) || (num(b) &amp;&amp; b == 0)) return(0); if (num(a) &amp;&amp; a == 1) return(b); if (num(b) &amp;&amp; b == 1) return(a); if (num(a) &amp;&amp; num(b)) return(a * b)
+      if (num(a) &amp;&amp; is.call(b) &amp;&amp; identical(b[[1]], as.name("(")) &amp;&amp; is.call(b[[2]])) b &lt;- b[[2]]
+      if (num(a) &amp;&amp; is.call(b) &amp;&amp; identical(b[[1]], as.name("*")) &amp;&amp; length(b) == 3 &amp;&amp; num(b[[2]])) return(tr_simp(call("*", a * b[[2]], b[[3]]))) }
+    if (f == "+") { if (num(a) &amp;&amp; a == 0) return(b); if (num(b) &amp;&amp; b == 0) return(a); if (num(a) &amp;&amp; num(b)) return(a + b) }
+    if (f == "-") { if (num(b) &amp;&amp; b == 0) return(a); if (num(a) &amp;&amp; num(b)) return(a - b) }
+    if (f == "/") { if (num(a) &amp;&amp; a == 0) return(0); if (num(b) &amp;&amp; b == 1) return(a) }
+    if (f == "^") { if (num(b) &amp;&amp; b == 1) return(a); if (num(b) &amp;&amp; b == 0) return(1) } }
+  if (length(e) == 2 &amp;&amp; f == "-" &amp;&amp; is.numeric(e[[2]])) return(-e[[2]])
+  if (length(e) == 2 &amp;&amp; f %in% c("exp", "log", "sqrt") &amp;&amp; is.numeric(e[[2]]) &amp;&amp; (e[[2]] == 0 || e[[2]] == 1)) return(switch(f, exp = exp(e[[2]]), log = log(e[[2]]), sqrt = sqrt(e[[2]])))
+  if (f == "ifelse") { if (isTRUE(e[[2]])) return(e[[3]]); if (identical(e[[2]], FALSE)) return(e[[4]]); if (identical(e[[3]], e[[4]])) return(e[[3]]) }
+  e }
+# numeric evaluation with random values for every free variable (to compare two expressions)
+tr_num &lt;- function(e, vals) { f &lt;- function(x) x
+  env &lt;- list2env(as.list(vals), parent = list2env(list(phi = stats::pnorm, lgamm = lgamma, tr_int = trunc, tr_mod = function(a, b) a %% b, tr_id = function(x) x,
+                                                         tr_sign = function(a, b) abs(a) * sign(b), ifelse = ifelse, min = min, max = max, sigma = function() 0.7, ilogit = stats::plogis, iprobit = stats::pnorm), parent = baseenv()))
+  tryCatch(as.numeric(eval(e, env)), error = function(e) NA_real_) }
+tr_same &lt;- function(a, b, vars = unique(c(tr_vars(a), tr_vars(b)))) {
+  if (identical(a, b)) return(TRUE)
+  ok &lt;- TRUE; for (k in 1:3) { v &lt;- stats::setNames(as.list(stats::runif(length(vars), 0.3, 2.5)), vars)
+    x &lt;- tr_num(a, v); y &lt;- tr_num(b, v); if (!is.finite(x) || !is.finite(y) || abs(x - y) &gt; 1e-8 * (1 + abs(x))) ok &lt;- FALSE }
+  ok }
+
+# ---- R expression -&gt; PML text --------------------------------------------------------------------
+tr_num_txt &lt;- function(x) { s &lt;- if (x == round(x) &amp;&amp; abs(x) &lt; 1e15) format(x, scientific = FALSE) else format(signif(x, 12), digits = 12); gsub("e\\+", "e", s) }
+tr_pml_expr &lt;- function(e, prec = 0) {
+  if (is.name(e)) return(as.character(e))
+  if (is.numeric(e)) return(tr_num_txt(e))
+  if (is.logical(e)) return(if (isTRUE(e)) "1" else "0")
+  if (!is.call(e)) return(deparse(e))
+  f &lt;- as.character(e[[1]]); a &lt;- as.list(e)[-1]
+  P &lt;- c("||" = 1, "|" = 1, "&amp;&amp;" = 2, "&amp;" = 2, "==" = 3, "!=" = 3, "&lt;" = 4, "&lt;=" = 4, "&gt;" = 4, "&gt;=" = 4, "+" = 5, "-" = 5, "*" = 6, "/" = 6, "^" = 8)
+  par &lt;- function(s, p) if (p &lt; prec) paste0("(", s, ")") else s
+  if (f == "(") return(paste0("(", tr_pml_expr(a[[1]]), ")"))
+  if (f == "ifelse") return(paste0("(", tr_pml_expr(a[[1]]), " ? ", tr_pml_expr(a[[2]]), " : ", tr_pml_expr(a[[3]]), ")"))
+  if (f == "tr_int") return(sprintf("(%1$s &gt;= 0 ? floor(%1$s) : ceil(%1$s))", tr_pml_expr(a[[1]], 9)))
+  if (f == "tr_mod") return(sprintf("(%1$s - %2$s * floor(%1$s / %2$s))", tr_pml_expr(a[[1]], 6), tr_pml_expr(a[[2]], 7)))
+  if (f == "tr_id") return(tr_pml_expr(a[[1]], prec))
+  if (f == "tr_sign") return(sprintf("(%2$s &gt;= 0 ? abs(%1$s) : -abs(%1$s))", tr_pml_expr(a[[1]]), tr_pml_expr(a[[2]])))
+  if (f == "ceiling") f &lt;- "ceil"
+  if (length(a) == 1 &amp;&amp; f %in% c("-", "+")) return(par(paste0(f, tr_pml_expr(a[[1]], 7)), 7))
+  if (length(a) == 1 &amp;&amp; f == "!") return(par(paste0("!", tr_pml_expr(a[[1]], 7)), 7))
+  if (length(a) == 2 &amp;&amp; !is.na(P[f])) { p &lt;- P[[f]]; op &lt;- switch(f, "&amp;" = "&amp;&amp;", "|" = "||", f)
+    l &lt;- tr_pml_expr(a[[1]], if (f == "^") p + 1 else p); r &lt;- tr_pml_expr(a[[2]], if (f %in% c("-", "/", "^")) p + 1 else p)
+    sp &lt;- if (f %in% c("*", "/", "^")) " " else " "
+    return(par(paste0(l, sp, op, sp, r), p)) }
+  paste0(f, "(", paste(vapply(a, tr_pml_expr, ""), collapse = ", "), ")") }
+
+# ---- SSA: the statement tree -&gt; one definition per version of each variable --------------------------
+# defs: list of list(name, expr, block, line); cur: env var -&gt; current versioned name
+tr_ssa &lt;- function(stmts, st, block, tr) {
+  for (s in stmts) {
+    if (s$type == "skip") next
+    if (s$type == "assign") { rhs &lt;- tr_subst(s$rhs, st$cur_map()); st$define(s$lhs, rhs, block, s$line); next }
+    if (s$type == "if") {
+      conds &lt;- lapply(s$conds, function(c) tr_subst(c, st$cur_map()))
+      before &lt;- st$snapshot(); res &lt;- list()
+      bodies &lt;- c(s$bodies, list(s$else_body))
+      for (k in seq_along(bodies)) { st$restore(before); if (length(bodies[[k]])) tr_ssa(bodies[[k]], st, block, tr); res[[k]] &lt;- st$snapshot() }
+      st$restore(before)
+      changed &lt;- unique(unlist(lapply(res, function(r) names(r)[!vapply(names(r), function(v) identical(r[[v]], before[[v]]), NA)])))
+      for (v in changed) {
+        prev &lt;- if (!is.null(before[[v]])) as.name(before[[v]]) else NULL
+        val &lt;- function(k) { r &lt;- res[[k]][[v]]; if (!is.null(r)) as.name(r) else prev }
+        e &lt;- val(length(bodies))
+        if (is.null(e)) { e &lt;- 0; if (!v %in% c("F_FLAG", "Y") &amp;&amp; !startsWith(v, "DADT__")) st$w01(v, s$line) }
+        for (k in rev(seq_along(conds))) { a &lt;- val(k); if (is.null(a)) a &lt;- 0; e &lt;- tr_ifelse(conds[[k]], a, e) }
+        st$define(v, e, block, s$line) } } }
+  invisible(NULL) }
+tr_state &lt;- function() {
+  defs &lt;- list(); cur &lt;- list(); cnt &lt;- list(); pend &lt;- list()
+  list(define = function(v, e, block, line) { if (!is.null(cur[[v]]) &amp;&amp; identical(defs[[cur[[v]]]]$expr, e)) return(invisible(NULL))   # same definition again ($DES and $ERROR)
+         k &lt;- (cnt[[v]] %or% 0L) + 1L; cnt[[v]] &lt;&lt;- k; nm &lt;- paste0(v, ".v", k)
+         defs[[nm]] &lt;&lt;- list(var = v, name = nm, expr = e, block = block, line = line); cur[[v]] &lt;&lt;- nm },
+       cur_map = function() lapply(cur, as.name), snapshot = function() cur, restore = function(s) cur &lt;&lt;- s,
+       defs = function() defs, cur = function() cur, counts = function() cnt,
+       w01 = function(v, line) pend[[length(pend) + 1L]] &lt;&lt;- list(v = v, line = line, name = paste0(v, ".v", (cnt[[v]] %or% 0L) + 1L)), pending = function() pend) }
+`%or%` &lt;- function(a, b) if (is.null(a)) b else a
+
+# ---- $THETA / $OMEGA / $SIGMA ------------------------------------------------------------------
+tr_label &lt;- function(com) { com &lt;- trimws(com); if (!nzchar(com)) return("")
+  w &lt;- regmatches(com, regexpr("[A-Za-z][A-Za-z0-9_]*", com)); if (!length(w)) "" else w }
+tr_nm_theta &lt;- function(recs, tr) {
+  out &lt;- data.frame(n = integer(0), low = numeric(0), init = numeric(0), up = numeric(0), fix = logical(0), label = character(0), stringsAsFactors = FALSE)
+  for (r in recs) for (k in seq_along(r$code)) { s &lt;- r$code[k]; lab &lt;- tr_label(r$com[k])
+    s &lt;- gsub("(?&lt;![A-Za-z0-9_])([0-9]+\\.?[0-9]*|\\.[0-9]+)[dD]([+-]?[0-9]+)", "\\1e\\2", s, perl = TRUE)
+    toks &lt;- regmatches(s, gregexpr("\\([^)]*\\)(\\s*[xX]\\s*[0-9]+)?|[-+]?[0-9.]+([eE][-+]?[0-9]+)?(\\s*[xX]\\s*[0-9]+)?|FIX(ED)?|-?INF", s, ignore.case = TRUE))[[1]]
+    i &lt;- 0L
+    for (t in toks) {
+      if (grepl("^FIX", t, ignore.case = TRUE)) { if (nrow(out)) out$fix[nrow(out)] &lt;- TRUE; next }
+      rep &lt;- 1L; if (grepl("[xX]\\s*[0-9]+$", t)) { rep &lt;- as.integer(sub(".*[xX]\\s*", "", t)); t &lt;- sub("\\s*[xX]\\s*[0-9]+$", "", t) }
+      fix &lt;- grepl("FIX", t, ignore.case = TRUE); t &lt;- gsub("FIX(ED)?", "", t, ignore.case = TRUE)
+      v &lt;- trimws(strsplit(gsub("[()]", "", t), ",")[[1]]); v &lt;- v[seq_len(min(3, length(v)))]
+      val &lt;- function(x) { x &lt;- toupper(trimws(x)); if (!nzchar(x) || x %in% c("-INF", "INF", "-1000000", "1000000")) { if (x %in% c("-INF", "INF")) tr_msg(tr, "I-02"); NA_real_ } else as.numeric(x) }
+      lo &lt;- NA; ini &lt;- NA; up &lt;- NA
+      if (length(v) == 1) ini &lt;- val(v[1]) else if (length(v) == 2) { lo &lt;- val(v[1]); ini &lt;- val(v[2]) } else { lo &lt;- val(v[1]); ini &lt;- val(v[2]); up &lt;- val(v[3]) }
+      for (q in seq_len(rep)) { i &lt;- i + 1L
+        out[nrow(out) + 1L, ] &lt;- list(nrow(out) + 1L, lo, ini, up, fix, if (i == 1L) lab else "") } } }
+  out }
+# the numbers of an $OMEGA / $SIGMA text (upper case): "0.1 (0.2 FIX) (0.3)x2 0.4 FIX" -&gt; v = 0.1 0.2 0.3 0.3 0.4, fix = F T F F T
+tr_om_tokens &lt;- function(s) {
+  s &lt;- gsub("\\b(DIAGONAL|DIAG|VARIANCE|COVARIANCE|STANDARD|SD|CORRELATION|CORR|CHOLESKY|CHOL|VALUES|UNINT|NOABORT)\\b", " ", s)
+  s &lt;- gsub("\\(\\s*([^()]*?)\\s*\\)\\s*X\\s*([0-9]+)", " \\1 #REP\\2 ", s)       # (v)xN
+  s &lt;- gsub("[(),]", " ", s); w &lt;- strsplit(trimws(s), "\\s+")[[1]]; w &lt;- w[nzchar(w)]
+  v &lt;- numeric(0); fx &lt;- logical(0)
+  for (t in w) {
+    if (grepl("^FIX", t)) { if (length(fx)) fx[length(fx)] &lt;- TRUE; next }
+    if (grepl("^#REP[0-9]+$", t)) { n &lt;- as.integer(sub("#REP", "", t)); v &lt;- c(v, rep(v[length(v)], n - 1L)); fx &lt;- c(fx, rep(fx[length(fx)], n - 1L)); next }
+    x &lt;- suppressWarnings(as.numeric(t)); if (is.finite(x)) { v &lt;- c(v, x); fx &lt;- c(fx, FALSE) } }
+  list(v = v, fix = fx) }
+# $OMEGA / $SIGMA -&gt; list of sections: list(type = diag|block|same, idx = c(...), values, fix)
+tr_nm_omega &lt;- function(recs, tr) {
+  secs &lt;- list(); n &lt;- 0L; labels &lt;- character(0)
+  for (r in recs) {
+    s &lt;- paste(r$code, collapse = " "); s &lt;- gsub("(?&lt;![A-Za-z0-9_])([0-9]+\\.?[0-9]*|\\.[0-9]+)[dD]([+-]?[0-9]+)", "\\1e\\2", s, perl = TRUE)
+    labs &lt;- vapply(r$com, tr_label, ""); labs &lt;- labs[nzchar(labs)]
+    S &lt;- toupper(s)
+    sd &lt;- grepl("\\bSD\\b|STANDARD", S); corr &lt;- grepl("CORR", S); chol &lt;- grepl("CHOL", S)
+    m &lt;- regmatches(S, regexec("BLOCK\\s*\\(\\s*([0-9]+)\\s*\\)", S))[[1]]
+    if (length(m)) { k &lt;- as.integer(m[2]); idx &lt;- n + seq_len(k)
+      if (grepl("SAME", S)) { ns &lt;- regmatches(S, regexec("SAME\\s*\\(\\s*([0-9]+)\\s*\\)", S))[[1]]; reps &lt;- if (length(ns)) as.integer(ns[2]) else 1L
+        for (q in seq_len(reps)) { idx &lt;- n + seq_len(k); secs[[length(secs) + 1L]] &lt;- list(type = "same", idx = idx, values = NULL, fix = FALSE); n &lt;- n + k }
+        next }
+      vals &lt;- tr_om_tokens(sub("BLOCK\\s*\\(\\s*[0-9]+\\s*\\)", "", S))$v
+      vals &lt;- vals[seq_len(k * (k + 1) / 2)]
+      M &lt;- matrix(0, k, k); M[upper.tri(M, diag = TRUE)] &lt;- 0; ii &lt;- 0L
+      for (a in 1:k) for (b in 1:a) { ii &lt;- ii + 1L; M[a, b] &lt;- vals[ii]; M[b, a] &lt;- vals[ii] }
+      if (chol) { Lm &lt;- M; Lm[upper.tri(Lm)] &lt;- 0; M &lt;- Lm %*% t(Lm) }
+      else if (corr) { sdv &lt;- if (sd) diag(M) else sqrt(diag(M)); C &lt;- M; diag(C) &lt;- 1; M &lt;- diag(sdv, k) %*% C %*% diag(sdv, k) }   # correlations off the diagonal
+      else if (sd) diag(M) &lt;- diag(M)^2                                                                                        # SD on the diagonal
+      v2 &lt;- c(); for (a in 1:k) for (b in 1:a) v2 &lt;- c(v2, M[a, b])
+      secs[[length(secs) + 1L]] &lt;- list(type = "block", idx = idx, values = v2, fix = grepl("FIX", S))
+      labels &lt;- c(labels, labs[seq_len(min(k, length(labs)))], rep("", max(0, k - length(labs)))); n &lt;- n + k; next }
+    # DIAGONAL / plain values: each value with its own FIX
+    body &lt;- sub("DIAG(ONAL)?\\s*\\(\\s*[0-9]+\\s*\\)", "", S)
+    tk &lt;- tr_om_tokens(body); vals &lt;- tk$v; fx &lt;- tk$fix
+    if (sd) vals &lt;- vals^2
+    for (q in seq_along(vals)) secs[[length(secs) + 1L]] &lt;- list(type = "diag", idx = n + q, values = vals[q], fix = fx[q])
+    labels &lt;- c(labels, labs[seq_len(min(length(vals), length(labs)))], rep("", max(0, length(vals) - length(labs)))); n &lt;- n + length(vals) }
+  list(secs = secs, n = n, labels = labels) }
+tr_omega_value &lt;- function(om, i, j = i) { for (s in om$secs) { if (s$type == "same" || !(i %in% s$idx &amp;&amp; j %in% s$idx)) next
+    if (s$type == "diag") return(s$values[1]); a &lt;- match(max(i, j), s$idx); b &lt;- match(min(i, j), s$idx); return(s$values[a * (a - 1) / 2 + b]) }
+  # SAME: the values of the block it repeats
+  for (q in seq_along(om$secs)) { s &lt;- om$secs[[q]]; if (s$type != "same" || !(i %in% s$idx)) next
+    p &lt;- q - 1L; while (p &gt;= 1 &amp;&amp; om$secs[[p]]$type == "same") p &lt;- p - 1L
+    if (p &lt; 1) return(NA_real_); b0 &lt;- om$secs[[p]]; off &lt;- s$idx[1] - b0$idx[1]
+    return(tr_omega_value(om, i - off, j - off)) }
+  if (i != j) 0 else NA_real_ }
+tr_omega_fixed &lt;- function(om, i) { for (s in om$secs) if (i %in% s$idx) return(isTRUE(s$fix)); FALSE }
+
+# ---- ADVAN / TRANS library: the differential equations -------------------------------------------
+# returns list(ncmt, names (cmt number -&gt; PML amount), deriv = named list amount -&gt; R expr, extra = list(name -&gt; expr), needs = c(...), obs, depot)
+tr_advan &lt;- function(advan, trans, has, tr) {
+  P &lt;- function(x) as.name(x); E &lt;- function(s) str2lang(s)
+  k &lt;- list(); ex &lt;- list()
+  setk &lt;- function(nm, expr) ex[[nm]] &lt;&lt;- E(expr)
+  K &lt;- function(nm) if (has(nm)) nm else NULL
+  pick &lt;- function(...) { for (x in c(...)) if (has(x)) return(x); NA_character_ }
+  if (advan %in% c(1, 2)) { c1 &lt;- if (advan == 2) 2L else 1L
+    if (trans == 2) setk("K_EL", sprintf("CL / %s", pick("V", paste0("V", c1)))) else if (has("K")) setk("K_EL", "K") else stop("ADVAN1/2: K or CL, V needed")
+    if (advan == 1) return(list(ncmt = 1, names = c("A1"), deriv = list(A1 = E("-K_EL * A1")), extra = ex, depot = NA, central = 1L))
+    return(list(ncmt = 2, names = c("Aa", "A1"), deriv = list(Aa = E("-KA * Aa"), A1 = E("KA * Aa - K_EL * A1")), extra = ex, depot = 1L, central = 2L)) }
+  if (advan %in% c(3, 4)) { o &lt;- if (advan == 4) 1L else 0L; vc &lt;- if (advan == 4) "V2" else "V1"; vp &lt;- if (advan == 4) "V3" else "V2"
+    kc &lt;- if (advan == 4) c("K23", "K32") else c("K12", "K21")
+    if (trans == 4) { setk("K_EL", sprintf("CL / %s", pick(vc, "V"))); setk("K_CP", sprintf("Q / %s", pick(vc, "V"))); setk("K_PC", sprintf("Q / %s", vp)) }
+    else if (trans == 3) { setk("K_EL", "CL / V"); setk("K_CP", "Q / V"); setk("K_PC", "Q / (VSS - V)") }
+    else if (trans == 5) { setk("K_PC", "(AOB * BETA + ALPHA) / (AOB + 1)"); setk("K_EL", "ALPHA * BETA / K_PC"); setk("K_CP", "ALPHA + BETA - K_PC - K_EL") }
+    else if (trans == 6) { setk("K_PC", kc[2]); setk("K_EL", sprintf("ALPHA * BETA / %s", kc[2])); setk("K_CP", sprintf("ALPHA + BETA - %s - K_EL", kc[2])) }
+    else { setk("K_EL", "K"); setk("K_CP", kc[1]); setk("K_PC", kc[2]) }
+    d &lt;- list(A1 = E("- K_EL * A1 - K_CP * A1 + K_PC * A2"), A2 = E("K_CP * A1 - K_PC * A2"))
+    if (advan == 4) return(list(ncmt = 3, names = c("Aa", "A1", "A2"), deriv = c(list(Aa = E("-KA * Aa"), A1 = E("KA * Aa - K_EL * A1 - K_CP * A1 + K_PC * A2")), d[2]), extra = ex, depot = 1L, central = 2L))
+    return(list(ncmt = 2, names = c("A1", "A2"), deriv = d, extra = ex, depot = NA, central = 1L)) }
+  if (advan %in% c(11, 12)) { a12 &lt;- advan == 12
+    vc &lt;- if (a12) "V2" else "V1"; v2 &lt;- if (a12) "V3" else "V2"; v3 &lt;- if (a12) "V4" else "V3"; q2 &lt;- if (a12) "Q3" else "Q2"; q3 &lt;- if (a12) "Q4" else "Q3"
+    kk &lt;- if (a12) c("K23", "K32", "K24", "K42") else c("K12", "K21", "K13", "K31")
+    if (trans == 4) { setk("K_EL", sprintf("CL / %s", vc)); setk("K_C2", sprintf("%s / %s", q2, vc)); setk("K_2C", sprintf("%s / %s", q2, v2)); setk("K_C3", sprintf("%s / %s", q3, vc)); setk("K_3C", sprintf("%s / %s", q3, v3)) }
+    else if (trans == 1) { setk("K_EL", "K"); setk("K_C2", kk[1]); setk("K_2C", kk[2]); setk("K_C3", kk[3]); setk("K_3C", kk[4]) }
+    else { tr_msg(tr, "U-NM2PML-04", sprintf("ADVAN%d TRANS%d", advan, trans)); stop(sprintf("ADVAN%d TRANS%d is not translated", advan, trans)) }
+    d &lt;- list(A1 = E("- K_EL * A1 - K_C2 * A1 + K_2C * A2 - K_C3 * A1 + K_3C * A3"), A2 = E("K_C2 * A1 - K_2C * A2"), A3 = E("K_C3 * A1 - K_3C * A3"))
+    if (a12) { d$A1 &lt;- E("KA * Aa - K_EL * A1 - K_C2 * A1 + K_2C * A2 - K_C3 * A1 + K_3C * A3")
+      return(list(ncmt = 4, names = c("Aa", "A1", "A2", "A3"), deriv = c(list(Aa = E("-KA * Aa")), d), extra = ex, depot = 1L, central = 2L)) }
+    return(list(ncmt = 3, names = c("A1", "A2", "A3"), deriv = d, extra = ex, depot = NA, central = 1L)) }
+  if (advan == 10) { tr_msg(tr, "W-15"); setk("C_MM", if (has("S1")) "A1 / S1" else "A1")
+    return(list(ncmt = 1, names = "A1", deriv = list(A1 = E("- VM * C_MM / (KM + C_MM)")), extra = ex, depot = NA, central = 1L)) }
+  stop(sprintf("ADVAN%d is not a library model handled here", advan)) }
+
+# ---- the translation -----------------------------------------------------------------------------
+tr_nm2pml &lt;- function(ctl, model_name = "nm_model", dose_cmts = NULL) {   # dose_cmts: the CMT values the dataset doses into
+  tr &lt;- tr_new(); recs &lt;- tr_nm_records(ctl)
+  get &lt;- function(nm) Filter(function(r) r$name == nm, recs)
+  codes_of &lt;- function(nm) toupper(paste(unlist(lapply(get(nm), function(r) r$code)), collapse = " "))
+  for (r in recs) {
+    if (r$name == "MIX") tr_msg(tr, "E-RSNLME-03", "$MIX")
+    if (r$name %in% c("PRIOR", "THETAP", "THETAPV", "OMEGAP", "OMEGAPD", "SIGMAP", "SIGMAPD")) tr_msg(tr, "E-RSNLME-04", paste0("$", r$raw))
+    if (r$name == "LEVEL") tr_msg(tr, "E-RSNLME-05", "$LEVEL")
+    if (r$name == "INFN") tr_msg(tr, "E-RSNLME-07", "$INFN")
+    if (r$name == "NONPARAMETRIC") tr_msg(tr, "W-20", "$NONPARAMETRIC", "-&gt; numIterNonParametric=500")
+    if (r$name %in% c("AES", "AESINITIAL")) tr_msg(tr, "E-RSNLME-06", paste0("$", r$raw)) }
+  # ---- $PROBLEM, $INPUT, $DATA
+  pr &lt;- get("PROBLEM"); prob &lt;- if (length(pr)) trimws(paste(pr[[1]]$code, collapse = " ")) else ""
+  inp &lt;- unlist(lapply(get("INPUT"), function(r) strsplit(trimws(paste(r$code, collapse = " ")), "[ ,\t]+")[[1]])); inp &lt;- inp[nzchar(inp)]
+  RES &lt;- c("ID", "TIME", "DV", "AMT", "RATE", "EVID", "MDV", "CMT", "SS", "II", "ADDL", "DATE", "DAT1", "DAT2", "DAT3", "L1", "L2", "PCMT", "CALL", "CONT")
+  lab &lt;- toupper(sub("=.*", "", inp)); itm &lt;- toupper(ifelse(grepl("=", inp), sub(".*=", "", inp), lab))
+  # NAME=DROP / DROP=NAME, CP=DV (label CP, data item DV)
+  sw &lt;- lab %in% RES &amp; !itm %in% c(RES, "DROP", "SKIP") &amp; grepl("=", inp); tmp &lt;- lab[sw]; lab[sw] &lt;- itm[sw]; itm[sw] &lt;- tmp
+  cols &lt;- data.frame(label = lab, item = itm, stringsAsFactors = FALSE)
+  cols$drop &lt;- cols$item %in% c("DROP", "SKIP"); cols$reserved &lt;- cols$item %in% RES
+  datavars &lt;- unique(c(cols$label[!cols$drop], cols$item[!cols$drop &amp; cols$reserved]))
+  dvnames &lt;- unique(c("DV", cols$label[cols$item == "DV"]))
+  if (any(cols$item %in% c("DATE", "DAT1", "DAT2", "DAT3") &amp; !cols$drop)) tr_msg(tr, "W-13", "$INPUT", "date column: convert the dates to a time column")
+  dat &lt;- trimws(paste(unlist(lapply(get("DATA"), function(r) r$code)), collapse = " "))
+  datafile &lt;- if (nzchar(dat)) gsub("^[\"']|[\"']$", "", sub("^\\s*(\"[^\"]+\"|'[^']+'|[^ ]+).*$", "\\1", dat)) else ""
+  # ---- $SUBROUTINES
+  sub_s &lt;- codes_of("SUBROUTINES")
+  advan &lt;- if (grepl("ADVAN", sub_s)) as.integer(sub(".*ADVAN\\s*([0-9]+).*", "\\1", sub_s)) else NA_integer_
+  trans &lt;- if (grepl("TRANS", sub_s)) as.integer(sub(".*TRANS\\s*([0-9]+).*", "\\1", sub_s)) else 1L
+  if (grepl("OTHER\\s*=|\\bPRED\\s*=|\\bERROR\\s*=|\\bPK\\s*=|\\bDES\\s*=", sub_s)) tr_msg(tr, "E-RSNLME-07", "$SUBROUTINES", sub_s)
+  if (isTRUE(advan %in% c(9, 15))) tr_msg(tr, "E-RSNLME-06", paste0("ADVAN", advan))
+  if (isTRUE(advan %in% 16:18)) tr_msg(tr, "U-NM2PML-07", paste0("ADVAN", advan))
+  if (isTRUE(advan %in% c(5, 7))) tr_msg(tr, "U-NM2PML-04", paste0("ADVAN", advan), "general linear model: write it with $DES (ADVAN13) first")
+  # ---- $MODEL compartments
+  mod &lt;- codes_of("MODEL")
+  comps &lt;- regmatches(mod, gregexpr("COMP\\s*=?\\s*\\(([^)]*)\\)", mod))[[1]]
+  cmt_names &lt;- character(0); defdose &lt;- NA_integer_; defobs &lt;- NA_integer_
+  for (q in seq_along(comps)) { inner &lt;- sub("^COMP\\s*=?\\s*\\(", "", sub("\\)$", "", comps[q])); w &lt;- strsplit(trimws(inner), "[ ,]+")[[1]]
+    cmt_names &lt;- c(cmt_names, if (grepl("^[A-Z][A-Z0-9_]*$", w[1]) &amp;&amp; !w[1] %in% c("DEFDOSE", "DEFOBS", "DEFOBSERVATION", "DEFDOS")) w[1] else paste0("A", q))
+    if (any(grepl("^DEFDOS", w))) defdose &lt;- q; if (any(grepl("^DEFOBS", w))) defobs &lt;- q }
+  ncomp &lt;- suppressWarnings(as.integer(sub(".*NCOMP(ARTMENTS)?\\s*=\\s*([0-9]+).*", "\\2", mod)))
+  if (!length(comps) &amp;&amp; isTRUE(is.finite(ncomp))) cmt_names &lt;- paste0("A", seq_len(ncomp))
+  # ---- $THETA, $OMEGA, $SIGMA
+  th &lt;- tr_nm_theta(get("THETA"), tr); om &lt;- tr_nm_omega(get("OMEGA"), tr); sg &lt;- tr_nm_omega(get("SIGMA"), tr)
+  # ---- abbreviated code -&gt; SSA definitions
+  st &lt;- tr_state()
+  for (b in c("PK", "PRED", "DES", "ERROR")) for (r in get(b)) tr_ssa(tr_nm_code(r, tr), st, b, tr)
+  defs &lt;- st$defs(); cur &lt;- st$cur(); cnt &lt;- st$counts()
+  if (!length(defs)) stop("no $PK / $PRED / $ERROR code found")
+  is_pred &lt;- length(get("PRED")) &gt; 0
+  icall_false &lt;- function(e) { if (!is.call(e)) return(e); for (i in seq_along(e)[-1]) e[[i]] &lt;- icall_false(e[[i]])
+    if (identical(e[[1]], as.name("ifelse")) &amp;&amp; "ICALL" %in% all.vars(e[[2]])) { tr_msg(tr, "W-08", "", "IF (ICALL ...)")
+      v &lt;- setdiff(all.vars(e[[2]]), "ICALL"); r &lt;- tr_num(e[[2]], c(list(ICALL = 2), stats::setNames(as.list(rep(1, length(v))), v)))
+      return(if (isTRUE(r == 1)) e[[3]] else e[[4]]) }
+    e }
+  for (n in names(defs)) defs[[n]]$expr &lt;- tr_simp(icall_false(defs[[n]]$expr))
+  if (any(vapply(defs, function(d) any(c("NEWIND", "IREP", "MIXNUM", "MIXEST", "IERPR") %in% all.vars(d$expr)), NA))) tr_msg(tr, "E-RSNLME-09", "", "NEWIND / IREP / MIXNUM")
+  defnames &lt;- names(defs)
+  finalname &lt;- function(nm) { v &lt;- defs[[nm]]$var; k &lt;- as.integer(sub(".*\\.v", "", nm)); if (k == cnt[[v]]) v else paste0(v, "_v", k) }
+  # ---- names of THETA / ETA: comment label, else the variable they define
+  theta_lab &lt;- function(i) { l &lt;- if (i &lt;= nrow(th)) th$label[i] else ""
+    if (!nzchar(l)) for (d in defs) if (identical(d$expr, as.name(paste0("THETA__", i)))) { l &lt;- sub("^TV", "", d$var); break }
+    if (!nzchar(l)) for (d in defs) { v &lt;- all.vars(d$expr); if (paste0("THETA__", i) %in% v &amp;&amp; sum(grepl("^THETA__", v)) == 1 &amp;&amp; !any(grepl("^EPS__", v))) { l &lt;- sub("^TV", "", d$var); break } }
+    if (!nzchar(l)) l &lt;- paste0("THETA", i); sub("^(tv|TV)(?=[A-Za-z])", "", gsub("[^A-Za-z0-9_]", "_", l), perl = TRUE) }
+  eta_lab &lt;- function(i) { l &lt;- if (i &lt;= length(om$labels)) om$labels[i] else ""
+    l &lt;- sub("^n(?=[A-Z])", "", sub("^(IIV|BSV|ETA|OMEGA|OM)_?", "", l, ignore.case = TRUE), perl = TRUE)
+    if (!nzchar(l) || grepl("^[0-9]*$", l)) { l &lt;- ""; for (d in defs) if (paste0("ETA__", i) %in% all.vars(d$expr)) { l &lt;- sub("^TV", "", d$var); break } }
+    if (!nzchar(l)) l &lt;- paste0("ETA", i); gsub("[^A-Za-z0-9_]", "_", l) }
+  uniq &lt;- function(x) { for (i in seq_along(x)) if (i &gt; 1 &amp;&amp; x[i] %in% x[seq_len(i - 1)]) { k &lt;- 2L; while (paste0(x[i], k) %in% x) k &lt;- k + 1L; x[i] &lt;- paste0(x[i], k) }; x }
+  th_names &lt;- uniq(paste0("tv", vapply(seq_len(nrow(th)), theta_lab, ""))); eta_names &lt;- uniq(paste0("n", vapply(seq_len(om$n), eta_lab, "")))
+
+  # ---- static (parameter) or dynamic (time / state / record) definitions
+  DATAREC &lt;- c("DV", "MDV", "EVID", "AMT", "CMT", "RATE", "F_FLAG", "Y", "TIME", "T", "F", dvnames)
+  memo &lt;- new.env()
+  dyn &lt;- function(nm) { if (!is.null(memo[[nm]])) return(memo[[nm]]); d &lt;- defs[[nm]]; v &lt;- all.vars(d$expr)
+    r &lt;- any(grepl("^(EPS|A)__", v)) || any(v %in% DATAREC) || d$block == "DES" || d$var %in% c("Y", "F_FLAG") || grepl("^(DADT|A_0)__", d$var)
+    if (!r) for (x in intersect(v, defnames)) if (dyn(x)) { r &lt;- TRUE; break }
+    memo[[nm]] &lt;- r; r }
+  deps &lt;- function(x) intersect(all.vars(defs[[x]]$expr), defnames)
+  inline_ex &lt;- function(e, stop) { repeat { v &lt;- setdiff(intersect(all.vars(e), defnames), stop); if (!length(v)) return(tr_simp(e))
+      e &lt;- tr_subst(e, stats::setNames(lapply(v, function(x) defs[[x]]$expr), v)) } }
+  struct_names &lt;- c("CL", "V", "V1", "V2", "V3", "V4", "Q", "Q2", "Q3", "Q4", "KA", "K", "K12", "K21", "K13", "K31", "K23", "K32", "K24", "K42",
+                    "VSS", "ALPHA", "BETA", "AOB", "VM", "KM", paste0("S", 1:9), paste0("ALAG", 1:9), paste0("F", 1:9), paste0("R", 1:9), paste0("D", 1:9))
+  # what the model needs: Y, F_FLAG, DADT, A_0, the library parameters and the dosing parameters
+  lib_par &lt;- intersect(struct_names, names(cur))
+  start &lt;- unlist(c(cur[c("Y", "F_FLAG")], cur[grepl("^(DADT|A_0)__", names(cur))], cur[lib_par]))
+  needed &lt;- character(0); todo &lt;- unname(start)
+  while (length(todo)) { x &lt;- todo[1]; todo &lt;- todo[-1]; if (x %in% needed) next; needed &lt;- c(needed, x); todo &lt;- c(todo, deps(x)) }
+  dynset &lt;- needed[vapply(needed, dyn, NA)]
+  proots &lt;- unique(c(intersect(unlist(cur[lib_par]), needed[!vapply(needed, dyn, NA)]), unlist(lapply(dynset, function(x) Filter(function(y) !dyn(y), deps(x))))))
+  # a static definition with THETA / ETA in its own expression -&gt; stparm (its static dependencies inlined);
+  # without -&gt; plain code, and its static dependencies are looked at in turn (e.g. S2 = V2: code, V2: stparm)
+  stp &lt;- list(); code_expr &lt;- list(); todo &lt;- proots; seen &lt;- character(0)
+  while (length(todo)) { x &lt;- todo[1]; todo &lt;- todo[-1]; if (x %in% seen) next; seen &lt;- c(seen, x)
+    if (any(grepl("^(THETA|ETA)__", all.vars(defs[[x]]$expr)))) stp[[x]] &lt;- inline_ex(defs[[x]]$expr, character(0))
+    else { code_expr[[x]] &lt;- defs[[x]]$expr; todo &lt;- c(todo, Filter(function(y) !dyn(y), deps(x))) } }
+  for (x in dynset) code_expr[[x]] &lt;- defs[[x]]$expr
+  code_order &lt;- defnames[defnames %in% names(code_expr)]
+  # THETA / ETA left in code -&gt; one wrapper stparm each
+  wrap &lt;- list(); left &lt;- unique(unlist(lapply(code_expr, all.vars))); left &lt;- sort(left[grepl("^(THETA|ETA)__", left)])
+  allvars &lt;- unique(vapply(defs, `[[`, "", "var"))
+  for (v in left) { i &lt;- as.integer(sub(".*__", "", v)); wn &lt;- if (startsWith(v, "THETA")) sub("^tv", "", th_names[i]) else paste0("E", sub("^n", "", eta_names[i]))
+    while (wn %in% c(allvars, unlist(wrap))) wn &lt;- paste0(wn, "_P")
+    wrap[[v]] &lt;- wn; stp[[paste0("__wrap_", wn)]] &lt;- as.name(v) }
+  if (any(grepl("^ETA__", left))) tr_msg(tr, "W-11", "", paste(unlist(wrap[grepl("^ETA__", names(wrap))]), collapse = ", "))
+  # ---- name maps
+  lib &lt;- NULL
+  if (isTRUE(advan %in% c(1:4, 10:12))) {
+    lib &lt;- tryCatch(tr_advan(advan, trans, function(nm) !is.null(cur[[nm]]), tr), error = function(e) { tr_msg(tr, "U-NM2PML-04", sprintf("ADVAN%d TRANS%d", advan, trans), conditionMessage(e)); NULL })
+    if (!is.null(lib)) { cmt_names &lt;- lib$names; tr_msg(tr, "I-01", sprintf("ADVAN%d TRANS%d", advan, trans)) } }
+  ncm &lt;- length(cmt_names)
+  nm_map &lt;- stats::setNames(lapply(defnames, function(x) as.name(finalname(x))), defnames)
+  sym_map &lt;- c(stats::setNames(lapply(th_names, as.name), sprintf("THETA__%d", seq_len(nrow(th)))),
+               stats::setNames(lapply(eta_names, as.name), sprintf("ETA__%d", seq_len(om$n))),
+               stats::setNames(lapply(cmt_names, as.name), sprintf("A__%d", seq_len(ncm))), list(T = as.name("t"), TIME = as.name("t")))
+  # in code, THETA / ETA are their wrapper stparm; in a stparm, the fixef / ranef themselves
+  full_map &lt;- function(e, wrapped = TRUE) { e &lt;- tr_subst(e, nm_map); if (wrapped) e &lt;- tr_subst(e, lapply(wrap, as.name)); tr_subst(e, sym_map) }
+
+  # ---- observations from Y
+  if (is.null(cur[["Y"]])) stop("no Y found in $ERROR / $PRED")
+  est_s &lt;- codes_of("ESTIMATION")
+  lik_all &lt;- if (grepl("-2LL|-2LOGLIK", est_s)) 2 else if (grepl("LIKE", est_s)) 1 else 0
+  expand_v &lt;- function(e, v) { repeat { vv &lt;- all.vars(e)[startsWith(all.vars(e), paste0(v, ".v"))]; if (!length(vv)) return(e)
+      e &lt;- tr_subst(e, stats::setNames(lapply(vv, function(x) defs[[x]]$expr), vv)) } }
+  yexpr &lt;- tr_simp(expand_v(as.name(cur[["Y"]]), "Y"))
+  ffexpr &lt;- if (!is.null(cur[["F_FLAG"]])) tr_simp(expand_v(as.name(cur[["F_FLAG"]]), "F_FLAG")) else 0
+  leaves &lt;- function(e, conds = list()) {
+    if (is.call(e) &amp;&amp; identical(e[[1]], as.name("ifelse"))) return(c(leaves(e[[3]], c(conds, list(list(c = e[[2]], v = TRUE)))), leaves(e[[4]], c(conds, list(list(c = e[[2]], v = FALSE))))))
+    list(list(conds = conds, expr = e)) }
+  spec &lt;- function(e, conds) { if (!is.call(e)) return(e)
+    if (identical(e[[1]], as.name("ifelse"))) for (k in conds) if (identical(e[[2]], k$c)) return(spec(if (k$v) e[[3]] else e[[4]], conds))
+    for (i in seq_along(e)[-1]) e[[i]] &lt;- spec(e[[i]], conds); tr_simp(e) }
+  lv &lt;- leaves(yexpr)
+  for (i in seq_along(lv)) { ff &lt;- spec(ffexpr, lv[[i]]$conds)
+    lv[[i]]$kind &lt;- if (isTRUE(ff == 2) || lik_all == 2) "m2ll" else if (isTRUE(ff == 1) || lik_all == 1) "lik" else "cont"
+    lv[[i]]$blank &lt;- identical(lv[[i]]$expr, 0) &amp;&amp; length(lv[[i]]$conds) &gt; 0 }
+  lv &lt;- Filter(function(L) !L$blank, lv)
+  # BLQ (M3): a condition whose TRUE side is a likelihood with phi() and FALSE side continuous (or the reverse)
+  allc &lt;- unique(unlist(lapply(lv, function(L) lapply(L$conds, function(k) k$c)), recursive = FALSE))
+  blq &lt;- NULL
+  for (c0 in allc) { side &lt;- function(v) Filter(function(L) any(vapply(L$conds, function(k) identical(k$c, c0) &amp;&amp; k$v == v, NA)), lv)
+    a &lt;- side(TRUE); b &lt;- side(FALSE); isl &lt;- function(S) length(S) &amp;&amp; all(vapply(S, function(L) L$kind == "lik" &amp;&amp; "phi" %in% all.names(L$expr), NA))
+    isc &lt;- function(S) length(S) &amp;&amp; all(vapply(S, function(L) L$kind == "cont", NA))
+    if (isl(a) &amp;&amp; isc(b)) { blq &lt;- list(c = c0, v = TRUE); break }; if (isl(b) &amp;&amp; isc(a)) { blq &lt;- list(c = c0, v = FALSE); break } }
+  if (!is.null(blq)) { lv &lt;- Filter(function(L) !any(vapply(L$conds, function(k) identical(k$c, blq$c) &amp;&amp; k$v == blq$v, NA)), lv)
+    tr_msg(tr, "W-06", "", paste("censored when", if (blq$v) tr_pml_expr(full_map(blq$c)) else paste0("!(", tr_pml_expr(full_map(blq$c)), ")"))) }
+  # one observation per value of a record-type column (CMT, DVID ...): the TRUE conditions on a data column other than DV
+  keyc &lt;- function(k) { v &lt;- all.vars(k$c); k$v &amp;&amp; length(v) == 1 &amp;&amp; v %in% setdiff(datavars, dvnames) &amp;&amp; !(!is.null(blq) &amp;&amp; identical(k$c, blq$c)) }
+  sig &lt;- vapply(lv, function(L) paste(vapply(Filter(keyc, L$conds), function(k) paste(deparse(k$c), collapse = ""), ""), collapse = " &amp; "), "")
+  groups &lt;- unique(sig); obs &lt;- list()
+  for (g in groups) { Ls &lt;- lv[sig == g]; L1 &lt;- Ls[[1]]
+    kc &lt;- Filter(function(k) { v &lt;- all.vars(k$c); length(v) == 1 &amp;&amp; v %in% setdiff(datavars, dvnames) &amp;&amp; !(!is.null(blq) &amp;&amp; identical(k$c, blq$c)) }, L1$conds)
+    if (!is.null(blq)) kc &lt;- c(kc, list(list(c = blq$c, v = !blq$v)))
+    e &lt;- spec(yexpr, kc); kind &lt;- if (any(vapply(Ls, function(L) L$kind != "cont", NA))) Ls[[which(vapply(Ls, function(L) L$kind != "cont", NA))[1]]]$kind else "cont"
+    key &lt;- Filter(keyc, L1$conds)
+    # its records: the TRUE record-type conditions, else NOT(the FALSE ones) (the ELSE branch)
+    allk &lt;- Filter(function(k) { v &lt;- all.vars(k$c); length(v) == 1 &amp;&amp; v %in% setdiff(datavars, dvnames) &amp;&amp; !(!is.null(blq) &amp;&amp; identical(k$c, blq$c)) }, L1$conds)
+    if (length(key)) allk &lt;- key
+    cond &lt;- paste(vapply(allk, function(k) if (k$v) paste(deparse(k$c), collapse = "") else paste0("!(", paste(deparse(k$c), collapse = ""), ")"), ""), collapse = " &amp; ")
+    nm &lt;- if (length(key) == 1 &amp;&amp; is.call(key[[1]]$c) &amp;&amp; identical(key[[1]]$c[[1]], as.name("==")) &amp;&amp; is.numeric(key[[1]]$c[[3]]))
+      paste0(all.vars(key[[1]]$c), format(key[[1]]$c[[3]])) else if (!length(key) &amp;&amp; length(allk)) paste0(all.vars(allk[[1]]$c)[1], "other") else ""
+    obs[[length(obs) + 1L]] &lt;- list(name = nm, key = key, cond = cond, expr = e, kind = kind, blq = !is.null(blq)) }
+  if (length(obs) &gt; 1) { ok &lt;- order(vapply(obs, function(o) { v &lt;- suppressWarnings(as.numeric(sub("^[A-Za-z_]+", "", o$name))); if (is.na(v)) Inf else v }, 0)); obs &lt;- obs[ok] }   # in the order of the record type (DVID 1, 2, ...)
+  if (length(obs) == 1) obs[[1]]$name &lt;- if (obs[[1]]$kind == "cont") "CObs" else "Obs"
+  else { tr_msg(tr, "W-05"); nms &lt;- vapply(obs, function(o) if (nzchar(o$name)) paste0("Obs_", o$name) else "", "")
+    nms[!nzchar(nms) | duplicated(nms)] &lt;- paste0("Obs", which(!nzchar(nms) | duplicated(nms))); for (i in seq_along(obs)) obs[[i]]$name &lt;- nms[i] }
+
+  # ---- residual error / likelihood of each observation
+  sig_sd &lt;- function(k) sqrt(tr_omega_value(sg, k)); sig_fix &lt;- function(k) tr_omega_fixed(sg, k)
+  fmt &lt;- function(x) format(signif(x, 6), scientific = FALSE, drop0trailing = TRUE)
+  err_lines &lt;- character(0); obs_lines &lt;- character(0); extra_stp &lt;- character(0); extra_fix &lt;- character(0); eps_used &lt;- list(); obs_vars &lt;- character(0)
+  for (o in obs) { e &lt;- o$expr; on &lt;- o$name; bq &lt;- if (isTRUE(o$blq)) ", bql" else ""
+    obs_vars &lt;- c(obs_vars, all.vars(e))
+    if (o$kind != "cont") { ll &lt;- if (o$kind == "lik") call("log", e) else tr_simp(call("*", -0.5, e))
+      obs_lines &lt;- c(obs_lines, sprintf("\tLL(%s, %s)", on, tr_pml_expr(full_map(tr_subst(ll, stats::setNames(rep(list(as.name(on)), length(dvnames)), dvnames)))))); next }
+    epv &lt;- sort(unique(grep("^EPS__", all.vars(e), value = TRUE)))
+    if (!length(epv)) { tr_msg(tr, "U-NM2PML-03", on, "Y has no EPS"); next }
+    for (k in epv) eps_used[[k]] &lt;- c(eps_used[[k]], on)
+    zero &lt;- stats::setNames(rep(list(0), length(epv)), epv)
+    M &lt;- tr_simp(tr_subst(e, zero)); en &lt;- if (on == "CObs") "CEps" else paste0(on, "Eps"); msd &lt;- if (on == "CObs") "CMultStdev" else paste0(on, "MultStdev")
+    g &lt;- lapply(epv, function(k) tr_simp(tr_subst(tr_simp(tr_D(e, k)), zero)))
+    vv &lt;- all.vars(e)
+    lin &lt;- all(vapply(epv, function(k) { d &lt;- tr_D(e, k); ok &lt;- TRUE
+      for (z in 1:2) { v0 &lt;- stats::setNames(as.list(stats::runif(length(vv), 0.5, 1.5)), vv); a &lt;- v0; a[[k]] &lt;- 0.2; b &lt;- v0; b[[k]] &lt;- 0.9
+        x1 &lt;- tr_num(d, a); x2 &lt;- tr_num(d, b); if (!isTRUE(abs(x1 - x2) &lt; 1e-9 * (1 + abs(x1)))) ok &lt;- FALSE }; ok }, NA))
+    Mt &lt;- tr_pml_expr(full_map(M)); ks &lt;- as.integer(sub(".*__", "", epv))
+    if (!lin &amp;&amp; length(epv) == 1 &amp;&amp; tr_same(e, call("*", M, call("exp", as.name(epv))))) {
+      tr_msg(tr, "W-03", on); err_lines &lt;- c(err_lines, sprintf("\terror(%s%s = %s)", en, if (sig_fix(ks)) "(freeze)" else "", fmt(sig_sd(ks))))
+      obs_lines &lt;- c(obs_lines, sprintf("\tobserve(%s = %s * exp(%s)%s)", on, tr_pml_expr(full_map(M), 6), en, bq)); next }
+    if (!lin || length(epv) &gt; 2) { tr_msg(tr, "U-NM2PML-03", on, tr_pml_expr(e)); next }
+    if (length(epv) == 1) { g1 &lt;- g[[1]]
+      err_lines &lt;- c(err_lines, sprintf("\terror(%s%s = %s)", en, if (sig_fix(ks)) "(freeze)" else "", fmt(sig_sd(ks))))
+      rhs &lt;- if (identical(g1, 1)) sprintf("%s + %s", Mt, en) else if (tr_same(g1, M)) sprintf("%s * (1 + %s)", tr_pml_expr(full_map(M), 6), en)
+             else sprintf("%s + %s * %s", Mt, tr_pml_expr(full_map(g1), 6), en)
+      obs_lines &lt;- c(obs_lines, sprintf("\tobserve(%s = %s%s)", on, rhs, bq)); next }
+    if (isTRUE(abs(tr_omega_value(sg, ks[1], ks[2])) &gt; 0)) { tr_msg(tr, "U-NM2PML-03", on, "correlated EPS"); next }
+    cj &lt;- which(vapply(g, is.numeric, NA)); if (!length(cj)) { tr_msg(tr, "U-NM2PML-03", on, tr_pml_expr(e)); next }
+    a &lt;- cj[1]; b &lt;- setdiff(1:2, a)
+    # second EPS with SIGMA 1 FIX: its coefficient is the SD; |M| * P (or sqrt(M^2) * P) gives back the usual RsNLME form with P
+    gb &lt;- g[[b]]; if (is.name(gb) &amp;&amp; !is.null(defs[[as.character(gb)]])) gb &lt;- defs[[as.character(gb)]]$expr
+    if (sig_fix(ks[b]) &amp;&amp; isTRUE(abs(sig_sd(ks[b]) - 1) &lt; 1e-12)) {
+      err_lines &lt;- c(err_lines, sprintf("\terror(%s%s = %s)", en, if (sig_fix(ks[a])) "(freeze)" else "", fmt(abs(g[[a]]) * sig_sd(ks[a]))))
+      am &lt;- function(x) is.call(x) &amp;&amp; ((identical(x[[1]], as.name("abs")) &amp;&amp; length(x) == 2) || (identical(x[[1]], as.name("sqrt")) &amp;&amp; is.call(x[[2]]) &amp;&amp; identical(x[[2]][[1]], as.name("^")) &amp;&amp; identical(x[[2]][[3]], 2)))
+      inner &lt;- function(x) if (identical(x[[1]], as.name("abs"))) x[[2]] else x[[2]][[2]]
+      if (is.call(gb) &amp;&amp; identical(gb[[1]], as.name("*")) &amp;&amp; (am(gb[[2]]) || am(gb[[3]]))) { X &lt;- if (am(gb[[2]])) inner(gb[[2]]) else inner(gb[[3]]); P &lt;- if (am(gb[[2]])) gb[[3]] else gb[[2]]
+        obs_lines &lt;- c(obs_lines, sprintf("\tobserve(%s = %s + %s * sqrt(1 + %s^2 * (%s / sigma())^2)%s)", on, Mt, en, tr_pml_expr(full_map(X), 9), tr_pml_expr(full_map(P), 9), bq)) }
+      else obs_lines &lt;- c(obs_lines, sprintf("\tobserve(%s = %s + %s * sqrt(1 + (%s / sigma())^2)%s)", on, Mt, en, tr_pml_expr(full_map(g[[b]])), bq))
+      next }
+    err_lines &lt;- c(err_lines, sprintf("\terror(%s%s = %s)", en, if (sig_fix(ks[a])) "(freeze)" else "", fmt(abs(g[[a]]) * sig_sd(ks[a]))))
+    gbt &lt;- if (tr_same(g[[b]], M)) sprintf("%s^2", tr_pml_expr(full_map(M), 9)) else sprintf("(%s)^2", tr_pml_expr(full_map(g[[b]])))
+    obs_lines &lt;- c(obs_lines, sprintf("\tobserve(%s = %s + %s * sqrt(1 + %s * (%s / sigma())^2)%s)", on, Mt, en, gbt, msd, bq))
+    extra_stp &lt;- c(extra_stp, sprintf("\tstparm(%s = tv%s)", msd, msd))
+    extra_fix &lt;- c(extra_fix, sprintf("\tfixef(tv%s%s = c(0, %s, ))", msd, if (sig_fix(ks[b])) "(freeze)" else "", fmt(sig_sd(ks[b])))) }
+  for (k in names(eps_used)) if (length(unique(eps_used[[k]])) &gt; 1) tr_msg(tr, "W-04", sub("EPS__", "EPS(", paste0(k, ")")))
+  # code needed by the observations / derivatives / dosing: the closure of their variables
+  keep &lt;- character(0); todo &lt;- intersect(unique(c(obs_vars, unlist(lapply(cur[grepl("^(DADT|A_0)__", names(cur))], function(x) deps(x))),
+                                                   unlist(cur[grepl("^(DADT|A_0)__", names(cur))]), unlist(cur[lib_par]))), defnames)
+  while (length(todo)) { x &lt;- todo[1]; todo &lt;- todo[-1]; if (x %in% keep) next; keep &lt;- c(keep, x); if (!x %in% names(stp)) todo &lt;- c(todo, intersect(all.vars(code_expr[[x]] %or% defs[[x]]$expr), defnames)) }
+  for (p in st$pending()) if (p$name %in% keep) tr_msg(tr, "W-01", sprintf("line %d", p$line), p$v)
+
+  # ---- the PML
+  out &lt;- character(0); W &lt;- function(...) out &lt;&lt;- c(out, ...)
+  W(paste0(model_name, "() {"), sprintf("\t# translated from NONMEM by the PK workflow app (%s)", format(Sys.Date())))
+  if (nzchar(prob)) W(paste0("\t# $PROBLEM ", prob))
+  W(sprintf("\t# compartments: %s", if (ncm) paste(sprintf("CMT %d = %s", seq_len(ncm), cmt_names), collapse = ", ") else "none"))
+  dose_cmt &lt;- if (ncm) (if (!is.null(lib) || !is.finite(defdose)) 1L else defdose) else integer(0)
+  for (n in 1:9) if (any(c(paste0("ALAG", n), paste0("F", n), paste0("R", n), paste0("D", n)) %in% names(cur))) dose_cmt &lt;- c(dose_cmt, n)
+  if (length(dose_cmts)) dose_cmt &lt;- c(dose_cmt, as.integer(dose_cmts[is.finite(dose_cmts) &amp; dose_cmts &gt; 0]))
+  dose_cmt &lt;- sort(unique(dose_cmt[dose_cmt &lt;= ncm]))
+  write_code &lt;- function(blocks) for (x in code_order) { d &lt;- defs[[x]]
+    if (!x %in% keep || !d$block %in% blocks || d$var %in% c("Y", "F_FLAG") || grepl("^(DADT|A_0)__", d$var)) next
+    W(sprintf("\t%s = %s", finalname(x), tr_pml_expr(full_map(code_expr[[x]])))) }
+  write_code(c("PK", "PRED", "DES"))
+  if (!is.null(lib)) { for (n in names(lib$extra)) W(sprintf("\t%s = %s", n, tr_pml_expr(full_map(lib$extra[[n]]))))
+    for (a in names(lib$deriv)) W(sprintf("\tderiv(%s = %s)", a, tr_pml_expr(full_map(lib$deriv[[a]]))))
+  } else for (n in seq_len(ncm)) { v &lt;- cur[[paste0("DADT__", n)]]
+    W(sprintf("\tderiv(%s = %s)", cmt_names[n], if (!is.null(v)) tr_pml_expr(full_map(code_expr[[v]] %or% defs[[v]]$expr)) else "0")) }
+  if (!ncm) W("\tderiv(Dtime = 1)                  # no compartment: one equation makes the model time t available")
+  a0 &lt;- names(cur)[startsWith(names(cur), "A_0__")]
+  if (length(a0)) { W("\tsequence {"); for (v in a0) { n &lt;- as.integer(sub(".*__", "", v)); W(sprintf("\t\t%s = %s", cmt_names[n], tr_pml_expr(full_map(defs[[cur[[v]]]]$expr)))) }; W("\t}") }
+  for (n in dose_cmt) { op &lt;- character(0)
+    if (!is.null(cur[[paste0("ALAG", n)]])) op &lt;- c(op, sprintf("tlag = ALAG%d", n))
+    if (!is.null(cur[[paste0("F", n)]])) op &lt;- c(op, sprintf("bioavail = F%d", n))
+    if (!is.null(cur[[paste0("R", n)]])) { op &lt;- c(op, sprintf("rate = R%d", n)); tr_msg(tr, "W-10", paste0("R", n)) }
+    else if (!is.null(cur[[paste0("D", n)]])) { op &lt;- c(op, sprintf("duration = D%d", n)); tr_msg(tr, "W-10", paste0("D", n)) }
+    W(sprintf("\tdosepoint(%s%s)", cmt_names[n], if (length(op)) paste0(", ", paste(op, collapse = ", ")) else "")) }
+  obs_c &lt;- if (!is.null(lib)) lib$central else if (is.finite(defobs)) defobs else 1L
+  usesF &lt;- any(vapply(c(code_expr[intersect(names(code_expr), keep)], lapply(obs, `[[`, "expr")), function(e) "F" %in% all.vars(e), NA))
+  if (usesF &amp;&amp; ncm) W(sprintf("\tF = %s%s", cmt_names[obs_c], if (!is.null(cur[[paste0("S", obs_c)]])) sprintf(" / S%d", obs_c) else ""))
+  write_code("ERROR"); W(err_lines, obs_lines)
+  # stparm, covariates, fixef, ranef
+  stp_keep &lt;- names(stp)[startsWith(names(stp), "__wrap_") | names(stp) %in% keep]
+  usedv &lt;- unique(c(unlist(lapply(code_expr[intersect(names(code_expr), keep)], all.vars)), unlist(lapply(stp[stp_keep], all.vars)), obs_vars))
+  covs &lt;- setdiff(intersect(usedv, datavars), c("ID", "TIME", "AMT", "RATE", "EVID", "MDV", "SS", "II", "ADDL", "L1", "L2", "CMT", dvnames))
+  for (x in stp_keep) W(sprintf("\tstparm(%s = %s)", if (startsWith(x, "__wrap_")) sub("^__wrap_", "", x) else finalname(x), tr_pml_expr(full_map(stp[[x]], wrapped = FALSE))))
+  W(extra_stp)
+  for (cv in covs) W(sprintf("\tcovariate(%s)", cv))
+  used_all &lt;- unique(unlist(lapply(c(stp[stp_keep], code_expr[intersect(names(code_expr), keep)]), all.vars)))
+  for (i in seq_len(nrow(th))) { if (!paste0("THETA__", i) %in% used_all) next
+    b &lt;- function(x) if (is.na(x)) "" else fmt(x)
+    W(sprintf("\tfixef(%s%s = c(%s, %s, %s))", th_names[i], if (th$fix[i]) "(freeze)" else "", b(th$low[i]), b(th$init[i]), b(th$up[i]))) }
+  W(extra_fix)
+  used_eta &lt;- sort(unique(as.integer(sub("ETA__", "", grep("^ETA__", used_all, value = TRUE)))))
+  for (i in setdiff(seq_len(om$n), used_eta)) tr_msg(tr, "W-09", paste0("ETA(", i, ")"))
+  secs &lt;- character(0)
+  for (s in om$secs) { ids &lt;- s$idx[s$idx %in% used_eta]; if (!length(ids)) next
+    if (s$type == "same") { secs &lt;- c(secs, sprintf("same(%s)", paste(eta_names[s$idx], collapse = ", "))); next }
+    fz &lt;- if (isTRUE(s$fix)) "(freeze)" else ""
+    secs &lt;- c(secs, if (s$type == "diag") sprintf("diag(%s)%s = c(%s)", eta_names[ids], fz, fmt(s$values))
+                    else sprintf("block(%s)%s = c(%s)", paste(eta_names[s$idx], collapse = ", "), fz, paste(fmt(s$values), collapse = ", "))) }
+  # consecutive diag() sections with the same freeze -&gt; one diag()
+  if (length(secs)) { m &lt;- regmatches(secs, regexec("^diag\\(([^)]*)\\)(\\(freeze\\))? = c\\(([^)]*)\\)$", secs)); merged &lt;- character(0); i &lt;- 1L
+    while (i &lt;= length(secs)) { if (length(m[[i]])) { j &lt;- i; nm &lt;- m[[i]][2]; vv &lt;- m[[i]][4]
+        while (j &lt; length(secs) &amp;&amp; length(m[[j + 1L]]) &amp;&amp; m[[j + 1L]][3] == m[[i]][3]) { j &lt;- j + 1L; nm &lt;- c(nm, m[[j]][2]); vv &lt;- c(vv, m[[j]][4]) }
+        merged &lt;- c(merged, sprintf("diag(%s)%s = c(%s)", paste(nm, collapse = ", "), m[[i]][3], paste(vv, collapse = ", "))); i &lt;- j + 1L }
+      else { merged &lt;- c(merged, secs[i]); i &lt;- i + 1L } }
+    W(sprintf("\tranef(%s)", paste(merged, collapse = ", "))) }
+  W("}")
+  # ---- estimation and the map for the dataset
+  est &lt;- tr_nm_est(est_s, codes_of("COVARIANCE"), length(get("COVARIANCE")) &gt; 0, tr)
+  if (length(get("NONPARAMETRIC"))) { est$numIterNonParametric &lt;- 500L; est$estargs &lt;- paste(est$estargs, "numIterNonParametric=500") }
+  if ((any(vapply(obs, function(o) o$kind != "cont", NA)) || !is.null(blq)) &amp;&amp; est$method %in% c("FOCE-ELS", "FOCE-LB", "FO")) {
+    est$method &lt;- "Laplacian"; est$estargs &lt;- sub("method=[^ ]+", "method=Laplacian", est$estargs); tr_msg(tr, "W-02", "", "likelihood / BQL model: Laplacian") }
+  obs_map &lt;- do.call(rbind, lapply(obs, function(o) data.frame(name = o$name, kind = o$kind, cond = if (length(obs) &gt; 1) o$cond else "", stringsAsFactors = FALSE)))
+  structure(list(pml = out, report = tr_report(tr), messages = tr$msg, est = est,
+                 dose_map = data.frame(cmt = dose_cmt, term = cmt_names[dose_cmt], stringsAsFactors = FALSE),
+                 obs_map = obs_map, blq = if (!is.null(blq)) paste(deparse(blq$c), collapse = "") else "", blq_true = if (!is.null(blq)) blq$v else NA,
+                 covariates = covs, cmt_names = cmt_names, datafile = datafile, input = cols, advan = advan, trans = trans), class = "tr_nm2pml") }
+
+# $ESTIMATION / $COVARIANCE -&gt; RsNLME settings
+tr_nm_est &lt;- function(s, cov_s, has_cov, tr) {
+  m &lt;- if (grepl("METHOD\\s*=\\s*(BAYES|NUTS)", s)) { tr_msg(tr, "E-RSNLME-02", "$ESTIMATION"); "FOCE-ELS" }
+       else if (grepl("METHOD\\s*=\\s*SAEM", s)) { tr_msg(tr, "W-02", "SAEM", "-&gt; QRPEM"); "QRPEM" }
+       else if (grepl("METHOD\\s*=\\s*IMP", s)) { tr_msg(tr, "W-02", "IMP", "-&gt; QRPEM"); "QRPEM" }
+       else if (grepl("METHOD\\s*=\\s*ITS", s)) { tr_msg(tr, "W-02", "ITS", "-&gt; IT2S-EM"); "IT2S-EM" }
+       else if (grepl("LAPLAC", s)) "Laplacian"
+       else if (grepl("METHOD\\s*=\\s*(1|COND)", s)) { if (grepl("\\bINTER", s)) "FOCE-ELS" else "FOCE-LB" }
+       else if (grepl("METHOD\\s*=\\s*(0|ZERO)", s) || nzchar(s)) "FO" else "FOCE-ELS"
+  mx &lt;- suppressWarnings(as.integer(sub(".*MAX(EVALS?)?\\s*=\\s*([0-9]+).*", "\\2", s))); if (!grepl("MAX", s)) mx &lt;- NA
+  it &lt;- if (isTRUE(mx == 0)) 0L else 1000L
+  se &lt;- if (!has_cov) "None" else if (grepl("MATRIX\\s*=\\s*R", cov_s)) "Hessian" else if (grepl("MATRIX\\s*=\\s*S", cov_s)) { tr_msg(tr, "W-14", "$COV MATRIX=S", "-&gt; Fisher-Score"); "Fisher-Score" } else "Sandwich"
+  list(method = m, numIterations = it, stdErr = se, estargs = sprintf("sort=FALSE method=%s numIterations=%d%s", m, it, if (se != "None") paste0(" stdErr=", se) else "")) }
+
+# =============================================================================
+#  PART 2: PML -&gt; NONMEM
+# =============================================================================
+TR_PML_FUN &lt;- c(exp = "EXP", log = "LOG", log10 = "LOG10", sqrt = "SQRT", abs = "ABS", sin = "SIN", cos = "COS", tan = "TAN", asin = "ASIN",
+                acos = "ACOS", atan = "ATAN", sinh = "SINH", cosh = "COSH", tanh = "TANH", min = "MIN", max = "MAX", phi = "PHI", lgamm = "GAMLN")
+TR_NM_RESERVED &lt;- c("F", "Y", "T", "A", "P", "ERR", "EPS", "ETA", "THETA", "DADT", "DV", "MDV", "EVID", "AMT", "CMT", "RATE", "ID", "TIME", "II", "SS",
+                    "ADDL", "PRED", "RES", "WRES", "NEWIND", "ICALL", "IREP", "MIXNUM", "MIXEST", "COMRES", "EXIT", "CALL", "PHI", "GAMLN", "EXP", "LOG",
+                    "SQRT", "ABS", "INT", "MOD", "MIN", "MAX", "IF", "THEN", "ELSE", "ENDIF", "DO", "MU", "PCMT", "FLAG", "F_FLAG", "MTIME", "MNOW", "MPAST")
+
+# strip comments and split the model body into statements (a sequence { } block is one statement)
+tr_pml_statements &lt;- function(txt) {
+  s &lt;- paste(txt, collapse = "\n"); s &lt;- sub("^\ufeff", "", s)
+  s &lt;- gsub("/\\*.*?\\*/", " ", s, perl = TRUE); s &lt;- gsub("(#|//)[^\n]*", "", s)
+  a &lt;- regexpr("\\{", s); b &lt;- max(gregexpr("\\}", s)[[1]])
+  name &lt;- trimws(sub("\\(.*$", "", substr(s, 1, a - 1L))); body &lt;- substr(s, a + 1L, b - 1L)
+  out &lt;- character(0); cur &lt;- ""; d &lt;- 0L; br &lt;- 0L; ch &lt;- strsplit(body, "")[[1]]
+  for (c in ch) {
+    if (c == "(") d &lt;- d + 1L else if (c == ")") d &lt;- d - 1L
+    if (c == "{") br &lt;- br + 1L else if (c == "}") { br &lt;- br - 1L; if (br == 0L &amp;&amp; d == 0L) { out &lt;- c(out, paste0(cur, c)); cur &lt;- ""; next } }
+    if ((c == "\n" || c == ";") &amp;&amp; d == 0L &amp;&amp; br == 0L) { if (nzchar(trimws(cur))) out &lt;- c(out, trimws(cur)); cur &lt;- ""; next }
+    cur &lt;- paste0(cur, c) }
+  if (nzchar(trimws(cur))) out &lt;- c(out, trimws(cur))
+  # a statement continued on the next line (ends with an operator, or the next starts with one)
+  i &lt;- 1L; res &lt;- character(0)
+  while (i &lt;= length(out)) { s1 &lt;- trimws(out[i])
+    while (i &lt; length(out) &amp;&amp; (grepl("[-+*/^=,&amp;|?:]\\s*$", s1) || grepl("^\\s*[-+*/^?:&amp;|]", out[i + 1L]) &amp;&amp; !grepl("^\\s*-?\\s*[A-Za-z]", out[i + 1L]))) { i &lt;- i + 1L; s1 &lt;- paste(s1, trimws(out[i])) }
+    res &lt;- c(res, s1); i &lt;- i + 1L }
+  list(name = if (nzchar(name)) name else "model", st = trimws(res[nzchar(trimws(res))])) }
+tr_split_args &lt;- function(s) {          # "a, f(b, c), d = e" -&gt; c("a", "f(b, c)", "d = e")
+  out &lt;- character(0); cur &lt;- ""; d &lt;- 0L
+  for (c in strsplit(s, "")[[1]]) { if (c %in% c("(", "[", "{")) d &lt;- d + 1L; if (c %in% c(")", "]", "}")) d &lt;- d - 1L
+    if (c == "," &amp;&amp; d == 0L) { out &lt;- c(out, trimws(cur)); cur &lt;- "" } else cur &lt;- paste0(cur, c) }
+  c(out, trimws(cur)) }
+tr_inner &lt;- function(s) { a &lt;- regexpr("\\(", s); sub("\\)\\s*$", "", substring(s, a + 1L)) }   # the text inside kw( ... )
+# PML expression text -&gt; R language (a ? b : c -&gt; ifelse(a, b, c))
+tr_p2r_txt &lt;- function(s) {
+  s &lt;- trimws(s); ch &lt;- strsplit(s, "")[[1]]; n &lt;- length(ch)
+  d &lt;- 0L; q &lt;- 0L
+  for (i in seq_len(n)) { c &lt;- ch[i]; if (c == "(") d &lt;- d + 1L else if (c == ")") d &lt;- d - 1L
+    else if (c == "?" &amp;&amp; d == 0L) { q &lt;- i; break } }
+  if (q &gt; 0L) { d &lt;- 0L; nest &lt;- 0L; k &lt;- 0L
+    for (i in (q + 1L):n) { c &lt;- ch[i]; if (c == "(") d &lt;- d + 1L else if (c == ")") d &lt;- d - 1L
+      else if (d == 0L &amp;&amp; c == "?") nest &lt;- nest + 1L else if (d == 0L &amp;&amp; c == ":") { if (nest == 0L) { k &lt;- i; break }; nest &lt;- nest - 1L } }
+    return(sprintf("ifelse(%s, %s, %s)", tr_p2r_txt(substr(s, 1, q - 1L)), tr_p2r_txt(substr(s, q + 1L, k - 1L)), tr_p2r_txt(substr(s, k + 1L, n)))) }
+  # no top-level ?: convert inside each parenthesised group
+  out &lt;- ""; i &lt;- 1L
+  while (i &lt;= n) { c &lt;- ch[i]
+    if (c == "(") { d &lt;- 1L; j &lt;- i + 1L; while (j &lt;= n &amp;&amp; d &gt; 0L) { if (ch[j] == "(") d &lt;- d + 1L else if (ch[j] == ")") d &lt;- d - 1L; j &lt;- j + 1L }
+      inner &lt;- paste(ch[(i + 1L):(j - 2L)], collapse = ""); if (j - 2L &lt; i + 1L) inner &lt;- ""
+      out &lt;- paste0(out, "(", paste(vapply(tr_split_args(inner), tr_p2r_txt, ""), collapse = ", "), ")"); i &lt;- j; next }
+    out &lt;- paste0(out, c); i &lt;- i + 1L }
+  out }
+tr_p2r &lt;- function(s) { s &lt;- gsub("&amp;&amp;", "&amp;", gsub("||", "|", s, fixed = TRUE), fixed = TRUE)
+  s &lt;- gsub("\\*\\*", "^", s); str2lang(tr_p2r_txt(s)) }
+
+# R language -&gt; NONMEM text (no ifelse inside: hoisted before)
+tr_nm_num &lt;- function(x) { s &lt;- if (x == round(x) &amp;&amp; abs(x) &lt; 1e15) format(x, scientific = FALSE) else format(signif(x, 12), digits = 12); toupper(s) }
+tr_nm_expr &lt;- function(e, tr = NULL, prec = 0) {
+  if (is.name(e)) return(as.character(e))
+  if (is.numeric(e)) return(if (e &lt; 0) paste0("(", tr_nm_num(e), ")") else tr_nm_num(e))
+  if (is.logical(e)) return(if (isTRUE(e)) "1" else "0")
+  f &lt;- as.character(e[[1]]); a &lt;- as.list(e)[-1]
+  P &lt;- c("|" = 1, "&amp;" = 2, "==" = 3, "!=" = 3, "&lt;" = 4, "&lt;=" = 4, "&gt;" = 4, "&gt;=" = 4, "+" = 5, "-" = 5, "*" = 6, "/" = 6, "^" = 8)
+  OP &lt;- c("|" = ".OR.", "&amp;" = ".AND.", "==" = ".EQ.", "!=" = ".NE.", "&lt;" = ".LT.", "&lt;=" = ".LE.", "&gt;" = ".GT.", "&gt;=" = ".GE.", "+" = "+", "-" = "-", "*" = "*", "/" = "/", "^" = "**")
+  par &lt;- function(s, p) if (p &lt; prec) paste0("(", s, ")") else s
+  if (f == "(") return(paste0("(", tr_nm_expr(a[[1]], tr), ")"))
+  if (length(a) == 1 &amp;&amp; f %in% c("-", "+")) return(par(paste0(f, tr_nm_expr(a[[1]], tr, 7)), 5))
+  if (length(a) == 1 &amp;&amp; f == "!") return(paste0(".NOT.(", tr_nm_expr(a[[1]], tr), ")"))
+  if (length(a) == 2 &amp;&amp; !is.na(P[f])) { p &lt;- P[[f]]
+    return(par(paste0(tr_nm_expr(a[[1]], tr, if (f == "^") p + 1 else p), if (f %in% c("+", "-", "|", "&amp;")) " " else "", OP[[f]], if (f %in% c("+", "-", "|", "&amp;")) " " else "",
+                      tr_nm_expr(a[[2]], tr, if (f %in% c("-", "/", "^")) p + 1 else p)), p)) }
+  if (f == "ilogit") return(sprintf("(1/(1 + EXP(-(%s))))", tr_nm_expr(a[[1]], tr)))
+  if (f == "iprobit") return(sprintf("PHI(%s)", tr_nm_expr(a[[1]], tr)))
+  if (f == "lnorm") return(sprintf("(-0.918938533204673 - LOG(%2$s) - 0.5*((%1$s)/(%2$s))**2)", tr_nm_expr(a[[1]], tr), tr_nm_expr(a[[2]], tr)))
+  if (f == "lphi") return(sprintf("LOG(PHI((%1$s)/(%2$s)))", tr_nm_expr(a[[1]], tr), tr_nm_expr(a[[2]], tr)))
+  if (f == "lpois") return(sprintf("((%2$s)*LOG(%1$s) - (%1$s) - GAMLN((%2$s) + 1))", tr_nm_expr(a[[1]], tr), tr_nm_expr(a[[2]], tr)))
+  if (f %in% c("floor", "ceil")) { if (!is.null(tr)) tr_msg(tr, "W-12", f)
+    return(if (f == "floor") sprintf("(INT(%1$s) - (1 - SIGN(1D0, %1$s))/2*(1 - ABS(SIGN(1D0, %1$s - INT(%1$s)))))", tr_nm_expr(a[[1]], tr)) else sprintf("(-INT(-(%s)))", tr_nm_expr(a[[1]], tr))) }
+  if (!is.na(TR_PML_FUN[f])) return(paste0(TR_PML_FUN[[f]], "(", paste(vapply(a, tr_nm_expr, "", tr = tr), collapse = ", "), ")"))
+  if (!is.null(tr)) tr_msg(tr, "U-PML2NM-02", f)
+  paste0(toupper(f), "(", paste(vapply(a, tr_nm_expr, "", tr = tr), collapse = ", "), ")") }
+# an assignment -&gt; NONMEM lines: the ifelse() are written as IF blocks (temporary variables when nested in an expression)
+tr_nm_assign &lt;- function(lhs, e, tr, tmp) {
+  lines &lt;- character(0)
+  if (is.call(e) &amp;&amp; identical(e[[1]], as.name("ifelse"))) {
+    c0 &lt;- tr_nm_hoist(e[[2]], tr, tmp, TRUE); a &lt;- tr_nm_hoist(e[[3]], tr, tmp); b &lt;- tr_nm_hoist(e[[4]], tr, tmp)
+    return(c(c0$lines, a$lines, b$lines, sprintf("IF (%s) THEN", tr_nm_expr(c0$e, tr)), sprintf("  %s = %s", lhs, tr_nm_expr(a$e, tr)), "ELSE",
+             sprintf("  %s = %s", lhs, tr_nm_expr(b$e, tr)), "ENDIF")) }
+  h &lt;- tr_nm_hoist(e, tr, tmp); c(h$lines, sprintf("%s = %s", lhs, tr_nm_expr(h$e, tr))) }
+tr_boolfix &lt;- function(e, lg = FALSE) {   # a comparison used as a number (x &gt; 1) -&gt; ifelse(x &gt; 1, 1, 0)
+  if (!is.call(e)) return(e); f &lt;- as.character(e[[1]])
+  isl &lt;- f %in% c("==", "!=", "&lt;", "&lt;=", "&gt;", "&gt;=", "&amp;", "|", "!", "&amp;&amp;", "||")
+  if (f == "ifelse") { e[[2]] &lt;- tr_boolfix(e[[2]], TRUE); e[[3]] &lt;- tr_boolfix(e[[3]]); e[[4]] &lt;- tr_boolfix(e[[4]]); return(e) }
+  if (f == "(" &amp;&amp; lg) { e[[2]] &lt;- tr_boolfix(e[[2]], TRUE); return(e) }
+  for (i in seq_along(e)[-1]) e[[i]] &lt;- tr_boolfix(e[[i]], isl)
+  if (isl &amp;&amp; !lg) return(call("ifelse", e, 1, 0)); e }
+tr_nm_hoist &lt;- function(e, tr, tmp, lg = FALSE) {     # replaces each ifelse() inside e by a temporary variable
+  e &lt;- tr_boolfix(e, lg); lines &lt;- character(0)
+  walk &lt;- function(x) { if (!is.call(x)) return(x)
+    if (identical(x[[1]], as.name("ifelse"))) { nm &lt;- tmp(); lines &lt;&lt;- c(lines, tr_nm_assign(nm, x, tr, tmp)); return(as.name(nm)) }
+    for (i in seq_along(x)[-1]) x[[i]] &lt;- walk(x[[i]]); x }
+  e2 &lt;- walk(e); list(e = e2, lines = lines) }
+tr_wrap_nm &lt;- function(l, width = 150) {   # long lines: continuation with &amp;
+  out &lt;- character(0)
+  for (s in l) { while (nchar(s) &gt; width) { cut &lt;- max(gregexpr("[-+*/ ]", substr(s, 1, width))[[1]]); if (cut &lt; 40) break
+      out &lt;- c(out, paste0(substr(s, 1, cut), " &amp;")); s &lt;- paste0("    ", substring(s, cut + 1L)) }
+    out &lt;- c(out, s) }
+  out }
+
+# ---- the translation -----------------------------------------------------------------------------
+# pml: the .mdl text; est: list(method, numIterations, stdErr) (from the .mmdl ##ESTARGS); data_file: name in $DATA
+tr_pml2nm &lt;- function(pml, est = NULL, data_file = "data_nonmem.csv", fcov_shift = TRUE) {
+  tr &lt;- tr_new(); P &lt;- tr_pml_statements(pml); S &lt;- P$st
+  kw &lt;- function(s) { m &lt;- regmatches(s, regexpr("^[A-Za-z_][A-Za-z0-9_]*", s)); if (length(m)) m else "" }
+  comps &lt;- character(0); derivs &lt;- list(); dosep &lt;- list(); obs &lt;- list(); errs &lt;- list(); stps &lt;- list(); fixefs &lt;- list(); ranefs &lt;- list()
+  covs &lt;- character(0); fcovs &lt;- character(0); assigns &lt;- list(); seqs &lt;- list(); secs &lt;- character(0); cf &lt;- NULL
+  transits &lt;- list(); reals &lt;- character(0)
+  act_block &lt;- function(x) { b &lt;- trimws(sub("^\\{", "", sub("\\}\\s*$", "", trimws(sub("^[^=]*=", "", x))))); st &lt;- trimws(strsplit(b, "[\n;]")[[1]]); st &lt;- st[nzchar(st)]
+    if (!all(grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*=[^=]", st))) return(NULL)
+    lapply(st, function(z) list(lhs = trimws(sub("=.*$", "", z)), e = tr_p2r(sub("^[^=]*=", "", z)))) }
+  for (s in S) { k &lt;- kw(s)
+    if (k %in% c("deriv", "urinecpt")) { a &lt;- tr_inner(s); lhs &lt;- trimws(sub("=.*$", "", a)); comps &lt;- c(comps, lhs); derivs[[lhs]] &lt;- tr_p2r(sub("^[^=]*=", "", a))
+      if (k == "urinecpt") tr_msg(tr, "I-01", "urinecpt", paste(lhs, "is an ordinary compartment in NONMEM")); next }
+    if (k %in% c("dosepoint", "dosepoint1")) { a &lt;- tr_split_args(tr_inner(s)); o &lt;- list(cmt = trimws(a[1]))
+      for (x in a[-1]) { nm &lt;- trimws(sub("=.*$", "", x)); v &lt;- trimws(sub("^[^=]*=", "", x))
+        if (nm %in% c("tlag", "bioavail", "duration", "rate")) o[[nm]] &lt;- tr_p2r(v)
+        else if (nm %in% c("dobefore", "doafter") &amp;&amp; !is.null(ab &lt;- act_block(x))) { o$act &lt;- c(o$act, ab); tr_msg(tr, "W-17", o$cmt, x) }
+        else tr_msg(tr, "U-PML2NM-01", "dosepoint", x) }
+      dosep[[length(dosep) + 1L]] &lt;- o; next }
+    if (k == "dosepoint2") { tr_msg(tr, "U-PML2NM-01", "dosepoint2", s); next }
+    if (k == "error") { for (x in tr_split_args(tr_inner(s))) { nm &lt;- trimws(sub("\\(freeze\\)", "", sub("=.*$", "", x)))
+        errs[[nm]] &lt;- list(sd = as.numeric(trimws(sub("^[^=]*=", "", x))), fix = grepl("freeze", x)) }; next }
+    if (k == "observe") { a &lt;- tr_split_args(tr_inner(s)); lhs &lt;- trimws(sub("=.*$", "", a[1]))
+      o &lt;- list(type = "observe", name = lhs, expr = tr_p2r(sub("^[^=]*=", "", a[1])), bql = NA)
+      for (x in a[-1]) { if (grepl("^bql", x)) o$bql &lt;- if (grepl("=", x)) as.numeric(sub(".*=", "", x)) else Inf
+        else if (grepl("^doafter", x) &amp;&amp; !is.null(ab &lt;- act_block(x)) &amp;&amp; length(ab) == 1 &amp;&amp; identical(ab[[1]]$e, 0)) { o$reset &lt;- ab[[1]]$lhs; tr_msg(tr, "W-13", lhs, paste("doafter: compartment", ab[[1]]$lhs, "set to 0 -&gt; EVID=2 records CMT=-k then CMT=k in the NONMEM dataset")) }
+        else if (grepl("^(dobefore|doafter|simulate|aql)", x)) tr_msg(tr, "U-PML2NM-01", "observe", x) }
+      obs[[length(obs) + 1L]] &lt;- o; next }
+    if (k == "LL") { a &lt;- tr_split_args(tr_inner(s)); o &lt;- list(type = "LL", name = trimws(a[1]), expr = tr_p2r(a[2]))
+      for (x in a[-(1:2)]) { if (grepl("^simulate", x)) tr_msg(tr, "W-08", "LL", "simulate{} part left out")
+        else if (grepl("^doafter", x) &amp;&amp; !is.null(ab &lt;- act_block(x))) o$state &lt;- ab else tr_msg(tr, "U-PML2NM-01", "LL", x) }
+      obs[[length(obs) + 1L]] &lt;- o; next }
+    if (k %in% c("multi", "ordinal")) { a &lt;- tr_split_args(tr_inner(s))
+      if (k == "ordinal") { tr_msg(tr, "U-PML2NM-01", "ordinal", s); next }
+      obs[[length(obs) + 1L]] &lt;- list(type = "multi", name = trimws(a[1]), link = trimws(a[2]), cuts = lapply(a[-(1:2)], tr_p2r)); next }
+    if (k == "count") { a &lt;- tr_split_args(tr_inner(s)); o &lt;- list(type = "count", name = trimws(a[1]), hazard = tr_p2r(a[2]), noreset = FALSE); bad &lt;- FALSE
+      for (x in a[-(1:2)]) { nm &lt;- trimws(sub("=.*$", "", x)); v &lt;- trimws(sub("^[^=]*=", "", x))
+        if (x == "noreset") o$noreset &lt;- TRUE else if (nm == "beta") o$beta &lt;- tr_p2r(v) else if (nm == "power") o$power &lt;- tr_p2r(v)
+        else if (nm == "zprob") o$zprob &lt;- tr_p2r(v) else { bad &lt;- TRUE; tr_msg(tr, "U-PML2NM-01", "count", x) } }
+      if (!is.null(o$power) &amp;&amp; !identical(o$power, 1)) { bad &lt;- TRUE; tr_msg(tr, "U-PML2NM-01", "count", "negative binomial with power other than 1") }
+      if (!bad) obs[[length(obs) + 1L]] &lt;- o; next }
+    if (k == "event") { a &lt;- tr_split_args(tr_inner(s)); obs[[length(obs) + 1L]] &lt;- list(type = "event", name = trimws(a[1]), hazard = tr_p2r(a[2])); next }
+    if (k == "stparm") { for (x in tr_split_args(tr_inner(s))) { nm &lt;- trimws(sub("=.*$", "", x)); stps[[nm]] &lt;- tr_p2r(sub("^[^=]*=", "", x)) }; next }
+    if (k == "fixef") { for (x in tr_split_args(tr_inner(s))) { nm &lt;- trimws(sub("\\(.*$", "", sub("=.*$", "", x)))
+        v &lt;- regmatches(x, regexpr("c\\((.*)\\)", x)); v &lt;- if (length(v)) strsplit(sub("^c\\(", "", sub("\\)$", "", v)), ",")[[1]] else c("", trimws(sub("^[^=]*=", "", x)), "")
+        v &lt;- trimws(c(v, "", "", "")[1:3]); num &lt;- function(z) if (nzchar(z)) as.numeric(z) else NA_real_
+        if (length(v) == 3 &amp;&amp; sum(nzchar(v)) == 1 &amp;&amp; !nzchar(v[1]) &amp;&amp; !nzchar(v[3])) NULL
+        fixefs[[nm]] &lt;- list(low = num(v[1]), init = num(v[2]), up = num(v[3]), fix = grepl("freeze", x)) }; next }
+    if (k == "ranef") { a &lt;- tr_split_args(tr_inner(s))
+      for (x in a) { ty &lt;- sub("\\(.*$", "", x); nm &lt;- trimws(strsplit(sub("\\).*$", "", sub("^[a-z]+\\(", "", x)), ",")[[1]])
+        v &lt;- regmatches(x, regexpr("c\\(([^)]*)\\)", x)); v &lt;- if (length(v)) as.numeric(strsplit(sub("^c\\(", "", sub("\\)$", "", v)), ",")[[1]]) else NULL
+        ranefs[[length(ranefs) + 1L]] &lt;- list(type = ty, names = nm, values = v, fix = grepl("\\)\\s*\\(freeze\\)", x)) }; next }
+    if (k %in% c("covariate", "fcovariate")) { v &lt;- trimws(gsub("\\(\\s*\\)", "", strsplit(tr_inner(s), ",")[[1]]))
+      if (k == "covariate") covs &lt;- c(covs, v) else { covs &lt;- c(covs, v); fcovs &lt;- c(fcovs, v) }; next }
+    if (k == "interpolate") { tr_msg(tr, "E-NONMEM-02", s); covs &lt;- c(covs, trimws(strsplit(tr_inner(s), ",")[[1]])); next }
+    if (k == "sequence") { b &lt;- sub("^sequence\\s*\\{", "", sub("\\}\\s*$", "", s))
+      if (grepl("sleep\\s*\\(", b)) { tr_msg(tr, "E-NONMEM-04", "sequence"); next }
+      for (x in trimws(strsplit(b, "[\n;]")[[1]])) { if (!nzchar(x)) next
+        if (grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*=", x)) seqs[[trimws(sub("=.*$", "", x))]] &lt;- tr_p2r(sub("^[^=]*=", "", x)) else tr_msg(tr, "U-PML2NM-01", "sequence", x) }; next }
+    if (k == "secondary") { secs &lt;- c(secs, s); next }
+    if (k %in% c("delayInfCpt", "gammaDelay", "delay")) { tr_msg(tr, "E-NONMEM-01", s); next }
+    if (k == "transit") { a &lt;- tr_split_args(tr_inner(s)); v &lt;- trimws(a[1]); o &lt;- list(cmt = v, mtt = tr_p2r(a[2]), n = tr_p2r(a[3]))
+      for (x in a[-(1:3)]) { nm &lt;- trimws(sub("=.*$", "", x)); if (nm %in% c("in", "out")) o[[nm]] &lt;- tr_p2r(sub("^[^=]*=", "", x)) }
+      transits[[v]] &lt;- o; comps &lt;- c(comps, v); rhs &lt;- as.name(paste0("TRIN_", toupper(v)))
+      if (!is.null(o[["in"]])) rhs &lt;- call("+", rhs, o[["in"]]); if (!is.null(o$out)) rhs &lt;- call("+", rhs, o$out); derivs[[v]] &lt;- rhs
+      tr_msg(tr, "W-16", v); next }
+    if (k %in% c("cfMicro", "cfMacro", "cfMacro1")) { cf &lt;- s; next }
+    if (k %in% c("real", "double", "int")) { reals &lt;- c(reals, trimws(strsplit(tr_inner(s), ",")[[1]])); next }
+    if (grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*=", s)) { nm &lt;- trimws(sub("=.*$", "", s)); e &lt;- tr_p2r(sub("^[^=]*=", "", s))
+      if (any(c("delay", "gammaDelay") %in% all.names(e))) tr_msg(tr, "E-NONMEM-01", nm)
+      assigns[[nm]] &lt;- e; next }
+    tr_msg(tr, "E-NONMEM-06", s) }
+  # closed form cfMicro(A, Ke[, K12, K21[, K13, K31]], first = (Aa = Ka)) -&gt; differential equations
+  if (!is.null(cf)) { a &lt;- tr_split_args(tr_inner(cf)); fst &lt;- grep("^first", a, value = TRUE); a &lt;- a[!grepl("^first", a)]
+    if (!startsWith(cf, "cfMicro")) tr_msg(tr, "U-PML2NM-01", "cfMacro", cf) else {
+      A &lt;- trimws(a[1]); r &lt;- lapply(a[-1], tr_p2r); E &lt;- function(s) str2lang(s)
+      dep &lt;- if (length(fst)) { z &lt;- sub("^first\\s*=\\s*\\(", "", sub("\\)\\s*$", "", fst)); list(n = trimws(sub("=.*$", "", z)), ka = tr_p2r(sub("^[^=]*=", "", z))) } else NULL
+      if (!is.null(dep)) { comps &lt;- c(comps, dep$n); derivs[[dep$n]] &lt;- call("-", call("*", dep$ka, as.name(dep$n))) }
+      inflow &lt;- if (!is.null(dep)) call("*", dep$ka, as.name(dep$n)) else 0
+      out_c &lt;- call("*", r[[1]], as.name(A)); rhs &lt;- call("-", inflow, out_c)
+      per &lt;- character(0)
+      for (j in seq_len((length(r) - 1) %/% 2)) { pn &lt;- paste0(A, "_P", j); per &lt;- c(per, pn); kin &lt;- r[[2 * j]]; kout &lt;- r[[2 * j + 1]]
+        rhs &lt;- call("+", call("-", rhs, call("*", kin, as.name(A))), call("*", kout, as.name(pn)))
+        derivs[[pn]] &lt;- call("-", call("*", kin, as.name(A)), call("*", kout, as.name(pn))) }
+      comps &lt;- c(comps, A, per); derivs[[A]] &lt;- rhs; tr_msg(tr, "I-01", "cfMicro", "closed form written as differential equations") } }
+  comps &lt;- unique(comps)
+  for (j in seq_along(obs)) { ab &lt;- obs[[j]]$state; if (is.null(ab)) next
+    pr &lt;- lapply(ab, function(z) { e &lt;- z$e; while (is.call(e) &amp;&amp; identical(e[[1]], as.name("("))) e &lt;- e[[2]]
+      if (z$lhs %in% comps &amp;&amp; is.call(e) &amp;&amp; identical(e[[1]], as.name("==")) &amp;&amp; is.name(e[[2]]) &amp;&amp; is.numeric(e[[3]])) list(cmt = z$lhs, col = as.character(e[[2]]), val = e[[3]]) else NULL })
+    if (any(vapply(pr, is.null, NA)) || length(unique(vapply(pr, `[[`, "", "col"))) != 1) { obs[[j]]$state &lt;- NULL; tr_msg(tr, "U-PML2NM-01", obs[[j]]$name, "doafter code") }
+    else { obs[[j]]$state &lt;- list(col = pr[[1]]$col, cmt = vapply(pr, `[[`, "", "cmt"), val = vapply(pr, `[[`, 0, "val")); tr_msg(tr, "W-19", obs[[j]]$name) } }
+  need_dummy &lt;- any(vapply(obs, function(o) !is.null(o$state) || !is.null(o$reset), NA))
+  used &lt;- unique(unlist(lapply(c(derivs, assigns, stps, lapply(obs, function(o) o$expr)), function(z) if (is.null(z)) character(0) else all.vars(z))))
+  for (c0 in comps) if (identical(derivs[[c0]], 1) &amp;&amp; !(c0 %in% used)) { comps &lt;- setdiff(comps, c0); derivs[[c0]] &lt;- NULL }
+
+  # ---- names: NONMEM is case-insensitive and has reserved names -&gt; upper case, renamed when needed
+  allnames &lt;- unique(c(comps, reals, names(seqs), names(assigns), names(stps), names(fixefs), unlist(lapply(ranefs, `[[`, "names")), names(errs), covs,
+                       vapply(obs, `[[`, "", "name")))
+  up &lt;- toupper(allnames); newn &lt;- up
+  for (i in seq_along(up)) { if (newn[i] %in% TR_NM_RESERVED || grepl("^(THETA|ETA|EPS|ERR|A|DADT|MU)[0-9_]*$", newn[i]) || newn[i] %in% newn[seq_len(i - 1)]) {
+      k &lt;- 1L; while (paste0(up[i], "_", k) %in% newn) k &lt;- k + 1L; newn[i] &lt;- paste0(up[i], "_", k) } }
+  ren &lt;- stats::setNames(newn, allnames)
+  long &lt;- newn[nchar(newn) &gt; 20]; if (length(long)) tr_msg(tr, "W-11", "", paste("names longer than 20 characters:", paste(long, collapse = ", ")))
+  # THETA / ETA / EPS numbering
+  thn &lt;- names(fixefs); etn &lt;- unlist(lapply(ranefs, `[[`, "names")); epn &lt;- names(errs)
+  cmt_of &lt;- stats::setNames(seq_along(comps), comps)
+  map_sym &lt;- function(where) { m &lt;- list()
+    for (i in seq_along(thn)) m[[thn[i]]] &lt;- as.name(sprintf("THETA(%d)", i))
+    for (i in seq_along(etn)) m[[etn[i]]] &lt;- as.name(sprintf("ETA(%d)", i))
+    for (c0 in comps) m[[c0]] &lt;- as.name(sprintf("A(%d)", cmt_of[[c0]]))
+    m[["t"]] &lt;- as.name(if (where == "DES") "T" else "TIME")
+    for (n in setdiff(allnames, c(thn, etn, comps))) m[[n]] &lt;- as.name(ren[[n]])
+    m }
+  X &lt;- function(e, where) tr_subst(e, map_sym(where))
+  tcount &lt;- 0L; tmp &lt;- function() { tcount &lt;&lt;- tcount + 1L; sprintf("TMP%d", tcount) }
+  assign_nm &lt;- function(lhs, e, where) { l &lt;- tr_nm_assign(lhs, X(e, where), tr, tmp); l[!grepl("^\\s*([A-Z0-9_()]+) = \\(?\\1\\)?$", l, perl = TRUE)] }
+  YP &lt;- if ("IPRED" %in% toupper(allnames)) "IPRED_Y" else "IPRED"; YW &lt;- if ("W" %in% toupper(allnames)) "W_Y" else "W"
+  # dependencies: which assignments depend on the states (-&gt; $DES / $ERROR) and which do not (-&gt; $PK)
+  anames &lt;- names(assigns)
+  memo &lt;- new.env()
+  statedep &lt;- function(n) { if (!is.null(memo[[n]])) return(memo[[n]]); v &lt;- all.vars(assigns[[n]])
+    r &lt;- any(v %in% c(comps, "t")) || any(vapply(intersect(v, anames), statedep, NA)); memo[[n]] &lt;- r; r }
+  closure &lt;- function(vars) { out &lt;- character(0); todo &lt;- intersect(vars, anames)
+    while (length(todo)) { x &lt;- todo[1]; todo &lt;- todo[-1]; if (x %in% out) next; out &lt;- c(out, x); todo &lt;- c(todo, intersect(all.vars(assigns[[x]]), anames)) }
+    anames[anames %in% out] }
+
+  # ---- observations: $ERROR code, $SIGMA, data columns
+  err_lines &lt;- character(0); sig &lt;- list(); obs_info &lt;- list(); extra_theta &lt;- list(); any_lik &lt;- FALSE; ltbs &lt;- character(0)
+  multi_obs &lt;- length(obs) &gt; 1
+  dvid_of &lt;- function(j) { k &lt;- suppressWarnings(as.integer(sub("^Obs_DVID", "", vapply(obs, `[[`, "", "name"))))
+    if (all(grepl("^Obs_DVID[0-9]+$", vapply(obs, `[[`, "", "name"))) &amp;&amp; !anyDuplicated(k)) k[j] else j }   # Obs_DVID&lt;k&gt; keeps its number
+  for (j in seq_along(obs)) { o &lt;- obs[[j]]; on &lt;- o$name
+    pre &lt;- if (multi_obs) sprintf("IF (DVID.EQ.%d) THEN", dvid_of(j)) else NULL; post &lt;- if (multi_obs) "ENDIF" else NULL
+    body &lt;- character(0); info &lt;- list(name = on, dvid = dvid_of(j), type = o$type, log = FALSE, bql = FALSE, reset = o$reset, state = o$state)
+    if (o$type == "observe") {
+      ev &lt;- intersect(all.vars(o$expr), epn)
+      if (length(ev) != 1) { tr_msg(tr, "U-PML2NM-01", on, "observe without exactly one error variable"); next }
+      sd &lt;- errs[[ev]]$sd; e &lt;- o$expr
+      # PML pieces: prediction M, coefficient g of the error variable
+      M &lt;- tr_simp(tr_subst(e, stats::setNames(list(0), ev))); g &lt;- tr_simp(tr_subst(tr_D(e, ev), stats::setNames(list(0), ev)))
+      lin &lt;- { vv &lt;- all.vars(e); ok &lt;- TRUE; for (z in 1:2) { v0 &lt;- stats::setNames(as.list(stats::runif(length(vv), 0.5, 1.5)), vv); v0$sigma &lt;- NULL
+          a &lt;- v0; a[[ev]] &lt;- 0.2; b &lt;- v0; b[[ev]] &lt;- 0.8
+          d &lt;- tr_D(e, ev); x1 &lt;- tr_num(d, a); x2 &lt;- tr_num(d, b); if (!isTRUE(abs(x1 - x2) &lt; 1e-9 * (1 + abs(x1)))) ok &lt;- FALSE }; ok }
+      if (!lin &amp;&amp; tr_same(e, call("*", M, call("exp", as.name(ev))))) {   # log-additive: log scale on both sides in NONMEM (DV = log in the dataset)
+        info$log &lt;- TRUE; ltbs &lt;- c(ltbs, on); tr_msg(tr, "W-03", on, "NONMEM: Y = LOG(pred) + EPS, the dataset gets LOG(DV)")
+        k &lt;- length(sig) + 1L; sig[[k]] &lt;- list(v = sd^2, fix = errs[[ev]]$fix, lab = ev)
+        body &lt;- c(assign_nm(YP, M, "ERROR"), sprintf("Y = LOG(%s) + EPS(%d)", YP, k))
+      } else if (!lin) { tr_msg(tr, "U-PML2NM-01", on, deparse(e)); next }
+      else {
+        # the combined form g = sqrt(1 + G * (P / sigma())^2): Y = M + EPS(k) + sqrt(G) * P * EPS(k+1), SIGMA(k+1) = 1 FIX
+        gs &lt;- paste(deparse(g), collapse = "")
+        if (grepl("sigma\\(\\)", gs)) {
+          m &lt;- regexec("^sqrt\\(1 \\+ (.*) \\* \\((.*)/sigma\\(\\)\\)\\^2\\)$", gs); mm &lt;- regmatches(gs, m)[[1]]
+          if (!length(mm)) { tr_msg(tr, "U-PML2NM-01", on, gs); next }
+          G &lt;- str2lang(mm[2]); Pm &lt;- str2lang(mm[3]); k &lt;- length(sig) + 1L
+          sig[[k]] &lt;- list(v = sd^2, fix = errs[[ev]]$fix, lab = paste(ev, "(additive)")); sig[[k + 1L]] &lt;- list(v = 1, fix = TRUE, lab = "proportional part: SD in THETA")
+          body &lt;- c(assign_nm(YP, M, "ERROR"), assign_nm("GPROP", call("*", call("sqrt", G), Pm), "ERROR"),
+                    sprintf("Y = %s + EPS(%d) + GPROP*EPS(%d)", YP, k, k + 1L))
+          if (!is.na(o$bql)) { tr_msg(tr, "U-PML2NM-01", on, "BQL with the combined error"); }
+        } else {
+          k &lt;- length(sig) + 1L
+          if (!is.na(o$bql)) {   # M3: the SD must be known -&gt; THETA, SIGMA 1 FIX
+            sig[[k]] &lt;- list(v = 1, fix = TRUE, lab = paste(ev, "(SD in the W)"))
+            if (isTRUE(errs[[ev]]$fix) &amp;&amp; sd == 1) gw &lt;- g else { sdn &lt;- paste0("SD_", toupper(on)); thn &lt;- c(thn, sdn); fixefs[[sdn]] &lt;- list(low = 0, init = sd, up = NA, fix = errs[[ev]]$fix); gw &lt;- call("*", g, as.name(sdn)) }
+            body &lt;- c(assign_nm(YP, M, "ERROR"), assign_nm(YW, gw, "ERROR"),
+                      sprintf("IF (%1$s.LE.0) %1$s = 1E-10", YW), "IF (BLQ.EQ.1) THEN", "  F_FLAG = 1", if (is.finite(o$bql)) sprintf("  Y = PHI((%s - %s)/%s)", tr_nm_num(o$bql), YP, YW) else sprintf("  Y = PHI((DV - %s)/%s)", YP, YW),
+                      "ELSE", "  F_FLAG = 0", sprintf("  Y = %s + %s*EPS(%d)", YP, YW, k), "ENDIF")
+            info$bql &lt;- TRUE; any_lik &lt;- TRUE; tr_msg(tr, "W-06", on, "NONMEM: BLQ column, M3 with F_FLAG")
+          } else {
+            sig[[k]] &lt;- list(v = sd^2, fix = errs[[ev]]$fix, lab = ev)
+            body &lt;- c(assign_nm(YP, M, "ERROR"), if (identical(g, 1)) sprintf("Y = %s + EPS(%d)", YP, k)
+                      else if (tr_same(g, M)) sprintf("Y = %s*(1 + EPS(%d))", YP, k) else c(assign_nm(YW, g, "ERROR"), sprintf("Y = %s + %s*EPS(%d)", YP, YW, k))) } } }
+    } else if (o$type == "LL") { any_lik &lt;- TRUE
+      body &lt;- c(assign_nm("LLK", tr_subst(o$expr, stats::setNames(list(as.name("DV")), on)), "ERROR"), "F_FLAG = 2", "Y = -2*LLK")
+    } else if (o$type == "multi") { any_lik &lt;- TRUE; K &lt;- length(o$cuts)
+      body &lt;- unlist(lapply(seq_len(K), function(i) assign_nm(sprintf("PGE%d", i), as.call(list(as.name(o$link), o$cuts[[i]])), "ERROR")))
+      body &lt;- c(body, "F_FLAG = 1", "Y = 1 - PGE1", sprintf("IF (DV.EQ.%d) Y = PGE%d - PGE%d", seq_len(K - 1L), seq_len(K - 1L), seq_len(K - 1L) + 1L), sprintf("IF (DV.EQ.%d) Y = PGE%d", K, K))
+      body &lt;- body[!grepl("^IF \\(DV.EQ.0\\)", body)]
+    } else if (o$type == "count") { any_lik &lt;- TRUE; tn &lt;- toupper(on)
+      # the expected count = the hazard integrated since the previous count of the subject (noreset: since time 0)
+      hn &lt;- paste0("CHZ_", tn); comps &lt;- c(comps, hn); cmt_of[[hn]] &lt;- length(comps); derivs[[hn]] &lt;- o$hazard
+      body &lt;- c(sprintf("CUMH_%s = A(%d)", tn, cmt_of[[hn]]), sprintf("IF (NEWIND.NE.2) OLDH_%s = 0", tn),
+                sprintf(if (o$noreset) "MU_%1$s = CUMH_%1$s" else "MU_%1$s = CUMH_%1$s - OLDH_%1$s", tn), sprintf("IF (MU_%1$s.LT.1E-30) MU_%1$s = 1E-30", tn))
+      ll &lt;- if (!is.null(o$beta)) { body &lt;- c(body, assign_nm(paste0("ALPHA_", tn), call("exp", o$beta), "ERROR"))
+          sprintf("GAMLN(DV + 1/ALPHA_%1$s) - GAMLN(1/ALPHA_%1$s) - GAMLN(DV + 1) - LOG(1 + ALPHA_%1$s*MU_%1$s)/ALPHA_%1$s + DV*LOG(ALPHA_%1$s*MU_%1$s/(1 + ALPHA_%1$s*MU_%1$s))", tn) }
+        else sprintf("DV*LOG(MU_%1$s) - MU_%1$s - GAMLN(DV + 1)", tn)
+      if (!is.null(o$zprob)) { body &lt;- c(body, assign_nm(paste0("PZ_", tn), o$zprob, "ERROR"), sprintf("LLC = %s", ll),
+                                         sprintf("IF (DV.EQ.0) LLC = LOG(PZ_%1$s + (1 - PZ_%1$s)*EXP(LLC))", tn), sprintf("IF (DV.GT.0) LLC = LOG(1 - PZ_%s) + LLC", tn)); ll &lt;- "LLC" }
+      body &lt;- c(body, "F_FLAG = 2", sprintf("Y = -2*(%s)", ll), if (!o$noreset) sprintf("OLDH_%1$s = CUMH_%1$s", tn))
+    } else if (o$type == "event") { any_lik &lt;- TRUE
+      # the cumulative hazard is one more compartment; each record of this event: survival since the previous one (x hazard if event)
+      hn &lt;- paste0("CHZ_", toupper(on)); comps &lt;- c(comps, hn); cmt_of[[hn]] &lt;- length(comps); derivs[[hn]] &lt;- o$hazard
+      tn &lt;- toupper(on); body &lt;- c(sprintf("CUMH_%s = A(%d)", tn, cmt_of[[hn]]), sprintf("IF (NEWIND.NE.2) OLDH_%s = 0", tn), sprintf("SURV_%1$s = EXP(-(CUMH_%1$s - OLDH_%1$s))", tn),
+                assign_nm(paste0("HAZ_", tn), o$hazard, "ERROR"), "F_FLAG = 1", sprintf("Y = SURV_%s", tn), sprintf("IF (DV.EQ.1) Y = SURV_%1$s*HAZ_%1$s", tn), sprintf("OLDH_%1$s = CUMH_%1$s", tn))
+      tr_msg(tr, "W-18", on)
+    }
+    obs_info[[length(obs_info) + 1L]] &lt;- info
+    err_lines &lt;- c(err_lines, pre, if (multi_obs) paste0("  ", body) else body, post) }
+  # code needed in $ERROR (state-dependent assignments used by the observations)
+  obs_vars &lt;- unique(unlist(lapply(obs, function(o) unlist(lapply(c(list(o$expr, if (o$type == "event") o$hazard), o$cuts), function(z) if (is.null(z)) character(0) else all.vars(z))))))
+  err_code &lt;- closure(obs_vars); err_code &lt;- err_code[vapply(err_code, statedep, NA)]
+  # $DES: derivatives + the state-dependent assignments they use
+  des_code &lt;- closure(unlist(lapply(derivs, all.vars))); des_code &lt;- des_code[vapply(des_code, statedep, NA)]
+  pk_code &lt;- anames[!vapply(anames, statedep, NA)]
+
+  # ---- the control stream
+  out &lt;- character(0); W &lt;- function(...) out &lt;&lt;- c(out, ...)
+  W(sprintf("$PROBLEM %s (translated from RsNLME by the PK workflow app, %s)", P$name, format(Sys.Date())))
+  inp &lt;- c("ID", "TIME", "AMT", "RATE", "CMT", "EVID", "MDV", "DV", if (multi_obs) "DVID", if (any(vapply(obs_info, `[[`, NA, "bql"))) "BLQ",
+           unname(ren[unique(covs)]), "SS", "II", "ADDL")
+  W(paste("$INPUT", paste(inp, collapse = " ")), sprintf("$DATA %s IGNORE=@", data_file))
+  if (length(comps)) { W("$SUBROUTINES ADVAN13 TOL=9", "$MODEL")
+    dc &lt;- vapply(dosep, `[[`, "", "cmt")
+    for (c0 in comps) W(sprintf("  COMP=(%s%s)", substr(gsub("[^A-Z0-9]", "", toupper(c0)), 1, 8), if (length(dc) &amp;&amp; c0 == dc[1]) " DEFDOSE" else ""))
+    if (need_dummy) { W("  COMP=(OBSCMT DEFOBS)  ; dummy: the observations, so that the other compartments can be reset"); cmt_of[["OBSCMT"]] &lt;- length(comps) + 1L } }
+  W(if (length(comps)) "$PK" else "$PRED")
+  for (n in names(stps)) W(assign_nm(ren[[n]], stps[[n]], "PK"))
+  for (n in pk_code) W(assign_nm(ren[[n]], assigns[[n]], "PK"))
+  for (o in dosep) { n &lt;- cmt_of[[o$cmt]]
+    if (!is.null(o$tlag)) W(assign_nm(sprintf("ALAG%d", n), o$tlag, "PK"))
+    if (!is.null(o$bioavail) &amp;&amp; !(o$cmt %in% names(transits))) W(assign_nm(sprintf("F%d", n), o$bioavail, "PK"))
+    if (!is.null(o$duration)) W(assign_nm(sprintf("D%d", n), o$duration, "PK"))
+    if (!is.null(o$rate)) W(assign_nm(sprintf("R%d", n), o$rate, "PK")) }
+  for (n in names(seqs)) if (n %in% comps) W(assign_nm(sprintf("A_0(%d)", cmt_of[[n]]), seqs[[n]], "PK"))
+  # variables changed by actions: V = value before this record (V_N), then the record updates V_N
+  actv &lt;- unique(c(setdiff(names(seqs), comps), unlist(lapply(dosep, function(o) vapply(o$act, `[[`, "", "lhs")))))
+  lagmap &lt;- stats::setNames(lapply(actv, function(v) as.name(paste0(ren[[v]], "_N"))), actv)
+  for (v in actv) { W("IF (NEWIND.NE.2) THEN", paste0("  ", assign_nm(paste0(ren[[v]], "_N"), seqs[[v]] %or% 0, "PK")), "ENDIF", sprintf("%s = %s_N", ren[[v]], ren[[v]])) }
+  for (o in dosep) if (length(o$act)) { W(sprintf("IF (AMT.GT.0 .AND. CMT.EQ.%d) THEN", cmt_of[[o$cmt]]))
+    for (a in o$act) { if (!(a$lhs %in% actv)) next; W(paste0("  ", assign_nm(paste0(ren[[a$lhs]], "_N"), tr_subst(a$e, lagmap), "PK"))) }; W("ENDIF") }
+  for (v in names(transits)) { k &lt;- cmt_of[[v]]; tv &lt;- toupper(v); bio &lt;- Filter(function(o) o$cmt == v, dosep)
+    W("IF (NEWIND.NE.2) THEN", sprintf("  PODO_%s_N = 0", tv), sprintf("  TDOS_%s_N = 0", tv), "ENDIF", sprintf("PODO_%1$s = PODO_%1$s_N", tv), sprintf("TDOS_%1$s = TDOS_%1$s_N", tv),
+      sprintf("IF (AMT.GT.0 .AND. CMT.EQ.%d) THEN", k), sprintf("  PODO_%s_N = AMT", tv), sprintf("  TDOS_%s_N = TIME", tv), "ENDIF", sprintf("F%d = 0  ; the dose enters through the transit input in $DES", k)) }
+  if (length(secs)) W(paste0("; secondary (RsNLME): ", secs))
+  if (length(comps)) { W("$DES")
+    for (n in des_code) W(paste0("  ", assign_nm(ren[[n]], assigns[[n]], "DES")))
+    for (v in names(transits)) { o &lt;- transits[[v]]; tv &lt;- toupper(v); bio &lt;- Filter(function(d) d$cmt == v &amp;&amp; !is.null(d$bioavail), dosep)
+      W(paste0("  ", assign_nm(paste0("NTR_", tv), o$n, "DES")), paste0("  ", assign_nm(paste0("KTR_", tv), call("/", call("+", o$n, 1), o$mtt), "DES")),
+        sprintf("  TT_%1$s = T - TDOS_%1$s", tv), sprintf("  TRIN_%s = 0", tv),
+        sprintf("  IF (TT_%1$s.GT.0 .AND. PODO_%1$s.GT.0) TRIN_%1$s = %2$sPODO_%1$s*KTR_%1$s*EXP(NTR_%1$s*LOG(KTR_%1$s*TT_%1$s) - KTR_%1$s*TT_%1$s - GAMLN(NTR_%1$s + 1))", tv,
+                if (length(bio)) paste0(tr_nm_expr(X(bio[[1]]$bioavail, "DES"), tr), "*") else "")) }
+    for (c0 in comps) W(paste0("  ", assign_nm(sprintf("DADT(%d)", cmt_of[[c0]]), derivs[[c0]], "DES")))
+    if (need_dummy) W(sprintf("  DADT(%d) = 0", cmt_of[["OBSCMT"]]))
+    W("$ERROR") }
+  for (n in err_code) W(paste0("  ", assign_nm(ren[[n]], assigns[[n]], "ERROR")))
+  W(paste0("  ", err_lines))
+  # $THETA
+  W("$THETA")
+  b &lt;- function(x) if (is.na(x)) "" else tr_nm_num(x)
+  for (n in thn) { f &lt;- fixefs[[n]]
+    W(if (f$fix) sprintf("  %s FIX  ; %s", tr_nm_num(f$init), n)
+      else if (is.na(f$low) &amp;&amp; is.na(f$up)) sprintf("  %s  ; %s", tr_nm_num(f$init), n)
+      else sprintf("  (%s, %s%s)  ; %s", if (is.na(f$low)) "-INF" else b(f$low), tr_nm_num(f$init), if (is.na(f$up)) "" else paste0(", ", b(f$up)), n)) }
+  # $OMEGA
+  for (r in ranefs) { fx &lt;- if (isTRUE(r$fix)) " FIX" else ""
+    if (r$type == "diag") for (i in seq_along(r$names)) W(sprintf("$OMEGA %s%s  ; %s", tr_nm_num(r$values[i] %or% 0.1), fx, r$names[i]))
+    else if (r$type == "block") W(sprintf("$OMEGA BLOCK(%d)%s %s  ; %s", length(r$names), fx, paste(vapply(r$values, tr_nm_num, ""), collapse = " "), paste(r$names, collapse = " ")))
+    else if (r$type == "same") W(sprintf("$OMEGA BLOCK(%d) SAME  ; %s", length(r$names), paste(r$names, collapse = " "))) }
+  if (!length(ranefs)) { W("$OMEGA 0 FIX  ; no random effect in the RsNLME model"); tr_msg(tr, "W-02", "", "no random effect: OMEGA 0 FIX (naive pooled)") }
+  for (s in sig) W(sprintf("$SIGMA %s%s  ; %s", tr_nm_num(s$v), if (isTRUE(s$fix)) " FIX" else "", s$lab))
+  if (!length(sig) &amp;&amp; any_lik) W("$SIGMA 1 FIX  ; not used (likelihood)")
+  # $ESTIMATION / $COVARIANCE
+  m &lt;- est$method %or% if (any_lik) "Laplacian" else "FOCE-ELS"
+  if (m == "QRPEM") tr_msg(tr, "E-NONMEM-03", "QRPEM", "written as METHOD=IMP")
+  if (m == "IT2S-EM") tr_msg(tr, "E-NONMEM-03", "IT2S-EM", "written as METHOD=ITS")
+  if (m == "Naive-Pooled") tr_msg(tr, "W-02", "Naive-Pooled", "NONMEM: FO with the OMEGA fixed to 0 would be the equivalent")
+  if (any_lik &amp;&amp; m %in% c("FOCE-ELS", "FOCE-LB", "FO")) { tr_msg(tr, "W-02", m, "likelihood model: LAPLACIAN"); m &lt;- "Laplacian" }
+  mx &lt;- est$numIterations %or% 1000
+  W(switch(m, "FOCE-ELS" = "$ESTIMATION METHOD=COND INTER", "FOCE-LB" = "$ESTIMATION METHOD=COND", "FO" = "$ESTIMATION METHOD=ZERO",
+           "Laplacian" = paste0("$ESTIMATION METHOD=COND LAPLACIAN", if (any(vapply(obs, function(o) o$type == "observe", NA))) " INTER" else "", if (any(vapply(obs, function(o) o$type == "LL", NA))) " -2LL" else ""),
+           "QRPEM" = "$ESTIMATION METHOD=IMP INTER", "IT2S-EM" = "$ESTIMATION METHOD=ITS INTER", "Naive-Pooled" = "$ESTIMATION METHOD=ZERO",
+           "$ESTIMATION METHOD=COND INTER"), sprintf("  MAXEVAL=%d PRINT=5 NOABORT", if (mx == 0) 0L else 9999L))
+  se &lt;- est$stdErr %or% "Sandwich"
+  if (se != "None") W(switch(se, Hessian = "$COVARIANCE MATRIX=R", "Fisher-Score" = "$COVARIANCE MATRIX=S", "$COVARIANCE"))
+  if (isTRUE((est$numIterNonParametric %or% 0L) &gt; 0)) { W("$NONPARAMETRIC UNCONDITIONAL"); tr_msg(tr, "W-20", "numIterNonParametric", "-&gt; $NONPARAMETRIC UNCONDITIONAL") }
+  if (se %in% c("Fisher-Score", "Auto-Detect")) tr_msg(tr, "W-14", se)
+  W(sprintf("$TABLE ID TIME DV %s%sNOPRINT ONEHEADER FILE=sdtab1", if (multi_obs) "DVID " else "", if (any_lik) "" else paste(YP, "CWRES NPDE ")))
+  if (length(fcovs) &amp;&amp; fcov_shift) tr_msg(tr, "W-13", "fcovariate", paste(paste(fcovs, collapse = ", "), ": forward covariates; the NONMEM dataset carries the previous value on each record"))
+  structure(list(ctl = tr_wrap_nm(out), report = tr_report(tr), messages = tr$msg, cmt = cmt_of, comps = comps, dosepoints = dosep,
+                 obs = obs_info, obs_cmt = if (need_dummy) cmt_of[["OBSCMT"]] else 1L, covariates = covs, fcovariates = fcovs, rename = ren, name = P$name), class = "tr_pml2nm") }
+
+# =============================================================================
+#  PART 3: DATASETS
+# =============================================================================
+# derivative that tolerates functions D() does not know (ifelse, phi, sigma() ...) when they do not contain v
+tr_D &lt;- function(e, v) {
+  keep &lt;- list(); k &lt;- 0L
+  hide &lt;- function(x) { if (!is.call(x)) return(x)
+    if (!(v %in% all.vars(x)) || (identical(x[[1]], as.name("sigma")))) { k &lt;&lt;- k + 1L; nm &lt;- sprintf(".H%d", k); keep[[nm]] &lt;&lt;- x; return(as.name(nm)) }
+    for (i in seq_along(x)[-1]) x[[i]] &lt;- hide(x[[i]]); x }
+  d &lt;- stats::D(hide(e), v); tr_subst(d, keep) }
+
+tr_parse_estargs &lt;- function(s) { s &lt;- paste(s, collapse = " ")
+  g &lt;- function(k) { m &lt;- regmatches(s, regexec(paste0("\\b", k, "=([^ ]+)"), s))[[1]]; if (length(m)) m[2] else NULL }
+  list(method = g("method"), numIterations = suppressWarnings(as.integer(g("numIterations") %or% "1000")), stdErr = g("stdErr") %or% "None",
+       numIterNonParametric = suppressWarnings(as.integer(g("numIterNonParametric") %or% "0"))) }
+# the ##MAP line of a .mmdl -&gt; named vector term -&gt; column
+tr_parse_map &lt;- function(mmdl) { l &lt;- mmdl[grepl("^##MAP", mmdl)]; if (!length(l)) return(character(0))
+  w &lt;- strsplit(trimws(sub("^##MAP", "", l[1])), "\\s+")[[1]]; w &lt;- w[grepl("=", w)]
+  stats::setNames(sub("^[^=]*=", "", w), sub("=.*$", "", w)) }
+tr_read_csv &lt;- function(f) { d &lt;- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+  if (grepl("^#", names(d)[1])) names(d)[1] &lt;- sub("^#\\s*", "", names(d)[1]); d }
+
+# ---- NONMEM dataset -&gt; RsNLME dataset, with the dosing / observation map of tr_nm2pml ------------------
+tr_data_nm2rs &lt;- function(d, t2) {
+  tr &lt;- tr_new(); inp &lt;- t2$input
+  # NONMEM reads the columns by position: the $INPUT names
+  if (nrow(inp) &amp;&amp; ncol(d) &gt;= nrow(inp)) names(d)[seq_len(nrow(inp))] &lt;- inp$label
+  for (r in seq_len(nrow(inp))) if (inp$item[r] != inp$label[r] &amp;&amp; !inp$drop[r]) d[[inp$item[r]]] &lt;- d[[inp$label[r]]]
+  num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
+  n &lt;- nrow(d); col &lt;- function(nm, def = NA) if (nm %in% names(d)) num(d[[nm]]) else rep(def, n)
+  AMT &lt;- col("AMT", 0); AMT[is.na(AMT)] &lt;- 0; MDV &lt;- col("MDV"); EVID &lt;- col("EVID")
+  if (all(is.na(EVID))) EVID &lt;- ifelse(AMT &gt; 0, 1, ifelse(!is.na(MDV) &amp; MDV == 1, 2, 0))
+  if (all(is.na(MDV))) MDV &lt;- ifelse(EVID == 0, 0, 1)
+  CMT &lt;- col("CMT"); dc &lt;- t2$dose_map$cmt
+  if (any(EVID %in% c(3, 4))) tr_msg(tr, "W-13", "EVID 3/4", "reset events: map a reset column in RsNLME (see the reset example)")
+  if (any(!is.na(CMT) &amp; CMT &lt; 0)) tr_msg(tr, "W-13", "CMT &lt; 0", "compartments turned off: RsNLME sets a compartment with doafter / dobefore code (see example 08), these records are left out")
+  out &lt;- data.frame(ID = d$ID, TIME = col("TIME"), stringsAsFactors = FALSE)
+  isdose &lt;- EVID %in% c(1, 4) &amp; AMT != 0
+  dcm &lt;- ifelse(is.na(CMT) | CMT == 0, dc[1], CMT)
+  extra &lt;- setdiff(unique(dcm[isdose]), dc)
+  if (length(extra)) tr_msg(tr, "W-13", "CMT", paste("doses into compartments without a dosepoint in the model:", paste(extra, collapse = ", "), "- add dosepoint() for them"))
+  RATE &lt;- col("RATE", 0); RATE[is.na(RATE)] &lt;- 0
+  for (i in seq_len(nrow(t2$dose_map))) { term &lt;- t2$dose_map$term[i]; k &lt;- isdose &amp; dcm == t2$dose_map$cmt[i]
+    out[[term]] &lt;- ifelse(k, AMT, NA)
+    if (any(k &amp; RATE &gt; 0)) out[[paste0(term, "_Rate")]] &lt;- ifelse(k &amp; RATE &gt; 0, RATE, NA) }
+  # observations
+  isobs &lt;- EVID == 0 &amp; MDV %in% c(0, NA)
+  DV &lt;- col("DV")
+  env &lt;- d; env$CMT &lt;- CMT
+  for (i in seq_len(nrow(t2$obs_map))) { o &lt;- t2$obs_map[i, ]
+    k &lt;- isobs &amp; if (nzchar(o$cond)) { r &lt;- tryCatch(eval(str2lang(o$cond), env), error = function(e) rep(NA, n)); !is.na(r) &amp; as.logical(r) } else TRUE
+    out[[o$name]] &lt;- ifelse(k, DV, NA)
+    if (nzchar(t2$blq) &amp;&amp; o$kind == "cont") { b &lt;- tryCatch(eval(str2lang(t2$blq), env), error = function(e) rep(NA, n))
+      out[[paste0(o$name, "BQL")]] &lt;- ifelse(k, as.integer(as.logical(b) == t2$blq_true), NA) } }
+  out$MDV &lt;- ifelse(isobs, 0L, 1L)
+  for (nm in c("SS", "II", "ADDL")) if (nm %in% names(d)) out[[nm]] &lt;- ifelse(isdose, col(nm), NA)
+  covs &lt;- setdiff(t2$covariates, names(out)); for (cv in covs) out[[cv]] &lt;- d[[cv]]
+  other &lt;- setdiff(inp$label[!inp$drop &amp; !inp$reserved], names(out)); for (cv in other) out[[cv]] &lt;- d[[cv]]
+  list(data = out, report = tr_report(tr), messages = tr$msg) }
+
+tr_nm_dose_cmts &lt;- function(d, input = NULL) {
+  if (!is.null(input) &amp;&amp; nrow(input) &amp;&amp; ncol(d) &gt;= nrow(input)) names(d)[seq_len(nrow(input))] &lt;- input$label
+  num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
+  if (!all(c("AMT", "CMT") %in% names(d))) return(integer(0))
+  a &lt;- num(d$AMT); c0 &lt;- num(d$CMT); ev &lt;- if ("EVID" %in% names(d)) num(d$EVID) else ifelse(a &gt; 0, 1, 0)
+  sort(unique(c0[!is.na(a) &amp; a != 0 &amp; ev %in% c(1, 4)])) }
+# ---- RsNLME dataset -&gt; NONMEM dataset, with the CMT / DVID of tr_pml2nm ----------------------------
+# map: term -&gt; column (the ##MAP of the .mmdl)
+tr_data_rs2nm &lt;- function(d, t3, map) {
+  tr &lt;- tr_new(); num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
+  colof &lt;- function(term) { c0 &lt;- map[term]; if (is.na(c0) || !c0 %in% names(d)) NULL else c0 }
+  idc &lt;- colof("id"); tc &lt;- colof("time"); if (is.null(idc) || is.null(tc)) stop("the ##MAP needs id and time")
+  ID &lt;- d[[idc]]; if (!is.numeric(ID)) { u &lt;- unique(ID); ID &lt;- match(ID, u); tr_msg(tr, "W-13", "ID", "non-numeric ID: numbered 1, 2, 3 ... in order") }
+  TIME &lt;- num(d[[tc]]); n &lt;- nrow(d)
+  mdv &lt;- colof("MDV"); MDVr &lt;- if (!is.null(mdv)) num(d[[mdv]]) else rep(0, n)
+  get &lt;- function(term) { c0 &lt;- colof(term); if (is.null(c0)) rep(NA_real_, n) else num(d[[c0]]) }
+  # covariates: numeric codes (text categories -&gt; 1, 2, 3 ...), forward covariates shifted by one record
+  cv &lt;- list()
+  for (c1 in t3$covariates) { c0 &lt;- colof(c1); if (is.null(c0)) { tr_msg(tr, "W-13", c1, "covariate not mapped: column of the same name used"); c0 &lt;- if (c1 %in% names(d)) c1 else NULL }
+    if (is.null(c0)) next; v &lt;- d[[c0]]
+    if (!is.numeric(v)) { u &lt;- sort(unique(v[!is.na(v)])); tr_msg(tr, "W-13", c1, paste0("text categories coded ", paste(sprintf("%s = %d", u, seq_along(u)), collapse = ", "))); v &lt;- match(v, u) }
+    if (c1 %in% t3$fcovariates) v &lt;- stats::ave(v, ID, FUN = function(z) c(z[1], z[-length(z)]))
+    cv[[t3$rename[[c1]]]] &lt;- v }
+  rows &lt;- list()
+  add &lt;- function(i, AMT, RATE, CMT, EVID, MDV, DV, DVID = NA, BLQ = NA, SS = NA, II = NA, ADDL = NA)
+    rows[[length(rows) + 1L]] &lt;&lt;- c(list(ord = i, ID = ID[i], TIME = TIME[i], AMT = AMT, RATE = RATE, CMT = CMT, EVID = EVID, MDV = MDV, DV = DV, DVID = DVID, BLQ = BLQ),
+                                    lapply(cv, `[`, i), list(SS = SS, II = II, ADDL = ADDL))
+  SS &lt;- get("SS"); II &lt;- get("II"); ADDL &lt;- get("ADDL")
+  for (i in seq_len(n)) { any_rec &lt;- FALSE
+    # observations first (a sample at the time of a dose is taken before it)
+    for (o in t3$obs) { v &lt;- get(o$name)[i]; if (is.na(v) || isTRUE(MDVr[i] == 1)) next
+      b &lt;- if (isTRUE(o$bql)) get(paste0(o$name, "BQL"))[i] else NA
+      if (isTRUE(o$log)) { if (v &lt;= 0) { tr_msg(tr, "W-13", o$name, "observation &lt;= 0 left out (log scale)"); next }; v &lt;- log(v) }
+      add(i, 0, 0, t3$obs_cmt %or% 1L, 0, 0, v, if (length(t3$obs) &gt; 1) o$dvid else NA, if (isTRUE(o$bql)) ifelse(is.na(b), 0, b) else NA)
+      any_rec &lt;- TRUE
+      offon &lt;- function(k) { add(i, 0, 0, -k, 2, 1, NA); add(i, 0, 0, k, 2, 1, NA) }
+      if (!is.null(o$reset)) offon(t3$cmt[[o$reset]])
+      if (!is.null(o$state)) { sc &lt;- colof(o$state$col) %or% o$state$col; s &lt;- num(d[[sc]])[i]
+        for (c0 in o$state$cmt) offon(t3$cmt[[c0]])
+        hit &lt;- o$state$cmt[o$state$val == s]; if (length(hit)) add(i, 1, 0, t3$cmt[[hit[1]]], 1, 1, NA) } }
+    for (dp in t3$dosepoints) { a &lt;- get(dp$cmt)[i]; if (is.na(a) || a == 0) next
+      r &lt;- get(paste0(dp$cmt, "_Rate"))[i]; du &lt;- get(paste0(dp$cmt, "_Duration"))[i]
+      rate &lt;- if (!is.null(dp$rate)) -1 else if (!is.null(dp$duration)) -2 else if (!is.na(r) &amp;&amp; r &gt; 0) r else if (!is.na(du) &amp;&amp; du &gt; 0) a / du else 0
+      add(i, a, rate, t3$cmt[[dp$cmt]], 1, 1, NA, NA, NA, SS[i], II[i], ADDL[i]); any_rec &lt;- TRUE }
+    if (!any_rec) add(i, 0, 0, 1L, 2, 1, NA) }
+  out &lt;- do.call(rbind, lapply(rows, function(r) as.data.frame(r, stringsAsFactors = FALSE)))
+  out &lt;- out[order(out$ID, out$TIME, out$ord), ]; out$ord &lt;- NULL
+  if (all(is.na(out$DVID))) out$DVID &lt;- NULL; if (all(is.na(out$BLQ))) out$BLQ &lt;- NULL
+  for (nm in c("SS", "II", "ADDL")) { if (all(is.na(out[[nm]]) | out[[nm]] == 0)) out[[nm]] &lt;- 0 }
+  # the column order of $INPUT
+  inp &lt;- strsplit(sub("^\\$INPUT\\s+", "", grep("^\\$INPUT", t3$ctl, value = TRUE)[1]), "\\s+")[[1]]
+  for (nm in setdiff(inp, names(out))) out[[nm]] &lt;- 0
+  out &lt;- out[, inp]
+  list(data = out, report = tr_report(tr), messages = tr$msg) }
+tr_write_nm &lt;- function(d, f) { d2 &lt;- d; for (k in names(d2)) d2[[k]] &lt;- ifelse(is.na(d2[[k]]), ".", format(d2[[k]], trim = TRUE, scientific = FALSE, drop0trailing = TRUE))
+  utils::write.table(d2, f, sep = ",", row.names = FALSE, quote = FALSE) }
+
+# =============================================================================
+#  PART 4: THE STEP 3 QUESTIONS (start: NONMEM -&gt; RsNLME; end: RsNLME -&gt; NONMEM)
+# =============================================================================
+# a NONMEM dataset: with or without a header line, IGNORE lines (C, @, #) left out
+tr_read_nm &lt;- function(f, input = NULL) {
+  l &lt;- readLines(f, warn = FALSE); l &lt;- sub("^\ufeff", "", l); l &lt;- l[nzchar(trimws(l))]
+  sep &lt;- if (grepl(",", l[1])) "," else if (grepl("\t", l[1])) "\t" else ""
+  f1 &lt;- trimws(strsplit(sub("^[#@]\\s*", "", l[1]), if (nzchar(sep)) sep else "\\s+")[[1]])
+  hdr &lt;- any(grepl("^[A-Za-z_]", f1)) &amp;&amp; !grepl("^C\\s", l[1])
+  body &lt;- if (hdr) l[-1] else l
+  body &lt;- body[!grepl("^\\s*[#@C]", body)]
+  d &lt;- utils::read.table(text = body, sep = if (nzchar(sep)) sep else "", header = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."), strip.white = TRUE, quote = "\"")
+  nm &lt;- if (hdr) f1 else if (!is.null(input)) input$label else paste0("V", seq_len(ncol(d)))
+  names(d) &lt;- c(nm, paste0("V", seq_len(max(0, ncol(d) - length(nm)))))[seq_len(ncol(d))]
+  d }
+
+# the final estimates of a fit (theta.csv, omega.csv) written into the PML as the initial values
+tr_pml_set_final &lt;- function(pml, fit_dir) {
+  th &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
+  if (!is.null(th)) for (i in seq_len(nrow(th))) { p &lt;- th$Parameter[i]; v &lt;- suppressWarnings(as.numeric(th$Estimate[i])); if (!is.finite(v)) next
+    vt &lt;- format(signif(v, 6), scientific = FALSE, drop0trailing = TRUE); pe &lt;- gsub("([.])", "\\\\\\1", p)
+    # fixef(p = c(lo, init, hi)) / fixef(p(freeze) = c(...)) / fixef(p = init) / error(p = sd)
+    pml &lt;- gsub(sprintf("(\\b%s(\\(freeze\\))?\\s*=\\s*c\\(\\s*[^,]*,\\s*)[^,)]+", pe), paste0("\\1", vt), pml, perl = TRUE)
+    pml &lt;- gsub(sprintf("(\\b(fixef|error)\\(\\s*%s(\\(freeze\\))?\\s*=\\s*)(-?[0-9.eE+-]+)(\\s*\\))", pe), paste0("\\1", vt, "\\5"), pml, perl = TRUE) }
+  om &lt;- tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  if (!is.null(om)) { etas &lt;- setdiff(names(om), c("Scenario", "Label")); i0 &lt;- which(om$Label == "Omega")[1]
+    if (!is.na(i0) &amp;&amp; length(etas)) {
+      blk &lt;- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]; blk &lt;- blk[blk$Label %in% etas, , drop = FALSE]
+      M &lt;- matrix(NA_real_, length(etas), length(etas), dimnames = list(etas, etas))
+      for (r in seq_len(nrow(blk))) for (c0 in etas) M[blk$Label[r], c0] &lt;- suppressWarnings(as.numeric(blk[[c0]][r]))
+      M[is.na(M)] &lt;- t(M)[is.na(M)]
+      fv &lt;- function(x) format(signif(x, 6), scientific = FALSE, drop0trailing = TRUE)
+      for (k in grep("^\\s*ranef\\(", pml)) { s &lt;- pml[k]; a &lt;- regexpr("ranef\\(", s); inner &lt;- tr_inner(substring(s, a)); secs &lt;- tr_split_args(inner)
+        secs2 &lt;- vapply(secs, function(x) { ty &lt;- sub("\\(.*$", "", x); nm &lt;- trimws(strsplit(sub("\\).*$", "", sub("^[a-z]+\\(", "", x)), ",")[[1]])
+          if (!all(nm %in% etas) || ty == "same") return(x)
+          v &lt;- if (ty == "diag") vapply(nm, function(e) fv(M[e, e]), "") else { o &lt;- character(0); for (i in seq_along(nm)) for (j in seq_len(i)) o &lt;- c(o, fv(M[nm[i], nm[j]])); o }
+          sub("c\\([^)]*\\)", paste0("c(", paste(v, collapse = ", "), ")"), x) }, "")
+        pml[k] &lt;- paste0(substr(s, 1, a - 1L), "ranef(", paste(secs2, collapse = ", "), ")") } } }
+  pml }
+
+tr_show_report &lt;- function(rep, title) { cat("\n", title, "\n", sep = ""); cat(paste0("   ", rep), sep = "\n") }
+tr_mmdl_section &lt;- function(L, key) { i &lt;- which(trimws(L) == paste0("##", key))[1]; if (is.na(i)) return(character(0))
+  j &lt;- grep("^##", L); j &lt;- j[j &gt; i][1]; if (is.na(j)) j &lt;- length(L) + 1L; L[(i + 1L):(j - 1L)] }
+
+# START: no .mdl yet -&gt; a NONMEM control stream to translate? Returns list(mdl, data, est) or NULL
+nm_import_route &lt;- function() {
+  if (!ask_yn("Do you have a NONMEM control stream (.ctl / .mod) you want to translate into RsNLME?", FALSE)) return(NULL)
+  hr("TRANSLATE NONMEM -&gt; RsNLME")
+  ctl &lt;- ask_file("Select the NONMEM control stream (.ctl / .mod)", exts = c("ctl", "mod", "txt"), start_dir = getwd(), filter_name = "NONMEM control stream")
+  stem &lt;- tools::file_path_sans_ext(basename(ctl)); stem &lt;- gsub("[^A-Za-z0-9_]", "_", stem)
+  cl &lt;- readLines(ctl, warn = FALSE); t2 &lt;- tr_nm2pml(cl, stem)
+  # the dataset first: the compartments it doses into become dose points
+  df &lt;- if (nzchar(t2$datafile)) file.path(dirname(ctl), t2$datafile) else ""; dnm &lt;- NULL
+  if (nzchar(df) &amp;&amp; file.exists(df)) { dnm &lt;- tryCatch(tr_read_nm(df, t2$input), error = function(e) NULL)
+    if (!is.null(dnm)) t2 &lt;- tr_nm2pml(cl, stem, dose_cmts = tr_nm_dose_cmts(dnm, t2$input)) }
+  # in the app: into the current project (the NONMEM folder is not touched); in RStudio: next to the control stream
+  ph &lt;- if (!is.null(getOption("pkwf.bridge_dir"))) tryCatch(pkwf_project_home(), error = function(e) "") else ""
+  od &lt;- file.path(if (nzchar(ph) &amp;&amp; dir.exists(ph)) ph else dirname(ctl), paste0(stem, "_RsNLME")); dir.create(od, showWarnings = FALSE, recursive = TRUE)
+  mdl &lt;- file.path(od, paste0(stem, ".mdl")); writeLines(t2$pml, mdl)
+  rep &lt;- c(t2$report, "", paste("RsNLME estimation (from $ESTIMATION / $COVARIANCE):", t2$est$estargs))
+  cat("\nRsNLME model (PML):\n"); cat(t2$pml, sep = "\n")
+  tr_show_report(rep, "TRANSLATION REPORT (E = the feature does not exist in RsNLME, U = to do by hand, W = check, I = information):")
+  nE &lt;- sum(grepl("^E-", t2$messages$code))
+  if (nE &amp;&amp; !ask_yn(sprintf("%d feature(s) of this control stream do not exist in RsNLME (E codes above). Continue with the translated model (you fix it by hand later)?", nE), FALSE)) {
+    writeLines(rep, file.path(od, paste0(stem, "_translation_report.txt"))); cat("\nStopped. Written:", mdl, "and the report.\n"); return(list(stop = TRUE)) }
+  # the dataset: $DATA next to the control stream
+  data &lt;- NULL
+  if (ask_yn("Do you want to translate the NONMEM dataset into an RsNLME dataset (one column per dose point and per observation)?", TRUE)) {
+    if (!nzchar(df) || !file.exists(df) || !ask_yn(paste0("Use the dataset of $DATA: ", basename(df), "?"), TRUE))
+      { df &lt;- ask_file("Select the NONMEM dataset", exts = c("csv", "txt", "dat", "tab"), start_dir = dirname(ctl), filter_name = "NONMEM dataset"); dnm &lt;- NULL }
+    d &lt;- if (!is.null(dnm)) dnm else tr_read_nm(df, t2$input)
+    dc &lt;- tr_nm_dose_cmts(d, t2$input); if (!all(dc %in% t2$dose_map$cmt)) { t2 &lt;- tr_nm2pml(cl, stem, dose_cmts = dc); writeLines(t2$pml, mdl) }
+    bd &lt;- tr_data_nm2rs(d, t2)
+    data &lt;- file.path(od, paste0(stem, "_rsnlme.csv")); utils::write.csv(bd$data, data, row.names = FALSE, na = ".")
+    # the mapping of this dataset (as step 2 writes it): the EDA proposes these columns and asks no dosing questions
+    pm &lt;- paste(t2$pml, collapse = "\n"); dn &lt;- names(bd$data)
+    g1 &lt;- function(re) { x &lt;- regmatches(pm, gregexpr(re, pm, perl = TRUE))[[1]]; unique(sub(re, "\\1", x, perl = TRUE)) }
+    dps &lt;- intersect(g1("dosepoint2?\\(\\s*([A-Za-z_][A-Za-z0-9_]*)"), dn); obs &lt;- intersect(g1("observe\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*="), dn)
+    if (length(dps) &amp;&amp; length(obs) &amp;&amp; all(c("ID", "TIME") %in% dn))
+      saveRDS(list(id_col = "ID", time_col = "TIME", mdv_col = if ("MDV" %in% dn) "MDV" else NULL,
+                   responses = lapply(obs, function(r) list(name = r)), dosing = lapply(dps, function(p) list(dosepoint = p)),
+                   dosing_text = paste("dose points of the NONMEM translation:", paste(dps, collapse = ", ")), written_by = "NONMEM translation (step 3)"),
+              file.path(od, paste0(stem, "_rsnlme_mapping.rds")))
+    cat("\nRsNLME dataset:", nrow(bd$data), "rows; columns:", paste(names(bd$data), collapse = ", "), "\n")
+    if (length(bd$report)) { tr_show_report(bd$report, "DATASET:"); rep &lt;- c(rep, "", "Dataset:", bd$report) } }
+  writeLines(rep, file.path(od, paste0(stem, "_translation_report.txt")))
+  cat("\nWritten in ", od, ":\n    ", basename(mdl), if (!is.null(data)) paste0("\n    ", basename(data)), "\n    ", paste0(stem, "_translation_report.txt"), "\n", sep = "")
+  cat("Next: the usual questions for this model (the files are already selected).\n")
+  list(mdl = mdl, data = data, est = tr_parse_estargs(t2$est$estargs)) }
+
+# END: the final model -&gt; a NONMEM control stream (and the dataset -&gt; a NONMEM dataset, with the same CMT / EVID)
+nm_export_route &lt;- function(mmdl = NULL) {
+  hr("NONMEM")
+  if (!ask_yn("Do you want to translate the final model (.mdl) into a NONMEM control stream?", FALSE)) return(invisible(NULL))
+  if (is.null(mmdl) || !file.exists(mmdl) || !ask_yn(paste0("Use the model of ", basename(mmdl), "?"), TRUE))
+    mmdl &lt;- ask_file("Select the .mmdl of the final model (it holds the model, the dataset and the mapping)", exts = "mmdl", start_dir = if (!is.null(mmdl)) dirname(mmdl) else getwd(), filter_name = "Metamodel")
+  L &lt;- readLines(mmdl, warn = FALSE); L &lt;- sub("^\ufeff", "", L); stem &lt;- tools::file_path_sans_ext(basename(mmdl))
+  pml &lt;- tr_mmdl_section(L, "MODEL"); if (!length(pml)) stop("No ##MODEL section in ", basename(mmdl), call. = FALSE)
+  # the final estimates of the most recent fit of this .mmdl
+  fits &lt;- list.dirs(dirname(mmdl), recursive = FALSE); fits &lt;- fits[(grepl(paste0("^fitmodel_", gsub("([.])", "\\\\\\1", stem), "_[0-9]+$"), basename(fits)) | basename(fits) %in% c("fit_results", "fitted_model") | grepl("^nlme_fitmodel_[0-9]+$", basename(fits))) &amp; file.exists(file.path(fits, "theta.csv"))]
+  if (length(fits)) { fd &lt;- fits[which.max(file.info(fits)$mtime)]
+    if (ask_yn(paste0("Use the final estimates of the fit ", basename(fd), " (No = the initial values of the model)?"), TRUE)) pml &lt;- tr_pml_set_final(pml, fd) }
+  est &lt;- tr_parse_estargs(tr_mmdl_section(L, "ESTARGS"))
+  od &lt;- file.path(dirname(mmdl), "NONMEM"); dir.create(od, showWarnings = FALSE)
+  dname &lt;- paste0(stem, "_nonmem.csv")
+  t3 &lt;- tr_pml2nm(pml, est = est, data_file = dname)
+  ctl &lt;- file.path(od, paste0(stem, ".ctl")); writeLines(t3$ctl, ctl)
+  cat("\nNONMEM control stream:\n"); cat(t3$ctl, sep = "\n")
+  rep &lt;- t3$report
+  tr_show_report(rep, "TRANSLATION REPORT (E = the feature does not exist in NONMEM, U = to do by hand, W = check, I = information):")
+  if (ask_yn("Do you want to translate the RsNLME dataset into a NONMEM dataset (CMT, EVID, MDV matching the control stream)?", TRUE)) {
+    dl &lt;- trimws(sub("^##DATA", "", grep("^##DATA", L, value = TRUE)[1])); df &lt;- if (grepl("^([A-Za-z]:|/)", dl)) dl else file.path(dirname(mmdl), dl)
+    if (!file.exists(df)) df &lt;- ask_file("Select the RsNLME dataset", exts = c("csv", "txt", "dat"), start_dir = dirname(mmdl), filter_name = "Dataset")
+    d &lt;- tr_read_csv(df); nd &lt;- tr_data_rs2nm(d, t3, tr_parse_map(L))
+    tr_write_nm(nd$data, file.path(od, dname))
+    cat("\nNONMEM dataset:", nrow(nd$data), "records; $INPUT", paste(names(nd$data), collapse = " "), "\n")
+    print(table(EVID = nd$data$EVID, CMT = nd$data$CMT))
+    if (length(nd$report)) { tr_show_report(nd$report, "DATASET:"); rep &lt;- c(rep, "", "Dataset:", nd$report) } }
+  writeLines(rep, file.path(od, paste0(stem, "_translation_report.txt")))
+  cat("\nWritten in", od, ":\n   ", basename(ctl), "\n   ", dname, "\n   ", paste0(stem, "_translation_report.txt"), "\n")
+  invisible(ctl) }
+#&lt;&lt;&lt; QC piece S38
+</pre>
+<div class="pn"><span><a href="18_sequential_fit.html">&larr; 18. Sequential fit of several responses</a></span><span><a href="20_main_workflow.html">20. The order of the steps &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

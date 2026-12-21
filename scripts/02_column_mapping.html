@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 02 Column mapping: the dataset columns the model uses - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 02. Column mapping: the dataset columns the model uses</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Reads the model file, finds its dose points, covariates and observations, and links each one to a dataset column. Also the output tables.</td></tr><tr><th>Input</th><td>Model file (.mdl), dataset (.csv)</td></tr><tr><th>Output</th><td>The ##MAP and ##TABLES lines of the .mmdl</td></tr><tr><th>To check</th><td>ID, time, dose and observation columns; units; covariates</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="02_column_mapping.R" download>Download 02_column_mapping.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 02 - Column mapping: the dataset columns the model uses
+#
+#  Does:      Reads the model file, finds its dose points, covariates and observations, and
+#             links each one to a dataset column. Also the output tables.
+#  Input:     Model file (.mdl), dataset (.csv)
+#  Output:    The ##MAP and ##TABLES lines of the .mmdl
+#  Check:     ID, time, dose and observation columns; units; covariates
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: strip_pml_comments, extract_list_tokens, extract_first_ident,
+#             extract_statements, parse_pml, default_col, edit_mapping, build_mapping,
+#             split_top_level, ask_times, ask_names, ask_table
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S02: lines 571-981 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# 1. PML parsing helpers (generic, regex based)
+# ----------------------------------------------------------------------------
+strip_pml_comments &lt;- function(txt) {
+  txt &lt;- gsub("/\\*.*?\\*/", " ", txt, perl = TRUE)          # /* ... */
+  txt &lt;- gsub("(#|//)[^\n]*", "", txt, perl = TRUE)          # # ... and // ...
+  txt
+}
+
+# all names inside   keyword( a, b(), c )   (possibly several statements)
+extract_list_tokens &lt;- function(txt, keyword) {
+  m &lt;- regmatches(txt, gregexpr(paste0("\\b", keyword, "\\s*\\(((?:[^()]|\\(\\))*)\\)"),
+                                txt, perl = TRUE))[[1]]
+  if (length(m) == 0L) return(character(0))
+  inner &lt;- sub(paste0("^\\s*", keyword, "\\s*\\("), "", m, perl = TRUE)
+  inner &lt;- sub("\\)\\s*$", "", inner)
+  toks  &lt;- trimws(unlist(strsplit(inner, ",")))
+  toks[nzchar(toks)]
+}
+
+# first identifier of each   keyword( NAME ...   statement
+extract_first_ident &lt;- function(txt, keyword) {
+  m &lt;- regmatches(txt, gregexpr(paste0("\\b", keyword, "\\s*\\(\\s*[A-Za-z_][A-Za-z0-9_]*"),
+                                txt, perl = TRUE))[[1]]
+  unique(sub(paste0("^.*\\(\\s*"), "", m))
+}
+
+# full text of each  keyword( ... )  statement, balanced parentheses
+extract_statements &lt;- function(txt, keyword) {
+  out &lt;- character(0)
+  starts &lt;- gregexpr(paste0("\\b", keyword, "\\s*\\("), txt, perl = TRUE)[[1]]
+  if (starts[1] == -1) return(out)
+  chars &lt;- strsplit(txt, "")[[1]]
+  for (s in starts) {
+    i &lt;- s + attr(starts, "match.length")[which(starts == s)] - 1L
+    depth &lt;- 0L
+    for (j in i:length(chars)) {
+      if (chars[j] == "(") depth &lt;- depth + 1L
+      if (chars[j] == ")") { depth &lt;- depth - 1L; if (depth == 0L) break }
+    }
+    out &lt;- c(out, paste(chars[s:j], collapse = ""))
+  }
+  out
+}
+
+parse_pml &lt;- function(model_text) {
+  txt &lt;- strip_pml_comments(model_text)
+
+  # covariates (categorical ones have "()" in the declaration)
+  cov_raw &lt;- c(extract_list_tokens(txt, "covariate"),
+               extract_list_tokens(txt, "fcovariate"),
+               extract_list_tokens(txt, "interpolate"))
+  cov_cat &lt;- grepl("\\(\\s*\\)", cov_raw)
+  covs    &lt;- trimws(gsub("\\(\\s*\\)", "", cov_raw))
+  keep    &lt;- !duplicated(covs) &amp; nzchar(covs)
+  covs &lt;- covs[keep]; cov_cat &lt;- cov_cat[keep]
+
+  # dose points
+  dose_stmts  &lt;- extract_statements(txt, "dosepoint")
+  dose2_stmts &lt;- extract_statements(txt, "dosepoint2")
+  dose_name &lt;- function(s) sub("^\\s*dosepoint2?\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", s)
+  doses  &lt;- unique(vapply(dose_stmts,  dose_name, ""))
+  doses2 &lt;- unique(vapply(dose2_stmts, dose_name, ""))
+
+  # infusion info per dose statement: does the model define duration= / rate= ?
+  # and is it a covariate (-&gt; mapped as covariate) or a structural parameter?
+  covs_all &lt;- trimws(gsub("\\(\\s*\\)", "", cov_raw))
+  dose_info &lt;- do.call(rbind, lapply(c(dose_stmts, dose2_stmts), function(s) {
+    n2   &lt;- grepl("^\\s*dosepoint2", s)
+    d    &lt;- dose_name(s)
+    term &lt;- if (!n2 &amp;&amp; d %in% doses2) paste0(d, "_1") else
+            if (n2 &amp;&amp; d %in% doses) paste0(d, "_2") else d
+    kind &lt;- if (grepl("\\bduration\\s*=", s)) "duration" else
+            if (grepl("\\brate\\s*=", s)) "rate" else "none"
+    expr &lt;- if (kind == "none") "" else
+      trimws(sub(paste0("^.*\\b", kind, "\\s*=\\s*"), "", s, perl = TRUE))
+    expr &lt;- sub("\\s*,\\s*[A-Za-z]+\\s*=.*$", "", expr)           # cut next option
+    expr &lt;- gsub("^\\(+|\\)+$", "", trimws(expr))
+    ids  &lt;- regmatches(expr, gregexpr("[A-Za-z_][A-Za-z0-9_]*", expr))[[1]]
+    src  &lt;- if (kind == "none") "data or none" else
+            if (length(ids) &amp;&amp; all(ids %in% covs_all)) "covariate" else "model parameter"
+    data.frame(dose = d, term = term, n = if (n2) 2L else 1L, kind = kind,
+               expr = expr, source = src, stringsAsFactors = FALSE)
+  }))
+  if (is.null(dose_info)) dose_info &lt;- data.frame(dose = character(0), term = character(0),
+    n = integer(0), kind = character(0), expr = character(0), source = character(0))
+  inf_free &lt;- dose_info$term[dose_info$kind == "none"]
+
+  # observations / responses
+  obs_stmts &lt;- extract_statements(txt, "observe")
+  obs &lt;- unique(sub("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", obs_stmts,
+                    perl = TRUE))
+  bql_obs &lt;- unique(sub("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1",
+                        obs_stmts[grepl(",\\s*bql\\b", obs_stmts)], perl = TRUE))
+  # prediction used in the observe statement, e.g. CObs = C + ... -&gt; C
+  obs_pred &lt;- vapply(obs_stmts, function(s) {
+    rhs &lt;- sub("^[^=]*=\\s*", "", s)
+    id  &lt;- regmatches(rhs, regexpr("[A-Za-z_][A-Za-z0-9_]*", rhs))
+    if (length(id)) id else NA_character_
+  }, "")
+  for (kw in c("multi", "LL", "count", "ordinal", "event"))
+    obs &lt;- c(obs, extract_first_ident(txt, kw))
+  obs &lt;- unique(obs[nzchar(obs)])
+
+  # other info
+  model_name &lt;- sub("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\(.*$", "\\1",
+                    strsplit(trimws(txt), "\n")[[1]][1])
+  has_time &lt;- grepl("\\b(deriv|dosepoint|urinecpt|delay|transit)\\s*\\(", txt) ||
+              grepl("\\bt\\b", txt)
+  stparms &lt;- unique(unlist(lapply(extract_statements(txt, "stparm"), function(s)
+    regmatches(s, gregexpr("\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*=)", s, perl = TRUE))[[1]])))
+  derivs  &lt;- extract_first_ident(txt, "deriv")
+  assigned &lt;- unique(sub("\\s*=.*$", "", trimws(grep(
+    "^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*=[^=]", strsplit(txt, "\n")[[1]], value = TRUE))))
+
+  list(model_name = model_name, covariates = covs, cov_categorical = cov_cat,
+       doses = doses, doses2 = doses2, dose_info = dose_info, inf_free = inf_free,
+       observations = obs, bql_obs = bql_obs,
+       obs_pred = unique(na.omit(unname(obs_pred))),
+       has_time = has_time, stparms = stparms, derivs = derivs,
+       assigned = assigned)
+}
+
+# ----------------------------------------------------------------------------
+# 2. Mapping helpers
+# ----------------------------------------------------------------------------
+default_col &lt;- function(term, cols, extra = character(0)) {
+  for (cand in c(term, extra)) {
+    hit &lt;- cols[cols == cand]
+    if (length(hit)) return(hit[1])
+    hit &lt;- cols[tolower(cols) == tolower(cand)]
+    if (length(hit)) return(hit[1])
+  }
+  ""
+}
+
+# Show the mapping table; let the user accept or edit every row.
+# map = data.frame(term, role, column, required)
+edit_mapping &lt;- function(map, cols, force_edit = FALSE) {
+  show &lt;- function() {
+    cat(sprintf("\n  %-3s %-18s %-28s %s\n", "#", "Model term", "Role", "Dataset column"))
+    cat("  ", strrep("-", 72), "\n", sep = "")
+    for (i in seq_len(nrow(map))) {
+      col &lt;- if (nzchar(map$column[i])) map$column[i] else
+               if (map$required[i]) "&lt;&lt; NOT MAPPED - required &gt;&gt;" else "(not used)"
+      cat(sprintf("  %-3d %-18s %-28s %s\n", i, map$term[i], map$role[i], col))
+    }
+  }
+  cat("\nDataset columns:\n  ", paste(cols, collapse = ", "), "\n", sep = "")
+  repeat {
+    show()
+    missing_req &lt;- map$required &amp; !nzchar(map$column)
+    if (!force_edit &amp;&amp; !any(missing_req) &amp;&amp; ask_yn("\nAccept this mapping?", TRUE)) break
+    force_edit &lt;- FALSE
+    if (any(missing_req))
+      cat("\nRequired terms are not mapped: ",
+          paste(map$term[missing_req], collapse = ", "), "\n", sep = "")
+    cat("\nEdit each row: press Enter to keep the value shown,",
+        "type a column name to change it,",
+        "or type '-' to clear an optional item (= not used / not written).\n")
+    for (i in seq_len(nrow(map))) {
+      repeat {
+        ans &lt;- ask(sprintf("  %s (%s)", map$term[i], map$role[i]),
+                   default = map$column[i], allow_blank = TRUE)
+        if (ans == "-" || !nzchar(ans)) {
+          if (map$required[i]) { cat("    -&gt; required, please give a column.\n"); next }
+          map$column[i] &lt;- ""; break
+        }
+        parts &lt;- trimws(strsplit(ans, ",")[[1]])
+        bad &lt;- parts[!parts %in% cols]
+        if (length(bad)) {
+          fix &lt;- vapply(bad, function(b) default_col(b, cols), "")
+          if (all(nzchar(fix))) { parts[match(bad, parts)] &lt;- fix; bad &lt;- character(0) }
+        }
+        if (length(bad)) { cat("    -&gt; not in dataset:", paste(bad, collapse = ", "), "\n"); next }
+        if (length(parts) &gt; 1 &amp;&amp; map$role[i] != "id (subject)") {
+          cat("    -&gt; only one column allowed here.\n"); next
+        }
+        map$column[i] &lt;- paste(parts, collapse = ","); break
+      }
+    }
+  }
+  map
+}
+
+build_mapping &lt;- function(pml, data, sim = FALSE, time_hint = NULL) {
+  cols &lt;- names(data)
+  # the time column chosen in step 2 (e.g. TAFD, with a TIME column also in the data) comes first
+  th &lt;- if (length(time_hint) == 1 &amp;&amp; !is.na(time_hint) &amp;&amp; time_hint %in% cols) time_hint else character(0)
+  rows &lt;- list()
+  add  &lt;- function(term, role, col, required)
+    rows[[length(rows) + 1L]] &lt;&lt;- data.frame(term = term, role = role, column = col,
+                                             required = required, stringsAsFactors = FALSE)
+
+  add("id", "id (subject)", default_col("ID", cols, c("SUBJ", "SUBJECT", "USUBJID")), TRUE)
+  if (pml$has_time) add("time", "time", if (length(th)) th else default_col("TIME", cols, c("TAFD", "T")), TRUE)
+
+  di &lt;- pml$dose_info
+  n_dose_terms &lt;- nrow(di)
+  for (k in seq_len(nrow(di))) {
+    add(di$term[k], if (di$n[k] == 2) "dose (dosepoint2 amount)" else "dose (amount)",
+        default_col(di$term[k], cols, c(di$dose[k], if (n_dose_terms == 1) "AMT")), TRUE)
+  }
+
+  # ---- infusion rate / duration -------------------------------------------
+  # model defines it:  covariate  -&gt; mapped below as that covariate
+  #                    parameter  -&gt; nothing to map
+  # model does not define it -&gt; offer Rate OR Duration only if the dataset has
+  #                             a rate/duration-like column (else not written)
+  inf_cov &lt;- character(0)
+  if (nrow(di)) {
+    cat("\nInfusion handling per dosepoint (from the .mdl):\n")
+    for (k in seq_len(nrow(di))) {
+      if (di$kind[k] != "none") {
+        cat(sprintf("  %-10s %s = %s  -&gt; %s\n", di$term[k], di$kind[k], di$expr[k],
+                    if (di$source[k] == "covariate") "covariate, mapped with the covariates"
+                    else "structural/model parameter, nothing to map"))
+        if (di$source[k] == "covariate")
+          inf_cov[regmatches(di$expr[k], gregexpr("[A-Za-z_][A-Za-z0-9_]*", di$expr[k]))[[1]]] &lt;-
+            paste0("covariate (", di$kind[k], " of ", di$term[k], ")")
+      } else {
+        cat(sprintf("  %-10s no rate/duration in model -&gt; bolus, or Rate/Duration from data\n", di$term[k]))
+      }
+    }
+  }
+  rate_like &lt;- cols[grepl("rate", cols, ignore.case = TRUE)]
+  dur_like  &lt;- cols[grepl("^(dur|duration|tinf)|_dur(ation)?$|duration", cols, ignore.case = TRUE)]
+  for (term in pml$inf_free) {
+    # pre-selected only when a column is named for this dosepoint (e.g. A1_Rate)
+    r_def &lt;- default_col(paste0(term, "_Rate"), cols)
+    d_def &lt;- default_col(paste0(term, "_Duration"), cols)
+    if (!length(rate_like) &amp;&amp; !length(dur_like)) next          # nothing in data -&gt; skip silently
+    cat(sprintf("\nDataset has rate/duration-like columns: %s\n",
+                paste(unique(c(rate_like, dur_like)), collapse = ", ")))
+    choices &lt;- c("None (bolus)", if (length(rate_like)) "Rate", if (length(dur_like)) "Duration")
+    def &lt;- if (nzchar(r_def)) "Rate" else if (nzchar(d_def)) "Duration" else "None (bolus)"
+    if (!def %in% choices) def &lt;- "None (bolus)"
+    pick &lt;- ask_choice(sprintf("Infusion for dosepoint %s taken from the data? (only one of Rate / Duration)", term),
+                       choices, def)
+    if (pick == "Rate")
+      add(paste0(term, "_Rate"), paste0("infusion rate of ", term),
+          if (nzchar(r_def)) r_def else rate_like[1], TRUE)
+    if (pick == "Duration")
+      add(paste0(term, "_Duration"), paste0("infusion duration of ", term),
+          if (nzchar(d_def)) d_def else dur_like[1], TRUE)
+  }
+
+  for (k in seq_along(pml$covariates)) {
+    cv &lt;- pml$covariates[k]
+    role &lt;- if (!is.na(inf_cov[cv])) inf_cov[[cv]] else
+            if (pml$cov_categorical[k]) "covariate (categorical)" else "covariate"
+    add(cv, role, default_col(cv, cols), TRUE)
+  }
+  # number of usable observation values in a column (on MDV = 0 rows if an MDV column exists)
+  mdv_def &lt;- default_col("MDV", cols)
+  obs_row &lt;- if (nzchar(mdv_def)) suppressWarnings(as.numeric(data[[mdv_def]])) %in% 0 else rep(TRUE, nrow(data))
+  n_vals &lt;- function(col) sum(!is.na(suppressWarnings(as.numeric(data[[col]]))) &amp; obs_row)
+  for (o in pml$observations) {
+    cand &lt;- default_col(o, cols, if (length(pml$observations) == 1) "DV")
+    if (nzchar(cand) &amp;&amp; n_vals(cand) == 0) cand &lt;- ""      # never propose an EMPTY column
+    add(o, if (sim) "observation (template)" else "observation", cand, !sim)
+  }
+  for (o in pml$bql_obs)
+    add(paste0(o, "BQL"), "BQL flag (optional)", default_col(paste0(o, "BQL"), cols, "BLQ"), FALSE)
+
+  # optional engine columns: written only when mapped
+  add("MDV",  "missing DV flag (optional)",   default_col("MDV",  cols), FALSE)
+  add("ADDL", "additional doses (optional)",  default_col("ADDL", cols, c("ADDDOSE", "ADDDOSES", "NADDL", "NADD", "ADD_DOSES")), FALSE)
+  add("II",   "dosing interval (optional)",   default_col("II",   cols, c("TAU", "INTERVAL", "DOSINT", "DOSE_INT", "DOSING_INTERVAL")), FALSE)
+  add("SS",   "steady state (optional)",      default_col("SS",   cols, c("STEADYSTATE", "STEADY_STATE")), FALSE)
+
+  map &lt;- do.call(rbind, rows)
+  problem &lt;- FALSE
+  repeat {
+    map &lt;- edit_mapping(map, cols, force_edit = problem)
+    problem &lt;- TRUE           # any 'next' below = go straight to editing the rows
+    get &lt;- function(t) map$column[map$term == t]
+    if (nzchar(get("ADDL")) &amp;&amp; !nzchar(get("II"))) {
+      cat("\n  -&gt; ADDL is mapped but II is not: II is required with ADDL.\n"); next
+    }
+    if (nzchar(get("SS")) &amp;&amp; !nzchar(get("II"))) {
+      cat("\n  -&gt; SS is mapped but II is not: II is required with SS.\n"); next
+    }
+    # ---- data checks: observation columns must contain observations ----------
+    mdv_col &lt;- get("MDV")
+    use_row &lt;- if (length(mdv_col) == 1 &amp;&amp; nzchar(mdv_col))
+      suppressWarnings(as.numeric(data[[mdv_col]])) %in% 0 else rep(TRUE, nrow(data))
+    bad &lt;- character(0)
+    obs_rows &lt;- map[grepl("^observation", map$role) &amp; nzchar(map$column), , drop = FALSE]
+    for (i in seq_len(nrow(obs_rows))) {
+      v &lt;- suppressWarnings(as.numeric(data[[obs_rows$column[i]]]))
+      n &lt;- sum(!is.na(v) &amp; use_row)
+      cat(sprintf("  check: %s -&gt; %s : %d observation(s)%s\n", obs_rows$term[i], obs_rows$column[i], n,
+                  if (length(mdv_col) == 1 &amp;&amp; nzchar(mdv_col)) paste0(" with ", mdv_col, " = 0") else ""))
+      if (!sim &amp;&amp; n == 0) bad &lt;- c(bad, sprintf("%s -&gt; %s has NO observations (column empty%s)",
+        obs_rows$term[i], obs_rows$column[i],
+        if (length(mdv_col) == 1 &amp;&amp; nzchar(mdv_col)) paste0(" or all ", mdv_col, " = 1") else ""))
+    }
+    cov_rows &lt;- map[grepl("^covariate", map$role) &amp; nzchar(map$column), , drop = FALSE]
+    for (i in seq_len(nrow(cov_rows)))
+      if (all(is.na(data[[cov_rows$column[i]]]) | !nzchar(trimws(as.character(data[[cov_rows$column[i]]])))))
+        bad &lt;- c(bad, sprintf("%s -&gt; %s is completely EMPTY", cov_rows$term[i], cov_rows$column[i]))
+    if (length(bad)) {
+      cat("\n  -&gt; PROBLEM:\n     ", paste(bad, collapse = "\n      "),
+          "\n     Please choose another column for it in the rows below.\n", sep = "")
+      next
+    }
+    break
+  }
+  map[nzchar(map$column), , drop = FALSE]
+}
+
+# ----------------------------------------------------------------------------
+# 3. Times / list helpers (Phoenix style: 0, 0.5, seq(1,24,1))
+# ----------------------------------------------------------------------------
+split_top_level &lt;- function(x) {
+  chars &lt;- strsplit(x, "")[[1]]; depth &lt;- 0L; cur &lt;- ""; out &lt;- character(0)
+  for (ch in chars) {
+    if (ch == "(") depth &lt;- depth + 1L
+    if (ch == ")") depth &lt;- depth - 1L
+    if (ch == "," &amp;&amp; depth == 0L) { out &lt;- c(out, trimws(cur)); cur &lt;- "" } else cur &lt;- paste0(cur, ch)
+  }
+  out &lt;- c(out, trimws(cur)); out[nzchar(out)]
+}
+
+ask_times &lt;- function(question, default) {
+  repeat {
+    ans &lt;- ask(question, default, allow_blank = TRUE)
+    if (!nzchar(ans)) return("")
+    toks &lt;- split_top_level(ans)
+    ok &lt;- vapply(toks, function(t) {
+      if (grepl("^seq\\s*\\(", t)) {
+        v &lt;- tryCatch(eval(parse(text = t), envir = baseenv()), error = function(e) NULL)
+        return(is.numeric(v) &amp;&amp; length(v) &gt; 0)
+      }
+      !is.na(suppressWarnings(as.numeric(t)))
+    }, logical(1))
+    if (all(ok)) return(paste(gsub("\\s+", "", toks), collapse = ", "))
+    cat("  -&gt; invalid entries:", paste(toks[!ok], collapse = " | "),
+        "\n     use numbers and/or seq(from,to,by), separated by commas.\n")
+  }
+}
+
+ask_names &lt;- function(question, default, allowed = NULL, allow_blank = TRUE) {
+  repeat {
+    ans &lt;- ask(question, default, allow_blank = allow_blank)
+    if (!nzchar(ans)) return(character(0))
+    v &lt;- trimws(strsplit(ans, ",")[[1]]); v &lt;- v[nzchar(v)]
+    if (!is.null(allowed)) {
+      bad &lt;- v[!v %in% allowed]
+      if (length(bad) &amp;&amp; !ask_yn(paste0("  '", paste(bad, collapse = ", "),
+                                        "' not found in model/data. Keep anyway?"), FALSE)) next
+    }
+    return(v)
+  }
+}
+
+# ----------------------------------------------------------------------------
+# 4. Table builder (Phoenix "Tables" tab)
+# ----------------------------------------------------------------------------
+ask_table &lt;- function(index, pml, map, sim, data_cols) {
+  kind &lt;- if (sim) "Simulation table" else "Table"
+  cat("\n---", kind, index, "---\n")
+  fname &lt;- ask("  File name", sprintf(if (sim) "simtable%02d.csv" else "table%02d.csv", index))
+  if (!grepl("\\.csv$", fname, ignore.case = TRUE)) fname &lt;- paste0(fname, ".csv")
+
+  model_vars &lt;- unique(c(pml$observations, pml$obs_pred, pml$stparms, pml$derivs,
+                         pml$assigned, pml$covariates, pml$doses))
+  keep &lt;- FALSE
+  if (!sim) keep &lt;- ask_yn("  Keep source structure (one row per input row, Phoenix 'Keep source structure')?", FALSE)
+
+  times &lt;- ""; covr &lt;- character(0); wdose &lt;- character(0); wobs &lt;- character(0)
+  if (!keep) {
+    t_def &lt;- if (sim) {
+      tmax &lt;- suppressWarnings(max(as.numeric(map$tmax), na.rm = TRUE))
+      if (is.finite(tmax) &amp;&amp; tmax &gt; 0) sprintf("seq(0,%s,%s)", signif(tmax, 4), signif(tmax / 100, 3)) else "seq(0,24,0.5)"
+    } else ""
+    times &lt;- ask_times("  Times (e.g. 0, 0.5, seq(1,24,1); blank = none)", t_def)
+    covr  &lt;- ask_names("  When covariate set (comma list, blank = none)", "", pml$covariates)
+    wdose &lt;- ask_names("  When dose (dosepoints, comma list, blank = none)", "", pml$doses)
+    wobs  &lt;- ask_names("  When observe (observations, comma list, blank = none)",
+                       if (!sim &amp;&amp; !nzchar(times) &amp;&amp; !length(covr) &amp;&amp; !length(wdose))
+                         paste(pml$observations, collapse = ",") else "",
+                       pml$observations)
+    if (!nzchar(times) &amp;&amp; !length(covr) &amp;&amp; !length(wdose) &amp;&amp; !length(wobs)) {
+      cat("  -&gt; no trigger given; using 'When observe' on all observations.\n")
+      wobs &lt;- pml$observations
+    }
+  }
+  var_def &lt;- paste(unique(c(pml$obs_pred, if (sim) pml$observations)), collapse = ",")
+  vars &lt;- ask_names("  Variables to output (model variables / dataset columns, comma list)",
+                    var_def, unique(c(model_vars, data_cols)))
+  spec &lt;- character(0)
+  if (!sim) {
+    if (ask_yn("  Add TAD (time after dose)?", FALSE)) spec &lt;- c(spec, "TAD")
+    if (ask_yn("  Add IRES?",   FALSE)) spec &lt;- c(spec, "IRES")
+    if (ask_yn("  Add Weight?", FALSE)) spec &lt;- c(spec, "Weight")
+    if (ask_yn("  Add IWRES?",  FALSE)) spec &lt;- c(spec, "IWRES")
+  }
+
+  parts &lt;- sprintf("file=\"%s\"", fname)
+  if (nzchar(times))   parts &lt;- c(parts, sprintf("time(%s)", times))
+  if (length(covr))    parts &lt;- c(parts, sprintf("covr(%s)", paste(covr, collapse = ", ")))
+  if (length(wdose))   parts &lt;- c(parts, sprintf("dose(%s)", paste(wdose, collapse = ", ")))
+  if (length(wobs))    parts &lt;- c(parts, sprintf("obs(%s)", paste(wobs, collapse = ", ")))
+  if (length(vars))    parts &lt;- c(parts, paste(vars, collapse = ", "))
+  if (length(spec))    parts &lt;- c(parts, sprintf("specvar(%s)", paste(spec, collapse = ", ")))
+  if (keep)            parts &lt;- c(parts, "mode = keep")
+  sprintf("%s(%s)", if (sim) "simtbl" else "table", paste(parts, collapse = ", "))
+}
+#&lt;&lt;&lt; QC piece S02
+</pre>
+<div class="pn"><span><a href="01_dataset_conversion.html">&larr; 01. Dataset: NONMEM layout to RsNLME layout</a></span><span><a href="03_exploratory_data_analysis.html">03. Exploratory data analysis (EDA) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

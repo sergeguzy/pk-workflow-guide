@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The model library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.53</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -70,7 +70,7 @@
 <a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
 <a href="../guide/ch58.html">58. Words used in this guide</a>
 <a href="../guide/versions.html">59. Version history of this guide</a>
-<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
 <h1>13. The model library</h1>
@@ -142,6 +142,50 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Continuous-time Markov models</strong> (in “Open a model”, ready with their diagram)</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>States</th>
+<th>Rates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markov - 2 states</td>
+<td>S0, S1</td>
+<td>both ways</td>
+</tr>
+<tr>
+<td>Markov - 2 states + dropout</td>
+<td>S0, S1, Drop</td>
+<td>both ways between S0 and S1; S0 and S1 to Drop</td>
+</tr>
+<tr>
+<td>Markov - 3 states</td>
+<td>S0, S1, S2</td>
+<td>all 6</td>
+</tr>
+<tr>
+<td>Markov - 3 states + dropout</td>
+<td>S0, S1, S2, Drop</td>
+<td>all 6; each state to Drop</td>
+</tr>
+<tr>
+<td>Markov + PK (1 compartment, oral) - the same four</td>
+<td>as above</td>
+<td>as above; the concentration <code>C</code> can drive a rate</td>
+</tr>
+</tbody>
+</table>
+<p><code>Drop</code> is absorbing: nobody comes back from it. The codes in the data are 0, 1, 2 … in the order of the states. How to change these models and add a drug effect: chapter 27.</p>
+<p><strong>Your own models and the shared models.</strong> Save puts your model in “My models” on your laptop: only you see it. The owner of the app can also share a drawn model with everybody: open it, click <strong>Share with the consultants</strong>, read the names that everybody will see, then <strong>Share it</strong>. Only the drawing, the names and the initial values are shared (rounded to one digit if you leave the box ticked), never the dataset. The model is in the library of every user after the next build of the app.</p>
 <p>How to choose: - Start from the simplest model the data support: the NCA (terminal phase, Tmax, dose proportionality) and the log-scale plot of the concentrations guide the number of compartments and the absorption. - A delay before the first measurable concentration: a lag time, or transit compartments if the rise is smooth. - A double peak: split absorption, double Weibull. - AUC rising more than in proportion to the dose: Michaelis-Menten elimination. - The libraries are a start: every box and arrow can then be changed in the Compartments, Flows and Doses tabs.</p>
 <p>Every example follows the same plan: - <strong>Question:</strong> the pharmacometric problem. - <strong>Data:</strong> the folder, its columns and the true values. - <strong>Build it:</strong> the clicks. - <strong>PML written:</strong> the lines that matter, explained line by line. - <strong>Initial estimates:</strong> the method for this type of data. - <strong>Results:</strong> what the fit and the VPC give. - <strong>Check:</strong> what to look at.</p>
 <p>The PK part of most datasets is the same: 1 compartment, first-order oral absorption, Ka = 1 /h, V = 20 L, Cl = 2 L/h, 30 % variability on V and Cl, 10 % proportional error. The library model “PK - 1 compartment, oral” writes it as:</p>

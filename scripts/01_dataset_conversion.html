@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 01 Dataset: NONMEM layout to RsNLME layout - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 01. Dataset: NONMEM layout to RsNLME layout</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Reads a NONMEM dataset, checks it, and writes one column per dose point and per observation.</td></tr><tr><th>Input</th><td>NONMEM dataset (.csv)</td></tr><tr><th>Output</th><td>RsNLME dataset (.csv), its column mapping (.rds) and a QC log (.txt)</td></tr><tr><th>To check</th><td>Number of subjects, doses and observations before and after the conversion</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="01_dataset_conversion.R" download>Download 01_dataset_conversion.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 01 - Dataset: NONMEM layout to RsNLME layout
+#
+#  Does:      Reads a NONMEM dataset, checks it, and writes one column per dose point and
+#             per observation.
+#  Input:     NONMEM dataset (.csv)
+#  Output:    RsNLME dataset (.csv), its column mapping (.rds) and a QC log (.txt)
+#  Check:     Number of subjects, doses and observations before and after the conversion
+#
+#  Source:    02_nonmem_to_rsnlme/step2_nonmem_to_rsnlme_dataset.R (copied word for word;
+#             do not edit here)
+#
+#  Functions: .ensure_pkgs, .bridge_ask, .nm_project_home, nm_to_rsnlme
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+###############################################################################
+#  STEP 2 - DATASET PREPARATION
+#  Generic, interactive NONMEM -&gt; RsNLME dataset converter
+#
+#  Workflow reference: NONMEM_to_RsNLME_Workflow_Mapping.docx (stage 2)
+#
+#  What it does
+#    0. Asks which dataset you start from:
+#         1) a NONMEM dataset          -&gt; steps 1-6 below (conversion)
+#         2) a ready-to-use RsNLME one -&gt; just selects it, no conversion
+#       Both return list(data, mapping); mapping$output_file is the RsNLME
+#       dataset to use in the next steps (mapping$start_type = nonmem/rsnlme).
+#    1. Opens a file browser to select the NONMEM dataset ("." = missing).
+#    2. Detects the standard NONMEM columns (ID, TIME, EVID, CMT, AMT, DV,
+#       MDV, RATE, DUR, DVID, ...) and lets you confirm / override them.
+#    3. DOSING: tabulates dose records (EVID = 1 or 4) by CMT and asks the
+#       RsNLME dose-point name for every dosing CMT (e.g. Aa, A1).
+#       Infusions (RATE &gt; 0), modelled rate (RATE = -1) and modelled
+#       duration (RATE = -2) are detected per CMT.
+#    4. RESPONSES: tabulates observation records (EVID = 0) by CMT (or DVID)
+#       and asks the RsNLME observation name for every response
+#       (e.g. PARENT, MET, EFFECT ...). Works for PK, PK/PD, multi-analyte.
+#    5. Builds the RsNLME dataset: one column per dose point, one column per
+#       response, MDV kept, every other NONMEM column carried along
+#       (columns whose meaning changes are kept with suffix _NM).
+#    6. Runs QC checks (record counts, total dose, subjects) and asks where
+#       to save the result. A QC log and a mapping file (.rds) for the next
+#       steps are written next to the dataset.
+#
+#  How to run
+#    ONE SCRIPT ONLY: open this file in RStudio and EITHER
+#      - click "Source" (Ctrl+Shift+S), OR
+#      - select ALL the code (Ctrl+A) and click "Run" (Ctrl+Enter).
+#    Answer in the Console; Enter = [default].
+#
+#  Scripted re-run (reproducibility / independent QC):
+#    options(nm2rsnlme.no_autorun = TRUE); source("step2_nonmem_to_rsnlme_dataset.R")
+#    nm_to_rsnlme(answers = readRDS("&lt;output&gt;_mapping.rds")$answers)
+#
+#  Base R only (rstudioapi used for the file browser if available).
+###############################################################################
+
+# ----------------------------------------------------------------------------
+# Missing R packages are installed automatically (CRAN). The Certara NLME
+# engine itself comes with the Certara installer (not from CRAN).
+# ----------------------------------------------------------------------------
+.ensure_pkgs &lt;- function(pkgs) {
+  miss &lt;- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  if (!length(miss)) return(invisible(TRUE))
+  cat("\nInstalling missing R package(s):", paste(miss, collapse = ", "), "(once per laptop) ...\n")
+  repos &lt;- getOption("repos"); if (is.null(repos) || any(repos %in% c("", "@CRAN@"))) repos &lt;- c(CRAN = "https://cloud.r-project.org")
+  tryCatch(utils::install.packages(miss, repos = repos, quiet = TRUE),
+           error = function(e) cat("   installation problem:", conditionMessage(e), "\n"))
+  still &lt;- miss[!vapply(miss, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(still)) cat("   NOT installed:", paste(still, collapse = ", "),
+                         "- install them by hand: install.packages(c(", paste0('"', still, '"', collapse = ", "), "))\n")
+  else cat("   done.\n")
+  invisible(!length(still))
+}
+
+# ---- bridge to the Shiny app (06_shiny_app): only active when the app runs this script
+# (option pkwf.bridge_dir). Each question is written to q.json; the app writes the
+# answer to a.txt. Outside the app nothing changes.
+.bridge_ask &lt;- function(prompt, key = NULL, type = NULL, choices = NULL, title = NULL, default = NULL) {
+  bd &lt;- getOption("pkwf.bridge_dir")
+  if (is.null(default)) {
+    m &lt;- regmatches(prompt, regexpr("\\[([^][]*)\\][[:space:]]*:?[[:space:]]*$", prompt))
+    default &lt;- if (length(m)) sub("^\\[([^][]*)\\].*$", "\\1", m) else ""
+  }
+  if (is.null(type))
+    type &lt;- if (length(choices)) "choice" else if (grepl("\\(y/n\\)", prompt)) "yn" else
+      if (grepl("full path", prompt, ignore.case = TRUE) &amp;&amp; !grepl("output", prompt, ignore.case = TRUE)) "file" else "text"
+  try(grDevices::graphics.off(), silent = TRUE)
+  n &lt;- getOption("pkwf.qn", 0L) + 1L; options(pkwf.qn = n)
+  q &lt;- list(id = n, prompt = trimws(prompt), type = type, title = title, choices = choices, default = default)
+  qf &lt;- file.path(bd, "q.json"); af &lt;- file.path(bd, "a.txt"); tf &lt;- paste0(qf, ".tmp")
+  writeLines(jsonlite::toJSON(q, auto_unbox = TRUE, null = "null"), tf); file.rename(tf, qf)
+  cat(prompt); flush(stdout())
+  repeat {
+    if (file.exists(file.path(bd, "STOP"))) { cat("\n[stopped from the app]\n"); quit(save = "no") }
+    if (file.exists(af)) {
+      x &lt;- readLines(af, warn = FALSE, encoding = "UTF-8"); x &lt;- if (length(x)) x[1] else ""
+      unlink(c(af, qf)); cat(x, "\n"); flush(stdout())
+      return(x)
+    }
+    Sys.sleep(0.15)
+  }
+}
+
+# folder of the app's current project ("" when the script is not started by the app): PKWF_HOME/current_project.txt
+.nm_project_home &lt;- function() {
+  root &lt;- Sys.getenv("PKWF_HOME"); if (!nzchar(root) || is.null(getOption("pkwf.bridge_dir"))) return("")
+  cf &lt;- file.path(root, "current_project.txt"); if (!file.exists(cf)) return("")
+  n &lt;- trimws(readLines(cf, warn = FALSE)[1]); if (!length(n) || is.na(n) || !nzchar(n)) return("")
+  lf &lt;- file.path(root, "project_locations.txt")
+  if (file.exists(lf)) for (x in strsplit(readLines(lf, warn = FALSE, encoding = "UTF-8"), "\t", fixed = TRUE))
+    if (length(x) &gt;= 2 &amp;&amp; identical(x[1], n) &amp;&amp; dir.exists(x[2])) return(x[2])
+  h &lt;- file.path(root, "projects", n); if (dir.exists(h)) h else ""
+}
+
+nm_to_rsnlme &lt;- function(answers = NULL) {
+  .ensure_pkgs("rstudioapi")
+
+  ## ---------------------------------------------------------------------
+  ## helpers
+  ## ---------------------------------------------------------------------
+  .ans_env &lt;- new.env()
+  .ans_env$queue &lt;- answers          # optional pre-recorded answers
+  .ans_env$log   &lt;- character(0)     # every answer given (for replay)
+
+  ask &lt;- function(question, default = "") {
+    prompt &lt;- if (nzchar(default)) sprintf("%s [%s]: ", question, default)
+              else sprintf("%s: ", question)
+    qt &lt;- .ans_env$qtype; qch &lt;- .ans_env$choices; qti &lt;- .ans_env$ctitle      # for this question only
+    .ans_env$qtype &lt;- NULL; .ans_env$choices &lt;- NULL; .ans_env$ctitle &lt;- NULL
+    if (length(.ans_env$queue) &gt; 0) {
+      x &lt;- as.character(.ans_env$queue[[1]])
+      .ans_env$queue &lt;- .ans_env$queue[-1]
+      cat(prompt, x, "\n", sep = "")
+    } else if (!is.null(getOption("pkwf.bridge_dir"))) {     # run from the Shiny app
+      x &lt;- .bridge_ask(prompt, type = qt, choices = qch, title = qti, default = default)
+    } else if (interactive()) {
+      x &lt;- readline(prompt)
+    } else {
+      x &lt;- ""
+      cat(prompt, "(default used)\n", sep = "")
+    }
+    x &lt;- trimws(x)
+    if (!nzchar(x)) x &lt;- default
+    .ans_env$log &lt;- c(.ans_env$log, x)
+    x
+  }
+
+  ask_yn &lt;- function(question, default = "y") {
+    repeat {
+      x &lt;- tolower(ask(paste0(question, " (y/n)"), default))
+      if (x %in% c("y", "yes")) return(TRUE)
+      if (x %in% c("n", "no"))  return(FALSE)
+      cat("  Please answer y or n.\n")
+    }
+  }
+
+  ask_choice &lt;- function(question, choices, default = 1) {
+    .ans_env$choices &lt;- choices; .ans_env$ctitle &lt;- question    # for the Shiny app
+    cat(question, "\n", sep = "")
+    for (i in seq_along(choices)) cat(sprintf("   %d) %s\n", i, choices[i]))
+    repeat {
+      x &lt;- suppressWarnings(as.integer(ask("  Choice", as.character(default))))
+      if (!is.na(x) &amp;&amp; x &gt;= 1 &amp;&amp; x &lt;= length(choices)) return(x)
+      cat("  Please type a number between 1 and", length(choices), "\n")
+    }
+  }
+
+  valid_name &lt;- function(x) grepl("^[A-Za-z][A-Za-z0-9_]*$", x)
+
+  ask_name &lt;- function(question, default, taken) {
+    repeat {
+      x &lt;- ask(question, default)
+      if (!valid_name(x)) {
+        cat("  Name must start with a letter and contain only letters, digits or _.\n")
+      } else if (toupper(x) %in% toupper(taken)) {
+        cat("  '", x, "' is already used (or is an existing column). Choose another.\n", sep = "")
+      } else return(x)
+    }
+  }
+
+  section &lt;- function(title) {
+    cat("\n", strrep("=", 75), "\n  ", title, "\n", strrep("=", 75), "\n", sep = "")
+  }
+
+  find_col &lt;- function(nms, candidates) {
+    for (cand in candidates) {          # candidates are in priority order
+      hit &lt;- nms[toupper(nms) == toupper(cand)]
+      if (length(hit)) return(hit[1])
+    }
+    ""
+  }
+
+  ask_col &lt;- function(label, nms, default, required = FALSE) {
+    repeat {
+      # in the app: a drop-down list of the dataset columns (+ 'none' when the column is optional)
+      .ans_env$qtype &lt;- "select"; .ans_env$choices &lt;- c(nms, if (!required) "none")
+      .ans_env$ctitle &lt;- sprintf("Column for %s%s", label, if (required) "" else "  (none = absent)")
+      x &lt;- ask(sprintf("  Column for %-6s (type 'none' if absent)", label),
+               if (nzchar(default)) default else "none")
+      if (tolower(x) == "none") {
+        if (required) { cat("  ", label, " is required.\n", sep = ""); next }
+        return("")
+      }
+      hit &lt;- nms[toupper(nms) == toupper(x)]
+      if (length(hit)) return(hit[1])
+      cat("  Column '", x, "' not found in the dataset.\n", sep = "")
+    }
+  }
+
+  qc &lt;- character(0)
+  note &lt;- function(...) { msg &lt;- paste0(...); qc &lt;&lt;- c(qc, msg); cat(msg, "\n") }
+
+  ## ---------------------------------------------------------------------
+  ## Q1 - NONMEM dataset location
+  ## ---------------------------------------------------------------------
+  if (interactive() &amp;&amp; is.null(answers)) cat("\014")   # clear the RStudio console
+  cat("\nSTEP 2 - NONMEM -&gt; RsNLME DATASET  (type answers in the Console, Enter = [default])\n")
+
+  browse_file &lt;- function(caption = "Select the NONMEM dataset") {
+    # 1) RStudio native dialog (opens in front of RStudio)
+    if (requireNamespace("rstudioapi", quietly = TRUE) &amp;&amp;
+        isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE))) {
+      f &lt;- tryCatch(rstudioapi::selectFile(caption = caption,
+                                           path = getwd(), existing = TRUE),
+                    error = function(e) NULL)
+      if (is.null(f)) f &lt;- ""
+      return(f)                       # ONE dialog only - no cascade on cancel
+    }
+    # 2) outside RStudio: Windows explorer dialog / generic R chooser
+    if (.Platform$OS.type == "windows") {
+      f &lt;- tryCatch(utils::choose.files(caption = caption, multi = FALSE),
+                    error = function(e) character(0))
+      return(if (length(f)) f[1] else "")
+    }
+    tryCatch(file.choose(), error = function(e) "")
+  }
+
+  ## ---------------------------------------------------------------------
+  ## Q0 - which dataset do you start from?
+  ## ---------------------------------------------------------------------
+  section("Q0 - STARTING DATASET")
+  start_type &lt;- NA_integer_
+  # interactive RStudio: ask in a POP-UP WINDOW (two buttons)
+  if (interactive() &amp;&amp; length(.ans_env$queue) == 0 &amp;&amp;
+      requireNamespace("rstudioapi", quietly = TRUE) &amp;&amp;
+      isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE))) {
+    cat("  A window is opening: which dataset do you have? (check the taskbar if you don't see it)\n")
+    flush.console()
+    pick &lt;- tryCatch(rstudioapi::showQuestion(
+      title   = "Starting dataset",
+      message = paste0("Which dataset do you have?\n\n",
+                       "NONMEM dataset  -&gt;  it will be converted to an RsNLME dataset\n",
+                       "RsNLME dataset  -&gt;  already ready to use, no conversion"),
+      ok = "NONMEM dataset (convert)", cancel = "RsNLME dataset (ready)"),
+      error = function(e) NA)
+    if (isTRUE(pick))  start_type &lt;- 1L
+    if (isFALSE(pick)) start_type &lt;- 2L
+    if (!is.na(start_type)) {
+      cat("  Answer:", c("NONMEM dataset -&gt; convert", "RsNLME dataset -&gt; no conversion")[start_type], "\n")
+      .ans_env$log &lt;- c(.ans_env$log, as.character(start_type))
+    }
+  }
+  # otherwise (no RStudio, scripted replay, window failed): ask in the Console
+  if (is.na(start_type))
+    start_type &lt;- ask_choice("Which dataset do you have?",
+                             c("A NONMEM dataset  -&gt; convert it to an RsNLME dataset",
+                               "An RsNLME dataset that is ready to use  -&gt; no conversion"), 1)
+
+  if (start_type == 2) {
+    section("Q1 - RsNLME DATASET (ready to use)")
+    rs_file &lt;- ""
+    if (interactive() &amp;&amp; length(.ans_env$queue) == 0) {
+      cat("  Opening the file browser - select the RsNLME dataset ...\n"); flush.console()
+      rs_file &lt;- gsub("\\\\", "/", browse_file("Select the RsNLME dataset"))
+      if (requireNamespace("rstudioapi", quietly = TRUE))
+        try(rstudioapi::executeCommand("activateConsole", quiet = TRUE), silent = TRUE)
+      if (nzchar(rs_file) &amp;&amp; file.exists(rs_file)) .ans_env$log &lt;- c(.ans_env$log, rs_file)
+    }
+    while (!(nzchar(rs_file) &amp;&amp; file.exists(rs_file))) {
+      rs_file &lt;- ask("Full path of the RsNLME dataset (or press Enter to browse)", "")
+      if (!nzchar(rs_file) &amp;&amp; interactive()) rs_file &lt;- browse_file("Select the RsNLME dataset")
+      rs_file &lt;- gsub("\\\\", "/", gsub("^\"|\"$", "", rs_file))
+      if (nzchar(rs_file) &amp;&amp; file.exists(rs_file)) break
+      cat("  File not found, try again.\n")
+      if (!interactive() &amp;&amp; is.null(getOption("pkwf.bridge_dir")) &amp;&amp; length(.ans_env$queue) == 0) stop("No valid RsNLME dataset.")
+    }
+    first_line &lt;- readLines(rs_file, n = 1, warn = FALSE)
+    sep &lt;- if (grepl(",", first_line)) "," else if (grepl(";", first_line)) ";"
+           else if (grepl("\t", first_line)) "\t" else ""
+    rs &lt;- read.table(rs_file, header = TRUE, sep = sep, na.strings = c(".", "NA", ""),
+                     stringsAsFactors = FALSE, check.names = FALSE,
+                     strip.white = TRUE, comment.char = "", quote = "\"")
+    names(rs) &lt;- sub("^#", "", names(rs))
+    id_c &lt;- find_col(names(rs), c("ID", "USUBJID", "SUBJ"))
+    cat(sprintf("\n  Read %d records x %d columns%s from:\n  %s\n", nrow(rs), ncol(rs),
+                if (nzchar(id_c)) sprintf(", %d subjects (%s)", length(unique(rs[[id_c]])), id_c) else "",
+                rs_file))
+    cat("  Columns:", paste(names(rs), collapse = ", "), "\n")
+    cat("\n  No conversion needed - this dataset is used as is in the next steps.\n")
+    mapping &lt;- list(
+      created     = format(Sys.time()),
+      R_version   = R.version.string,
+      start_type  = "rsnlme",
+      input_file  = normalizePath(rs_file, winslash = "/"),
+      output_file = normalizePath(rs_file, winslash = "/"),
+      answers     = as.list(.ans_env$log))
+    return(invisible(list(data = rs, mapping = mapping)))
+  }
+
+  section("Q1 - NONMEM DATASET")
+
+  # open the file browser IMMEDIATELY (no typing needed) when run interactively
+  in_file &lt;- ""
+  if (interactive() &amp;&amp; length(.ans_env$queue) == 0) {
+    cat("  Opening the file browser - select the NONMEM dataset ...\n")
+    flush.console()
+    in_file &lt;- gsub("\\\\", "/", browse_file())
+    # give keyboard focus back to the Console so Enter answers the questions
+    if (requireNamespace("rstudioapi", quietly = TRUE))
+      try(rstudioapi::executeCommand("activateConsole", quiet = TRUE), silent = TRUE)
+    if (nzchar(in_file) &amp;&amp; file.exists(in_file)) {
+      cat("  Selected:", in_file, "\n")
+      .ans_env$log &lt;- c(.ans_env$log, in_file)
+    } else {
+      cat("  No file selected in the browser.\n")
+      in_file &lt;- ""
+    }
+  }
+
+  while (!(nzchar(in_file) &amp;&amp; file.exists(in_file))) {
+    cands &lt;- list.files(getwd(), pattern = "\\.(csv|txt|dat|prn)$", ignore.case = TRUE)
+    cat("  Current folder:", getwd(), "\n")
+    if (length(cands)) {
+      cat("  Data files found here:\n")
+      for (i in seq_along(cands)) cat(sprintf("   %d) %s\n", i, cands[i]))
+    }
+    in_file &lt;- ask("Type a NUMBER from the list, a FULL PATH, or press Enter to browse", "")
+    num &lt;- suppressWarnings(as.integer(in_file))
+    if (!is.na(num) &amp;&amp; num &gt;= 1 &amp;&amp; num &lt;= length(cands)) {
+      in_file &lt;- file.path(getwd(), cands[num])
+    } else if (!nzchar(in_file) &amp;&amp; interactive()) {
+      in_file &lt;- browse_file()
+    }
+    in_file &lt;- gsub("\\\\", "/", gsub("^\"|\"$", "", in_file))
+    if (nzchar(in_file) &amp;&amp; file.exists(in_file)) break
+    cat("  File not found, try again.\n")
+    if (!interactive() &amp;&amp; is.null(getOption("pkwf.bridge_dir")) &amp;&amp; length(.ans_env$queue) == 0) stop("No valid input file.")
+  }
+
+  first_line &lt;- readLines(in_file, n = 1, warn = FALSE)
+  sep &lt;- if (grepl(",", first_line)) "," else if (grepl(";", first_line)) ";"
+         else if (grepl("\t", first_line)) "\t" else ""
+  nm &lt;- read.table(in_file, header = TRUE, sep = sep, na.strings = c(".", "NA", ""),
+                   stringsAsFactors = FALSE, check.names = FALSE,
+                   strip.white = TRUE, comment.char = "", quote = "\"")
+  # NONMEM-style header "#ID"
+  names(nm) &lt;- sub("^#", "", names(nm))
+  cat(sprintf("\n  Read %d records x %d columns from:\n  %s\n", nrow(nm), ncol(nm), in_file))
+  nms &lt;- names(nm)
+
+  ## ---------------------------------------------------------------------
+  ## Q2 - confirm standard NONMEM columns
+  ## ---------------------------------------------------------------------
+  section("Q2 - NONMEM COLUMNS (press Enter to accept the detected column)")
+  col &lt;- list()
+  col$ID   &lt;- ask_col("ID",   nms, find_col(nms, c("ID", "USUBJID", "SUBJ")), TRUE)
+  col$TIME &lt;- ask_col("TIME", nms, find_col(nms, c("TIME", "TAFD", "ATFD")), TRUE)
+  col$EVID &lt;- ask_col("EVID", nms, find_col(nms, "EVID"))
+  col$CMT  &lt;- ask_col("CMT",  nms, find_col(nms, c("CMT", "CMP", "PCMT")))
+  col$AMT  &lt;- ask_col("AMT",  nms, find_col(nms, c("AMT", "DOSE")), TRUE)
+  col$DV   &lt;- ask_col("DV",   nms, find_col(nms, c("DV", "CONC", "ODV")), TRUE)
+  col$MDV  &lt;- ask_col("MDV",  nms, find_col(nms, "MDV"))
+  col$DVID &lt;- ask_col("DVID", nms, find_col(nms, c("DVID", "TYPE", "YTYPE")))
+
+  rate_cands &lt;- nms[grepl("^RATE", toupper(nms))]
+  def_rate &lt;- if ("RATE" %in% toupper(nms)) find_col(nms, "RATE")
+              else if (length(rate_cands)) rate_cands[1] else ""
+  if (length(rate_cands) &gt; 1)
+    cat("  Several RATE-like columns found: ", paste(rate_cands, collapse = ", "),
+        "\n  -&gt; choose the one used in $INPUT of the NONMEM control stream.\n", sep = "")
+  col$RATE &lt;- ask_col("RATE", nms, def_rate)
+  col$DUR  &lt;- ask_col("DUR",  nms, find_col(nms, c("DUR", "D1", "TINF")))
+
+  for (k in c("ID", "TIME", "AMT", "DV")) nm[[col[[k]]]] &lt;- suppressWarnings(as.numeric(nm[[col[[k]]]]))
+
+  ## commented-out records (C column, NONMEM IGNORE=@ / IGNORE=C)
+  ccol &lt;- find_col(nms, "C")
+  if (nzchar(ccol)) {
+    flag &lt;- !is.na(nm[[ccol]]) &amp; as.character(nm[[ccol]]) != "" &amp; as.character(nm[[ccol]]) != "0"
+    if (any(flag)) {
+      cat(sprintf("\n  %d records are flagged in column '%s' (NONMEM IGNORE).\n", sum(flag), ccol))
+      if (ask_yn("  Exclude these records?", "y")) {
+        nm &lt;- nm[!flag, , drop = FALSE]
+        note(sprintf("Excluded %d records flagged in column %s.", sum(flag), ccol))
+      }
+    }
+  }
+
+  ## derive EVID / MDV / CMT if missing
+  if (!nzchar(col$EVID)) {
+    nm$EVID &lt;- ifelse(!is.na(nm[[col$AMT]]) &amp; nm[[col$AMT]] &gt; 0, 1, 0)
+    col$EVID &lt;- "EVID"; note("EVID absent: derived as 1 when AMT &gt; 0, else 0.")
+  }
+  if (!nzchar(col$MDV)) {
+    nm$MDV &lt;- ifelse(nm[[col$EVID]] != 0 | is.na(nm[[col$DV]]), 1, 0)
+    col$MDV &lt;- "MDV"; note("MDV absent: derived as 1 for non-observation or missing DV.")
+  }
+  if (!nzchar(col$CMT)) {
+    nm$CMT &lt;- 1; col$CMT &lt;- "CMT"; note("CMT absent: all records assigned CMT = 1.")
+  }
+  evid &lt;- as.numeric(nm[[col$EVID]])
+  cmt  &lt;- as.numeric(nm[[col$CMT]])
+
+  ## ---------------------------------------------------------------------
+  ## Q3 - DOSING
+  ## ---------------------------------------------------------------------
+  section("Q3 - DOSING (EVID = 1 or 4)")
+  is_dose &lt;- evid %in% c(1, 4)
+  dose_cmts &lt;- sort(unique(cmt[is_dose]))
+  if (!length(dose_cmts)) stop("No dose records (EVID 1 or 4) found.")
+
+  rate_v &lt;- if (nzchar(col$RATE)) suppressWarnings(as.numeric(nm[[col$RATE]])) else rep(NA_real_, nrow(nm))
+  dur_v  &lt;- if (nzchar(col$DUR))  suppressWarnings(as.numeric(nm[[col$DUR]]))  else rep(NA_real_, nrow(nm))
+
+  dose_tab &lt;- do.call(rbind, lapply(dose_cmts, function(k) {
+    i &lt;- is_dose &amp; cmt == k
+    r &lt;- rate_v[i]
+    type &lt;- if (all(is.na(r) | r == 0)) "bolus / first-order"
+            else if (all(r == -2, na.rm = TRUE)) "RATE=-2 (modelled duration, e.g. zero-order input)"
+            else if (all(r == -1, na.rm = TRUE)) "RATE=-1 (modelled rate)"
+            else if (all(r &gt; 0, na.rm = TRUE)) "infusion (RATE &gt; 0 in data)"
+            else "mixed RATE values"
+    data.frame(CMT = k, n_records = sum(i), n_subjects = length(unique(nm[[col$ID]][i])),
+               AMT_min = min(nm[[col$AMT]][i], na.rm = TRUE),
+               AMT_max = max(nm[[col$AMT]][i], na.rm = TRUE),
+               input_type = type, stringsAsFactors = FALSE)
+  }))
+  print(dose_tab, row.names = FALSE)
+
+  # extra descriptive columns to help the user recognise each CMT
+  route_col &lt;- nms[toupper(nms) %in% c("ROUTE", "ADMIN", "ADMINC", "ROUTEC", "FORM", "FORMC")]
+  if (length(route_col)) {
+    cat("\n  Route-like columns on the dose records:\n")
+    for (rc in route_col) {
+      cat("   ", rc, ":\n")
+      print(table(CMT = cmt[is_dose], nm[[rc]][is_dose]))
+    }
+  }
+
+  dosing &lt;- list()
+  taken &lt;- nms
+  # proposed dose-point name (you can always type another one):
+  #   dose CMT = a CMT with observations (dose and concentration in the same compartment) -&gt; A1 (IV, central)
+  #   dose CMT without observations and not an infusion -&gt; Aa (absorption depot, NONMEM ADVAN2/4: CMT 1 = depot)
+  obs_cmts0 &lt;- sort(unique(cmt[evid == 0 &amp; !is.na(cmt)]))
+  is_depot &lt;- function(k) { r &lt;- rate_v[is_dose &amp; cmt == k]
+    length(obs_cmts0) &gt; 0 &amp;&amp; !(k %in% obs_cmts0) &amp;&amp; !any(r &gt; 0, na.rm = TRUE) }
+  default_dp &lt;- function(j, k) {
+    if (is_depot(k)) {                               # extravascular: Aa, then Aa2, Aa3 ...
+      nd &lt;- sum(vapply(dose_cmts[seq_len(j)], is_depot, logical(1)))
+      return(if (nd == 1) "Aa" else paste0("Aa", nd))
+    }
+    if (k %in% obs_cmts0 || length(dose_cmts) == 1) return("A1")
+    paste0("A", j - 1)
+  }
+  if (length(obs_cmts0)) for (k in dose_cmts) cat(sprintf("  CMT %s: %s\n", k,
+    if (is_depot(k)) "doses with NO observation in this CMT -&gt; proposed as an ABSORPTION depot (Aa, oral / sc / im ...)"
+    else "doses into an observed CMT -&gt; proposed as the CENTRAL compartment (A1, IV)"))
+  for (j in seq_along(dose_cmts)) {
+    k &lt;- dose_cmts[j]
+    cat(sprintf("\n  -- Dosing CMT %s  (%s)\n", k, dose_tab$input_type[j]))
+    dp &lt;- ask_name(sprintf("  RsNLME dose-point name for CMT %s", k), default_dp(j, k), taken)
+    taken &lt;- c(taken, dp)
+    i &lt;- is_dose &amp; cmt == k
+    r &lt;- rate_v[i]
+    inf &lt;- "none"
+    if (any(r &gt; 0, na.rm = TRUE)) {
+      ch &lt;- ask_choice(sprintf("  Doses into CMT %s have RATE &gt; 0 (infusion). Provide in RsNLME as:", k),
+                       c("Duration column (recommended)", "Rate column"), 1)
+      inf &lt;- c("duration", "rate")[ch]
+    } else if (any(r == -2, na.rm = TRUE)) {
+      cat("  RATE = -2: duration is estimated in the model (NONMEM D", k,
+          "). No data column is needed;\n  it will be coded as a modelled duration on dose point ",
+          dp, " in step 3 (mdl -&gt; mmdl).\n", sep = "")
+      inf &lt;- "modelled_duration"
+    } else if (any(r == -1, na.rm = TRUE)) {
+      cat("  RATE = -1: rate is estimated in the model (NONMEM R", k, ").\n", sep = "")
+      inf &lt;- "modelled_rate"
+    }
+    dosing[[j]] &lt;- list(CMT = k, dosepoint = dp, infusion = inf,
+                        rate_col = if (inf == "rate") paste0(dp, "_Rate") else "",
+                        dur_col  = if (inf == "duration") paste0(dp, "_Duration") else "")  # names match the .mmdl generator defaults
+    taken &lt;- c(taken, dosing[[j]]$rate_col, dosing[[j]]$dur_col)
+  }
+
+  ## ---------------------------------------------------------------------
+  ## Q4 - RESPONSES
+  ## ---------------------------------------------------------------------
+  section("Q4 - RESPONSES / OBSERVATIONS (EVID = 0)")
+  is_obs &lt;- evid == 0
+  other_evid &lt;- setdiff(unique(evid), c(0, 1, 4))
+  if (length(other_evid))
+    cat("  Note: records with EVID =", paste(other_evid, collapse = ", "),
+        "are present (other events); they are handled at the end.\n")
+
+  resp_key &lt;- "CMT"
+  if (nzchar(col$DVID)) {
+    dvid &lt;- nm[[col$DVID]]
+    cat("  Observation records by CMT and ", col$DVID, ":\n", sep = "")
+    print(table(CMT = cmt[is_obs], DVID = dvid[is_obs]))
+    tt &lt;- table(cmt[is_obs], dvid[is_obs])
+    one_to_one &lt;- all(rowSums(tt &gt; 0) == 1) &amp;&amp; all(colSums(tt &gt; 0) == 1)
+    if (!one_to_one) {
+      ch &lt;- ask_choice("  CMT and DVID are not one-to-one. Which column identifies the response?",
+                       c(paste("CMT  (", col$CMT, ")"), paste("DVID (", col$DVID, ")")), 2)
+      if (ch == 2) resp_key &lt;- "DVID"
+    }
+  }
+  key_v &lt;- if (resp_key == "CMT") cmt else nm[[col$DVID]]
+  key_nm &lt;- if (resp_key == "CMT") col$CMT else col$DVID
+  resp_ids &lt;- sort(unique(key_v[is_obs]))
+
+  mdv &lt;- as.numeric(nm[[col$MDV]])
+  resp_tab &lt;- do.call(rbind, lapply(resp_ids, function(k) {
+    i &lt;- is_obs &amp; key_v == k
+    data.frame(key = k, n_records = sum(i), n_MDV0 = sum(mdv[i] == 0, na.rm = TRUE),
+               n_MDV1 = sum(mdv[i] == 1, na.rm = TRUE),
+               n_subjects = length(unique(nm[[col$ID]][i])),
+               DV_min = suppressWarnings(min(nm[[col$DV]][i &amp; mdv == 0], na.rm = TRUE)),
+               DV_max = suppressWarnings(max(nm[[col$DV]][i &amp; mdv == 0], na.rm = TRUE)))
+  }))
+  names(resp_tab)[1] &lt;- key_nm
+  print(resp_tab, row.names = FALSE)
+
+  responses &lt;- list()
+  for (j in seq_along(resp_ids)) {
+    k &lt;- resp_ids[j]
+    # neutral suggestion tied to the NONMEM CMT/DVID value (e.g. Obs2, Obs4)
+    # one response only: CObs, the name every PK model of the library observes (no renaming later)
+    def_nm &lt;- if (length(resp_ids) == 1) "CObs" else paste0("Obs", gsub("[^A-Za-z0-9_]", "_", as.character(k)))
+    if (toupper(def_nm) %in% toupper(taken)) def_nm &lt;- paste0(def_nm, "_", j)
+    nmj &lt;- ask_name(sprintf("  RsNLME response name for %s = %s (e.g. PARENT, MET, EFFECT)", key_nm, k),
+                    def_nm, taken)
+    taken &lt;- c(taken, nmj)
+    responses[[j]] &lt;- list(key = key_nm, value = k, name = nmj)
+  }
+
+  ## ---------------------------------------------------------------------
+  ## Q5 - observation-record rules
+  ## ---------------------------------------------------------------------
+  section("Q5 - OBSERVATION RULES")
+  first_dose &lt;- tapply(nm[[col$TIME]][is_dose], nm[[col$ID]][is_dose], min)
+  fd &lt;- first_dose[as.character(nm[[col$ID]])]
+  # negative times (pre-dose samples, e.g. TAFD = -0.5): the NLME engine starts its clock at the first record, so every time
+  # of the subject is shifted by the same amount (TAFD -1 -&gt; 0, the dose at 0 -&gt; 1); the fit is not changed (only time
+  # differences count). Pre-dose observations are rarely wanted in the fit: counted with TIME = 0 in the rule below.
+  n_neg &lt;- sum(is.finite(nm[[col$TIME]]) &amp; nm[[col$TIME]] &lt; 0)
+  if (n_neg) note(sprintf("NOTE: %d record(s) with a negative %s (before the first dose). The NLME engine starts its clock at the first record (all times shifted by the same amount; the fit is not changed). The rule below counts them with TIME = 0 (pre-dose).",
+                          n_neg, col$TIME))
+  pre_t0  &lt;- is_obs &amp; nm[[col$TIME]] &lt;= 0 &amp; mdv == 0
+  pre_dose &lt;- is_obs &amp; !is.na(fd) &amp; nm[[col$TIME]] &lt;= fd &amp; mdv == 0
+  cat(sprintf("  Observations with MDV = 0 at TIME &lt;= 0               : %d\n", sum(pre_t0)))
+  cat(sprintf("  Observations with MDV = 0 at/before the first dose   : %d\n", sum(pre_dose)))
+  rule &lt;- ask_choice("  Set MDV = 1 (exclude from fit) for:",
+                     c("observations at TIME = 0 or negative (before the first dose)",
+                       "observations at or before each subject's first dose",
+                       "nothing - keep MDV as in NONMEM"), 1)
+  mdv_new &lt;- mdv
+  if (rule == 1) mdv_new[pre_t0] &lt;- 1
+  if (rule == 2) mdv_new[pre_dose] &lt;- 1
+  note(sprintf("MDV rule '%s': %d observation(s) changed from MDV 0 to 1.",
+               c("TIME &lt;= 0", "at/before first dose", "none")[rule], sum(mdv_new != mdv, na.rm = TRUE)))
+
+  drop_mdv1 &lt;- ask_yn("  Remove observation records with MDV = 1 from the dataset (instead of keeping them flagged)?", "n")
+
+  ## ---------------------------------------------------------------------
+  ## build RsNLME dataset
+  ## ---------------------------------------------------------------------
+  section("BUILDING RsNLME DATASET")
+  n &lt;- nrow(nm)
+  # the time column keeps the name of the NONMEM column chosen (TAFD stays TAFD): a TIME column of the NONMEM
+  # dataset is then carried unchanged as TIME (covariate, plots ...), no two columns that both look like the time
+  tname &lt;- col$TIME
+  out &lt;- data.frame(ID = nm[[col$ID]], TIME = nm[[col$TIME]],
+                    RECORD_TYPE = NA_character_, stringsAsFactors = FALSE)
+  names(out)[2] &lt;- tname
+  if (tname != "TIME") note(sprintf("Time column: %s (its own name kept in the RsNLME dataset; the NONMEM TIME column, if any, is kept as TIME).", tname))
+
+  for (d in dosing) {
+    i &lt;- is_dose &amp; cmt == d$CMT
+    out[[d$dosepoint]] &lt;- ifelse(i, nm[[col$AMT]], NA_real_)
+    out$RECORD_TYPE[i] &lt;- paste0(d$dosepoint, "_DOSE")
+    if (d$infusion == "rate") {
+      out[[d$rate_col]] &lt;- ifelse(i, rate_v, NA_real_)
+    }
+    if (d$infusion == "duration") {
+      dd &lt;- ifelse(!is.na(dur_v) &amp; dur_v &gt; 0, dur_v, nm[[col$AMT]] / rate_v)
+      if (nzchar(col$DUR)) {
+        chk &lt;- i &amp; !is.na(dur_v) &amp; dur_v &gt; 0 &amp; !is.na(rate_v) &amp; rate_v &gt; 0
+        if (any(chk)) {
+          dev &lt;- abs(dur_v[chk] - nm[[col$AMT]][chk] / rate_v[chk])
+          if (any(dev &gt; 1e-3))
+            note(sprintf("WARNING %s: %d infusion(s) where %s differs from AMT/RATE (max diff %.3g). %s used.",
+                         d$dosepoint, sum(dev &gt; 1e-3), col$DUR, max(dev), col$DUR))
+        }
+      }
+      out[[d$dur_col]] &lt;- ifelse(i, dd, NA_real_)
+    }
+  }
+  for (r in responses) {
+    i &lt;- is_obs &amp; key_v == r$value
+    out[[r$name]] &lt;- ifelse(i, nm[[col$DV]], NA_real_)
+    out$RECORD_TYPE[i] &lt;- r$name
+  }
+  out$MDV &lt;- mdv_new
+  out$RECORD_TYPE[is.na(out$RECORD_TYPE)] &lt;- paste0("EVID_", evid[is.na(out$RECORD_TYPE)])
+
+  # every NONMEM column except the ID and the time (always in the dataset): the user picks the ones to keep (all by default).
+  # Kept: AMT, DV, EVID, CMT, RATE, MDV as &lt;name&gt;_NM (the dataset has its own dose / response / MDV columns); the others
+  # under their own name (covariates, flags, the NONMEM TIME when TAFD is the time ...).
+  used &lt;- unique(c(col$ID, col$TIME, col$MDV))
+  extra &lt;- setdiff(nms, c(col$ID, col$TIME))
+  keep_mdv_nm &lt;- TRUE
+  if (length(extra)) {
+    section("Q5b - NONMEM COLUMNS TO KEEP")
+    cat("  Every column of the NONMEM dataset (the ID column ", col$ID, " and the time column ", col$TIME, " are always kept):\n   ",
+        paste(extra, collapse = ", "), "\n", sep = "")
+    nm_like &lt;- intersect(extra, unlist(col[c("AMT", "DV", "EVID", "CMT", "RATE", "MDV")]))
+    if (length(nm_like)) cat("  Kept as &lt;name&gt;_NM (the RsNLME dataset has its own dose, response and MDV columns): ",
+                              paste(nm_like, collapse = ", "), "\n", sep = "")
+    if (col$TIME != "TIME" &amp;&amp; "TIME" %in% extra)
+      cat("  (TIME is not the time of the model - ", col$TIME, " is - but it can be kept, e.g. as the nominal time or a covariate.)\n", sep = "")
+    cat("  Keep EVID if some records are resets / other events (EVID 2, 3, 4); keep ADDL / II / SS (repeated doses) and BLQ if present.\n")
+    repeat {
+      .ans_env$qtype &lt;- "multi"; .ans_env$choices &lt;- extra
+      .ans_env$ctitle &lt;- "NONMEM columns: tick the ones to keep in the RsNLME dataset (ID and time are always kept)"
+      a &lt;- ask("  Columns to keep (comma-separated, 'all' or 'none')", paste(extra, collapse = ","))
+      a &lt;- trimws(a)
+      keep_x &lt;- if (tolower(a) == "all") extra else if (tolower(a) == "none") character(0) else {
+        w &lt;- trimws(strsplit(a, "[,; ]+")[[1]]); w &lt;- w[nzchar(w)]
+        bad &lt;- w[!toupper(w) %in% toupper(extra)]
+        if (length(bad)) { cat("  Not in the list:", paste(bad, collapse = ", "), "\n"); next }
+        extra[toupper(extra) %in% toupper(w)] }
+      break
+    }
+    dropped &lt;- setdiff(extra, keep_x)
+    if (length(dropped)) note(sprintf("NONMEM columns not kept (your choice): %s.", paste(dropped, collapse = ", ")))
+    if (length(keep_x)) note(sprintf("NONMEM columns kept: %s.", paste(keep_x, collapse = ", ")))
+    if (nzchar(col$EVID) &amp;&amp; col$EVID %in% dropped &amp;&amp; any(!(evid %in% c(0, 1))))
+      note(sprintf("WARNING: %s not kept but some records have EVID 2, 3 or 4: step 3 cannot map resets / other events.", col$EVID))
+    keep_mdv_nm &lt;- !(nzchar(col$MDV) &amp;&amp; col$MDV %in% dropped)
+    used &lt;- c(used, dropped)
+  }
+  for (v in setdiff(nms, used)) {
+    nv &lt;- if (v %in% c(col$AMT, col$DV, col$EVID, col$CMT, col$RATE)) paste0(v, "_NM") else v
+    if (nv %in% names(out)) nv &lt;- paste0(v, "_NM")
+    out[[nv]] &lt;- nm[[v]]
+  }
+  if (keep_mdv_nm) out$MDV_NM &lt;- mdv
+  out$ORIG_ROW &lt;- seq_len(n)
+
+  keep &lt;- rep(TRUE, n)
+  if (length(other_evid)) {
+    i_other &lt;- !(evid %in% c(0, 1, 4))
+    cat(sprintf("  %d record(s) with EVID = %s.\n", sum(i_other), paste(other_evid, collapse = ", ")))
+    if (ask_yn("  Remove these other-event records (EVID 2/3)?", "y")) {
+      keep &lt;- keep &amp; !i_other
+      note(sprintf("Removed %d other-event records (EVID %s).", sum(i_other), paste(other_evid, collapse = ",")))
+    } else note("Other-event records kept; EVID_NM retained for the reset/other-event mapping in step 3 (mdl -&gt; mmdl).")
+  }
+  if (drop_mdv1) {
+    i_drop &lt;- is_obs &amp; mdv_new == 1
+    keep &lt;- keep &amp; !i_drop
+    note(sprintf("Removed %d observation records with MDV = 1.", sum(i_drop)))
+  }
+  out &lt;- out[keep, , drop = FALSE]
+
+  # sort: ID, TIME, doses before observations at the same time, original order
+  ord &lt;- order(out$ID, out[[tname]], !grepl("_DOSE$", out$RECORD_TYPE), out$ORIG_ROW)
+  out &lt;- out[ord, , drop = FALSE]
+  rownames(out) &lt;- NULL
+
+  ## ---------------------------------------------------------------------
+  ## QC
+  ## ---------------------------------------------------------------------
+  section("QC CHECKS")
+  ok &lt;- TRUE
+  chk &lt;- function(label, a, b) {
+    pass &lt;- isTRUE(all.equal(a, b))
+    ok &lt;&lt;- ok &amp;&amp; pass
+    note(sprintf("[%s] %-48s NONMEM = %-10s RsNLME = %s",
+                 if (pass) "PASS" else "FAIL", label, format(a), format(b)))
+  }
+  chk("Number of subjects", length(unique(nm[[col$ID]])), length(unique(out$ID)))
+  for (d in dosing) {
+    i &lt;- is_dose &amp; cmt == d$CMT
+    chk(sprintf("Dose records CMT %s -&gt; %s", d$CMT, d$dosepoint), sum(i), sum(!is.na(out[[d$dosepoint]])))
+    chk(sprintf("Total amount CMT %s -&gt; %s", d$CMT, d$dosepoint),
+        sum(nm[[col$AMT]][i], na.rm = TRUE), sum(out[[d$dosepoint]], na.rm = TRUE))
+  }
+  for (r in responses) {
+    i &lt;- is_obs &amp; key_v == r$value &amp; keep
+    chk(sprintf("Obs records %s %s -&gt; %s", r$key, r$value, r$name), sum(i), sum(out$RECORD_TYPE == r$name))
+    chk(sprintf("Obs used in fit (MDV=0) -&gt; %s", r$name), sum(i &amp; mdv_new == 0),
+        sum(out$RECORD_TYPE == r$name &amp; out$MDV == 0))
+  }
+  if (any(duplicated(out[grepl("_DOSE$", out$RECORD_TYPE), c("ID", tname, "RECORD_TYPE")])))
+    note(sprintf("WARNING: duplicated dose records (same ID, %s, dose point).", tname))
+  if (any(is.na(out[[tname]]))) note(sprintf("WARNING: missing %s values.", tname))
+  cat("\n  Overall QC:", if (ok) "ALL CHECKS PASSED" else "SOME CHECKS FAILED - review above", "\n")
+
+  cat("\n  Preview:\n")
+  show &lt;- unique(c("ID", tname, "RECORD_TYPE", sapply(dosing, `[[`, "dosepoint"),
+                   unlist(lapply(dosing, function(d) c(d$rate_col, d$dur_col))),
+                   sapply(responses, `[[`, "name"), "MDV"))
+  show &lt;- show[nzchar(show)]
+  print(head(out[, show], 12), row.names = FALSE)
+
+  ## ---------------------------------------------------------------------
+  ## Q6 - output
+  ## ---------------------------------------------------------------------
+  section("Q6 - SAVE RsNLME DATASET")
+  def_out &lt;- file.path(dirname(in_file), "rsnlme_dataset.csv")
+  # started from the app: the current project folder (step 3 then proposes this dataset by itself)
+  ph &lt;- tryCatch(.nm_project_home(), error = function(e) "")
+  if (nzchar(ph)) def_out &lt;- file.path(ph, "data_rsnlme.csv")
+  out_file &lt;- ""
+  via_dialog &lt;- FALSE
+  if (interactive() &amp;&amp; length(.ans_env$queue) == 0) {
+    cat("  Opening the 'Save as' window - proposed location:\n  ", def_out,
+        "\n  (choose any folder / file name you want)\n", sep = "")
+    flush.console()
+    if (requireNamespace("rstudioapi", quietly = TRUE) &amp;&amp;
+        isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE))) {
+      f &lt;- tryCatch(rstudioapi::selectFile(caption = "Save the RsNLME dataset as",
+                                           label = "Save", path = def_out,
+                                           filter = "CSV files (*.csv)", existing = FALSE),
+                    error = function(e) NULL)
+      try(rstudioapi::executeCommand("activateConsole", quiet = TRUE), silent = TRUE)
+      if (!is.null(f) &amp;&amp; nzchar(f)) { out_file &lt;- f; via_dialog &lt;- TRUE }
+    } else if (.Platform$OS.type == "windows") {
+      d &lt;- tryCatch(utils::choose.dir(default = dirname(def_out),
+                                      caption = "Select the folder for the RsNLME dataset"),
+                    error = function(e) NA)
+      if (!is.na(d)) out_file &lt;- file.path(d, basename(def_out))
+    }
+    if (nzchar(out_file)) {
+      cat("  Saving to:", out_file, "\n")
+      .ans_env$log &lt;- c(.ans_env$log, out_file)
+    } else cat("  No location chosen in the window.\n")
+  }
+  if (!nzchar(out_file)) {
+    .ans_env$qtype &lt;- "savefile"        # in the app: the path proposed + a Browse button for the folder
+    out_file &lt;- ask("Full path of the output RsNLME dataset (.csv)", def_out)
+  }
+  out_file &lt;- gsub("\\\\", "/", gsub("^\"|\"$", "", out_file))
+  if (!grepl("\\.csv$", out_file, ignore.case = TRUE)) out_file &lt;- paste0(out_file, ".csv")
+  dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
+  if (file.exists(out_file) &amp;&amp; !via_dialog &amp;&amp;
+      !ask_yn(sprintf("  '%s' exists. Overwrite?", basename(out_file)), "y"))
+    stop("Stopped: output file not overwritten.")
+
+  write.csv(out, out_file, row.names = FALSE, na = "")
+  base &lt;- sub("\\.csv$", "", out_file, ignore.case = TRUE)
+
+  mapping &lt;- list(
+    created      = format(Sys.time()),
+    R_version    = R.version.string,
+    input_file   = normalizePath(in_file, winslash = "/"),
+    output_file  = normalizePath(out_file, winslash = "/"),
+    start_type   = "nonmem",
+    nonmem_cols  = col,
+    dosing       = dosing,
+    responses    = responses,
+    mdv_rule     = c("TIME = 0", "at/before first dose", "none")[rule],
+    drop_mdv1    = drop_mdv1,
+    id_col = "ID", time_col = tname, mdv_col = "MDV",
+    answers      = as.list(.ans_env$log)
+  )
+  saveRDS(mapping, paste0(base, "_mapping.rds"))
+
+  log_lines &lt;- c(
+    "STEP 2 - NONMEM -&gt; RsNLME DATASET QC LOG",
+    paste("Created     :", mapping$created),
+    paste("R           :", mapping$R_version),
+    paste("Input       :", mapping$input_file),
+    paste("Output      :", mapping$output_file),
+    sprintf("Records     : NONMEM %d -&gt; RsNLME %d", n, nrow(out)), "",
+    "DOSE POINTS:",
+    sapply(dosing, function(d) sprintf("  CMT %s -&gt; %s  (input: %s%s)", d$CMT, d$dosepoint, d$infusion,
+                                       if (nzchar(d$dur_col)) paste0(", column ", d$dur_col)
+                                       else if (nzchar(d$rate_col)) paste0(", column ", d$rate_col) else "")),
+    "", "RESPONSES:",
+    sapply(responses, function(r) sprintf("  %s %s -&gt; %s", r$key, r$value, r$name)),
+    "", "NOTES / QC:", paste0("  ", qc), "",
+    paste("Overall QC  :", if (ok) "ALL CHECKS PASSED" else "SOME CHECKS FAILED"),
+    "", "Answers (replay with nm_to_rsnlme(answers = readRDS('&lt;..&gt;_mapping.rds')$answers)):",
+    paste0("  ", seq_along(.ans_env$log), ": ", .ans_env$log))
+  writeLines(log_lines, paste0(base, "_QC_log.txt"))
+
+  cat("\n  Written:\n   ", out_file, "\n   ", paste0(base, "_mapping.rds"),
+      "  (column mapping, for reference)\n   ", paste0(base, "_QC_log.txt"), "\n", sep = "")
+  cat("\n  STEP 2 complete. Next: STEP 3 - step3_make_mmdl_from_mdl.R (.mdl + this dataset -&gt; .mmdl).\n")
+  invisible(list(data = out, mapping = mapping))
+}
+
+## run interactively (Source, or select all + Run).
+## KEEP THIS AS THE LAST LINES OF THE FILE: with "select all + Run" any code
+## after it would be read as answers to the questions.
+if (interactive() &amp;&amp; !isTRUE(getOption("nm2rsnlme.no_autorun"))) {
+  rsnlme_step2 &lt;- nm_to_rsnlme()
+}
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="00_shared_questions_and_files.html">&larr; 00. Shared tools: questions, answers, files</a></span><span><a href="02_column_mapping.html">02. Column mapping: the dataset columns the model uses &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

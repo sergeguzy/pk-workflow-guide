@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 22 Stand-alone: GOF and VPC of an existing fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 22. Stand-alone: GOF and VPC of an existing fit</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Goodness-of-fit plots and VPC of any fit folder.</td></tr><tr><th>Input</th><td>A fit folder</td></tr><tr><th>Output</th><td>diagnostics_&lt;name&gt;_NN/</td></tr><tr><th>To check</th><td>Settings at the top of the script: replicates, seed, percentiles</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="22_gof_and_vpc_of_a_fit.R" download>Download 22_gof_and_vpc_of_a_fit.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 22 - Stand-alone: GOF and VPC of an existing fit
+#
+#  Does:      Goodness-of-fit plots and VPC of any fit folder.
+#  Input:     A fit folder
+#  Output:    diagnostics_&lt;name&gt;_NN/
+#  Check:     Settings at the top of the script: replicates, seed, percentiles
+#
+#  Source:    05_gof_vpc/step5_gof_vpc.R (copied word for word; do not edit here)
+#
+#  Functions: .dg_read, .dg_ask, .dg_yn, .dg_choice, .dg_multi, .dg_hr, .dg_rstudio,
+#             .dg_is_fit_dir, .dg_open_dir_window, .dg_find_fit_dirs, .dg_pick_fit_dir,
+#             .dg_mpi, .dg_safe, .dg_stem, .dg_gof, .dg_load_fit, .dg_cat_covariates,
+#             .dg_cores, .dg_vpc_stats, .dg_vpc_one, .dg_vpc, .ensure_pkgs, run_gof_vpc
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+###############################################################################
+#  step5_gof_vpc.R  -  STEP 5: GOODNESS-OF-FIT plots + VPC (regular) of a fit
+#
+#  Generic and interactive. Works from any folder on any laptop, for any PK
+#  model with a continuous response (one or several observe() statements).
+#  Runs on its own: it only needs a FIT OUTPUT FOLDER (made by step 4, by
+#  run_metamodel(), or by Pirana).
+#
+#  How to run (RStudio): click "Source" (Ctrl+Shift+S), OR select ALL the
+#  code (Ctrl+A) and click "Run" (Ctrl+Enter). Answer in the Console.
+#
+#  Questions asked, in order:
+#    1. Do you want GOF plots?                            (default: Yes)
+#    2. Do you want a VPC?                                (default: Yes)
+#    3. Select the FIT OUTPUT FOLDER (fitmodel_&lt;name&gt;_NN). Everything is taken
+#       from that folder:
+#         - GOF: residuals.csv (DV, PRED, IPRED, CWRES, IWRES, time, TAD)
+#         - VPC: the fitted model + its dataset (the .rds saved with the fit;
+#           if missing, the .mmdl next to the folder) and the FINAL estimates:
+#           fixed effects (thetas), random effects (omegas), residual error
+#           (sigma) -&gt; written into the model used for the VPC
+#    4. (VPC) Do you want to stratify the VPC?            (default: No)
+#    5. (VPC) Which covariate(s)? = the CATEGORICAL covariates declared in the
+#       model, covariate(X()) in the .mdl / .mmdl (up to 3, e.g. 1 or 1,2)
+#
+#  Results go to a NEW folder  diagnostics_&lt;name&gt;_NN  next to the fit folder:
+#    GOF/  GOF_&lt;obs&gt;_*.png (one per plot), GOF_&lt;obs&gt;_panel.png, GOF_all.pdf
+#    VPC/  &lt;name&gt;_final_estimates.mdl  (model with the final estimates)
+#          VPC_&lt;obs&gt;.png, VPC_&lt;obs&gt;_log.png, vpc_stats_&lt;obs&gt;.csv,
+#          predcheck0.csv / predout.csv (raw observed / simulated tables)
+#    diagnostics_summary.txt
+#
+#  Needs: ggplot2 (GOF);  Certara.RsNLME (+ NLME engine), tidyvpc (VPC).
+###############################################################################
+
+# ----------------------------------------------------------------------------
+# Settings you may change (defaults are fine for a first look)
+# ----------------------------------------------------------------------------
+VPC_REPLICATES &lt;- 200     # number of simulated replicates of the study
+VPC_SEED       &lt;- 1234    # random seed (same seed = same VPC)
+VPC_PI         &lt;- c(0.05, 0.50, 0.95)   # percentiles shown (5th, median, 95th)
+VPC_MAX_BINS   &lt;- 10      # maximum number of time bins per VPC panel
+
+# ----------------------------------------------------------------------------
+# 0. Console helpers (interactive R, RStudio Source / Run, Rscript)
+# ----------------------------------------------------------------------------
+.dg_stdin &lt;- NULL
+.dg_read &lt;- function(prompt) {
+  if (interactive()) return(readline(prompt))
+  if (is.null(.dg_stdin)) .dg_stdin &lt;&lt;- file("stdin", open = "r")
+  cat(prompt)
+  x &lt;- readLines(.dg_stdin, n = 1L, warn = FALSE)
+  if (!length(x)) stop("No more input (stdin closed).", call. = FALSE)
+  cat(x, "\n"); x
+}
+.dg_ask &lt;- function(q, default = "", allow_blank = FALSE) {
+  repeat {
+    a &lt;- trimws(.dg_read(paste0(q, if (nzchar(default)) paste0(" [", default, "]") else "", ": ")))
+    if (nzchar(a)) return(a)
+    if (nzchar(default)) return(default)
+    if (allow_blank) return("")
+    cat("  -&gt; a value is required.\n")
+  }
+}
+.dg_yn &lt;- function(q, default = TRUE) {
+  repeat {
+    a &lt;- tolower(trimws(.dg_read(paste0(q, if (default) " [Y/n]: " else " [y/N]: "))))
+    if (!nzchar(a)) return(default)
+    if (a %in% c("y", "yes")) return(TRUE)
+    if (a %in% c("n", "no"))  return(FALSE)
+    cat("  -&gt; please answer y or n.\n")
+  }
+}
+.dg_choice &lt;- function(q, choices, default = 1L) {
+  cat("\n", q, "\n", sep = "")
+  for (i in seq_along(choices))
+    cat(sprintf("  %d) %s%s\n", i, choices[i], if (i == default) "   (default)" else ""))
+  repeat {
+    a &lt;- trimws(.dg_read(sprintf("Choice [%d]: ", default)))
+    if (!nzchar(a)) return(default)
+    if (grepl("^[0-9]+$", a) &amp;&amp; as.integer(a) %in% seq_along(choices)) return(as.integer(a))
+    cat("  -&gt; invalid choice.\n")
+  }
+}
+# several choices, e.g. "1" or "1,3" (max n)
+.dg_multi &lt;- function(q, choices, max_n = 3L) {
+  cat("\n", q, "\n", sep = "")
+  for (i in seq_along(choices)) cat(sprintf("  %d) %s\n", i, choices[i]))
+  repeat {
+    a &lt;- trimws(.dg_read(sprintf("Number(s), comma-separated (max %d) [1]: ", max_n)))
+    if (!nzchar(a)) a &lt;- "1"
+    k &lt;- suppressWarnings(as.integer(trimws(strsplit(a, "[,; ]+")[[1]])))
+    if (length(k) &amp;&amp; !anyNA(k) &amp;&amp; all(k %in% seq_along(choices)) &amp;&amp; length(unique(k)) &lt;= max_n) return(unique(k))
+    cat("  -&gt; invalid choice.\n")
+  }
+}
+.dg_hr &lt;- function(t) cat("\n", strrep("=", 78), "\n  ", t, "\n", strrep("=", 78), "\n", sep = "")
+.dg_rstudio &lt;- function()
+  requireNamespace("rstudioapi", quietly = TRUE) &amp;&amp;
+    isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE))
+
+# a folder is a fit output folder if it has the NLME result files
+# (a simulation folder has no residuals.csv, so it is not offered)
+.dg_is_fit_dir &lt;- function(d)
+  dir.exists(d) &amp;&amp; file.exists(file.path(d, "residuals.csv"))
+
+# folder picker: RStudio dialog (always in front) &gt; Windows dialog &gt; typed path
+.dg_open_dir_window &lt;- function(caption, start_dir) {
+  if (!interactive()) return("")
+  cat("\n&gt;&gt;", caption, "\n   A folder-selection window is opening (check the taskbar if you don't see it)...\n")
+  flush.console()
+  tryCatch({
+    if (.dg_rstudio()) {
+      r &lt;- rstudioapi::selectDirectory(caption = caption, label = "Select", path = start_dir)
+      try(rstudioapi::executeCommand("activateConsole", quiet = TRUE), silent = TRUE)
+      if (is.null(r)) "" else r
+    } else if (.Platform$OS.type == "windows") {
+      r &lt;- utils::choose.dir(default = start_dir, caption = caption)
+      if (is.na(r)) "" else r
+    } else ""
+  }, error = function(e) { cat("   (window could not open:", conditionMessage(e), ")\n"); "" })
+}
+
+# fit output folders inside d (down to 2 levels), newest first
+.dg_find_fit_dirs &lt;- function(d) {
+  l1 &lt;- list.dirs(d, recursive = FALSE)
+  l2 &lt;- unlist(lapply(l1, list.dirs, recursive = FALSE), use.names = FALSE)
+  cand &lt;- c(l1, l2)
+  cand &lt;- cand[vapply(cand, .dg_is_fit_dir, logical(1))]
+  cand[order(file.info(cand)$mtime, decreasing = TRUE)]
+}
+
+.dg_pick_fit_dir &lt;- function(start_dir = getwd()) {
+  caption &lt;- "Select the FIT OUTPUT folder (fitmodel_&lt;name&gt;_NN)"
+  d &lt;- .dg_open_dir_window(caption, start_dir)
+  repeat {
+    d &lt;- gsub("^[\"']|[\"']$", "", trimws(d))
+    if (nzchar(d) &amp;&amp; dir.exists(d)) {
+      d &lt;- normalizePath(d, winslash = "/")
+      cat("   folder returned:", d, "\n")
+      if (.dg_is_fit_dir(d)) return(d)
+      # a parent folder was picked: offer the fit folders inside it
+      subs &lt;- .dg_find_fit_dirs(d)
+      if (length(subs)) {
+        lab &lt;- substring(subs, nchar(d) + 2L)
+        k &lt;- .dg_choice("Fit output folders found inside it (newest first):", lab, 1L)
+        cat("   selected:", subs[k], "\n"); return(subs[k])
+      }
+      cat("  -&gt; no fit results in this folder or below (residuals.csv).\n")
+      start_dir &lt;- d
+    } else if (nzchar(d)) cat("  -&gt; folder not found:", d, "\n") else cat("  -&gt; no folder selected.\n")
+    k &lt;- .dg_choice("How do you want to give the fit output folder?",
+                    c("Open the folder-selection window again", "Type / paste the full path"), 1L)
+    d &lt;- if (k == 1L) .dg_open_dir_window(caption, start_dir) else
+      .dg_ask(paste(caption, "- full path"), allow_blank = TRUE)
+  }
+}
+
+# MPI: same places the NLME engine / Phoenix use (Certara bundled MPI first)
+.dg_mpi &lt;- function() {
+  if (.Platform$OS.type != "windows") return(nzchar(Sys.which("mpiexec")))
+  cm &lt;- Sys.getenv("PhoenixMSMPIDir"); mb &lt;- Sys.getenv("MSMPI_BIN")
+  (nzchar(cm) &amp;&amp; file.exists(file.path(cm, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles(x86)", "C:/Program Files (x86)"), "Certara", "MPI", "mpiexec.exe")) ||
+    nzchar(Sys.which("mpiexec")) ||
+    (nzchar(mb) &amp;&amp; file.exists(file.path(mb, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles", "C:/Program Files"), "Microsoft MPI", "Bin", "mpiexec.exe"))
+}
+.dg_safe &lt;- function(x) gsub("[^A-Za-z0-9_]+", "_", x)
+.dg_stem &lt;- function(fit_dir) {
+  s &lt;- sub("_[0-9]+$", "", sub("^fitmodel_", "", basename(fit_dir)))
+  if (nzchar(s)) s else "model"
+}
+
+# ----------------------------------------------------------------------------
+# 1. GOF plots from residuals.csv (one set per observed variable)
+# ----------------------------------------------------------------------------
+.dg_gof &lt;- function(fit_dir, gof_dir) {
+  f &lt;- file.path(fit_dir, "residuals.csv")
+  if (!file.exists(f)) { cat("   residuals.csv not found in the fit folder -&gt; no GOF.\n"); return(NULL) }
+  r &lt;- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
+  num &lt;- function(v) suppressWarnings(as.numeric(v))
+  for (cc in intersect(c("IVAR", "TAD", "PRED", "IPRED", "DV", "CWRES", "IWRES"), names(r))) r[[cc]] &lt;- num(r[[cc]])
+  if (!"ObsName" %in% names(r)) r$ObsName &lt;- "Obs"
+  if (!"IVAR" %in% names(r) &amp;&amp; "TIME" %in% names(r)) r$IVAR &lt;- num(r$TIME)
+  dir.create(gof_dir, showWarnings = FALSE, recursive = TRUE)
+  gg &lt;- ggplot2::ggplot; A &lt;- ggplot2::aes
+  th &lt;- ggplot2::theme_bw(base_size = 11)
+  pts &lt;- function() ggplot2::geom_point(alpha = 0.35, size = 1.2, colour = "grey25")
+  smo &lt;- function() ggplot2::geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "red", linewidth = 0.9)
+  plots_all &lt;- list(); info &lt;- character(0)
+  for (o in unique(r$ObsName)) {
+    d &lt;- r[r$ObsName == o &amp; is.finite(r$DV), , drop = FALSE]
+    if (!nrow(d)) next
+    P &lt;- list()
+    has &lt;- function(...) all(c(...) %in% names(d)) &amp;&amp; all(vapply(c(...), function(v) any(is.finite(d[[v]])), logical(1)))
+    dvp &lt;- function(dd, xv, ttl) gg(dd, A(.data[[xv]], DV)) + pts() +
+      ggplot2::geom_abline(slope = 1, intercept = 0, colour = "blue", linewidth = 0.8) + smo() + th +
+      ggplot2::labs(title = paste(o, ":", ttl), x = xv, y = paste("Observed", o))
+    if (has("PRED"))  P$DV_vs_PRED  &lt;- dvp(d, "PRED",  "observed vs population prediction")
+    if (has("IPRED")) P$DV_vs_IPRED &lt;- dvp(d, "IPRED", "observed vs individual prediction")
+    pos &lt;- d$DV &gt; 0 &amp; ((!"PRED" %in% names(d)) | d$PRED &gt; 0) &amp; ((!"IPRED" %in% names(d)) | d$IPRED &gt; 0)
+    dl &lt;- d[which(pos), , drop = FALSE]
+    if (nrow(dl) &gt; 5 &amp;&amp; has("PRED")) P$DV_vs_PRED_log &lt;- dvp(dl, "PRED", "observed vs PRED (log-log)") +
+        ggplot2::scale_x_log10() + ggplot2::scale_y_log10()
+    if (nrow(dl) &gt; 5 &amp;&amp; has("IPRED")) P$DV_vs_IPRED_log &lt;- dvp(dl, "IPRED", "observed vs IPRED (log-log)") +
+        ggplot2::scale_x_log10() + ggplot2::scale_y_log10()
+    hl &lt;- function() list(ggplot2::geom_hline(yintercept = 0, colour = "blue", linewidth = 0.8),
+                          ggplot2::geom_hline(yintercept = c(-2, 2), colour = "blue", linetype = "dashed"))
+    if (has("CWRES", "PRED")) P$CWRES_vs_PRED &lt;- gg(d, A(PRED, CWRES)) + pts() + hl() + smo() + th +
+        ggplot2::labs(title = paste(o, ": CWRES vs PRED"), x = "PRED", y = "CWRES")
+    if (has("CWRES", "IVAR")) P$CWRES_vs_TIME &lt;- gg(d, A(IVAR, CWRES)) + pts() + hl() + smo() + th +
+        ggplot2::labs(title = paste(o, ": CWRES vs time"), x = "Time", y = "CWRES")
+    if (has("CWRES", "TAD")) P$CWRES_vs_TAD &lt;- gg(d, A(TAD, CWRES)) + pts() + hl() + smo() + th +
+        ggplot2::labs(title = paste(o, ": CWRES vs time after dose"), x = "Time after dose", y = "CWRES")
+    if (has("IWRES", "IPRED")) P$absIWRES_vs_IPRED &lt;- gg(d, A(IPRED, abs(IWRES))) + pts() + smo() + th +
+        ggplot2::labs(title = paste(o, ": |IWRES| vs IPRED"), x = "IPRED", y = "|IWRES|")
+    if (has("CWRES")) P$QQ_CWRES &lt;- gg(d, A(sample = CWRES)) + ggplot2::stat_qq(alpha = 0.35, size = 1.2) +
+        ggplot2::stat_qq_line(colour = "blue", linewidth = 0.8) + th +
+        ggplot2::labs(title = paste(o, ": QQ plot of CWRES"), x = "Theoretical N(0,1)", y = "CWRES")
+    so &lt;- .dg_safe(o)
+    for (n in names(P))
+      suppressWarnings(ggplot2::ggsave(file.path(gof_dir, sprintf("GOF_%s_%s.png", so, n)), P[[n]], width = 7, height = 6, dpi = 150))
+    main &lt;- intersect(c("DV_vs_PRED", "DV_vs_IPRED", "CWRES_vs_PRED", "CWRES_vs_TIME", "absIWRES_vs_IPRED", "QQ_CWRES"), names(P))
+    if (length(main) &amp;&amp; requireNamespace("gridExtra", quietly = TRUE)) {
+      g &lt;- suppressWarnings(gridExtra::arrangeGrob(grobs = P[main], ncol = 3))
+      ggplot2::ggsave(file.path(gof_dir, sprintf("GOF_%s_panel.png", so)), g, width = 16, height = 10, dpi = 120)
+    }
+    cw &lt;- if ("CWRES" %in% names(d)) d$CWRES[is.finite(d$CWRES)] else numeric(0)
+    info &lt;- c(info, sprintf("   %s: %d observations, %d plots%s", o, nrow(d), length(P),
+                            if (length(cw)) sprintf("; CWRES mean %.2f, SD %.2f, |CWRES|&gt;4: %d", mean(cw), stats::sd(cw), sum(abs(cw) &gt; 4)) else ""))
+    plots_all &lt;- c(plots_all, stats::setNames(P, paste(o, names(P))))
+  }
+  if (length(plots_all)) {
+    grDevices::pdf(file.path(gof_dir, "GOF_all.pdf"), width = 8, height = 7)
+    for (p in plots_all) suppressWarnings(print(p))
+    grDevices::dev.off()
+  }
+  list(plots = plots_all, info = info)
+}
+
+# ----------------------------------------------------------------------------
+# 2. VPC: fitted model + final estimates from the fit folder
+# ----------------------------------------------------------------------------
+.dg_load_fit &lt;- function(fit_dir) {
+  rds &lt;- list.files(fit_dir, "\\.rds$", full.names = TRUE)
+  rds &lt;- rds[order(file.info(rds)$mtime, decreasing = TRUE)]
+  for (f in rds) {
+    x &lt;- tryCatch(readRDS(f), error = function(e) NULL)
+    if (is.list(x) &amp;&amp; isS4(x$model) &amp;&amp; methods::is(x$model, "NlmePmlModel")) {
+      cat("   fitted model + dataset read from:", basename(f), "\n")
+      return(list(model = x$model, params = if (methods::is(x$params, "NlmeEngineExtraParams")) x$params else NULL))
+    }
+  }
+  # no .rds: rebuild from the .mmdl that made the fit (usually next to the fit folder)
+  cat("   no fit .rds in the folder -&gt; using the .mmdl that made the fit.\n")
+  cand &lt;- file.path(dirname(fit_dir), paste0(.dg_stem(fit_dir), ".mmdl"))
+  mm &lt;- if (file.exists(cand)) cand else {
+    m2 &lt;- list.files(dirname(fit_dir), "\\.mmdl$", full.names = TRUE)
+    if (length(m2) == 1L) m2 else ""
+  }
+  if (!nzchar(mm)) {
+    cat("   Select the .mmdl used for this fit.\n")
+    mm &lt;- if (.dg_rstudio()) tryCatch(rstudioapi::selectFile("Select the .mmdl used for this fit",
+                 path = dirname(fit_dir), filter = "Metamodel (*.mmdl)"), error = function(e) NULL) else NULL
+    if (is.null(mm) || !nzchar(mm)) mm &lt;- .dg_ask("Full path of the .mmdl")
+  }
+  mm &lt;- normalizePath(gsub("^[\"']|[\"']$", "", mm), winslash = "/", mustWork = TRUE)
+  cat("   .mmdl:", mm, "\n")
+  r &lt;- Certara.RsNLME::read_mmdl(mm, directoryToRun = file.path(tempdir(), "vpc_read_mmdl"))
+  list(model = r$model, params = r$params)
+}
+
+# categorical covariates declared in the model:  covariate(X())
+.dg_cat_covariates &lt;- function(model) {
+  cl &lt;- model@covariateList
+  empty &lt;- data.frame(name = character(0), column = character(0), levels = character(0))
+  if (!length(cl)) return(empty)
+  is_cat &lt;- vapply(cl, function(cv) isTRUE(as.integer(cv@type) == 2L), logical(1))
+  if (!any(is_cat)) return(empty)
+  nm &lt;- vapply(cl[is_cat], function(cv) cv@name, character(1))
+  mp &lt;- model@columnMapping@mapping
+  col &lt;- vapply(nm, function(n) if (!is.null(mp[[n]])) unname(mp[[n]]@columnName)[1] else n, character(1))
+  dat &lt;- model@inputData
+  lev &lt;- vapply(col, function(cc) {
+    if (!cc %in% names(dat)) return("")
+    u &lt;- sort(unique(dat[[cc]][!is.na(dat[[cc]])]))
+    paste0(length(u), " levels: ", paste(utils::head(u, 8), collapse = ", "), if (length(u) &gt; 8) ", ..." else "")
+  }, character(1))
+  data.frame(name = nm, column = col, levels = lev, stringsAsFactors = FALSE)
+}
+
+# cores: from &lt;name&gt;_nlme_host.json next to the fit folder (made in step 3/4)
+.dg_cores &lt;- function(fit_dir) {
+  js &lt;- c(file.path(dirname(fit_dir), paste0(.dg_stem(fit_dir), "_nlme_host.json")),
+          list.files(dirname(fit_dir), "_nlme_host\\.json$", full.names = TRUE))
+  js &lt;- js[file.exists(js)]
+  n &lt;- 1L
+  if (length(js)) {
+    txt &lt;- paste(readLines(js[1], warn = FALSE), collapse = " ")
+    m &lt;- regmatches(txt, regexpr("\"cores_number\"\\s*:\\s*\"?[0-9]+", txt))
+    if (length(m)) n &lt;- as.integer(sub(".*?([0-9]+)$", "\\1", m))
+  }
+  n &lt;- max(1L, min(n, parallel::detectCores(logical = TRUE)))
+  if (n &gt; 1L &amp;&amp; !.dg_mpi()) { cat("   MPI not found -&gt; VPC runs on 1 core.\n"); n &lt;- 1L }
+  n
+}
+
+# VPC statistics for one subset (one stratum) with tidyvpc
+.dg_vpc_stats &lt;- function(obs, sim) {
+  ut &lt;- length(unique(obs$IVAR))
+  if (ut &lt; 2L) return(NULL)
+  nb &lt;- max(2L, min(VPC_MAX_BINS, ut))
+  build &lt;- function(bin) {
+    v &lt;- tidyvpc::observed(obs, x = IVAR, yobs = DV)
+    v &lt;- tidyvpc::simulated(v, sim, ysim = DV)
+    v &lt;- suppressWarnings(tidyvpc::binning(v, bin = bin, nbins = nb))
+    as.data.frame(tidyvpc::vpcstats(v, qpred = VPC_PI)$stats)
+  }
+  tryCatch(build("jenks"), error = function(e) tryCatch(build("ntile"), error = function(e2) NULL))
+}
+
+# one VPC (per observed variable); strata are handled one by one
+.dg_vpc_one &lt;- function(obs, sim, obs_name, strat_names, out_dir) {
+  nob &lt;- nrow(obs)
+  if (!nob) return(NULL)
+  if (nrow(sim) %% nob != 0)
+    stop("Simulated rows (", nrow(sim), ") are not a multiple of observed rows (", nob, ") for ", obs_name, call. = FALSE)
+  ns &lt;- length(strat_names)
+  lab &lt;- function(d, prefix) {
+    if (!ns) return(rep("All", nrow(d)))
+    parts &lt;- lapply(seq_len(ns), function(j) paste0(strat_names[j], " = ", d[[paste0(prefix, j)]]))
+    do.call(paste, c(parts, sep = ", "))
+  }
+  obs$.strata &lt;- lab(obs, "Strat"); sim$.strata &lt;- lab(sim, "STRAT")
+  # keep the natural order of the strata values
+  ord &lt;- if (ns) do.call(order, lapply(seq_len(ns), function(j) obs[[paste0("Strat", j)]])) else seq_len(nob)
+  lev &lt;- unique(obs$.strata[ord])
+  st_all &lt;- list(); skipped &lt;- character(0)
+  for (s in lev) {
+    st &lt;- .dg_vpc_stats(obs[obs$.strata == s, , drop = FALSE], sim[sim$.strata == s, , drop = FALSE])
+    if (is.null(st)) { skipped &lt;- c(skipped, s); next }
+    st$.strata &lt;- s; st_all[[s]] &lt;- st
+  }
+  if (!length(st_all)) { cat("   no VPC possible for", obs_name, "(too few distinct times).\n"); return(NULL) }
+  st &lt;- do.call(rbind, st_all); st$.strata &lt;- factor(st$.strata, levels = lev)
+  obs$.strata &lt;- factor(obs$.strata, levels = lev)
+  qn &lt;- paste0(VPC_PI * 100, "%"); names(qn) &lt;- paste0("q", VPC_PI)
+  st$Percentile &lt;- factor(qn[as.character(st$qname)], levels = qn)
+  cols &lt;- stats::setNames(rep("red", length(qn)), qn); cols[qn == "50%"] &lt;- "blue"
+  ltys &lt;- stats::setNames(rep("dashed", length(qn)), qn); ltys[qn == "50%"] &lt;- "solid"
+  ttl &lt;- paste0("VPC  ", obs_name, if (ns) paste0("  -  stratified by ", paste(strat_names, collapse = " + ")) else "",
+                "   (", VPC_REPLICATES, " replicates)")
+  p &lt;- ggplot2::ggplot() +
+    ggplot2::geom_point(data = obs, ggplot2::aes(IVAR, DV), alpha = 0.25, size = 0.9, colour = "grey30") +
+    ggplot2::geom_ribbon(data = st, ggplot2::aes(x = xbin, ymin = lo, ymax = hi, fill = Percentile, group = Percentile), alpha = 0.18) +
+    ggplot2::geom_line(data = st, ggplot2::aes(xbin, md, colour = Percentile, group = Percentile), linewidth = 0.7) +
+    ggplot2::geom_line(data = st, ggplot2::aes(xbin, y, linetype = Percentile, group = Percentile), colour = "black", linewidth = 0.9) +
+    ggplot2::scale_fill_manual(values = cols, name = "Simulated: median (line), 95% CI (band)") +
+    ggplot2::scale_colour_manual(values = cols, name = "Simulated: median (line), 95% CI (band)") +
+    ggplot2::scale_linetype_manual(values = ltys, name = "Observed percentiles (black)") +
+    ggplot2::theme_bw(base_size = 11) + ggplot2::theme(legend.position = "top") +
+    ggplot2::labs(title = ttl, x = "Time", y = obs_name)
+  if (ns) p &lt;- p + ggplot2::facet_wrap(~.strata, scales = "free")
+  nf &lt;- length(st_all); w &lt;- if (nf &gt; 1) min(18, 4 + 3.2 * ceiling(sqrt(nf))) else 10; h &lt;- if (nf &gt; 1) min(14, 3 + 2.8 * ceiling(nf / ceiling(sqrt(nf)))) else 7
+  so &lt;- .dg_safe(obs_name)
+  ggplot2::ggsave(file.path(out_dir, paste0("VPC_", so, ".png")), p, width = w, height = h, dpi = 130)
+  p_log &lt;- NULL
+  if (any(obs$DV &gt; 0, na.rm = TRUE)) {
+    p_log &lt;- p + ggplot2::scale_y_log10() + ggplot2::ggtitle(paste(ttl, "- log scale"))
+    suppressWarnings(ggplot2::ggsave(file.path(out_dir, paste0("VPC_", so, "_log.png")), p_log, width = w, height = h, dpi = 130))
+  }
+  out &lt;- st; names(out)[names(out) == ".strata"] &lt;- "strata"; out$Percentile &lt;- NULL
+  utils::write.csv(out, file.path(out_dir, paste0("vpc_stats_", so, ".csv")), row.names = FALSE)
+  inside &lt;- with(st, !is.na(y) &amp; y &gt;= lo &amp; y &lt;= hi)
+  chk &lt;- tapply(inside, st$Percentile, function(z) round(100 * mean(z), 0))
+  list(p_lin = p, p_log = p_log, check = chk, n_strata = nf, skipped = skipped)
+}
+
+.dg_vpc &lt;- function(fit_dir, vpc_dir, stem) {
+  .dg_hr("VPC - reading the fit: model, dataset, final estimates")
+  fit &lt;- .dg_load_fit(fit_dir)
+  model &lt;- fit$model
+  model@modelInfo@workingDir &lt;- fit_dir          # final estimates are read from this folder
+  # accept ALL final estimates (thetas, omegas, sigma) into a copy of the model
+  vmodel &lt;- Certara.RsNLME::copyModel(model, acceptAllEffects = TRUE,
+                                      modelName = basename(vpc_dir), workingDir = vpc_dir)
+  vpc_dir &lt;- normalizePath(vmodel@modelInfo@workingDir, winslash = "/", mustWork = FALSE)
+  dir.create(vpc_dir, showWarnings = FALSE, recursive = TRUE)
+  stm &lt;- unlist(vmodel@statements)
+  writeLines(stm, file.path(vpc_dir, paste0(stem, "_final_estimates.mdl")))
+  key &lt;- trimws(grep("^\\s*(fixef|ranef|error)\\s*\\(", stm, value = TRUE))
+  cat("\nFinal estimates now in the model (VPC/", stem, "_final_estimates.mdl):\n", sep = "")
+  cat(paste0("   ", key), sep = "\n")
+
+  # ---- stratification -------------------------------------------------------
+  cats &lt;- .dg_cat_covariates(vmodel)
+  strat &lt;- character(0)
+  if (!nrow(cats)) {
+    cat("\nNo categorical covariate in the model -&gt; VPC without stratification.\n",
+        "  (to stratify, declare it in the .mdl as covariate(X()) and map it in the .mmdl)\n", sep = "")
+  } else {
+    cat("\nCategorical covariates in the model:", paste(cats$name, collapse = ", "), "\n")
+    if (.dg_yn("Do you want to stratify the VPC?", FALSE)) {
+      k &lt;- if (nrow(cats) == 1L) { cat("   -&gt; stratified by", cats$name, "\n"); 1L } else
+        .dg_multi("Stratify by which covariate(s)?",
+                  sprintf("%s   (column %s, %s)", cats$name, cats$column, cats$levels), 3L)
+      strat &lt;- cats$name[k]
+    }
+  }
+
+  # ---- run ------------------------------------------------------------------
+  n_cores &lt;- .dg_cores(fit_dir)
+  .dg_hr(sprintf("Running the VPC: %d replicates, seed %d, %d core(s)%s", VPC_REPLICATES, VPC_SEED, n_cores,
+                 if (length(strat)) paste0(", stratified by ", paste(strat, collapse = " + ")) else ""))
+  host &lt;- Certara.RsNLME::hostParams(parallelMethod = if (n_cores &gt; 1L) "LOCAL_MPI" else "None",
+                                     hostName = "local", numCores = n_cores, sharedDirectory = vpc_dir)
+  vp_args &lt;- list(numReplicates = VPC_REPLICATES, seed = VPC_SEED, outputPRED = TRUE)
+  if (length(strat)) vp_args$stratifyColumns &lt;- strat
+  vparams &lt;- do.call(Certara.RsNLME::NlmeVpcParams, vp_args)
+  job &lt;- if (is.null(fit$params))
+    Certara.RsNLME::vpcmodel(vmodel, vpcParams = vparams, hostPlatform = host) else
+    Certara.RsNLME::vpcmodel(vmodel, vpcParams = vparams, params = fit$params, hostPlatform = host)
+  if (is.null(job$predcheck0) || is.null(job$predout))
+    stop("The VPC run produced no predcheck0/predout tables - see the files in ", vpc_dir, call. = FALSE)
+
+  obs_all &lt;- as.data.frame(job$predcheck0); sim_all &lt;- as.data.frame(job$predout)
+  res &lt;- list()
+  for (o in unique(obs_all$ObsName)) {
+    cat("\nVPC plot for", o, "...\n")
+    r &lt;- .dg_vpc_one(obs_all[obs_all$ObsName == o, , drop = FALSE],
+                     sim_all[sim_all$OBSNAME == o, , drop = FALSE], o, strat, vpc_dir)
+    if (!is.null(r)) res[[o]] &lt;- r
+  }
+  info &lt;- c(paste("   Replicates/seed:", VPC_REPLICATES, "/", VPC_SEED, "  cores:", n_cores),
+            paste("   Stratification: ", if (length(strat)) paste(strat, collapse = " + ") else "none"),
+            "   Final estimates used:", paste0("      ", key),
+            "   Observed percentile inside the simulated 95% CI (% of bins):")
+  for (o in names(res)) {
+    ck &lt;- res[[o]]$check
+    info &lt;- c(info, paste0("      ", o, " (", res[[o]]$n_strata, " panel(s)): ",
+                           paste(names(ck), paste0(ck, "%"), sep = " ", collapse = " | ")))
+    if (length(res[[o]]$skipped))
+      info &lt;- c(info, paste0("      skipped (fewer than 2 distinct times): ", paste(res[[o]]$skipped, collapse = "; ")))
+  }
+  list(res = res, info = info, dir = vpc_dir, strat = strat, job = job)
+}
+
+# ----------------------------------------------------------------------------
+# 3. Main: run_gof_vpc()
+# ----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+# Missing R packages are installed automatically (CRAN). The Certara NLME
+# engine itself comes with the Certara installer (not from CRAN).
+# ----------------------------------------------------------------------------
+.ensure_pkgs &lt;- function(pkgs) {
+  miss &lt;- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  if (!length(miss)) return(invisible(TRUE))
+  cat("\nInstalling missing R package(s):", paste(miss, collapse = ", "), "(once per laptop) ...\n")
+  repos &lt;- getOption("repos"); if (is.null(repos) || any(repos %in% c("", "@CRAN@"))) repos &lt;- c(CRAN = "https://cloud.r-project.org")
+  tryCatch(utils::install.packages(miss, repos = repos, quiet = TRUE),
+           error = function(e) cat("   installation problem:", conditionMessage(e), "\n"))
+  still &lt;- miss[!vapply(miss, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(still)) cat("   NOT installed:", paste(still, collapse = ", "),
+                         "- install them by hand: install.packages(c(", paste0('"', still, '"', collapse = ", "), "))\n")
+  else cat("   done.\n")
+  invisible(!length(still))
+}
+
+run_gof_vpc &lt;- function() {
+  .ensure_pkgs(c("rstudioapi", "ggplot2", "gridExtra", "tidyvpc", "Certara.RsNLME"))
+  .dg_hr("STEP 5 - GOODNESS-OF-FIT PLOTS + VPC")
+  do_gof &lt;- .dg_yn("Do you want GOF plots?", TRUE)
+  do_vpc &lt;- .dg_yn("Do you want a VPC?", TRUE)
+  if (!do_gof &amp;&amp; !do_vpc) { cat("Nothing to do. Done.\n"); return(invisible(list(gof = FALSE, vpc = FALSE))) }
+  need &lt;- c("ggplot2", if (do_vpc) c("Certara.RsNLME", "tidyvpc"))
+  for (p in need)
+    if (!requireNamespace(p, quietly = TRUE)) stop("Package '", p, "' is needed. install.packages('", p, "')", call. = FALSE)
+
+  start &lt;- getwd()
+  if (exists("run_mmdl_result", envir = globalenv())) {
+    rr &lt;- get("run_mmdl_result", envir = globalenv())
+    if (is.list(rr) &amp;&amp; !is.null(rr$results_dir) &amp;&amp; dir.exists(rr$results_dir)) start &lt;- dirname(rr$results_dir)
+  }
+  fit_dir &lt;- .dg_pick_fit_dir(start)
+  stem &lt;- .dg_stem(fit_dir)
+  i &lt;- 1L
+  repeat { out_dir &lt;- file.path(dirname(fit_dir), sprintf("diagnostics_%s_%02d", stem, i)); if (!dir.exists(out_dir)) break; i &lt;- i + 1L }
+  dir.create(out_dir, recursive = TRUE)
+  out_dir &lt;- normalizePath(out_dir, winslash = "/")
+
+  gof &lt;- NULL; vpc &lt;- NULL
+  if (do_gof) {
+    .dg_hr("GOF plots (from residuals.csv of the fit)")
+    gof &lt;- .dg_gof(fit_dir, file.path(out_dir, "GOF"))
+    if (!is.null(gof)) {
+      cat(gof$info, sep = "\n")
+      main &lt;- grep("DV_vs_PRED$|DV_vs_IPRED$|CWRES_vs_TIME$|QQ_CWRES$", names(gof$plots), value = TRUE)
+      for (n in main) suppressWarnings(print(gof$plots[[n]]))
+    }
+  }
+  if (do_vpc) {
+    vpc &lt;- .dg_vpc(fit_dir, file.path(out_dir, "VPC"), stem)
+    for (o in names(vpc$res)) {
+      suppressWarnings(print(vpc$res[[o]]$p_lin))
+      if (!is.null(vpc$res[[o]]$p_log)) suppressWarnings(print(vpc$res[[o]]$p_log))
+    }
+  }
+
+  summ &lt;- c("Diagnostics summary (step5_gof_vpc.R)",
+            paste("Date:        ", format(Sys.time(), "%Y-%m-%d %H:%M")),
+            paste("Fit folder:  ", fit_dir),
+            paste("Output:      ", out_dir), "")
+  if (!is.null(gof)) summ &lt;- c(summ, "GOF (folder GOF):", gof$info,
+                               "   Look for: points around the identity line, CWRES mostly within -2..2, no trend.", "")
+  if (!is.null(vpc)) summ &lt;- c(summ, "VPC (folder VPC):", vpc$info,
+                               "   Rule of thumb: most bins inside (&gt;= ~90%) and no trend over time = adequate fit.",
+                               "   Look at the plots: black observed lines should stay within the shaded bands.")
+  writeLines(summ, file.path(out_dir, "diagnostics_summary.txt"))
+  cat("\n"); cat(summ, sep = "\n")
+  .dg_hr("STEP 5 complete")
+  cat("Plots, tables and summary in:\n  ", out_dir, "\n", sep = "")
+  if (.Platform$OS.type == "windows" &amp;&amp; interactive()) try(shell.exec(out_dir), silent = TRUE)
+  invisible(list(fit_dir = fit_dir, out_dir = out_dir, gof = gof, vpc = vpc))
+}
+
+if (sys.nframe() == 0L || interactive()) run_gof_vpc_result &lt;- run_gof_vpc()
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="21_run_a_model_file.html">&larr; 21. Stand-alone: run an existing .mmdl</a></span><span><a href="23_categorical_data_analysis.html">23. Ordered categorical data: exploratory analysis &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

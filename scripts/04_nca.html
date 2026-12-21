@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 04 Non-compartmental analysis (NCA) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 04. Non-compartmental analysis (NCA)</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>AUC, Cmax, Tmax, terminal slope, CL and V for each subject, plus the naive pooled NCA for sparse data.</td></tr><tr><th>Input</th><td>The observations and doses set up in step 03</td></tr><tr><th>Output</th><td>NCA_&lt;response&gt;_individual.csv, _summary.csv, _naive_pooled.csv, NCA_settings.txt, mean profiles</td></tr><tr><th>To check</th><td>One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="04_nca.R" download>Download 04_nca.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 04 - Non-compartmental analysis (NCA)
+#
+#  Does:      AUC, Cmax, Tmax, terminal slope, CL and V for each subject, plus the naive
+#             pooled NCA for sparse data.
+#  Input:     The observations and doses set up in step 03
+#  Output:    NCA_&lt;response&gt;_individual.csv, _summary.csv, _naive_pooled.csv,
+#             NCA_settings.txt, mean profiles
+#  Check:     One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one):
+#             AUC rule, points of the terminal slope
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: nca_auc, nca_one, nca_routes, nca_profiles, run_nca
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S05: lines 1588-1885 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# NCA (non-compartmental analysis) - base R, no extra package needed
+#   AUC: linear-up / log-down.  Lambda_z: best fit (adjusted R2) on &gt;= 3
+#   points after Cmax.  Extravascular -&gt; CL/F, Vz/F.
+# ----------------------------------------------------------------------------
+nca_auc &lt;- function(t, c) {
+  if (length(t) &lt; 2L) return(0)
+  s &lt;- 0
+  for (i in seq_len(length(t) - 1L)) {
+    dt &lt;- t[i + 1L] - t[i]; c1 &lt;- c[i]; c2 &lt;- c[i + 1L]
+    s &lt;- s + if (c2 &lt; c1 &amp;&amp; c1 &gt; 0 &amp;&amp; c2 &gt; 0) dt * (c1 - c2) / log(c1 / c2) else dt * (c1 + c2) / 2
+  }
+  s
+}
+nca_one &lt;- function(t, c, dose, type) {
+  o &lt;- order(t); t &lt;- t[o]; c &lt;- c[o]
+  k &lt;- is.finite(t) &amp; is.finite(c) &amp; t &gt;= 0; t &lt;- t[k]; c &lt;- c[k]
+  na &lt;- c(N_obs = length(t), Cmax = NA, Tmax = NA, C0 = NA, Clast = NA, Tlast = NA, AUClast = NA,
+          Lambda_z = NA, Rsq_adj = NA, N_lambda_z = NA, HL_Lambda_z = NA, AUCINF = NA, AUC_pct_extrap = NA,
+          CL = NA, Vz = NA, Cmax_D = NA, AUClast_D = NA, AUCINF_D = NA)
+  if (length(t) &lt; 2L || !any(c &gt; 0)) return(na)
+  c0 &lt;- NA
+  if (!any(t == 0)) {                     # concentration at the dose time
+    if (type == "IV bolus") {
+      p &lt;- which(c &gt; 0)[1:2]
+      c0 &lt;- if (!anyNA(p) &amp;&amp; c[p[1]] &gt; c[p[2]]) exp(log(c[p[1]]) - (log(c[p[1]]) - log(c[p[2]])) / (t[p[2]] - t[p[1]]) * t[p[1]]) else c[which(c &gt; 0)[1]]
+    } else c0 &lt;- 0
+    t &lt;- c(0, t); c &lt;- c(c0, c)
+  } else if (type == "IV bolus") c0 &lt;- c[t == 0][1]
+  obs &lt;- if (type == "IV bolus") seq_along(t)[-1] else seq_along(t)   # Cmax from observations
+  im &lt;- obs[which.max(c[obs])]; cmax &lt;- c[im]; tmax &lt;- t[im]
+  il &lt;- max(which(c &gt; 0)); tlast &lt;- t[il]; clast &lt;- c[il]
+  auc &lt;- nca_auc(t[1:il], c[1:il])
+  # lambda_z: points after Tmax (IV bolus: from Tmax), conc &gt; 0
+  cand &lt;- which((if (type == "IV bolus") t &gt;= tmax else t &gt; tmax) &amp; c &gt; 0 &amp; seq_along(t) &lt;= il)
+  lz &lt;- NA; r2a &lt;- NA; nl &lt;- NA
+  if (length(cand) &gt;= 3L) {
+    fits &lt;- lapply(3:length(cand), function(n) {
+      ix &lt;- utils::tail(cand, n); f &lt;- stats::lm(log(c[ix]) ~ t[ix]); sl &lt;- unname(stats::coef(f)[2])
+      r2 &lt;- summary(f)$r.squared; ra &lt;- 1 - (1 - r2) * (n - 1) / (n - 2)
+      c(n = n, slope = sl, r2a = ra)
+    })
+    fits &lt;- do.call(rbind, fits); fits &lt;- fits[fits[, "slope"] &lt; 0, , drop = FALSE]
+    if (nrow(fits)) {
+      best &lt;- max(fits[, "r2a"]); ok &lt;- fits[fits[, "r2a"] &gt;= best - 1e-4, , drop = FALSE]
+      sel &lt;- ok[which.max(ok[, "n"]), ]
+      lz &lt;- -sel[["slope"]]; r2a &lt;- sel[["r2a"]]; nl &lt;- sel[["n"]]
+    }
+  }
+  aucinf &lt;- if (is.finite(lz)) auc + clast / lz else NA
+  cl &lt;- if (is.finite(aucinf) &amp;&amp; aucinf &gt; 0) dose / aucinf else NA
+  c(N_obs = length(t) - (!is.na(c0) &amp;&amp; !any(t[-1] == 0)), Cmax = cmax, Tmax = tmax, C0 = c0, Clast = clast, Tlast = tlast,
+    AUClast = auc, Lambda_z = lz, Rsq_adj = r2a, N_lambda_z = nl, HL_Lambda_z = if (is.finite(lz)) log(2) / lz else NA,
+    AUCINF = aucinf, AUC_pct_extrap = if (is.finite(aucinf)) 100 * (aucinf - auc) / aucinf else NA,
+    CL = cl, Vz = if (is.finite(cl) &amp;&amp; is.finite(lz)) cl / lz else NA,
+    Cmax_D = cmax / dose, AUClast_D = auc / dose, AUCINF_D = if (is.finite(aucinf)) aucinf / dose else NA)
+}
+
+# dose routes = dosepoints of the step-2 mapping (e.g. Aa, A1), else AMT split by CMT
+nca_routes &lt;- function(S) {
+  d &lt;- S$data; cols &lt;- names(d); routes &lt;- list()
+  dp &lt;- S$dosepoints[S$dosepoints %in% cols]
+  durc &lt;- eda_find(cols, c("DUR", "DURATION", "Dur", "TINF")); ratec &lt;- eda_find(cols, c("RATE"))
+  dur_of &lt;- function(k, a) {
+    du &lt;- if (nzchar(durc)) eda_num(d[[durc]][k]) else rep(NA, length(k))
+    if (nzchar(ratec)) { r &lt;- eda_num(d[[ratec]][k]); du &lt;- ifelse(is.na(du) &amp; is.finite(r) &amp; r &gt; 0, a / r, du) }
+    du[is.na(du)] &lt;- 0; du
+  }
+  if (length(dp)) {
+    for (p in dp) { a &lt;- eda_num(d[[p]]); k &lt;- which(is.finite(a) &amp; a &gt; 0)
+      if (length(k)) routes[[p]] &lt;- list(label = p, rows = k, amt = a[k], dur = dur_of(k, a[k])) }
+  } else {
+    ac &lt;- eda_find(cols, "AMT")
+    if (nzchar(ac)) {
+      a &lt;- eda_num(d[[ac]]); k &lt;- which(is.finite(a) &amp; a &gt; 0)
+      ev &lt;- eda_find(cols, "EVID"); if (nzchar(ev)) k &lt;- k[eda_num(d[[ev]][k]) %in% c(1, 4)]
+      cm &lt;- eda_find(cols, "CMT")
+      if (nzchar(cm) &amp;&amp; length(unique(d[[cm]][k])) &gt; 1L) {
+        for (v in sort(unique(d[[cm]][k]))) { kk &lt;- k[d[[cm]][k] == v]
+          routes[[paste0("CMT ", v)]] &lt;- list(label = paste0("CMT ", v), rows = kk, amt = a[kk], dur = dur_of(kk, a[kk]), cmt = v) }
+      } else if (length(k)) routes[["AMT"]] &lt;- list(label = "AMT", rows = k, amt = a[k], dur = dur_of(k, a[k]),
+                                                    cmt = if (nzchar(cm)) d[[cm]][k[1]] else NA)
+    }
+  }
+  routes
+}
+
+# one profile per subject and dose of the chosen route (first dose only, or every dose)
+nca_profiles &lt;- function(S, ob, route, all_routes, first_only) {
+  d &lt;- S$data; tt &lt;- eda_num(d[[S$time]])
+  alld &lt;- do.call(rbind, lapply(all_routes, function(r) data.frame(.id = d[[S$id]][r$rows], .td = tt[r$rows], route = r$label)))
+  rd &lt;- data.frame(.id = d[[S$id]][route$rows], .td = tt[route$rows], amt = route$amt, dur = route$dur, .row = route$rows)
+  rd &lt;- rd[order(rd$.id, rd$.td), , drop = FALSE]
+  n_prior &lt;- 0L
+  if (first_only) {
+    rd &lt;- rd[!duplicated(rd$.id), , drop = FALSE]
+    prior &lt;- vapply(seq_len(nrow(rd)), function(i) any(alld$.id == rd$.id[i] &amp; alld$.td &lt; rd$.td[i]), logical(1))
+    n_prior &lt;- sum(prior); rd &lt;- rd[!prior, , drop = FALSE]
+  }
+  rd$dose_no &lt;- ave(rd$.td, rd$.id, FUN = seq_along)
+  prof &lt;- lapply(seq_len(nrow(rd)), function(i) {
+    nx &lt;- alld$.td[alld$.id == rd$.id[i] &amp; alld$.td &gt; rd$.td[i]]
+    tend &lt;- if (length(nx)) min(nx) else Inf
+    o &lt;- ob[ob$.id == rd$.id[i] &amp; ob$.t &gt;= rd$.td[i] &amp; ob$.t &lt; tend, , drop = FALSE]
+    if (!nrow(o)) return(NULL)
+    o$.tad_nca &lt;- o$.t - rd$.td[i]; o$.dose &lt;- rd$amt[i]; o$.dose_no &lt;- rd$dose_no[i]; o$.dose_row &lt;- rd$.row[i]
+    o
+  })
+  list(obs = do.call(rbind, prof), doses = rd, n_prior = n_prior)
+}
+
+run_nca &lt;- function(S, eda_strata, yscale) {
+  hr("NCA - NON-COMPARTMENTAL ANALYSIS")
+  if (!ask_yn("Do you want an NCA?", TRUE)) return(invisible(NULL))
+  resps &lt;- unique(S$obs$.resp)
+  # strata: per response, the EDA strata proposed one by one (else all categorical covariates)
+  nst &lt;- list()
+  for (r in resps) {
+    cat("\nNCA strata for ", r, ":\n", sep = "")
+    es &lt;- eda_strata[[r]]
+    if (length(es)) {
+      pick &lt;- character(0)
+      for (s in es) if (ask_yn(sprintf("  Use %s (EDA stratum) for the NCA of %s?", s, r), TRUE)) pick &lt;- c(pick, s)
+      nst[[r]] &lt;- pick
+    } else nst[[r]] &lt;- eda_ask_strata(S$cats, sprintf("NCA of %s", r))
+  }
+  first_only &lt;- ask_choice("NCA on which doses?\n  First dose = profile after the first dose only (no accumulation; usual choice)\n  All doses  = one profile per dose (dose to next dose)",
+                           c("First dose only", "All doses"), "First dose only") == "First dose only"
+  routes &lt;- nca_routes(S)
+  if (!length(routes)) { cat("No dose records found (dosepoint columns or AMT) -&gt; no NCA.\n"); return(invisible(NULL)) }
+  lab &lt;- vapply(routes, function(r) sprintf("%s  (%d dose records, %d subjects, amounts %s%s)", r$label, length(r$rows),
+                                            length(unique(S$data[[S$id]][r$rows])),
+                                            paste(utils::head(sort(unique(signif(r$amt, 4))), 5), collapse = "/"),
+                                            if (any(r$dur &gt; 0)) ", infusion" else ""), "")
+  k &lt;- if (length(routes) == 1L) { cat("\nRoute (dosepoint):", lab, "\n"); 1L } else
+    match(ask_choice("NCA on which route (dosepoint)? Only one route per NCA (IV proposed when there is one):", lab,
+                     lab[{ iv &lt;- which(vapply(routes, function(r) identical(r$label, "A1") || any(r$dur &gt; 0), TRUE)); if (length(iv)) iv[1] else 1L }]), lab)
+  route &lt;- routes[[k]]
+  obs_cmt &lt;- if (nzchar(eda_find(names(S$obs), "CMT"))) S$obs[[eda_find(names(S$obs), "CMT")]][1] else NA
+  type_def &lt;- if (any(route$dur &gt; 0)) "IV infusion" else
+    if (grepl("^Aa$|ORAL|PO|SC|IP|IM|EV|DEPOT|GUT", route$label, ignore.case = TRUE) ||
+        (!is.null(route$cmt) &amp;&amp; !is.na(route$cmt) &amp;&amp; !is.na(obs_cmt) &amp;&amp; route$cmt != obs_cmt)) "Extravascular" else "IV bolus"
+  type &lt;- ask_choice(sprintf("Administration type of %s (for C0, CL vs CL/F):", route$label),
+                     c("IV bolus", "IV infusion", "Extravascular"), type_def)
+  base_dir &lt;- file.path(S$out, "NCA"); dir.create(base_dir, showWarnings = FALSE)
+  pars &lt;- c("Cmax", "Tmax", "AUClast", "AUCINF", "HL_Lambda_z", "Lambda_z", "AUC_pct_extrap", "CL", "Vz",
+            "Cmax_D", "AUClast_D", "AUCINF_D")
+  rename &lt;- function(x) { if (type == "Extravascular") { x[x == "CL"] &lt;- "CL_F"; x[x == "Vz"] &lt;- "Vz_F" }; x }
+  res &lt;- list()
+  for (r in resps) {
+    hr(sprintf("NCA of %s - %s, %s", r, route$label, if (first_only) "first dose" else "all doses"))
+    ob &lt;- S$obs[S$obs$.resp == r, , drop = FALSE]
+    blq &lt;- eda_find(names(ob), c("BLQ", "BQL", "CENS")); if (nzchar(blq)) ob &lt;- ob[!(eda_num(ob[[blq]]) %in% 1), , drop = FALSE]
+    P &lt;- nca_profiles(S, ob, route, routes, first_only)
+    if (P$n_prior) cat("   ", P$n_prior, " subject(s) excluded: another dose was given before the first ", route$label, " dose.\n", sep = "")
+    if (is.null(P$obs) || !nrow(P$obs)) { cat("   no observations after", route$label, "doses for", r, "\n"); next }
+    rdir &lt;- file.path(base_dir, r); dir.create(rdir, showWarnings = FALSE)
+    st &lt;- nst[[r]]
+    # which stratum levels (e.g. which doses) the NCA is run on
+    if (length(st)) {
+      lab &lt;- do.call(paste, c(lapply(st, function(s) paste(s, "=", P$obs[[s]])), sep = ", "))
+      ordl &lt;- do.call(order, lapply(st, function(s) P$obs[[s]]))
+      lv &lt;- unique(lab[ordl])
+      nsub &lt;- vapply(lv, function(x) length(unique(P$obs$.id[lab == x])), integer(1))
+      cat(sprintf("\nLevels of %s with %s data (%s):\n", paste(st, collapse = " + "), route$label,
+                  if (first_only) "first dose" else "all doses"))
+      for (j in seq_along(lv)) {
+        am &lt;- sort(unique(signif(P$obs$.dose[lab == lv[j]], 4)))
+        cat(sprintf("  %d) %s   (%d subjects; %s amount used for the NCA: %s)\n", j, lv[j], nsub[j], route$label,
+                    paste(utils::head(am, 4), collapse = "/")))
+      }
+      repeat {
+        a &lt;- ask(sprintf("NCA of %s on which levels? numbers, comma-separated (Enter = all)", r), "", allow_blank = TRUE)
+        if (!nzchar(a)) { keep &lt;- lv; break }
+        kk &lt;- suppressWarnings(as.integer(trimws(strsplit(a, "[,; ]+")[[1]])))
+        if (length(kk) &amp;&amp; !anyNA(kk) &amp;&amp; all(kk %in% seq_along(lv))) { keep &lt;- lv[unique(kk)]; break }
+        cat("  -&gt; invalid choice.\n")
+      }
+      P$obs &lt;- P$obs[lab %in% keep, , drop = FALSE]
+      cat("   NCA on:", paste(keep, collapse = "; "), "\n")
+    }
+    key &lt;- unique(P$obs[, c(".id", ".dose_no", ".dose", ".dose_row")])
+    ind &lt;- do.call(rbind, lapply(seq_len(nrow(key)), function(i) {
+      o &lt;- P$obs[P$obs$.id == key$.id[i] &amp; P$obs$.dose_no == key$.dose_no[i], , drop = FALSE]
+      v &lt;- nca_one(o$.tad_nca, o$.y, key$.dose[i], type)
+      row &lt;- data.frame(ID = key$.id[i], Dose_no = key$.dose_no[i], Dose = key$.dose[i], check.names = FALSE)
+      if (length(st)) row &lt;- cbind(row, S$data[key$.dose_row[i], st, drop = FALSE])
+      cbind(row, as.data.frame(t(v), check.names = FALSE))
+    }))
+    names(ind) &lt;- rename(names(ind))
+    names(ind)[names(ind) == "Dose"] &lt;- paste0("Amount_", gsub("[^A-Za-z0-9]+", "", route$label))
+    utils::write.csv(ind, file.path(rdir, sprintf("NCA_%s_individual.csv", r)), row.names = FALSE)
+    pp &lt;- rename(pars); pp &lt;- pp[pp %in% names(ind)]
+    summ &lt;- do.call(rbind, lapply(c("", st), function(g) {
+      grp &lt;- if (nzchar(g)) factor(ind[[g]]) else factor(rep("All", nrow(ind)))
+      do.call(rbind, lapply(levels(grp), function(lv) {
+        ix &lt;- grp == lv
+        do.call(rbind, lapply(pp, function(p) data.frame(Stratum = if (nzchar(g)) paste(g, "=", lv) else "All",
+                                                         Parameter = p, t(signif(eda_stats_vec(ind[[p]][ix]), 4)), check.names = FALSE)))
+      }))
+    }))
+    utils::write.csv(summ, file.path(rdir, sprintf("NCA_%s_summary.csv", r)), row.names = FALSE)
+    show &lt;- summ[summ$Parameter %in% rename(c("Cmax", "Tmax", "AUClast", "AUCINF", "HL_Lambda_z", "CL", "Vz")),
+                 c("Stratum", "Parameter", "N", "Mean", "CV_pct", "GeoMean", "Median", "Min", "Max")]
+    cat("   profiles:", nrow(ind), " (subjects:", length(unique(ind$ID)), ")  lambda_z estimated:", sum(is.finite(ind$Lambda_z)), "\n\n")
+    show$N &lt;- as.integer(show$N)
+    num &lt;- vapply(show, is.double, logical(1))
+    show[num] &lt;- lapply(show[num], function(v) formatC(v, digits = 4, format = "fg", flag = "#"))
+    print(show, row.names = FALSE, right = TRUE)
+    # CL and V (what the model needs), per stratum - dose = amount in the dosepoint column
+    clc &lt;- rename("CL"); vc &lt;- rename("Vz")
+    labi &lt;- if (length(st)) do.call(paste, c(lapply(st, function(s) paste(s, "=", ind[[s]])), sep = ", ")) else rep("All", nrow(ind))
+    oi &lt;- if (length(st)) do.call(order, lapply(st, function(s) ind[[s]])) else seq_len(nrow(ind))
+    cv &lt;- do.call(rbind, lapply(unique(c("All", labi[oi])), function(lv) {
+      ii &lt;- if (lv == "All") rep(TRUE, nrow(ind)) else labi == lv
+      g &lt;- function(v) { v &lt;- v[ii]; v &lt;- v[is.finite(v) &amp; v &gt; 0]; if (length(v)) signif(exp(mean(log(v))), 4) else NA }
+      data.frame(Stratum = lv, N = sum(ii &amp; is.finite(ind[[clc]])), CL = g(ind[[clc]]), V = g(ind[[vc]]))
+    }))
+    names(cv)[3:4] &lt;- c(clc, sub("^Vz", "V", vc))
+    cat(sprintf("\n   %s and %s for the model (geometric means; dose = %s amount, CL = amount/AUCINF, V = CL/lambda_z):\n",
+                names(cv)[3], names(cv)[4], route$label))
+    print(cv, row.names = FALSE)
+    # mean profile by stratum (used for the plot and the naive pooled NCA)
+    {
+      o &lt;- P$obs
+      # x for the means: nominal time if it matches the actual time after THIS dose, else binned actual times
+      bin_t &lt;- function(x) { u &lt;- sort(unique(x)); g &lt;- cumsum(c(TRUE, diff(u) &gt; pmax(0.15 * u[-1], 1e-6)))
+                             stats::ave(x, g[match(x, u)], FUN = stats::median) }
+      nt &lt;- if (nzchar(S$ntime)) eda_num(o[[S$ntime]]) else NULL
+      use_nt &lt;- !is.null(nt) &amp;&amp; mean(abs(nt - o$.tad_nca) &lt;= 0.1 * pmax(o$.tad_nca, 0.05), na.rm = TRUE) &gt; 0.8
+      o$.xn &lt;- if (use_nt) nt else bin_t(o$.tad_nca)
+      o$.str &lt;- if (length(st)) do.call(paste, c(lapply(st, function(s) paste(s, "=", o[[s]])), sep = ", ")) else "All"
+      ordv &lt;- if (length(st)) do.call(order, lapply(st, function(s) { v &lt;- o[[s]]; if (is.numeric(v)) v else as.character(v) })) else seq_len(nrow(o))
+      o$.str &lt;- factor(o$.str, levels = unique(o$.str[ordv]))
+      o$.grp &lt;- paste(o$.id, o$.dose_no)
+      mn &lt;- stats::aggregate(.y ~ .xn + .str, data = o, FUN = function(v) c(m = mean(v), s = stats::sd(v), n = length(v)))
+      mn &lt;- data.frame(.xn = mn$.xn, .str = factor(mn$.str, levels = levels(o$.str)), m = mn$.y[, "m"], s = mn$.y[, "s"], n = mn$.y[, "n"])
+    }
+    # naive pooled NCA = NCA of the mean profile of each stratum (THE result for sparse sampling)
+    pooled &lt;- do.call(rbind, lapply(levels(o$.str), function(lv) {
+      mm &lt;- mn[mn$.str == lv, , drop = FALSE]; mm &lt;- mm[order(mm$.xn), , drop = FALSE]
+      am &lt;- stats::median(o$.dose[o$.str == lv])
+      v &lt;- nca_one(mm$.xn, mm$m, am, type)
+      data.frame(Stratum = lv, Amount = am, N_profiles = length(unique(o$.grp[o$.str == lv])), t(v), check.names = FALSE)
+    }))
+    names(pooled) &lt;- rename(names(pooled))
+    names(pooled)[names(pooled) == "Amount"] &lt;- paste0("Amount_", gsub("[^A-Za-z0-9]+", "", route$label))
+    utils::write.csv(pooled, file.path(rdir, sprintf("NCA_%s_naive_pooled.csv", r)), row.names = FALSE)
+    sparse &lt;- stats::median(ind$N_obs, na.rm = TRUE) &lt; 4 || mean(is.finite(ind$Lambda_z)) &lt; 0.5
+    if (sparse) {
+      cat("\n   SPARSE sampling (median", stats::median(ind$N_obs, na.rm = TRUE), "samples per profile, lambda_z in",
+          sum(is.finite(ind$Lambda_z)), "of", nrow(ind), "profiles):\n",
+          "   individual NCA is not reliable -&gt; use the NAIVE POOLED NCA (mean profile per stratum):\n")
+    } else cat("\n   Naive pooled NCA (mean profile per stratum), for comparison:\n")
+    pc &lt;- intersect(c("Stratum", "N_profiles", rename(c("Cmax", "Tmax", "AUClast", "AUCINF", "HL_Lambda_z", "CL", "Vz"))), names(pooled))
+    pshow &lt;- pooled[, pc, drop = FALSE]
+    nm &lt;- vapply(pshow, is.double, logical(1))
+    pshow[nm] &lt;- lapply(pshow[nm], function(v) formatC(v, digits = 4, format = "fg", flag = "#"))
+    print(pshow, row.names = FALSE, right = TRUE)
+    # plot: mean (SD) + individual profiles faint
+    if (requireNamespace("ggplot2", quietly = TRUE)) {
+      th &lt;- ggplot2::theme_bw(base_size = 11)
+      for (lg in c(FALSE, TRUE)[c(yscale %in% c("Linear", "Both"), yscale %in% c("Log", "Both"))]) {
+        oo &lt;- if (lg) o[o$.y &gt; 0, ] else o; mm &lt;- if (lg) mn[mn$m &gt; 0, ] else mn
+        p &lt;- ggplot2::ggplot() +
+          ggplot2::geom_line(data = oo, ggplot2::aes(.tad_nca, .y, group = .grp), colour = "grey70", alpha = 0.5) +
+          ggplot2::geom_errorbar(data = mm, ggplot2::aes(.xn, ymin = pmax(m - s, if (lg) m / 10 else -Inf), ymax = m + s, colour = .str), width = 0) +
+          ggplot2::geom_line(data = mm, ggplot2::aes(.xn, m, colour = .str), linewidth = 1) +
+          ggplot2::geom_point(data = mm, ggplot2::aes(.xn, m, colour = .str), size = 2) +
+          th + ggplot2::theme(legend.position = "top") +
+          ggplot2::labs(title = sprintf("%s - mean (SD) after %s %s%s", r, if (first_only) "the first" else "each", route$label, if (lg) " - log" else ""),
+                        x = "Time after dose", y = r, colour = NULL, caption = "grey = individual profiles used in the NCA")
+        if (length(st)) p &lt;- p + ggplot2::facet_wrap(~.str, scales = "free")
+        if (lg) p &lt;- p + ggplot2::scale_y_log10()
+        nf &lt;- length(unique(o$.str)); w &lt;- if (nf &gt; 1) min(18, 4 + 3 * ceiling(sqrt(nf))) else 9; h &lt;- if (nf &gt; 1) min(14, 3 + 2.6 * ceiling(nf / ceiling(sqrt(nf)))) else 6
+        suppressMessages(suppressWarnings(ggplot2::ggsave(file.path(rdir, sprintf("NCA_%s_mean_profile%s.png", r, if (lg) "_log" else "")), p, width = w, height = h, dpi = 130)))
+        suppressMessages(suppressWarnings(print(p)))
+      }
+    }
+    writeLines(c(sprintf("NCA of %s", r), paste("Route:", route$label, "-", type), paste("Doses:", if (first_only) "first dose only" else "all doses"),
+                 paste("Strata:", if (length(st)) paste(st, collapse = ", ") else "none"),
+                 if (P$n_prior) paste("Excluded (dose before the first", route$label, "dose):", P$n_prior, "subject(s)"),
+                 if (nzchar(blq)) paste("BLQ records (", blq, "= 1) excluded"),
+                 paste0("Dose = amount in the dosepoint column ", route$label,
+                        " (units of the dosepoint, not the DOSE covariate): CL = Amount/AUCINF, *_D = per unit of that amount."),
+                 "AUC: linear-up / log-down. Lambda_z: best fit (adjusted R2, &gt;= 3 points after Cmax).",
+                 "Files: NCA_&lt;resp&gt;_individual.csv (one row per subject/dose), NCA_&lt;resp&gt;_summary.csv (statistics by stratum),",
+                 "       NCA_&lt;resp&gt;_naive_pooled.csv (NCA of the mean profile per stratum; use it for sparse sampling).",
+                 if (sparse) "SPARSE sampling detected: individual NCA not reliable -&gt; use the naive pooled NCA.",
+                 if (type == "Extravascular") "CL_F / Vz_F = apparent values (bioavailability unknown).",
+                 if (length(resps) &gt; 1L) "Several responses: for a metabolite, CL/Vz are relative to the PARENT dose (they include the fraction metabolised)."),
+               file.path(rdir, "NCA_settings.txt"))
+    cat("   NCA results in", rdir, "\n")
+    res[[r]] &lt;- list(ind = ind, pooled = pooled, obs = o, st = st, sparse = sparse)
+  }
+  invisible(list(res = res, route = route, routes = routes, type = type, first_only = first_only))
+}
+#&lt;&lt;&lt; QC piece S05
+</pre>
+<div class="pn"><span><a href="03_exploratory_data_analysis.html">&larr; 03. Exploratory data analysis (EDA)</a></span><span><a href="05_initial_estimates.html">05. Initial estimates &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

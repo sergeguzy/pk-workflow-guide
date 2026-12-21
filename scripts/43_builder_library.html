@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 43 Model builder: the built-in models of the library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 43. Model builder: the built-in models of the library</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>The PK, PD and continuous-time Markov models delivered with the app.</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>The library models</td></tr><tr><th>To check</th><td>The structure and starting values of the models you use</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="43_builder_library.R" download>Download 43_builder_library.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 43 - Model builder: the built-in models of the library
+#
+#  Does:      The PK, PD and continuous-time Markov models delivered with the app.
+#  Input:     -
+#  Output:    The library models
+#  Check:     The structure and starting values of the models you use
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_tpl_pk, mg_pm, mg_idr, mg_add_pdyn, mg_split_fo_zo, mg_tpl_pdyn,
+#             mg_tpl_mkv, mg_mkv_pos
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G15: lines 3911-4156 of model_graph.R
+
+# ---- built-in models (the library starts with them) ------------------------------------------------
+# route "iv", "oral" or "ivoral" (IV and oral doses in the same study: IV into A1 (bolus or infusion = inf),
+# oral into Aa with the absolute bioavailability F = ilogit(logitF), lag = lag time of the oral dose)
+# po_inf (ivoral only): the oral dose is a zero-order input into the depot (oral infusion), duration from the data
+mg_tpl_pk &lt;- function(ncmt = 1, route = "iv", elim = "cl", inf = FALSE, lag = FALSE, po_inf = FALSE) {
+  m &lt;- mg_empty(); po &lt;- route %in% c("oral", "ivoral")
+  if (po) { m &lt;- mg_add_cmt(m, "Aa", "amount") }
+  m &lt;- mg_add_cmt(m, "A1"); if (ncmt &gt;= 2) for (j in 2:ncmt) m &lt;- mg_add_cmt(m, paste0("A", j))
+  if (po) m &lt;- mg_add_flow(m, "Aa", "A1", "k")
+  if (ncmt &gt;= 2) for (j in 2:ncmt) m &lt;- mg_add_flow(m, "A1", paste0("A", j), "dist")
+  if (elim %in% c("cl", "both")) m &lt;- mg_add_flow(m, "A1", "elim", "cl"); if (elim %in% c("mm", "both")) m &lt;- mg_add_flow(m, "A1", "elim", "mm")
+  if (route == "ivoral") { m &lt;- mg_add_def(m, "Fbio", "ilogit(logitF)")
+    m &lt;- mg_add_dose(m, "Aa", lag = if (lag) "Tlag" else "", bio = "Fbio", inf = isTRUE(po_inf)); m &lt;- mg_add_dose(m, "A1", inf = inf)
+    m &lt;- mg_set_par(m, "logitF", value = 0) }
+  else m &lt;- mg_add_dose(m, if (po) "Aa" else "A1", inf = inf, lag = if (lag) "Tlag" else "")
+  m &lt;- mg_add_obs(m, "CObs", "C", "comb"); m
+}
+# second = "" (one metabolite), "series" (A1 -&gt; M1 -&gt; M2) or "parallel" (A1 -&gt; M1 and A1 -&gt; M2);
+# met_dose = the metabolite(s) are also dosed (IV) -&gt; identifiable
+mg_pm &lt;- function(met_dose = FALSE, second = "", first_pass = FALSE) {
+  two &lt;- nzchar(second); s1 &lt;- if (two) "1" else ""
+  m &lt;- mg_tpl_pk(1, "oral"); m$flows$par[m$flows$from == "A1" &amp; m$flows$to == "elim"] &lt;- "Clo"
+  m &lt;- mg_add_cmt(m, "M1"); m &lt;- mg_add_flow(m, "A1", "M1", "cl", par = paste0("Clf", s1)); m &lt;- mg_add_flow(m, "M1", "elim", "cl", par = paste0("Clm", s1))
+  if (first_pass) m &lt;- mg_add_flow(m, "Aa", "M1", "k", par = "kfp")
+  if (two) { m &lt;- mg_add_cmt(m, "M2"); m &lt;- mg_add_flow(m, if (second == "series") "M1" else "A1", "M2", "cl", par = "Clf2")
+    m &lt;- mg_add_flow(m, "M2", "elim", "cl", par = "Clm2") }
+  if (met_dose) { m &lt;- mg_add_dose(m, "M1"); if (two) m &lt;- mg_add_dose(m, "M2") }
+  m$obs$name &lt;- "CpObs"; m &lt;- mg_add_obs(m, paste0("Cm", s1, "Obs"), "CM1", "comb"); if (two) m &lt;- mg_add_obs(m, "Cm2Obs", "CM2", "comb")
+  for (n in c("V", "VM1", "VM2")) m &lt;- mg_set_par(m, n, value = c(V = 50, VM1 = 20, VM2 = 30)[[n]]); m
+}
+mg_idr &lt;- function(type = 1) {
+  m &lt;- mg_tpl_pk(1, "iv"); m &lt;- mg_add_cmt(m, "R", "amount", init = "kin / kout")
+  prod &lt;- switch(type, "kin * (1 - Imax * C / (IC50 + C))", "kin", "kin * (1 + Emax * C / (EC50 + C))", "kin")
+  m &lt;- mg_add_flow(m, "", "R", "expr", expr = prod)
+  if (type %in% c(1, 3)) m &lt;- mg_add_flow(m, "R", "elim", "k", par = "kout") else
+    m &lt;- mg_add_flow(m, "R", "elim", "expr", expr = if (type == 2) "kout * (1 - Imax * C / (IC50 + C)) * R" else "kout * (1 + Emax * C / (EC50 + C)) * R")
+  m$obs$name &lt;- "CpObs"; m &lt;- mg_add_obs(m, "RObs", "R", "add")
+  m &lt;- mg_set_par(m, "kin", value = 10); m &lt;- mg_set_par(m, "kout", value = 0.5); m
+}
+# ---- PD models with their own dynamics (growth, tolerance, feedback), built from amount compartments with an initial
+# value + own-rate flows + expressions (so PML, diagram, sliders, fits need nothing special). drv = the driving
+# concentration (or expression), sfx = name suffix. Returns the model, or a message when a name is already used.
+MG_PD_DYN &lt;- c(
+  "Logistic growth (no drug): dE/dt = Kg x E x (1 - E/Ess), E(0) = Ebase" = "logis",
+  "Logistic growth + kill: dE/dt = Kg x E x (1 - E/Ess) - Kdel x C/(C + ED50)  (keep Kdel small: E must stay &gt; 0)" = "logis_kill",
+  "Logistic growth + kill proportional to E: ... - Kdel x C/(C + ED50) x E" = "logis_killp",
+  "Gompertz growth + kill: dE/dt = Kg x E x log(Ess/E) - Kdel x C/(C + ED50) x E" = "gomp_kill",
+  "Exponential growth + kill: dE/dt = Kg x E - Kdel x C/(C + ED50) x E" = "exp_kill",
+  "Feedback (moderator): dR/dt = Kin x (1 - Imax x C/(IC50 + C)) - Kout x R x Mod/R0, dMod/dt = Ktol x (R - Mod)" = "feedback",
+  "Tolerance compartment: E = E0 + Emax x C/(EC50 + C) x (1 - Ct/(T50 + Ct)), dCt/dt = Kt x (C - Ct)" = "tolcmt",
+  "Precursor pool: dP/dt = Kin - Kp x (1 + Emax x C/(EC50 + C)) x P, dR/dt = Kp x (...) x P - Kout x R" = "precursor",
+  "Myelosuppression (Friberg): Prol -&gt; 3 transits -&gt; Circ, feedback (Circ0/Circ)^Gam, drug Slope x C" = "friberg")
+mg_add_pdyn &lt;- function(m, model = "logis_kill", drv = "C", sfx = "") {
+  N &lt;- function(x) paste0(x, sfx); C &lt;- drv
+  cm &lt;- function(m, n, init) mg_add_cmt(m, N(n), kind = "amount", init = init)
+  fl &lt;- function(m, from, to, e) mg_add_flow(m, if (nzchar(from)) N(from) else "", if (to == "elim") "elim" else N(to), "expr", expr = e)
+  sp &lt;- function(m, n, v, eta = FALSE, lower = 0, upper = NA) mg_set_par(m, N(n), value = v, eta = eta, lower = lower, upper = upper, omega = 0.1)
+  kill &lt;- sprintf("%s * %s / (%s + %s)", N("Kdel"), C, N("ED50"), C)
+  E &lt;- N("E")
+  new &lt;- switch(model, logis = , logis_kill = , logis_killp = , gomp_kill = , exp_kill = c(E, paste0(E, "Obs")),
+                feedback = c(N("R"), N("Mod"), N("Kin"), paste0(N("R"), "Obs")), tolcmt = c(N("Ct"), E, paste0(E, "Obs")),
+                precursor = c(N("P"), N("R"), N("Kin"), paste0(N("R"), "Obs")),
+                friberg = c(N(c("Prol", "Tr1", "Tr2", "Tr3", "Circ", "Ktr", "Edrug")), paste0(N("Circ"), "Obs")))
+  taken &lt;- c(m$cmts$name, m$cmts$conc[nzchar(m$cmts$conc)], m$obs$name, m$defs$name, if (nrow(m$cmts)) mg_params(m)$name)
+  dup &lt;- intersect(new, taken)
+  if (length(dup)) return(sprintf("%s already used in the model: give a name suffix (e.g. 2 -&gt; %s).", paste(dup, collapse = ", "), paste0(dup[1], "2")))
+  if (model %in% c("logis", "logis_kill", "logis_killp", "gomp_kill", "exp_kill")) {
+    m &lt;- cm(m, "E", N("Ebase"))
+    grow &lt;- switch(model, gomp_kill = sprintf("%s * %s * log(%s / %s)", N("Kg"), E, N("Ess"), E), exp_kill = sprintf("%s * %s", N("Kg"), E),
+                   sprintf("%s * %s * (1 - %s / %s)", N("Kg"), E, E, N("Ess")))
+    m &lt;- fl(m, "", "E", grow)
+    if (model != "logis") m &lt;- fl(m, "E", "elim", if (model == "logis_kill") kill else sprintf("%s * %s", kill, E))
+    m &lt;- mg_add_obs(m, paste0(E, "Obs"), E, err = "add", sd = 1)
+    m &lt;- sp(m, "Ebase", 10, eta = TRUE); m &lt;- sp(m, "Kg", 0.05, eta = TRUE)
+    if (model != "exp_kill") m &lt;- sp(m, "Ess", 100)
+    # constant-rate kill (logis_kill): E can be pushed below 0, where the logistic term diverges -&gt; a small start value;
+    # the proportional kill (killp, Gompertz, exponential) keeps E &gt; 0
+    if (model != "logis") { m &lt;- sp(m, "Kdel", if (model == "logis_kill") 0.1 else 0.05); m &lt;- sp(m, "ED50", 1, eta = TRUE) }
+  } else if (model == "feedback") {
+    R &lt;- N("R"); M &lt;- N("Mod")
+    m &lt;- mg_add_def(m, N("Kin"), sprintf("%s * %s", N("R0"), N("Kout")))                       # baseline at steady state (Mod = R0)
+    m &lt;- cm(m, "R", N("R0")); m &lt;- cm(m, "Mod", N("R0"))
+    m &lt;- fl(m, "", "R", sprintf("%s * (1 - %s * %s / (%s + %s))", N("Kin"), N("Imax"), C, N("IC50"), C))
+    m &lt;- fl(m, "R", "elim", sprintf("%s * %s * %s / %s", N("Kout"), R, M, N("R0")))
+    m &lt;- fl(m, "", "Mod", sprintf("%s * (%s - %s)", N("Ktol"), R, M))
+    m &lt;- mg_add_obs(m, paste0(R, "Obs"), R, err = "add", sd = 1)
+    m &lt;- sp(m, "R0", 100, eta = TRUE); m &lt;- sp(m, "Kout", 0.1, eta = TRUE); m &lt;- sp(m, "Ktol", 0.02)
+    m &lt;- mg_add_def(m, N("Imax"), sprintf("ilogit(%s)", N("logitImax")))       # 0 &lt; Imax &lt; 1 for every subject, with or without eta
+    m &lt;- sp(m, "logitImax", 0, lower = -Inf); m &lt;- sp(m, "IC50", 1, eta = TRUE)
+  } else if (model == "tolcmt") {
+    Ct &lt;- N("Ct")
+    m &lt;- cm(m, "Ct", "0"); m &lt;- fl(m, "", "Ct", sprintf("%s * (%s - %s)", N("Kt"), C, Ct))
+    m &lt;- mg_add_def(m, E, sprintf("%s + %s * %s / (%s + %s) * (1 - %s / (%s + %s))", N("E0"), N("Emax"), C, N("EC50"), C, Ct, N("T50"), Ct))
+    m &lt;- mg_add_obs(m, paste0(E, "Obs"), E, err = "add", sd = 1)
+    m &lt;- sp(m, "E0", 10, eta = TRUE); m &lt;- sp(m, "Emax", 50); m &lt;- sp(m, "EC50", 1, eta = TRUE); m &lt;- sp(m, "Kt", 0.05); m &lt;- sp(m, "T50", 1)
+  } else if (model == "precursor") {
+    P &lt;- N("P"); R &lt;- N("R")
+    m &lt;- mg_add_def(m, N("Kin"), sprintf("%s * %s", N("R0"), N("Kout")))                       # baseline at steady state
+    m &lt;- cm(m, "P", sprintf("%s / %s", N("Kin"), N("Kp"))); m &lt;- cm(m, "R", N("R0"))
+    m &lt;- fl(m, "", "P", N("Kin"))
+    m &lt;- fl(m, "P", "R", sprintf("%s * (1 + %s * %s / (%s + %s)) * %s", N("Kp"), N("Emax"), C, N("EC50"), C, P))
+    m &lt;- fl(m, "R", "elim", sprintf("%s * %s", N("Kout"), R))
+    m &lt;- mg_add_obs(m, paste0(R, "Obs"), R, err = "add", sd = 1)
+    m &lt;- sp(m, "R0", 100, eta = TRUE); m &lt;- sp(m, "Kout", 0.5, eta = TRUE); m &lt;- sp(m, "Kp", 0.05); m &lt;- sp(m, "Emax", 2); m &lt;- sp(m, "EC50", 1, eta = TRUE)
+  } else if (model == "friberg") {
+    K &lt;- N("Ktr"); ci &lt;- N("Circ0")
+    m &lt;- mg_add_def(m, K, sprintf("4 / %s", N("MTT")))                                          # 4 = number of transit steps + 1 (Friberg)
+    m &lt;- mg_add_def(m, N("Edrug"), sprintf("%s * %s", N("Slope"), C))
+    for (n in c("Prol", "Tr1", "Tr2", "Tr3", "Circ")) m &lt;- cm(m, n, ci)
+    m &lt;- fl(m, "", "Prol", sprintf("%s * %s * (1 - %s) * (%s / %s)^%s", K, N("Prol"), N("Edrug"), ci, N("Circ"), N("Gam")))
+    ch &lt;- c("Prol", "Tr1", "Tr2", "Tr3", "Circ")
+    for (i in 1:4) m &lt;- fl(m, ch[i], ch[i + 1], sprintf("%s * %s", K, N(ch[i])))
+    m &lt;- fl(m, "Circ", "elim", sprintf("%s * %s", K, N("Circ")))
+    m &lt;- mg_add_obs(m, paste0(N("Circ"), "Obs"), N("Circ"), err = "add", sd = 0.5)
+    m &lt;- sp(m, "Circ0", 5, eta = TRUE); m &lt;- sp(m, "MTT", 100, eta = TRUE); m &lt;- sp(m, "Gam", 0.2); m &lt;- sp(m, "Slope", 0.1, eta = TRUE)
+  }
+  m
+}
+# ONE extravascular dose (one route, one dose column) that behaves like a split: the fraction Fr (logit domain, 0 - 1) is
+# absorbed first-order (depot Aa, Ka) and the rest 1 - Fr enters the central compartment at a constant rate during D1
+# (zero-order input, like an infusion of estimated duration). Not 2 real routes: both inputs read the SAME dose column.
+mg_split_fo_zo &lt;- function(ncmt = 1) {
+  m &lt;- mg_empty(); m &lt;- mg_add_cmt(m, "Aa", "amount"); m &lt;- mg_add_cmt(m, "A1")
+  if (ncmt &gt;= 2) { m &lt;- mg_add_cmt(m, "A2"); m &lt;- mg_add_flow(m, "A1", "A2", "dist") }
+  m &lt;- mg_add_flow(m, "Aa", "A1", "k"); m &lt;- mg_add_flow(m, "A1", "elim", "cl")
+  m &lt;- mg_add_def(m, "Fr", "ilogit(logitFr)")
+  m &lt;- mg_add_dose(m, "Aa", bio = "Fr"); m &lt;- mg_add_dose(m, "A1", bio = "1 - Fr", dur = "D1", col = "Aa")
+  m &lt;- mg_add_obs(m, "CObs", "C", "comb"); m &lt;- mg_set_par(m, "logitFr", value = 0); mg_set_par(m, "D1", value = 2) }
+
+mg_tpl_pdyn &lt;- function(model) { m &lt;- mg_tpl_pk(1, "oral"); m$obs$name &lt;- "CpObs"; mg_add_pdyn(m, model) }
+
+MG_TEMPLATES &lt;- list(
+  "PK - 1 compartment, IV bolus"                         = function() mg_tpl_pk(1, "iv"),
+  "PK - 1 compartment, IV infusion"                      = function() mg_tpl_pk(1, "iv", inf = TRUE),
+  "PK - 1 compartment, oral"                             = function() mg_tpl_pk(1, "oral"),
+  "PK - 1 compartment, oral with lag time"               = function() mg_tpl_pk(1, "oral", lag = TRUE),
+  "PK - 1 compartment, zero-order absorption (estimated duration D1)" = function() { m &lt;- mg_empty(); m &lt;- mg_add_cmt(m, "A1")
+      m &lt;- mg_add_flow(m, "A1", "elim", "cl"); m &lt;- mg_add_dose(m, "A1", dur = "D1"); m &lt;- mg_add_obs(m, "CObs", "C", "comb")
+      mg_set_par(m, "D1", value = 2, eta = TRUE) },
+  "PK - 1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)" = function() mg_split_fo_zo(1),
+  "PK - 2 compartments, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)" = function() mg_split_fo_zo(2),
+  "PK - 2 compartments, IV bolus"                        = function() mg_tpl_pk(2, "iv"),
+  "PK - 2 compartments, oral"                            = function() mg_tpl_pk(2, "oral"),
+  "PK - 2 compartments, oral with lag time"              = function() mg_tpl_pk(2, "oral", lag = TRUE),
+  "PK - 2 compartments, IV infusion"                     = function() mg_tpl_pk(2, "iv", inf = TRUE),
+  "PK - 3 compartments, IV bolus"                        = function() mg_tpl_pk(3, "iv"),
+  "PK - 3 compartments, IV infusion"                     = function() mg_tpl_pk(3, "iv", inf = TRUE),
+  "PK - 3 compartments, oral"                            = function() mg_tpl_pk(3, "oral"),
+  "PK - 3 compartments, oral with lag time"              = function() mg_tpl_pk(3, "oral", lag = TRUE),
+  "PK - 1 compartment, IV bolus + oral (bioavailability F)"                 = function() mg_tpl_pk(1, "ivoral"),
+  "PK - 1 compartment, IV infusion + oral (bioavailability F)"              = function() mg_tpl_pk(1, "ivoral", inf = TRUE),
+  "PK - 1 compartment, IV bolus + oral with lag time (bioavailability F)"   = function() mg_tpl_pk(1, "ivoral", lag = TRUE),
+  "PK - 1 compartment, IV infusion + oral with lag time (bioavailability F)" = function() mg_tpl_pk(1, "ivoral", inf = TRUE, lag = TRUE),
+  "PK - 2 compartments, IV bolus + oral (bioavailability F)"                = function() mg_tpl_pk(2, "ivoral"),
+  "PK - 2 compartments, IV infusion + oral (bioavailability F)"             = function() mg_tpl_pk(2, "ivoral", inf = TRUE),
+  "PK - 2 compartments, IV bolus + oral with lag time (bioavailability F)"  = function() mg_tpl_pk(2, "ivoral", lag = TRUE),
+  "PK - 2 compartments, IV infusion + oral with lag time (bioavailability F)" = function() mg_tpl_pk(2, "ivoral", inf = TRUE, lag = TRUE),
+  "PK - 3 compartments, IV bolus + oral (bioavailability F)"                = function() mg_tpl_pk(3, "ivoral"),
+  "PK - 3 compartments, IV infusion + oral (bioavailability F)"             = function() mg_tpl_pk(3, "ivoral", inf = TRUE),
+  "PK - 3 compartments, IV bolus + oral with lag time (bioavailability F)"  = function() mg_tpl_pk(3, "ivoral", lag = TRUE),
+  "PK - 3 compartments, IV infusion + oral with lag time (bioavailability F)" = function() mg_tpl_pk(3, "ivoral", inf = TRUE, lag = TRUE),
+  "PK - oral, transit statement (Ntr, Ktr estimated)"    = function() { m &lt;- mg_abs_variant(mg_tpl_pk(1, "oral"), "transit"); mg_set_par(m, "Ntr", value = 2) },
+  "PK - oral, 1 transit compartment + absorption"        = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "tr1"),
+  "PK - oral, 2 transit compartments + absorption"       = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "tr2"),
+  "PK - oral, Weibull absorption (Ntr, Ktr)"             = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "weib1"),
+  "PK - oral, double Weibull absorption (same dose, 2 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib2"), "weib2", list()),
+  "PK - oral, triple Weibull absorption (same dose, 3 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list()),
+  "PK - 1 compartment, oral, Michaelis-Menten"           = function() mg_tpl_pk(1, "oral", "mm"),
+  "PK - 2 compartments, oral, linear + Michaelis-Menten" = function() mg_tpl_pk(2, "oral", "both"),
+  "PK - oral, 3 transit compartments"                    = function() { m &lt;- mg_empty(); for (n in c("Aa", "At1", "At2")) m &lt;- mg_add_cmt(m, n, "amount")
+      m &lt;- mg_add_cmt(m, "A1"); m &lt;- mg_add_flow(m, "Aa", "At1", "k", par = "Ktr"); m &lt;- mg_add_flow(m, "At1", "At2", "k", par = "Ktr")
+      m &lt;- mg_add_flow(m, "At2", "A1", "k", par = "Ktr"); m &lt;- mg_add_flow(m, "A1", "elim", "cl"); m &lt;- mg_add_dose(m, "Aa")
+      m &lt;- mg_add_obs(m, "CObs", "C", "comb"); mg_set_par(m, "Ktr", value = 2, eta = TRUE) },
+  "PK - oral split over 2 absorption sites (fractions, lags)" = function() { m &lt;- mg_empty(); m &lt;- mg_add_cmt(m, "Aa", "amount"); m &lt;- mg_add_cmt(m, "AaS2", "amount")
+      m &lt;- mg_add_cmt(m, "A1"); m &lt;- mg_add_flow(m, "Aa", "A1", "k", par = "Ka1"); m &lt;- mg_add_flow(m, "AaS2", "A1", "k", par = "Ka2")
+      m &lt;- mg_add_flow(m, "A1", "elim", "cl")
+      m &lt;- mg_add_def(m, "F1", "ilogit(logitF1)"); m &lt;- mg_add_def(m, "F2", "1 - F1"); m &lt;- mg_add_def(m, "Lag2", "Tlag1 + Tlag2")
+      m &lt;- mg_add_dose(m, "Aa", lag = "Tlag1", bio = "F1"); m &lt;- mg_add_dose(m, "AaS2", lag = "Lag2", bio = "F2", col = "Aa")
+      m &lt;- mg_add_obs(m, "CObs", "C", "comb"); m &lt;- mg_set_par(m, "Ka2", value = 0.2); mg_set_par(m, "Tlag2", value = 1) },
+  "PK - oral Weibull release (dose clock, multiple doses)" = function() { m &lt;- mg_empty(); m &lt;- mg_add_cmt(m, "Aa", "amount"); m &lt;- mg_add_cmt(m, "A1")
+      m &lt;- mg_add_def(m, "h", "(Wb / Wa) * (max(tad_Aa, 1e-6) / Wa)^(Wb - 1)")
+      m &lt;- mg_add_flow(m, "Aa", "A1", "expr", expr = "h * Aa"); m &lt;- mg_add_flow(m, "A1", "elim", "cl")
+      m &lt;- mg_add_dose(m, "Aa", clock = TRUE); m &lt;- mg_add_obs(m, "CObs", "C", "comb"); m &lt;- mg_set_par(m, "Wb", value = 1.5); mg_set_par(m, "Wa", value = 2) },
+  "PK + urine - IV infusion, renal clearance to urine"   = function() { m &lt;- mg_empty(); m &lt;- mg_add_cmt(m, "A1"); m &lt;- mg_add_cmt(m, "Aurine", "amount")
+      m &lt;- mg_add_flow(m, "A1", "Aurine", "cl", par = "Clr"); m &lt;- mg_add_flow(m, "A1", "elim", "cl", par = "Clnr")
+      m &lt;- mg_add_dose(m, "A1", inf = TRUE); m &lt;- mg_add_obs(m, "CpObs", "C", "comb"); mg_add_obs(m, "UrObs", "Aurine", "comb") },
+  "Parent + metabolite (oral; metabolite volume NOT identifiable)" = function() mg_pm(),
+  "Parent + metabolite (metabolite also dosed: identifiable)"     = function() mg_pm(met_dose = TRUE),
+  "Parent + metabolite with first-pass formation"                 = function() mg_pm(first_pass = TRUE),
+  "Parent + 2 metabolites in parallel (not dosed)"                = function() mg_pm(second = "parallel"),
+  "Parent + 2 metabolites in parallel (metabolites dosed: identifiable)" = function() mg_pm(met_dose = TRUE, second = "parallel"),
+  "Parent + 2 metabolites in series (not dosed)"                  = function() mg_pm(second = "series"),
+  "Parent + 2 metabolites in series (metabolites dosed: identifiable)"   = function() mg_pm(met_dose = TRUE, second = "series"))
+
+# CONTINUOUS-TIME MARKOV models of the Library (a list of its own: they are not combined with the PD models). Codes in the data
+# 0, 1, 2 ... in the order of the states; each subject starts in the state of the first record; Drop = dropout, absorbing (no way
+# back). All the transitions are drawn: delete the impossible ones in the Flows tab. A drug or covariate effect: an expression
+# with the SAME NAME as the rate replaces it (Expressions tab), e.g. kS0S1 = kS0S1_0 * (1 + Emax * C / (EC50 + C)).
+mg_tpl_mkv &lt;- function(n, drop = FALSE, pk = FALSE) { st &lt;- c(paste0("S", seq_len(n) - 1L), if (drop) "Drop")
+  m &lt;- mg_new_markov(if (pk) mg_tpl_pk(1, "oral") else mg_empty(), "State", st, start = "obs", absorbing = if (drop) "Drop" else character(0))
+  for (p in grep("Drop$", mg_params(m)$name, value = TRUE)) m &lt;- mg_set_par(m, p, value = 0.02, eta = FALSE)      # dropout: slower than the other transitions
+  m }
+# where the boxes of these models are drawn: the states in a line (2) or a triangle (3), Drop below, the PK above -&gt; no arrow
+# behind a box (then drag them as you like)
+mg_mkv_pos &lt;- function(m) { X &lt;- mg_mkv_of(m, mg_mkv(m)$obs[1]); live &lt;- setdiff(X$states, X$absorbing); pk &lt;- setdiff(m$cmts$name, X$states)
+  if (length(live) &gt; 3L || length(X$absorbing) &gt; 1L) return(NULL)
+  y0 &lt;- if (length(pk)) 280 else 55; two &lt;- length(live) == 2L; L &lt;- mg_layout(m)
+  rbind(L[L$name %in% pk, , drop = FALSE],
+        mg_df(name = c(live, X$absorbing), x = c(if (two) c(30, 390) else c(30, 470, 250), if (length(X$absorbing)) (if (two) 210 else 250)),
+              y = y0 + c(if (two) c(0, 0) else c(0, 0, 200), if (length(X$absorbing)) (if (two) 200 else 400)))) }
+MG_MKV_TEMPLATES &lt;- list(
+  "Markov - 2 states"                             = function() mg_tpl_mkv(2),
+  "Markov - 2 states + dropout"                   = function() mg_tpl_mkv(2, drop = TRUE),
+  "Markov - 3 states"                             = function() mg_tpl_mkv(3),
+  "Markov - 3 states + dropout"                   = function() mg_tpl_mkv(3, drop = TRUE),
+  "Markov + PK (1 compartment, oral) - 2 states"           = function() mg_tpl_mkv(2, pk = TRUE),
+  "Markov + PK (1 compartment, oral) - 2 states + dropout" = function() mg_tpl_mkv(2, drop = TRUE, pk = TRUE),
+  "Markov + PK (1 compartment, oral) - 3 states"           = function() mg_tpl_mkv(3, pk = TRUE),
+  "Markov + PK (1 compartment, oral) - 3 states + dropout" = function() mg_tpl_mkv(3, drop = TRUE, pk = TRUE))
+
+# PK/PD is no longer stored as fixed combinations: the Library combines ANY PK model with ANY PD model (mb_add_pd).
+# These were built-ins up to .builtin_models_v4: kept only to remove their UNCHANGED copies from the library folder.
+MG_OLD_COMBOS &lt;- list(
+  # renamed in v6 (the name said "2 dose points": it is ONE dose split, not 2 routes)
+  "PK - 1 compartment, first-order + zero-order absorption (2 dose points, fraction)" = function() { m &lt;- mg_empty()
+      m &lt;- mg_add_cmt(m, "Aa", "amount"); m &lt;- mg_add_cmt(m, "A1"); m &lt;- mg_add_flow(m, "Aa", "A1", "k"); m &lt;- mg_add_flow(m, "A1", "elim", "cl")
+      m &lt;- mg_add_def(m, "Fr", "ilogit(logitFr)")
+      m &lt;- mg_add_dose(m, "Aa", bio = "Fr"); m &lt;- mg_add_dose(m, "A1", bio = "1 - Fr", dur = "D1", col = "Aa")
+      m &lt;- mg_add_obs(m, "CObs", "C", "comb"); mg_set_par(m, "D1", value = 2) },
+  "PK/PD - effect compartment + Emax"                   = function() { m &lt;- mg_tpl_pk(1, "iv"); m &lt;- mg_add_cmt(m, "Ce", "amount")
+      m &lt;- mg_add_flow(m, "", "Ce", "expr", expr = "ke0 * (C - Ce)"); m$obs$name &lt;- "CpObs"
+      m &lt;- mg_add_obs(m, "EObs", "E0 + Emax * Ce / (EC50 + Ce)", "add"); m &lt;- mg_set_par(m, "ke0", value = 0.3); mg_set_par(m, "Emax", value = 50) },
+  "PK/PD - indirect response I (inhibition of kin)"      = function() mg_idr(1),
+  "PK/PD - indirect response II (inhibition of kout)"    = function() mg_idr(2),
+  "PK/PD - indirect response III (stimulation of kin)"   = function() mg_idr(3),
+  "PK/PD - indirect response IV (stimulation of kout)"   = function() mg_idr(4),
+  "PK/PD - logistic growth (no drug effect), E(0) = Ebase"                 = function() mg_tpl_pdyn("logis"),
+  "PK/PD - logistic growth + inhibition by exposure (kill Kdel x C/(C + ED50))" = function() mg_tpl_pdyn("logis_kill"),
+  "PK/PD - logistic growth + kill proportional to E"                       = function() mg_tpl_pdyn("logis_killp"),
+  "PK/PD - Gompertz growth + kill"                                         = function() mg_tpl_pdyn("gomp_kill"),
+  "PK/PD - exponential growth + kill"                                      = function() mg_tpl_pdyn("exp_kill"),
+  "PK/PD - feedback (moderator) indirect response: tolerance and rebound"   = function() mg_tpl_pdyn("feedback"),
+  "PK/PD - tolerance compartment (effect fades with exposure)"             = function() mg_tpl_pdyn("tolcmt"),
+  "PK/PD - precursor pool (stimulated release: tolerance and rebound)"     = function() mg_tpl_pdyn("precursor"),
+  "PK/PD - myelosuppression (Friberg: transits + feedback)"                = function() mg_tpl_pdyn("friberg"))
+#&lt;&lt;&lt; QC piece G15
+</pre>
+<div class="pn"><span><a href="42_builder_diagram.html">&larr; 42. Model builder: the picture of the model</a></span><span><a href="44_builder_data_and_mapping.html">44. Model builder: files, dataset, mapping, results of a fit &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

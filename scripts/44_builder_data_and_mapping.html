@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 44. Model builder: files, dataset, mapping, results of a fit</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="44_builder_data_and_mapping.R" download>Download 44_builder_data_and_mapping.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 44 - Model builder: files, dataset, mapping, results of a fit
+#
+#  Does:      Reads the dataset, proposes the mapping, reads the estimates of a fit, draws
+#             the curve over the data.
+#  Input:     Dataset (.csv), fit folders
+#  Output:    The ##MAP line, the curve on the screen
+#  Check:     The mapping proposed for each column (function mb_auto_map)
+#
+#  Source:    06_shiny_app/model_builder.R (copied word for word; do not edit here)
+#
+#  Functions: mb_slug, mb_init_library, mb_is_owner, mb_sync_shared, mb_share,
+#             mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model, mb_cores_desc,
+#             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_trans, mb_del_trans,
+#             mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io, mb_map_model, mb_auto_map,
+#             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
+#             mb_last_fit, mb_take_est, mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat,
+#             mb_curve_win, mb_curve_plot
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece B01: lines 1-557 of model_builder.R
+###############################################################################
+#  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
+#  model_graph.R (source that file first).
+#
+#  Library -&gt; graphical -&gt; code:
+#    1. open a model from the LIBRARY (built-in models + your own) or start empty
+#    2. change it graphically: compartments (any number, any name), flows (clearance, first-order,
+#       Michaelis-Menten, distribution, your own rate expression; to a compartment or elimination;
+#       arrival factor), dose points (infusion, lag, bioavailability, dose clock, dataset column),
+#       responses (observed variable = dataset column, PREDICTED value = any expression), derived
+#       variables, parameters (initial value, random effect, bounds, freeze). Drag the boxes; click
+#       a box to edit it.
+#    3. last fine tuning: edit the PML by hand
+#  Save -&gt; ~/PK_workflow/model_builder ("my models") or ~/PK_workflow/model_library; step 3 fits it
+#  ("Use a model from the library / the Model builder"): mapping, sliders, fit, GOF, VPC.
+#  No extra package (shiny + jsonlite, which comes with shiny).
+###############################################################################
+
+if (!exists("%||%")) `%||%` &lt;- function(a, b) if (is.null(a)) b else a
+MB_HOME &lt;- if (exists("pkwf_root", mode = "function")) pkwf_root() else file.path(normalizePath("~", winslash = "/", mustWork = FALSE), "PK_workflow")
+MB_DIR  &lt;- file.path(MB_HOME, "model_builder")
+MB_LIB  &lt;- file.path(MB_HOME, "model_library")
+
+MB_FLOW_TYPES &lt;- c("Clearance  (Cl x C)" = "cl", "First-order rate  (k x A)" = "k",
+                   "Michaelis-Menten  (Vmax x C / (Km + C))" = "mm", "Distribution, both ways  (Q x (C1 - C2))" = "dist",
+                   "Your own rate expression" = "expr")
+MB_ERR &lt;- c("Additive + proportional" = "comb", "Proportional" = "prop", "Additive" = "add", "Log-additive (exponential)" = "log",
+            "Power: SD = sigma x prediction^power" = "pow")
+MB_BQL &lt;- c("None (all observations used as values)" = "", "BQL flag column (M3): &lt;Obs&gt;BQL = 1 below the LLOQ" = "flag", "One fixed LLOQ (M3)" = "fixed")
+MB_ROLE &lt;- c(volume = "volume", ka = "absorption rate", k = "rate constant", cle = "elimination clearance", clf = "formation clearance",
+             dist = "distribution clearance", mm = "Michaelis-Menten", custom = "used in your expressions")
+
+mb_slug &lt;- function(x) { s &lt;- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-Za-z0-9]+", "_", x))); if (nzchar(s)) s else "my_model" }
+
+# the library starts with the built-in models (written once; delete or change them as you like)
+mb_init_library &lt;- function() {
+  dir.create(MB_LIB, recursive = TRUE, showWarnings = FALSE)
+  try(mb_sync_shared(), silent = TRUE)
+  mk &lt;- file.path(MB_LIB, ".builtin_models_v7")             # new version -&gt; the NEW built-ins are added (existing files kept)
+  if (file.exists(mk)) return(invisible())
+  # v5: PK/PD combinations are built on demand (PK model + PD model): remove the old fixed combinations IF unchanged
+  # v6: the first-order + zero-order split renamed (ONE dose split) + its 2-compartment version: the old copy removed IF unchanged
+  # v7: the continuous-time Markov models (MG_MKV_TEMPLATES); a built-in you deleted before is not written again
+  # (unchanged = not modified after the library was last written, or same text as the old built-in)
+  old_mk &lt;- list.files(MB_LIB, "^\\.builtin_models_v", all.files = TRUE, full.names = TRUE)
+  t_mk &lt;- if (length(old_mk)) max(file.mtime(old_mk)) else NA
+  for (nm in names(MG_OLD_COMBOS)) { f &lt;- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl")); if (!file.exists(f)) next
+    same &lt;- !is.na(t_mk) &amp;&amp; file.mtime(f) &lt;= t_mk + 5
+    if (!same) { tf &lt;- tempfile(fileext = ".mdl")
+      same &lt;- !inherits(try(mg_write(MG_OLD_COMBOS[[nm]](), tf), silent = TRUE), "try-error") &amp;&amp;
+              identical(readLines(f, warn = FALSE), readLines(tf, warn = FALSE)); unlink(tf) }
+    if (same) unlink(f) }
+  had &lt;- if (length(old_mk)) unlist(lapply(old_mk[which.max(file.mtime(old_mk))], readLines, warn = FALSE)) else character(0)
+  B &lt;- c(MG_TEMPLATES, MG_MKV_TEMPLATES)
+  for (nm in setdiff(names(B), had)) { f &lt;- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl")); if (file.exists(f)) next
+    try({ m &lt;- B[[nm]](); mg_write(m, f, if (nm %in% names(MG_MKV_TEMPLATES)) mg_mkv_pos(m)) }, silent = TRUE) }
+  writeLines(names(B), mk)
+}
+# ---- MODELS SHARED WITH THE CONSULTANTS: the owner of the app puts a graphical model (drawing, names, initial values; no dataset)
+# in 06_shiny_app/shared_models/ with the button "Share with the consultants"; the next build packs it, and it appears in the
+# Library of every user. The owner's computer = the one with the workshop folder (MB_DEV, written by the build).
+MB_DEV &lt;- Sys.getenv("PKWF_DEV_DIR", "")
+mb_is_owner &lt;- function() nzchar(MB_DEV) &amp;&amp; dir.exists(file.path(MB_DEV, "06_shiny_app")) &amp;&amp; file.exists(file.path(MB_DEV, "06_shiny_app", "build_single_file.R"))
+# the shared models of this version -&gt; the Library. A copy you changed or deleted is left alone; an unchanged copy follows the shared
+# model; your own model of the same name is kept (the shared one is then &lt;name&gt;_shared). What was installed: .shared_models.csv
+mb_sync_shared &lt;- function(src = file.path(get0("APP_DIR", ifnotfound = getwd()), "shared_models"), lib = MB_LIB, owner = mb_is_owner()) {
+  if (owner || !dir.exists(src)) return(invisible(character(0)))
+  li &lt;- file.path(src, "LIST.txt"); fl &lt;- if (file.exists(li)) readLines(li, warn = FALSE) else list.files(src, "[.]mdl$")
+  fl &lt;- fl[nzchar(fl) &amp; file.exists(file.path(src, fl))]; if (!length(fl)) return(invisible(character(0)))
+  md5 &lt;- function(f) unname(tools::md5sum(f)); rf &lt;- file.path(lib, ".shared_models.csv")
+  R &lt;- if (file.exists(rf)) utils::read.csv(rf, colClasses = "character") else data.frame(shared = character(0), file = character(0), md5 = character(0))
+  new &lt;- character(0)
+  for (f in fl) { s &lt;- md5(file.path(src, f)); k &lt;- match(f, R$shared)
+    if (is.na(k)) { to &lt;- f; st &lt;- sub("[.]mdl$", "", f); j &lt;- 1L
+      while (file.exists(file.path(lib, to)) &amp;&amp; md5(file.path(lib, to)) != s) { to &lt;- paste0(st, "_shared", if (j &gt; 1L) j, ".mdl"); j &lt;- j + 1L }
+      if (file.exists(file.path(lib, to)) || file.copy(file.path(src, f), file.path(lib, to))) { R[nrow(R) + 1L, ] &lt;- c(f, to, s); new &lt;- c(new, to) }
+    } else { d &lt;- file.path(lib, R$file[k]); if (!file.exists(d) || md5(d) != R$md5[k] || R$md5[k] == s) next
+      if (file.copy(file.path(src, f), d, overwrite = TRUE)) { R$md5[k] &lt;- s; new &lt;- c(new, R$file[k]) } } }
+  if (length(new)) utils::write.csv(R, rf, row.names = FALSE)
+  invisible(new) }
+# the owner shares model m: written in the app folder, numbers rounded to one digit when asked (values fitted on a client's data)
+mb_share &lt;- function(m, pos, name, round1 = TRUE, dev = MB_DEV) {
+  if (round1) { s1 &lt;- function(v) ifelse(is.finite(v), signif(v, 1), v); m$pars$value &lt;- s1(m$pars$value); m$pars$omega &lt;- s1(m$pars$omega)
+    m$obs$sd &lt;- s1(m$obs$sd); m$obs$psd &lt;- s1(m$obs$psd); if (NROW(m$covrel)) m$covrel$init &lt;- s1(m$covrel$init); if (NROW(m$ocov)) m$ocov$value &lt;- 0 }
+  d &lt;- file.path(dev, "06_shiny_app", "shared_models"); dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  f &lt;- file.path(d, paste0(mb_slug(name), ".mdl")); mg_write(m, f, pos); f }
+# models you can open: list(Library = c(label = file), "My models" = ...)
+mb_model_files &lt;- function() {
+  one &lt;- function(d) { f &lt;- list.files(d, "\\.(mdl|mmdl)$", full.names = TRUE); if (!length(f)) return(character(0))
+    f &lt;- f[order(file.mtime(f), decreasing = TRUE)]
+    stats::setNames(f, paste0(gsub("_", " ", sub("\\.(mdl|mmdl)$", "", basename(f))),
+                              ifelse(grepl("\\.mmdl$", f), "  (.mmdl = model + dataset + mapping)", ""))) }
+  lib &lt;- one(MB_LIB); if (length(lib)) lib &lt;- lib[order(names(lib))]     # empty library folder: no names (order(NULL) failed)
+  out &lt;- list(); if (length(lib)) out[["Library"]] &lt;- lib; mine &lt;- one(MB_DIR); if (length(mine)) out[["My models"]] &lt;- mine
+  out
+}
+# the PML lines of a model file (.mdl whole, .mmdl: its ##MODEL block)
+mb_model_text &lt;- function(f) { txt &lt;- tryCatch(readLines(f, warn = FALSE), error = function(e) NULL)
+  if (grepl("\\.mmdl$", f) &amp;&amp; length(txt)) { a &lt;- grep("^##MODEL", txt); b &lt;- grep("^##", txt)
+    if (length(a)) txt &lt;- txt[seq_len((if (length(b &lt;- b[b &gt; a[1]])) b[1] - 1L else length(txt)) - a[1]) + a[1]] }
+  txt }
+# a .mmdl: dataset (##DATA, relative to the .mmdl folder or absolute) and mapping (##MAP model=column ...)
+mb_read_mmdl &lt;- function(f) { l &lt;- readLines(f, warn = FALSE)
+  dl &lt;- grep("^##DATA", l, value = TRUE); data &lt;- NULL
+  if (length(dl)) { p &lt;- gsub('^"|"$', "", trimws(sub("^##DATA", "", dl[1])))
+    if (nzchar(p)) data &lt;- if (grepl("^([A-Za-z]:|/|\\\\)", p)) p else file.path(dirname(f), p) }
+  i &lt;- grep("^##MAP", l); map &lt;- character(0)
+  if (length(i)) { j &lt;- i[1]; txt &lt;- sub("^##MAP", "", l[j])     # the mapping may go on over the next lines until the next ##
+    while (j &lt; length(l) &amp;&amp; !grepl("^##", l[j + 1L])) { j &lt;- j + 1L; txt &lt;- paste(txt, l[j]) }
+    m &lt;- regmatches(txt, gregexpr("[A-Za-z_][A-Za-z0-9_]*\\s*=\\s*[^ =\t]+", txt))[[1]]
+    if (length(m)) map &lt;- stats::setNames(gsub('"', "", trimws(sub("^[^=]*=", "", m))), trimws(sub("=.*$", "", m))) }
+  # ##COLDEF reset("COL", c(low, high)) -&gt; the reset column (the mapping item RESET; the range is proposed again from the data)
+  rl &lt;- grep("^\\s*reset\\s*\\(", l, value = TRUE)
+  if (length(rl)) { rc &lt;- sub("^\\s*reset\\s*\\(\\s*[\"']?([^\"',]+)[\"']?.*$", "\\1", rl[1]); map["RESET"] &lt;- trimws(rc) }
+  # cores: the .mmdl format has no cores block -&gt; we keep them in the header ("##Description: ... cores: 4 ...")
+  cl &lt;- grep("^##Description:.*\\bcores:\\s*[0-9]+", l, value = TRUE, ignore.case = TRUE)
+  cores &lt;- if (length(cl)) as.integer(sub(".*\\bcores:\\s*([0-9]+).*", "\\1", cl[1], ignore.case = TRUE)) else NA_integer_
+  list(data = if (!is.null(data)) normalizePath(data, winslash = "/", mustWork = FALSE), map = map, cores = cores) }
+# the lines of a .mmdl with another model (## blocks kept). Its mapping: what the new model still uses, plus the new names;
+# map = its mapping before, mp = the mapping of the builder, words = the names used by the model before
+mb_put_model &lt;- function(l, model, map, mp, words) {
+  i &lt;- grep("^##MODEL", l)[1]; if (is.na(i)) stop("no ##MODEL block in this file"); e &lt;- grep("^##", l); e &lt;- e[e &gt; i][1]; if (is.na(e)) e &lt;- length(l) + 1L
+  now &lt;- mg_ids(sub("#.*$", "", model)); gone &lt;- setdiff(words, now)
+  base &lt;- function(n) sub("(_Rate|_Duration|BQL)$", "", n); keep &lt;- map[!base(names(map)) %in% gone]
+  mp &lt;- mp[names(mp) != "RESET"]; new &lt;- c(keep[names(keep) != "RESET"], mp[!names(mp) %in% names(map)])
+  l &lt;- c(l[seq_len(i)], model, "", if (e &lt;= length(l)) l[e:length(l)])
+  if (!identical(new, map[names(map) != "RESET"])) { j &lt;- grep("^##MAP", l)[1]; if (is.na(j)) stop("no ##MAP line in this file"); k &lt;- j
+    while (k &lt; length(l) &amp;&amp; nzchar(trimws(l[k + 1L])) &amp;&amp; !grepl("^##", l[k + 1L])) k &lt;- k + 1L        # a mapping over several lines
+    l &lt;- c(l[seq_len(j - 1L)], paste0("##MAP  ", paste(paste0(names(new), "=", new), collapse = " ")), l[seq_len(length(l) - k) + k]) }
+  l }
+# the cores in the .mmdl header (the format has no cores block; read back by mb_read_mmdl)
+mb_cores_desc &lt;- function(stem, what, RS) sprintf("##Description: %s - %s %s - cores: %d (%s; engine/Pirana: %s_nlme_host.json, Pirana NLME host cores_number = %d)",
+  stem, what, format(Sys.time(), "%Y-%m-%d %H:%M"), RS$cores, if (RS$cores &gt; 1L) "MPI" else "no parallelization", stem, RS$cores)
+# &lt;stem&gt;_nlme_host.json (the cores, as RsNLME run_metamodel(nlme_hostPath = ...) reads them) + RUN_&lt;stem&gt;.bat next to the .mmdl
+mb_write_host &lt;- function(dir, stem, RS) {
+  json &lt;- file.path(dir, paste0(stem, "_nlme_host.json"))
+  writeLines(c("{", '  "profile_name": "local",', '  "hostname": "localhost",', '  "os": "Windows",',
+               sprintf('  "parallel_mode": "%s",', RS$mode), sprintf('  "cores_number": "%d"', RS$cores), "}"), json)
+  rs &lt;- normalizePath(file.path(R.home("bin"), "Rscript.exe"), winslash = "\\", mustWork = FALSE)
+  writeLines(c("@echo off", sprintf("REM  Runs %s.mmdl with %d core(s) (cores_number in %s_nlme_host.json).", stem, RS$cores, stem),
+               "cd /d \"%~dp0\"",
+               sprintf("\"%s\" -e \"Certara.RsNLME::run_metamodel('%s.mmdl', directoryToRun = file.path(getwd(), 'run_%s'), nlme_hostPath = file.path(getwd(), '%s_nlme_host.json'))\"",
+                       rs, stem, stem, stem), "pause"), file.path(dir, paste0("RUN_", stem, ".bat")))
+  invisible(json) }
+mb_uniq &lt;- function(base, have, plain = TRUE) { if (plain &amp;&amp; !base %in% have) return(base); k &lt;- 2L
+  while (paste0(base, k) %in% have) k &lt;- k + 1L; paste0(base, k) }
+mb_word &lt;- function(x, old, new) if (!length(x)) x else gsub(sprintf("(?&lt;![A-Za-z0-9_])%s(?![A-Za-z0-9_])", old), new, x, perl = TRUE)
+
+# a table of rows with edit / remove links (they send input$rowact = list(what, i, act))
+mb_table &lt;- function(ns, what, head, rows) {
+  if (!length(rows)) return(div(class = "text-muted small mb-2", "None yet."))
+  act &lt;- function(i, a) sprintf("Shiny.setInputValue('%s', {what:'%s', i:%d, act:'%s', n:Math.random()}, {priority:'event'}); return false;",
+                                ns("rowact"), what, i, a)
+  tags$table(class = "table table-sm small mb-2", style = "vertical-align: middle;",
+    tags$thead(tags$tr(lapply(c(head, ""), tags$th))),
+    tags$tbody(lapply(seq_along(rows), function(i) tags$tr(lapply(rows[[i]], tags$td),
+      tags$td(style = "white-space: nowrap; text-align: right;",
+              tags$a(href = "#", onclick = act(i, "edit"), title = "Edit", icon("pen")), HTML("&amp;nbsp;&amp;nbsp;"),
+              tags$a(href = "#", onclick = act(i, "del"), title = MB_DEL_TIP[[what]], style = "color:#c0392b", icon("xmark")))))))
+}
+MB_DEL_TIP &lt;- c(cmts = "Remove this compartment WITH its flows, dose point and the responses that use it",
+                flows = "Remove this flow (arrow) only - the compartments stay", doses = "Remove this dose point only",
+                obs = "Remove this response only", defs = "Remove this variable only", tabs = "Remove this output table",
+                covs = "Remove this covariate WITH its relationships", covrel = "Remove this relationship only",
+                trans = "Remove this transit statement (the compartment and its dose point stay)")
+# add a PML transit statement on compartment cmt: par = "ktr" -&gt; parameters Ntr, Ktr and MTT = (Ntr + 1) / Ktr (derived);
+# "mtt" -&gt; parameters Ntr, MTT. sfx = name suffix (a second transit statement: Ntr2, Ktr2, MTT2). Returns the model or a message.
+mb_add_trans &lt;- function(m, cmt, par = "ktr", ntr0 = 3, rate0 = 1, sfx = "") {
+  if (nzchar(sfx) &amp;&amp; !grepl("^[A-Za-z0-9_]+$", sfx)) return("The name suffix: letters, digits or _ only.")
+  tr &lt;- mg_trans(m); if (cmt %in% tr$cmt) return(paste(cmt, "already has a transit statement (remove it first)."))
+  ntr &lt;- paste0("Ntr", sfx); mtt &lt;- paste0("MTT", sfx); ktr &lt;- paste0("Ktr", sfx)
+  taken &lt;- c(m$cmts$name, m$cmts$conc[nzchar(m$cmts$conc)], m$obs$name, setdiff(m$defs$name, mtt))
+  if (any(c(ntr, mtt, if (par == "ktr") ktr) %in% c(taken, tr$ntr, tr$mtt)))
+    return(sprintf("%s / %s already used in the model: give a name suffix (e.g. 2 -&gt; %s2, %s2).", ntr, mtt, "Ntr", "MTT"))
+  ntr0 &lt;- suppressWarnings(as.numeric(ntr0)); if (!is.finite(ntr0) || ntr0 &lt; 0) ntr0 &lt;- 3
+  rate0 &lt;- suppressWarnings(as.numeric(rate0)); if (!is.finite(rate0) || rate0 &lt;= 0) rate0 &lt;- 1
+  if (par == "ktr") {
+    m$defs &lt;- m$defs[m$defs$name != mtt, , drop = FALSE]
+    m &lt;- mg_add_def(m, mtt, sprintf("(%s + 1) / %s", ntr, ktr))
+    m &lt;- mg_set_par(m, ktr, value = rate0, lower = 0, eta = TRUE, omega = 0.1)
+  } else m &lt;- mg_set_par(m, mtt, value = rate0, lower = 0, eta = TRUE, omega = 0.1)
+  m &lt;- mg_set_par(m, ntr, value = ntr0, lower = 0, upper = 49, eta = FALSE)
+  m$trans &lt;- rbind(tr, mg_df(cmt = cmt, mtt = mtt, ntr = ntr)); rownames(m$trans) &lt;- NULL
+  m
+}
+# PD models (MB_PD_DIRECT, MB_PD_INDIRECT, mb_add_pd): in model_graph.R (the automatic PK/PD route of tab 3 uses them too)
+# the Library's two lists: every PK built-in x every PD model (value "kind:model"), combined on demand
+MB_LIB_PK &lt;- names(MG_TEMPLATES)
+MB_LIB_PD &lt;- list("No PD (PK only)" = c("No PD (PK only)" = "none"),
+                  "Direct effect" = stats::setNames(paste0("direct:", MB_PD_DIRECT), names(MB_PD_DIRECT)),
+                  "Indirect response" = stats::setNames(paste0("indirect:", MB_PD_INDIRECT), paste("Indirect response", names(MB_PD_INDIRECT))),
+                  "Growth, tolerance, feedback" = stats::setNames(paste0("dyn:", MG_PD_DYN), names(MG_PD_DYN)))
+# remove transit statement i (and its derived MTT = (Ntr + 1) / Ktr if nothing else uses it)
+mb_del_trans &lt;- function(m, i) {
+  tr &lt;- mg_trans(m); r &lt;- tr[i, ]; m$trans &lt;- tr[-i, , drop = FALSE]; rownames(m$trans) &lt;- NULL
+  k &lt;- which(m$defs$name == r$mtt)
+  if (length(k) &amp;&amp; grepl(sprintf("\\b%s\\b", r$ntr), m$defs$expr[k[1]])) {
+    rest &lt;- c(m$flows$expr, m$doses$lag, m$doses$bio, m$obs$pred, m$defs$expr[-k], m$trans$mtt, m$trans$ntr)
+    if (!r$mtt %in% mg_ids(rest)) m$defs &lt;- m$defs[-k, , drop = FALSE] }
+  m
+}
+# a first guess for a covariate column: occasion (OCC / VISIT / PERIOD ...), categorical (few integer values) or
+# continuous; center = median of the subjects' values; levels from the data; reference = the most frequent level
+mb_cov_guess &lt;- function(name, x = NULL, id = NULL) {
+  g &lt;- list(type = "cont", center = "", levels = "", ref = "")
+  if (grepl("^(OCC|OCCASION|VISIT|PERIOD|PER|CYCLE)", toupper(name))) g$type &lt;- "occ"
+  if (is.null(x)) return(g)
+  v &lt;- suppressWarnings(as.numeric(as.character(x))); u &lt;- sort(unique(v[is.finite(v)]))
+  if (g$type == "cont" &amp;&amp; length(u) &amp;&amp; length(u) &lt;= 6 &amp;&amp; all(u == round(u))) g$type &lt;- "cat"
+  if (g$type == "cont") { s &lt;- if (!is.null(id)) v[!duplicated(id)] else v                  # one value per subject
+    g$center &lt;- format(signif(stats::median(s, na.rm = TRUE), 4), scientific = FALSE, trim = TRUE) }
+  else { g$levels &lt;- paste(u, collapse = ","); tb &lt;- table(v[is.finite(v)]); g$ref &lt;- if (g$type == "cat") names(tb)[which.max(tb)] else "" }
+  g
+}
+
+MB_JS &lt;- "
+(function(){ if (window.mgDragInit) return; window.mgDragInit = true; var st = null;
+  function pt(svg, e){ var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  document.addEventListener('mousedown', function(e){ var g = e.target.closest ? e.target.closest('.mg-node') : null; if (!g) return;
+    st = {g: g, svg: g.ownerSVGElement, p0: pt(g.ownerSVGElement, e), dx: 0, dy: 0}; e.preventDefault(); });
+  document.addEventListener('mousemove', function(e){ if (!st) return; var p = pt(st.svg, e); st.dx = p.x - st.p0.x; st.dy = p.y - st.p0.y;
+    st.g.setAttribute('transform', 'translate(' + st.dx + ',' + st.dy + ')'); });
+  document.addEventListener('mouseup', function(e){ if (!st) return; var s = st; st = null; var moved = Math.abs(s.dx) + Math.abs(s.dy) &gt; 3;
+    Shiny.setInputValue(s.g.getAttribute('data-drag'), {name: s.g.getAttribute('data-name'), dx: moved ? s.dx : 0, dy: moved ? s.dy : 0,
+                        click: !moved, n: Math.random()}, {priority: 'event'}); });
+  if (window.Shiny &amp;&amp; Shiny.addCustomMessageHandler) Shiny.addCustomMessageHandler('mb_scroll', function(id){
+    setTimeout(function(){ var e = document.getElementById(id); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 900); });
+})();"
+
+# ---------------------------------------------------------------------------- DATA helpers
+# a NONMEM file (ID TIME AMT DV CMT, EVID or MDV) -&gt; RsNLME format: one dose column per dose compartment (AMT_CMT&lt;k&gt;)
+# and one observation column per response (DV_DVID&lt;k&gt;, else DV_CMT&lt;k&gt;); the other columns (covariates) are kept.
+# NULL when the file is already in RsNLME format.
+mb_nm_wide &lt;- function(d) {
+  u &lt;- toupper(names(d)); col &lt;- function(x) names(d)[match(x, u)]
+  if (!all(c("AMT", "DV", "CMT") %in% u) || !any(c("EVID", "MDV") %in% u)) return(NULL)
+  num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
+  amt &lt;- num(d[[col("AMT")]]); cmt &lt;- num(d[[col("CMT")]]); dv &lt;- num(d[[col("DV")]])
+  ev &lt;- if ("EVID" %in% u) num(d[[col("EVID")]]) else ifelse(num(d[[col("MDV")]]) == 1 &amp; is.finite(amt) &amp; amt &gt; 0, 1, 0)
+  mdv &lt;- if ("MDV" %in% u) num(d[[col("MDV")]]) else as.numeric(ev != 0)
+  isd &lt;- ev %in% c(1, 4) &amp; is.finite(amt) &amp; amt &gt; 0; iso &lt;- ev == 0 &amp; mdv %in% 0
+  key &lt;- if ("DVID" %in% u &amp;&amp; any(num(d[[col("DVID")]])[iso] &gt; 0, na.rm = TRUE)) paste0("DV_DVID", num(d[[col("DVID")]])) else paste0("DV_CMT", cmt)
+  drop &lt;- c(col(c("AMT", "DV", "CMT", "EVID", "MDV")), if ("DVID" %in% u) col("DVID")); drop &lt;- drop[!is.na(drop)]
+  w &lt;- d[, setdiff(names(d), drop), drop = FALSE]
+  for (k in sort(unique(cmt[isd]))) { v &lt;- rep(NA_real_, nrow(d)); i &lt;- isd &amp; cmt == k; v[i] &lt;- amt[i]; w[[paste0("AMT_CMT", k)]] &lt;- v }
+  ks &lt;- unique(key[iso]); ks &lt;- ks[order(suppressWarnings(as.numeric(sub("^DV_(DVID|CMT)", "", ks))))]   # DV_CMT2 before DV_CMT3 (not the order met)
+  for (k in ks) { v &lt;- rep(NA_real_, nrow(d)); i &lt;- iso &amp; key == k; v[i] &lt;- dv[i]; w[[k]] &lt;- v }
+  w$MDV &lt;- as.integer(!iso)
+  w[isd | iso, , drop = FALSE]
+}
+# covariates the PML reads from the dataset: covariate(X), fcovariate(X), covariate(X())
+mb_pml_covs &lt;- function(txt) {
+  m &lt;- unlist(regmatches(txt, gregexpr("\\b(f?covariate)\\s*\\(([^)]*\\)?)\\)", txt)))
+  v &lt;- unlist(lapply(sub("^f?covariate\\s*\\((.*)\\)$", "\\1", m), function(x) strsplit(gsub("\\(\\)", "", x), ",")[[1]]))
+  unique(trimws(v[nzchar(trimws(v))]))
+}
+# automatic mapping: model name -&gt; dataset column (same name first; NONMEM-converted columns in order)
+# hints: the columns identified in step 3 (id, time, mdv, doses, resps) - used before the name rules
+# dose points and responses of ANY PML text (a model written by hand, Phoenix or textual): dosepoint(A, ...) /
+# dosepoint1 / dosepoint2; observe(X = ...), multi(X, ...), count(X, ...), LL(X, ...), event(X, ...)
+mb_pml_io &lt;- function(txt) { x &lt;- gsub("(#|//)[^\n]*", "", paste(txt, collapse = "\n")); x &lt;- gsub("/\\*.*?\\*/", " ", x, perl = TRUE)
+  g &lt;- function(re) unique(unlist(lapply(regmatches(x, gregexpr(re, x, perl = TRUE))[[1]], function(s) sub(re, "\\2", s, perl = TRUE))))
+  list(doses = g("\\b(dosepoint[12]?)\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)"),
+       obs = unique(c(g("\\b(observe)\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*="), g("\\b(multi|count|LL|event|ordinal)\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*,")))) }
+# the model whose names are mapped: the graphical model, or - when the PML is edited by hand - the dose points and
+# responses of the text (the graphical model's own dosing columns kept for the dose points it shares)
+mb_map_model &lt;- function(m, txt = NULL) { if (is.null(txt)) return(m); io &lt;- mb_pml_io(txt)
+  if (!length(io$doses) &amp;&amp; !length(io$obs)) return(m)
+  d &lt;- mg_empty()$doses; for (a in io$doses) { k &lt;- match(a, m$doses$cmt)
+    d &lt;- rbind(d, if (!is.na(k)) m$doses[k, , drop = FALSE] else mg_df(cmt = a, inf = FALSE, lag = "", bio = "", clock = FALSE, col = "", dur = "")) }
+  o &lt;- mg_empty()$obs; for (b in io$obs) { k &lt;- match(b, m$obs$name)
+    o &lt;- rbind(o, if (!is.na(k)) m$obs[k, , drop = FALSE] else mg_df(name = b, pred = "", err = "add", sd = NA_real_, psd = NA_real_)) }
+  m$doses &lt;- d; m$obs &lt;- o
+  # hand-written observe(Obs = ..., bql) (flag form, no fixed LLOQ): the &lt;Obs&gt;BQL column must be mapped too
+  for (s in grep("^\\s*observe\\s*\\(.*,\\s*bql\\s*\\)", unlist(strsplit(paste(txt, collapse = "\n"), "\n")), value = TRUE)) {
+    b &lt;- sub("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", s); if (b %in% m$obs$name) m &lt;- mg_set_oopt(m, b, bql = "flag") }
+  m }
+mb_auto_map &lt;- function(m, cols, covs = character(0), hints = NULL) {
+  ci &lt;- function(x) { j &lt;- match(tolower(x), tolower(cols)); if (is.na(j)) "" else cols[j] }
+  f1 &lt;- function(c) { for (x in c) { h &lt;- ci(x); if (nzchar(h)) return(h) }; "" }   # first candidate found, any upper / lower case
+  # time: only a first guess (the user picks any column in the Mapping). Never TAD: it restarts at each dose.
+  out &lt;- c(id = f1(c(hints$id, "ID", "SUBJ", "SUBJECT", "USUBJID")), time = f1(c(hints$time, "TIME", "TAFD", "ATFD", "TSFD", "ATIME")))
+  ac &lt;- unique(c(intersect(hints$doses, cols), grep("^AMT_CMT", cols, value = TRUE)))
+  oc &lt;- unique(c(intersect(hints$resps, cols), grep("^DV_(DVID|CMT)", cols, value = TRUE)))
+  for (k in seq_len(nrow(m$doses))) { d &lt;- m$doses$cmt[k]; h &lt;- m$doses$col[k]
+    v &lt;- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) &gt;= k) ac[k] else if (length(ac)) ac[1] else ""
+    # the usual dose column (AMT ...) for the FIRST dose point when nothing else was found (a second dose point = another
+    # route usually reads another column: left to the user)
+    if (!nzchar(v) &amp;&amp; k == 1L) for (nm in c("AMT", "AMOUNT", "DOSEAMT", "DOSE_AMT")) { v &lt;- ci(nm); if (nzchar(v)) break }
+    out[d] &lt;- v }
+  for (k in seq_len(nrow(m$obs))) { o &lt;- m$obs$name[k]
+    left &lt;- setdiff(oc, out); v &lt;- if (o %in% cols) o else if (nzchar(ci(o))) ci(o) else if (length(left)) left[1] else ""
+    # the concentration of the model (CObs, C1Obs, CpObs ...): the usual concentration columns when no column has its name
+    if (!nzchar(v) &amp;&amp; grepl("^C[A-Za-z0-9]*Obs$", o) &amp;&amp; !any(grepl("^C[A-Za-z0-9]*Obs$", names(out))))
+      for (nm in c("CONC", "CP", "CONCENTRATION", "PLASMA", "DV", "OBS", "Y")) { x &lt;- ci(nm); if (nzchar(x) &amp;&amp; !x %in% out) { v &lt;- x; break } }
+    out[o] &lt;- v }
+  for (o in mg_bql_flag_obs(m)) { v &lt;- ""                       # BQL flag column of a response: &lt;Obs&gt;BQL, &lt;column&gt;BQL, BQL, BLQ, CENS ...
+    for (nm in c(paste0(o, "BQL"), paste0(out[[o]] %||% "", "BQL"), paste0(out[[o]] %||% "", "_BQL"), "BQL", "BLQ", "CENS", "CENSOR", "BQLFLAG", "BLQFLAG")) { v &lt;- ci(nm); if (nzchar(v)) break }
+    out[paste0(o, "BQL")] &lt;- v }
+  for (cv in covs) out[cv] &lt;- if (cv %in% cols) cv else ci(cv)
+  if ("MDV" %in% cols) out["MDV"] &lt;- "MDV" else if (length(hints$mdv) &amp;&amp; nzchar(hints$mdv[1]) &amp;&amp; hints$mdv[1] %in% cols) out["MDV"] &lt;- hints$mdv[1]
+  # optional dosing columns (engine directives, not model variables): additional doses, dosing interval, steady state
+  for (k in names(MB_DOSING)) { v &lt;- ""; for (nm in MB_DOSING[[k]]$names) { v &lt;- ci(nm); if (nzchar(v)) break }
+    if (nzchar(v)) out[k] &lt;- v }
+  out
+}
+# ADDL / II / SS: written in ##MAP as ADDL=col II=col SS=col (= Phoenix addlcol(col) / iicol(col) / sscol(col));
+# engine-checked 2026-12-06: same -2LL with explicit dose rows and with ADDL + II
+MB_DOSING &lt;- list(
+  ADDL = list(label = "ADDL - number of additional doses (optional)", names = c("ADDL", "ADDDOSE", "ADDDOSES", "NADDL", "NADD", "ADD_DOSES")),
+  II   = list(label = "II - dosing interval (optional, needed with ADDL or SS)", names = c("II", "TAU", "INTERVAL", "DOSINT", "DOSE_INT", "DOSING_INTERVAL")),
+  SS   = list(label = "SS - steady state flag (optional)", names = c("SS", "STEADYSTATE", "STEADY_STATE")),
+  # Phoenix reset: when the column value is in [low, high] the subject restarts (every state back to its initial value, time
+  # restarts at that record's TIME); written as ##COLDEF reset("COL", c(low, high)), not in ##MAP; needs sort = FALSE
+  RESET = list(label = "Reset - restart the subject (optional, like Phoenix reset())", names = c("RESET", "RST", "RESETFLAG")))
+MB_OPTIONAL &lt;- c("MDV", names(MB_DOSING))
+# ADDL or SS needs II (NULL = fine)
+mb_dosing_problem &lt;- function(mp) {
+  if (!is.na(mp["ADDL"]) &amp;&amp; is.na(mp["II"])) return("ADDL is mapped but II (dosing interval) is not: II is needed with ADDL")
+  if (!is.na(mp["SS"]) &amp;&amp; is.na(mp["II"])) return("SS is mapped but II (dosing interval) is not: II is needed with SS")
+  NULL }
+
+mb_get &lt;- function(v, k) if (k %in% names(v)) v[[k]] else ""
+
+# ---- QUICK NCA for initial estimates (the automatic route started from the builder without the step 3 NCA) --------
+# strata: columns whose NAME says dose / dosing / arm / treatment / cohort / group (one value per subject, few levels);
+# an arm-like and a dose-like column -&gt; by both; none -&gt; by the dose amount (few values) else all subjects together
+# choices of a response's predicted value, in groups: concentrations, expressions (Expressions tab, e.g. Ctotal = C + Cmet), amounts
+mb_pred_choices &lt;- function(m, cur = NULL) {
+  cc &lt;- m$cmts$conc[nzchar(m$cmts$conc)]; ex &lt;- m$defs$name; am &lt;- setdiff(m$cmts$name, c(cc, ex))
+  cur &lt;- setdiff(cur[nzchar(cur %||% "")], c(cc, ex, am))
+  g &lt;- list(Concentrations = as.list(cc), "Expressions (Expressions tab)" = as.list(stats::setNames(ex, sprintf("%s = %s", ex, m$defs$expr))),
+            Amounts = as.list(am), "Typed" = as.list(cur))
+  g[lengths(g) &gt; 0] }
+mb_strata_cols &lt;- function(d, idc, skip = character(0)) {
+  cand &lt;- setdiff(names(d), c(idc, skip)); cand &lt;- cand[!grepl("^(AMT|DV)_", cand)]
+  is_lv &lt;- function(n) { x &lt;- d[[n]]; ok &lt;- !is.na(x) &amp; nzchar(trimws(as.character(x))) &amp; !trimws(as.character(x)) %in% c(".", "NA"); if (!any(ok)) return(FALSE)
+    per &lt;- tapply(as.character(x[ok]), d[[idc]][ok], function(v) length(unique(v))); u &lt;- unique(as.character(x[ok]))
+    all(per == 1) &amp;&amp; length(u) &gt;= 2 &amp;&amp; length(u) &lt;= 12 }
+  dose &lt;- cand[grepl("^(dose|dosing|dose_?(grp|group|level|lvl|mg)|dlevel|dosegrp|dosegroup|dosemg)$", tolower(cand)) | grepl("dose", tolower(cand))]
+  arm  &lt;- cand[grepl("^(arm|trt|treat|treatment|cohort|group|grp|regimen|part|panel)$", tolower(cand)) | grepl("arm|treat|cohort", tolower(cand))]
+  dose &lt;- Filter(is_lv, dose)[1]; arm &lt;- Filter(is_lv, setdiff(arm, dose))[1]
+  stats::na.omit(c(arm, dose))
+}
+# every column that can be a stratum: one value per subject, 2 to 12 values (the choices of the strata question)
+mb_strata_cand &lt;- function(d, idc, skip = character(0)) {
+  cand &lt;- setdiff(names(d), c(idc, skip)); cand &lt;- cand[!grepl("^(AMT|DV)_", cand)]
+  Filter(function(n) { x &lt;- d[[n]]; ok &lt;- !is.na(x) &amp; nzchar(trimws(as.character(x))) &amp; !trimws(as.character(x)) %in% c(".", "NA"); if (!any(ok)) return(FALSE)
+    per &lt;- tapply(as.character(x[ok]), d[[idc]][ok], function(v) length(unique(v))); u &lt;- unique(as.character(x[ok]))
+    all(per == 1) &amp;&amp; length(u) &gt;= 2 &amp;&amp; length(u) &lt;= 12 }, cand) }
+# mb_quick_nca() / mb_quick_nca_ivpo(): in model_graph.R (the automatic routes of tab 3 use them too)
+
+# ---- Run from the builder: the newest fit folder of a run, and its estimates back into the model
+MB_RUNS &lt;- file.path(MB_HOME, "builder_runs")
+mb_last_fit &lt;- function(run_dir, stem) {
+  fd &lt;- list.dirs(run_dir, recursive = FALSE); fd &lt;- fd[grepl(paste0("^fitmodel_", stem, "_[0-9]+$"), basename(fd))]
+  fd &lt;- fd[file.exists(file.path(fd, "theta.csv"))]
+  if (length(fd)) fd[order(file.info(fd)$mtime, decreasing = TRUE)][1] else NA_character_ }
+# theta.csv / omega.csv of a fit -&gt; initial values of the drawn model (typical values, covariate effects,
+# residual SDs, omegas, IOV variances); returns list(m, done)
+# tv = named values instead of a fit (e.g. the NCA: c(tvCl = , tvV = , tvKa = 1)) -&gt; fit_dir = NULL, no omegas
+mb_take_est &lt;- function(m, fit_dir, tv = NULL) {
+  if (is.null(tv)) { th &lt;- utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE)
+    tv &lt;- stats::setNames(suppressWarnings(as.numeric(th$Estimate)), th$Parameter) }
+  tv &lt;- tv[is.finite(tv)]
+  pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; done &lt;- character(0)
+  for (n in names(tv)) { b &lt;- sub("^tv", "", n); v &lt;- unname(tv[n])
+    if (n %in% cfx) { m &lt;- mg_set_par(m, n, value = v); done &lt;- c(done, n) }
+    else if (startsWith(n, "tv") &amp;&amp; b %in% pv$name) { m &lt;- mg_set_par(m, b, value = v); done &lt;- c(done, b) }
+    # residual SDs enter squared (their sign is not identified: an unbounded fit can end at -0.13 for 0.13) -&gt; abs()
+    else if (length(o &lt;- which(mg_msd(m$obs$name) == b))) { m$obs$psd[o] &lt;- abs(v); done &lt;- c(done, b) }
+    else if (length(o &lt;- which(mg_pow_name(m$obs$name) == b))) { m &lt;- mg_set_oopt(m, m$obs$name[o], pow = signif(v, 6)); done &lt;- c(done, b) }
+    else if (length(o &lt;- which(mg_eps(m$obs$name) == n))) {
+      if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] &lt;- abs(v) else m$obs$sd[o] &lt;- abs(v); done &lt;- c(done, n) } }
+  # parameters the earlier model did not have: proposals as in step 3 - a new peripheral compartment k gets
+  # Vk = average of V, V2 .. V(k-1) and Clk (or Q) = average of Cl, Cl2 .. Cl(k-1)
+  # (1 -&gt; 2 compartments: V2 = V, Cl2 = Cl; 2 -&gt; 3: V3 = (V + V2)/2, Cl3 = (Cl + Cl2)/2);
+  # the others (e.g. Tlag) keep their value -&gt; sliders
+  pv &lt;- mg_params(m); known &lt;- intersect(pv$name, sub("^tv", "", names(tv)))
+  new &lt;- which(!pv$name %in% known &amp; ((pv$role == "volume" &amp; grepl("^V[0-9]+$", pv$name)) | (pv$role == "dist" &amp; grepl("^(Cl|Q)[0-9]*$", pv$name))))
+  kk &lt;- suppressWarnings(as.integer(sub("^\\D+", "", pv$name[new]))); kk[!is.finite(kk)] &lt;- 2L
+  for (j in order(kk)) { i &lt;- new[j]; n &lt;- pv$name[i]; k &lt;- kk[j]
+    src &lt;- if (pv$role[i] == "volume") c("V", if (k &gt; 2) paste0("V", 2:(k - 1L))) else
+           c("Cl", "Clo", if (k &gt; 2) c(paste0("Cl", 2:(k - 1L)), paste0("Q", c("", 2:(k - 1L)))))
+    src &lt;- intersect(src, known)
+    if (!length(src)) next
+    cur &lt;- mg_params(m); v &lt;- mean(cur$value[match(src, cur$name)])
+    m &lt;- mg_set_par(m, n, value = signif(v, 4)); known &lt;- c(known, n)
+    done &lt;- c(done, paste0(n, " = ", if (length(src) == 1) src else paste0("average of ", paste(src, collapse = ", ")), " (proposed)")) }
+  om &lt;- if (is.null(fit_dir) || !file.exists(file.path(fit_dir, "omega.csv"))) NULL else
+    tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
+  if (!is.null(om) &amp;&amp; "Label" %in% names(om)) {
+    a &lt;- which(om$Label == "Omega")[1]; z &lt;- which(om$Label %in% c("Correlation", "Shrinkage")); z &lt;- if (length(z)) min(z[z &gt; a]) else nrow(om) + 1L
+    if (is.finite(a)) for (r in seq.int(a + 1L, z - 1L)) { e &lt;- om$Label[r]; if (!e %in% names(om)) next
+      v &lt;- suppressWarnings(as.numeric(om[r, e])); if (!is.finite(v) || v &lt;= 0) next
+      if (grepl("IOV[0-9]+$", e)) { p &lt;- sub("^n", "", sub("IOV[0-9]+$", "", e)); k &lt;- which(m$covrel$par == p &amp; m$covrel$form == "iov")
+        if (length(k) &amp;&amp; !paste0("IOV ", p) %in% done) { m$covrel$init[k] &lt;- v; done &lt;- c(done, paste0("IOV ", p)) } }
+      else { p &lt;- sub("^n", "", e); if (p %in% pv$name) { m &lt;- mg_set_par(m, p, omega = v); done &lt;- c(done, paste0("omega ", p)) } } }
+    # covariances of etas of the same block (omega structure) -&gt; initial covariances
+    ob &lt;- m$oblk %||% mg_empty()$oblk; oc &lt;- m$ocov %||% mg_empty()$ocov; nc &lt;- 0L
+    if (is.finite(a) &amp;&amp; nrow(ob)) for (r in seq.int(a + 1L, z - 1L)) { ei &lt;- om$Label[r]; pi &lt;- sub("^n", "", ei)
+      for (ej in setdiff(names(om), c("Scenario", "Label", ei))) { pj &lt;- sub("^n", "", ej)
+        bi &lt;- ob$block[match(pi, ob$par)]; bj &lt;- ob$block[match(pj, ob$par)]
+        if (is.na(bi) || is.na(bj) || bi == 0 || bi != bj) next
+        v &lt;- suppressWarnings(as.numeric(om[r, ej])); if (!is.finite(v)) next
+        k &lt;- which((oc$a == pi &amp; oc$b == pj) | (oc$a == pj &amp; oc$b == pi))
+        if (length(k)) oc$value[k[1]] &lt;- v else oc &lt;- rbind(oc, mg_df(a = pi, b = pj, value = v)); nc &lt;- nc + 1L } }
+    m$ocov &lt;- oc; if (nc) done &lt;- c(done, "omega covariances") }
+  list(m = m, done = done) }
+
+# the step 3 engine functions used by the builder (live curve, fixef parsing, engine check) - read from the
+# step 3 script itself (single engine, nothing duplicated); loaded once
+MB_E3_FUNS &lt;- c("fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
+                # sequential fit (Run tab): the responses of the PML and the model of each stage
+                "strip_pml_comments", ".seq_rx_id", "seq_ids", "seq_args", ".seq_lhs", ".SEQ_OBS_KW", "seq_parse", "fm_seq_obs", "fm_seq_stage")
+mb_e3 &lt;- local({ env &lt;- NULL; function() {
+  if (!is.null(env)) return(env)
+  f &lt;- if (exists("find_script")) find_script("03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R") else NA_character_
+  if (is.na(f)) { f &lt;- file.path(dirname(getwd()), "03_mdl_to_mmdl", "step3_make_mmdl_from_mdl.R"); if (!file.exists(f)) stop("step 3 script not found") }
+  e &lt;- new.env(parent = globalenv()); ex &lt;- parse(f, keep.source = FALSE)
+  for (x in ex) if (is.call(x) &amp;&amp; identical(x[[1]], as.name("&lt;-")) &amp;&amp; is.name(x[[2]]) &amp;&amp; as.character(x[[2]]) %in% MB_E3_FUNS) eval(x, e)
+  env &lt;&lt;- e; e } })
+
+# categorical response (multi): see mg_add_cat (latent: adds the R compartment of the indirect response)
+mb_add_cat &lt;- function(m, col, drv, lv, eff, logits = NULL, form = "multi") mg_add_cat(m, col, if (eff == "none") "0" else drv, lv, eff, logits, form)
+# remove a categorical response (to update it): its obs and cat rows, and the latent compartment R it brought (if any)
+mb_drop_cat &lt;- function(m, o) { if (!o %in% m$obs$name[m$obs$err == "cat"]) return(m)
+  C &lt;- mg_cat(m); k &lt;- match(o, C$obs); P &lt;- m$obs$pred[m$obs$name == o]
+  if (!is.na(k) &amp;&amp; identical(C$eff[k], "latent") &amp;&amp; P %in% m$cmts$name &amp;&amp; sum(m$obs$pred == P) == 1L) {
+    m$cmts &lt;- m$cmts[m$cmts$name != P, , drop = FALSE]; m$flows &lt;- m$flows[m$flows$from != P &amp; m$flows$to != P, , drop = FALSE] }
+  m$obs &lt;- m$obs[m$obs$name != o, , drop = FALSE]; if (is.data.frame(m$cat)) m$cat &lt;- m$cat[m$cat$obs != o, , drop = FALSE]
+  m }
+# the dataset written for a run: every categorical response column recoded to 0, 1, 2 ... (multi needs it);
+# returns list(d, maps = data.frame(response, original, code)) - the map is written next to the run and reported
+mb_cat_recode &lt;- function(m, d, mp) { maps &lt;- NULL; coded &lt;- TRUE
+  for (o in m$obs$name[m$obs$err == "cat"]) { col &lt;- mp[o]; if (is.na(col) || !col %in% names(d)) next
+    cm &lt;- mg_cat_map(m, o); if (is.null(cm)) next
+    v &lt;- suppressWarnings(as.numeric(as.character(d[[col]]))); bad &lt;- unique(v[is.finite(v) &amp; !v %in% cm$original])
+    # the recoded copy (&lt;data&gt;_cat.csv, e.g. after reopening a saved model) is already in codes 0, 1, 2 ...: kept as it is
+    already &lt;- length(bad) &gt; 0 &amp;&amp; all(v[is.finite(v)] %in% cm$code)
+    if (length(bad) &amp;&amp; !already) stop(sprintf("column %s has levels not declared in the model (%s): add the response again to read its levels", col, paste(bad, collapse = ", ")), call. = FALSE)
+    if (!already) { d[[col]] &lt;- mg_cat_recode(d[[col]], cm); coded &lt;- FALSE }
+    maps &lt;- rbind(maps, data.frame(response = unname(o), column = unname(col), original = cm$original, code = cm$code)) }
+  list(d = d, maps = maps, coded = coded &amp;&amp; !is.null(maps)) }
+mb_has_cat &lt;- function(m) any(m$obs$err == "cat")
+# the live curve: cu = data.frame(resp, dose (= stratum label), t, p) + attr "obs" (id, dose, t, y, resp)
+# pan: grid (response x stratum) / resp (one panel per response) / strat (one per stratum) / one
+# win: NULL = all times; list(mode = "first", ends = named vector id -&gt; time of the 2nd dose since the 1st (Inf = one dose))
+#   = each subject's data until ITS 2nd dose, the curve / band until the median 2nd dose of the stratum;
+#   list(mode = "range", t0, t1) = only the times from t0 to t1 (time since the first dose)
+mb_curve_win &lt;- function(cu, o, bd, win) {
+  if (is.null(win) || is.null(win$mode) || win$mode == "all") return(list(cu = cu, o = o, bd = bd))
+  if (win$mode == "range") { a &lt;- win$t0 %||% -Inf; b &lt;- win$t1 %||% Inf; if (!is.finite(a)) a &lt;- -Inf; if (!is.finite(b)) b &lt;- Inf
+    k &lt;- function(z) if (is.null(z)) z else z[z$t &gt;= a - 1e-9 &amp; z$t &lt;= b + 1e-9, , drop = FALSE]
+    return(list(cu = k(cu), o = k(o), bd = k(bd))) }
+  en &lt;- win$ends; e &lt;- unname(en[as.character(o$id)]); e[is.na(e)] &lt;- Inf
+  o &lt;- o[o$t &lt;= e + 1e-9, , drop = FALSE]        # a sample AT the 2nd dose time (trough, the count of the 1st interval) is kept
+  ids_by &lt;- split(as.character(attr(cu, "obs")$id %||% character(0)), attr(cu, "obs")$dose %||% character(0))
+  lim &lt;- vapply(ids_by, function(ii) { x &lt;- unname(en[unique(ii)]); x &lt;- x[is.finite(x)]; if (length(x)) stats::median(x) else Inf }, 0)
+  k &lt;- function(z) { if (is.null(z) || !nrow(z)) return(z); L &lt;- lim[z$dose]; L[is.na(L)] &lt;- Inf; z[z$t &lt;= L + 1e-9, , drop = FALSE] }
+  list(cu = k(cu), o = o, bd = k(bd)) }
+mb_curve_plot &lt;- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both", xlab = "Time since the first dose (of the stratum)", win = NULL, xfit = FALSE, yfit = "row") {
+  o &lt;- attr(cu, "obs"); if (is.null(o)) o &lt;- data.frame(id = character(0), dose = character(0), t = numeric(0), y = numeric(0), resp = character(0))
+  bd &lt;- attr(cu, "band")                        # simulated subjects: data.frame(resp, dose, t, lo, hi)
+  W &lt;- mb_curve_win(cu, o, bd, win); oa &lt;- attributes(bd)[c("q", "n")]
+  cu &lt;- W$cu; o &lt;- W$o; bd &lt;- W$bd; if (!is.null(bd)) { attr(bd, "q") &lt;- oa$q; attr(bd, "n") &lt;- oa$n }
+  if (!is.null(win) &amp;&amp; identical(win$mode, "first")) xlab &lt;- "Time since the first dose - FIRST DOSE ONLY (each subject until its 2nd dose)"
+  if (lg &amp;&amp; any(grepl("logit P\\(", c(cu$resp, o$resp)))) lg &lt;- FALSE          # logits (categorical) are negative too: linear axis
+  # time to event: the Kaplan-Meier (already a step curve in o) drawn as a black step line, survival on a linear 0 - 1 axis
+  sv &lt;- grepl("survival S\\(t\\)", o$resp); km &lt;- o[sv, , drop = FALSE]; o &lt;- o[!sv, , drop = FALSE]
+  tev &lt;- attr(cu, "tte_ev") %||% 1L
+  km_txt &lt;- if (nrow(km)) { nk &lt;- tapply(km$n, km$dose, max)
+    paste0(if (tev == 1L) "\nsurvival: black step = observed Kaplan-Meier of the FIRST event (time since the first dose)"
+           else sprintf("\nsurvival of EVENT %d: time since each subject's event %d (clock reset to 0); black step = observed Kaplan-Meier", tev, tev - 1L),
+           "\ncoloured line = predicted population survival (mean over subjects drawn from the omegas",
+           if (tev &gt; 1L) ",\neach restarted at its own previous event time" else "", ")\nsubjects at risk: ",
+           paste(sprintf("%s %d", names(nk), nk), collapse = ", ")) } else ""
+  if (lg &amp;&amp; (nrow(km) || any(grepl("survival S\\(t\\)", cu$resp)))) lg &lt;- FALSE
+  bq &lt;- attr(bd, "q") %||% c(.05, .95); bn &lt;- attr(bd, "n") %||% 200L
+  sel &lt;- intersect(sel, unique(c(cu$dose, o$dose)))          # typed values not (yet) turned into strata names: ignored
+  if (length(sel)) { cu &lt;- cu[cu$dose %in% sel, , drop = FALSE]; o &lt;- o[o$dose %in% sel, , drop = FALSE]; if (!is.null(bd)) bd &lt;- bd[bd$dose %in% sel, , drop = FALSE]
+    km &lt;- km[km$dose %in% sel, , drop = FALSE] }
+  if (lg) { cu &lt;- cu[is.finite(cu$p) &amp; cu$p &gt; 0, , drop = FALSE]; o &lt;- o[o$y &gt; 0, , drop = FALSE]
+    if (!is.null(bd)) { bd &lt;- bd[is.finite(bd$hi) &amp; bd$hi &gt; 0, , drop = FALSE]; bd$lo &lt;- pmax(bd$lo, bd$hi / 1e3, na.rm = TRUE) } }
+  if (!is.null(bd)) bd &lt;- bd[is.finite(bd$lo) &amp; is.finite(bd$hi), , drop = FALSE]
+  # x axis fitted to the DATA of each stratum: the curve / band cut at the last observation (+5 %), free x scale per panel
+  if (xfit &amp;&amp; nrow(o)) { lim &lt;- tapply(o$t, o$dose, max); lim &lt;- lim + pmax(0.05 * lim, 1e-6)
+    k &lt;- function(z) { if (is.null(z) || !nrow(z)) return(z); L &lt;- lim[z$dose]; L[is.na(L)] &lt;- Inf; z[z$t &lt;= L, , drop = FALSE] }
+    cu &lt;- k(cu); if (!is.null(bd)) { a &lt;- attributes(bd)[c("q", "n")]; bd &lt;- k(bd); attr(bd, "q") &lt;- a$q; attr(bd, "n") &lt;- a$n } }
+  sx &lt;- if (xfit) "free" else "free_y"
+  # y axis: "row" = shared by the panels of a response (default); "panel" = best for each panel (data + curve);
+  # "data" = each panel fitted to its OBSERVATIONS (the curve / band outside are cut: a curve far from the data disappears)
+  yfit &lt;- yfit %||% "row"
+  if (yfit == "data" &amp;&amp; nrow(o)) { ky &lt;- paste(o$resp, o$dose); lo &lt;- tapply(o$y, ky, min, na.rm = TRUE); hi &lt;- tapply(o$y, ky, max, na.rm = TRUE)
+    if (lg) { lo &lt;- lo / 2; hi &lt;- hi * 2 } else { r &lt;- pmax(hi - lo, abs(hi) * 0.1, 1e-9); lo &lt;- lo - 0.1 * r; hi &lt;- hi + 0.1 * r }
+    k &lt;- paste(cu$resp, cu$dose); L &lt;- lo[k]; H &lt;- hi[k]; out &lt;- !is.na(L) &amp; (cu$p &lt; L | cu$p &gt; H); cu$p[out] &lt;- NA
+    if (!is.null(bd) &amp;&amp; nrow(bd)) { k &lt;- paste(bd$resp, bd$dose); L &lt;- lo[k]; H &lt;- hi[k]; w &lt;- !is.na(L)
+      bd$lo[w] &lt;- pmin(pmax(bd$lo[w], L[w]), H[w]); bd$hi[w] &lt;- pmin(pmax(bd$hi[w], L[w]), H[w]) } }
+  ypan &lt;- yfit %in% c("panel", "data")
+  if (ypan) sx &lt;- if (xfit) "free" else "free_y"
+  rl &lt;- unique(c(cu$resp, o$resp, km$resp)); dl &lt;- unique(c(cu$dose, o$dose, km$dose)); multi &lt;- length(rl) &gt; 1
+  if (!multi &amp;&amp; pan %in% c("grid", "resp")) pan &lt;- if (pan == "grid") "strat" else "one"
+  # time bins for the mean: times within 15 % of the time elapsed since the start of their DOSING INTERVAL are pooled
+  # (a gap longer than the elapsed interval = a new dose; the interval start is put the first-sample offset before it),
+  # so later doses keep one mean point per sampling time (relative to the first dose, 168.25 ... 216 h would merge)
+  tb &lt;- function(x) { u &lt;- sort(unique(x)); if (length(u) &lt; 2L) return(x)
+    off &lt;- max(u[1], 0); bs &lt;- 0; g &lt;- integer(length(u)); g[1] &lt;- 1L
+    for (i in 2:length(u)) { d &lt;- u[i] - u[i - 1L]
+      if (d &gt; (u[i - 1L] - bs) + 1e-9) { bs &lt;- u[i] - off; g[i] &lt;- g[i - 1L] + 1L; next }
+      g[i] &lt;- g[i - 1L] + (d &gt; max(0.15 * (u[i] - bs), 1e-6)) }
+    stats::ave(x, g[match(x, u)], FUN = stats::median) }
+  # the mean: times binned per response (a count at 24 h stays at 24 h, not pooled with a sample at 23.9 h)
+  mn &lt;- if (nrow(o)) { o$tn &lt;- stats::ave(o$t, o$resp, FUN = tb); do.call(rbind, lapply(split(o, list(o$resp, o$dose, o$tn), drop = TRUE), function(z)
+    data.frame(resp = z$resp[1], dose = z$dose[1], t = z$tn[1], m = mean(z$y), s = stats::sd(z$y)))) } else NULL
+  if (is.null(mn)) mn &lt;- data.frame(resp = character(0), dose = character(0), t = numeric(0), m = numeric(0), s = numeric(0))
+  fx &lt;- function(z) { z$rs &lt;- factor(z$resp, rl); z$dg &lt;- factor(z$dose, dl); z$cg &lt;- if (pan == "strat" &amp;&amp; multi) z$rs else z$dg; z }
+  cu &lt;- fx(cu); o &lt;- fx(o); mn &lt;- fx(mn); if (nrow(km)) km &lt;- fx(km)
+  g &lt;- ggplot2::ggplot()
+  if (nrow(km)) g &lt;- g + ggplot2::geom_path(data = km, ggplot2::aes(t, y, group = paste(resp, dose)), colour = "black", linewidth = 0.8)
+  hb &lt;- !is.null(bd) &amp;&amp; nrow(bd) &gt; 0
+  if (hb) { bd &lt;- fx(bd)
+    g &lt;- g + if (pan == "grid") ggplot2::geom_ribbon(data = bd, ggplot2::aes(t, ymin = lo, ymax = hi, group = paste(resp, dose)), fill = "#3a7bd5", alpha = 0.18) else
+      ggplot2::geom_ribbon(data = bd, ggplot2::aes(t, ymin = lo, ymax = hi, fill = cg, group = paste(resp, dose)), alpha = 0.15, show.legend = FALSE) }
+  if (show == "both") g &lt;- g + ggplot2::geom_line(data = o, ggplot2::aes(t, y, group = paste(resp, dose, id)), colour = "grey70", alpha = 0.5)
+  if (show == "ind") g &lt;- g +                       # individuals only: every observation visible (points) + its subject's line
+    ggplot2::geom_line(data = o, ggplot2::aes(t, y, group = paste(resp, dose, id)), colour = "grey45", alpha = 0.6, linewidth = 0.4) +
+    ggplot2::geom_point(data = o, ggplot2::aes(t, y), colour = "grey25", size = 1.1, alpha = 0.7)
+  if (show %in% c("both", "mean")) g &lt;- g + if (pan == "grid") ggplot2::geom_point(data = mn, ggplot2::aes(t, m), size = 2) else
+    ggplot2::geom_point(data = mn, ggplot2::aes(t, m, colour = cg), size = 1.8, alpha = 0.85)
+  if (show == "mean") g &lt;- g + ggplot2::geom_errorbar(data = mn, ggplot2::aes(t, ymin = pmax(m - s, if (lg) m / 10 else -Inf), ymax = m + s), width = 0)
+  np &lt;- stats::ave(rep(1, nrow(cu)), paste(cu$resp, cu$dose), FUN = length); cs &lt;- cu[np &lt; 4 &amp; is.finite(cu$p), , drop = FALSE]
+  if (nrow(cs)) g &lt;- g + ggplot2::geom_point(data = cs, ggplot2::aes(t, p, colour = cg), shape = 4, size = 3.5, stroke = 1.4)   # few predictions (counts): crosses
+  g &lt;- g + ggplot2::geom_line(data = cu, ggplot2::aes(t, p, colour = cg, group = paste(resp, dose)), linewidth = 1.1) +
+    ggplot2::labs(x = xlab, y = if (multi) "Observed / predicted" else rl[1], colour = if (pan == "strat" &amp;&amp; multi) "Response" else "Stratum",
+                  caption = paste0(switch(show, ind = "grey points + lines = observations of each subject, coloured line = predicted typical profile (eta = 0)",
+                                   mean = "points = observed mean +/- SD, line = predicted typical profile (eta = 0)",
+                                   "grey = individuals, points = observed mean, line = predicted typical profile (eta = 0)"),
+                                   km_txt),
+                  subtitle = if (hb) sprintf("shaded = %g-%g %% of %d simulated subjects (etas drawn from the omegas; no residual error)",
+                                             100 * bq[1], 100 * bq[2], bn)) +
+    ggplot2::theme_bw(base_size = 12) + ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
+  nr &lt;- 1
+  # panel titles: big and bold; in the grid the RESPONSE name is on the LEFT of each row (where the y axis is read)
+  g &lt;- g + ggplot2::theme(strip.text = ggplot2::element_text(size = 12, face = "bold"),
+                          strip.background = ggplot2::element_rect(fill = "#e8eef5"))
+  if (pan == "grid" &amp;&amp; ypan) {      # own y axis in every panel: a wrap with the panels in the grid order (one row per response)
+    g &lt;- g + ggplot2::facet_wrap(ggplot2::vars(rs, dg), scales = sx, ncol = length(dl), labeller = ggplot2::label_wrap_gen(multi_line = FALSE)) +
+      ggplot2::guides(colour = "none") + ggplot2::labs(y = NULL); nr &lt;- length(rl) }
+  else if (pan == "grid") { g &lt;- g + ggplot2::facet_grid(rs ~ dg, scales = sx, switch = "y") + ggplot2::guides(colour = "none") +
+      ggplot2::theme(strip.placement = "outside", strip.text.y.left = ggplot2::element_text(size = 13, face = "bold", angle = 90),
+                     strip.background.y = ggplot2::element_rect(fill = "#d6e4f0")) +
+      ggplot2::labs(y = NULL); nr &lt;- length(rl) }
+  else if (pan %in% c("resp", "strat")) { v &lt;- if (pan == "resp") "rs" else "dg"; n &lt;- if (pan == "resp") length(rl) else length(dl)
+    g &lt;- g + ggplot2::facet_wrap(stats::as.formula(paste("~", v)), scales = sx); nr &lt;- ceiling(n / max(1, ceiling(sqrt(n)))) }
+  if (lg) g &lt;- g + ggplot2::scale_y_log10()
+  list(g = g, h = max(420, min(1600, 90 + 230 * nr + if (pan != "grid") 18 * length(dl) else 0)))
+}
+#&lt;&lt;&lt; QC piece B01
+</pre>
+<div class="pn"><span><a href="43_builder_library.html">&larr; 43. Model builder: the built-in models of the library</a></span><span><a href="45_builder_screen.html">45. Model builder: the screen &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

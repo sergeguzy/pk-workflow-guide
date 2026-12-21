@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 06 Structural model: compartments, absorption, elimination, residual error - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 06. Structural model: compartments, absorption, elimination, residual error</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</td></tr><tr><th>Input</th><td>The starting values of step 05, the choices of the user</td></tr><tr><th>Output</th><td>Model files (.mdl)</td></tr><tr><th>To check</th><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="06_structural_model.R" download>Download 06_structural_model.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 06 - Structural model: compartments, absorption, elimination, residual error
+#
+#  Does:      Writes the PML model code and leads the choice of the model: 1, 2 or 3
+#             compartments, absorption, linear or nonlinear elimination.
+#  Input:     The starting values of step 05, the choices of the user
+#  Output:    Model files (.mdl)
+#  Check:     The PML code written for each model (function fm_mdl_lines); the order of the
+#             tests (function run_first_model)
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_geo, fm_fmt, fm_elim_of, fm_elim_flux, fm_elim_short, fm_elim_tag, fm_lab,
+#             fm_abs_of, fm_abs_tag, fm_abs_short, fm_abs_stages, fm_split_sites,
+#             fm_split_pars, fm_sites_of, fm_site_pars, fm_abs_nested, fm_weib_sites,
+#             fm_weib_pars, fm_weib_lags, fm_dp_map, fm_weib_ab, fm_weib_fracs,
+#             fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init, fm_add_sd0,
+#             fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase, fm_custom_lines,
+#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home, fm_custom_start,
+#             fm_code_names, fm_newpar_default, fm_complete_params, fm_graph_file,
+#             fm_offer_edit, fm_edit_file
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S06: lines 1886-2018 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# FIRST MODEL: 1 compartment, initial estimates from the NCA
+#   A1 = central (IV dosepoint, infusion if a duration column is used),
+#   Aa = depot with first-order absorption (Ka) and bioavailability in the
+#   logit domain (bio = ilogit(logitbio)); residual error chosen by the user (Mixed by default).
+#   Preview of the typical profile vs the observed mean -&gt; change estimates
+#   (the .mdl is rewritten) -&gt; fit of the whole dataset -&gt; GOF.
+# ----------------------------------------------------------------------------
+FM_ALPHA &lt;- 0.001   # significance level of the likelihood ratio test between models
+
+fm_geo &lt;- function(v) { v &lt;- v[is.finite(v) &amp; v &gt; 0]; if (length(v)) exp(mean(log(v))) else NA }
+fm_fmt &lt;- function(v) format(signif(v, 6), scientific = FALSE, trim = TRUE)
+
+# ---- elimination from the central compartment (asked for EACH 1 / 2 / 3 compartment model) ----
+#   linear : Cl * C                          (first order)
+#   both   : Cl * C + Vmax * C / (Km + C)    (first order + Michaelis-Menten in parallel)
+#   mm     : Vmax * C / (Km + C)             (Michaelis-Menten only)
+FM_ELIM &lt;- c(linear = "Linear only            (Cl * C)",
+             both   = "Linear + nonlinear     (Cl * C + Vmax * C / (Km + C))",
+             mm     = "Nonlinear only         (Michaelis-Menten: Vmax * C / (Km + C))")
+fm_elim_of    &lt;- function(e) if (is.null(e) || !length(e) || is.na(e[1]) || !nzchar(e[1])) "linear" else e[1]
+fm_elim_flux  &lt;- function(e) switch(fm_elim_of(e), linear = "Cl * C", mm = "Vmax * C / (Km + C)", both = "(Cl * C + Vmax * C / (Km + C))")
+fm_elim_short &lt;- function(e) switch(fm_elim_of(e), linear = "linear", mm = "Michaelis-Menten", both = "linear + Michaelis-Menten")
+fm_elim_tag   &lt;- function(e) switch(fm_elim_of(e), linear = "", mm = "_mm", both = "_lin_mm")
+# label of a fitted model (models without $elim, e.g. a new response, keep the plain label)
+fm_lab &lt;- function(m) {
+  if (isTRUE(m$custom$drawn)) return(sprintf("drawn model %s (%d compartment%s)", m$custom$name, m$ncmt, if (isTRUE(m$ncmt &gt; 1)) "s" else ""))
+  base &lt;- sprintf("%d compartment%s", m$ncmt, if (isTRUE(m$ncmt &gt; 1)) "s" else "")
+  base &lt;- if (is.null(m$elim)) base else paste0(base, ", ", fm_elim_short(m$elim), " elimination")
+  if (!is.null(m$abs) &amp;&amp; fm_abs_of(m$abs)$type != "first") base &lt;- paste0(base, ", ", fm_abs_short(m$abs))
+  if (!is.null(m$custom)) base &lt;- paste0(base, ", edited code")
+  base
+}
+
+# ---- ABSORPTION of the extravascular (oral) dose ------------------------------------------------
+#   first   : dose -&gt; Aa -&gt; (Ka) -&gt; central                                      (default)
+#   chain   : dose -&gt; n transit compartments (rate Ktr = n / MTT) -&gt; Aabs -&gt; (Ka) -&gt; central
+#   transit : PML transit statement: dose -&gt; Ntr + 1 transit stages, Ktr = (Ntr + 1) / MTT -&gt; Aa -&gt; (Ka)
+#             (Ntr estimated, may be fractional; checked with the NLME engine: transit(Ntr = 4) is identical
+#              to an explicit chain of 5 compartments with Ktr = 5 / MTT)
+#   MTT = mean transit time through the chain in all three cases, so its value is comparable.
+#   weibull : the oral dose is split over k = 2 (double) or 3 (triple) release sites, each a Weibull release
+#             straight into the central compartment (no Ka). Parametrized like a transit chain:
+#                n_i = Ntr_i + 1 , Ktr_i  (MTT_i = n_i / Ktr_i)
+#             and the classical Weibull parameters are computed from them (reported after the fit):
+#                shape b_i = n_i^0.543  (same CV of the release time as a chain of n_i stages)
+#                scale a_i = MTT_i / Gamma(1 + 1/b_i)  (same mean release time)
+#             release hazard h_i = (b_i/a_i) * (tad/a_i)^(b_i - 1), tad = time after the last dose
+#             fractions in the logit domain (always &gt;= 0 and sum to 1):
+#                double: F1 = ilogit(logitF1), F2 = 1 - F1                  (start logitF1 = 0 = 50 %)
+#                triple: 2 cumulative logits CL1 = logitF1 &lt;= CL2 = logitF1 + dlogitF2 (dlogitF2 &gt;= 0)
+#                        F1 = ilogit(CL1), F2 = ilogit(CL2) - ilogit(CL1), F3 = 1 - ilogit(CL2)
+#             with an IV route too: each fraction x the bioavailability (bio * F_i).
+#             The same dose column feeds every site (##MAP Aa=Aa AaW2=Aa ...; checked with the NLME engine).
+#   split   : SPLIT of the oral dose over k = 2 or 3 absorption sites (depots Aa, AaS2, AaS3), each with its own
+#             first-order rate Ka1, Ka2, Ka3 into the central compartment; same fractions (logit / cumulative
+#             logits) and the same optional lag times per site (site i starts at Tlag1 + ... + Tlagi) as the
+#             Weibull. First-order depots + dose point tlag work as they are for multiple doses (no clock needed).
+fm_abs_of    &lt;- function(a) if (is.null(a) || is.null(a$type)) list(type = "first") else a
+fm_abs_tag   &lt;- function(a) { a &lt;- fm_abs_of(a); switch(a$type, first = if (isTRUE(a$lag)) "_lag" else "", chain = sprintf("_tr%d", as.integer(a$n)), transit = "_transit",
+  weibull = paste0("_weib", as.integer(a$k), if (isTRUE(a$lag)) "lag" else ""),
+  split = paste0("_split", as.integer(a$k), if (isTRUE(a$lag)) "lag" else "")) }
+fm_abs_short &lt;- function(a) { a &lt;- fm_abs_of(a); switch(a$type, first = if (isTRUE(a$lag)) "first-order absorption with a lag time (Tlag)" else "first-order absorption",
+  split  = sprintf("first-order absorption split over %d sites (Ka1..Ka%d%s)", as.integer(a$k), as.integer(a$k),
+                    if (isTRUE(a$lag)) ", a lag time per site" else ""),
+  chain   = sprintf("%d transit compartment%s + first-order absorption", as.integer(a$n), if (a$n &gt; 1) "s" else ""),
+  transit = "transit statement (estimated number of transit compartments) + first-order absorption",
+  weibull = if (a$k == 1) sprintf("Weibull absorption (1 release site%s)", if (isTRUE(a$lag)) ", lag time" else "") else
+            sprintf("%s Weibull absorption (%d release sites%s)", if (a$k == 3) "triple" else "double", as.integer(a$k),
+                    if (isTRUE(a$lag)) ", a lag time per site" else "")) }
+fm_abs_stages &lt;- function(a, est) { a &lt;- fm_abs_of(a)                        # number of stages of the chain
+  switch(a$type, first = 0, chain = as.numeric(a$n), transit = as.numeric(est$Ntr) + 1, weibull = 0, split = 0) }
+# split absorption: depots (Aa, AaS2, AaS3) and parameters (Ka_i, Tlag_i, fractions)
+fm_split_sites &lt;- function(ev, k) c(ev, if (k &gt;= 2) paste0(ev, "S", 2:k))
+fm_split_pars  &lt;- function(k, lag = FALSE) c(paste0("Ka", seq_len(k)), if (lag) paste0("Tlag", seq_len(k)), "logitF1", if (k == 3) "dlogitF2")
+# sites (dose compartments) and parameters of a multi-site absorption (Weibull or split)
+fm_sites_of &lt;- function(ev, ab) if (ab$type == "weibull") fm_weib_sites(ev, ab$k) else if (ab$type == "split") fm_split_sites(ev, ab$k) else ev
+fm_site_pars &lt;- function(ab) if (ab$type == "weibull") fm_weib_pars(ab$k, isTRUE(ab$lag)) else fm_split_pars(ab$k, isTRUE(ab$lag))
+# is the absorption of model a nested in that of model b?  first in chain / transit; chain(n) in transit (Ntr = n - 1)
+# (Weibull models: not nested in the others -&gt; compared with the AIC)
+fm_abs_nested &lt;- function(aa, ab) { ta &lt;- fm_abs_of(aa)$type; tb &lt;- fm_abs_of(ab)$type
+  la &lt;- isTRUE(fm_abs_of(aa)$lag); lb &lt;- isTRUE(fm_abs_of(ab)$lag)
+  (ta == "first" &amp;&amp; tb == "first" &amp;&amp; !la &amp;&amp; lb) ||                      # first-order in first-order + Tlag (Tlag = 0)
+  (ta == "first" &amp;&amp; !la &amp;&amp; tb %in% c("chain", "transit")) || (ta == "chain" &amp;&amp; tb == "transit") }
+# release sites (dose compartments) of a Weibull absorption: Aa, AaW2, AaW3
+fm_weib_sites &lt;- function(ev, k) c(ev, if (k &gt;= 2) paste0(ev, "W", 2:k))
+# parameters of a Weibull absorption with k sites
+#   (lag = TRUE: + Tlag1 .. Tlagk; site i starts at Tlag1 + ... + Tlagi, so each site starts after the previous one)
+fm_weib_pars &lt;- function(k, lag = FALSE) c(as.vector(rbind(paste0("Ntr", 1:k), paste0("Ktr", 1:k))), if (lag) paste0("Tlag", 1:k),
+                                           if (k &gt;= 2) "logitF1", if (k == 3) "dlogitF2")
+# cumulative lag time of each site from the Tlag increments (0 without lags)
+fm_weib_lags &lt;- function(est, k, lag) if (!isTRUE(lag)) rep(0, k) else
+  cumsum(vapply(seq_len(k), function(i) { x &lt;- est[[paste0("Tlag", i)]]; if (is.null(x) || !is.finite(x)) 0 else max(x, 0) }, 0))
+# dataset mapping of the dose points (+ the extra Weibull sites, fed by the same dose column)
+fm_dp_map &lt;- function(ctx, M = ctx$M) {
+  ab &lt;- fm_abs_of(M$abs)
+  c(paste0(ctx$dp, "=", ctx$dp),
+    if (ab$type %in% c("weibull", "split") &amp;&amp; !is.na(M$ev) &amp;&amp; ab$k &gt;= 2) { s &lt;- fm_sites_of(M$ev, ab)[-1]; paste0(s, "=", M$ev) })
+}
+# classical Weibull parameters from (Ntr, Ktr):  b = (Ntr + 1)^0.543,  a = MTT / Gamma(1 + 1/b)
+fm_weib_ab &lt;- function(ntr, ktr) { n &lt;- ntr + 1; b &lt;- n^0.543; c(n = n, MTT = n / ktr, b = b, a = (n / ktr) / gamma(1 + 1 / b)) }
+# fractions from the logit parameters (double: 1 logit; triple: 2 cumulative logits, d = increment &gt;= 0)
+fm_weib_fracs &lt;- function(l1, d = NULL) { il &lt;- function(x) 1 / (1 + exp(-x)); F1 &lt;- il(l1)
+  if (is.null(d) || !length(d) || is.na(d)) return(c(F1, 1 - F1)); F12 &lt;- il(l1 + max(d, 0)); c(F1, F12 - F1, 1 - F12) }
+# initial cumulative logits from initial fractions F1, F2 (F3 = 1 - F1 - F2)
+fm_weib_logits &lt;- function(F1, F2 = NULL) { lg &lt;- function(p) log(p / (1 - p))
+  if (is.null(F2)) return(c(logitF1 = lg(F1))); c(logitF1 = lg(F1), dlogitF2 = lg(F1 + F2) - lg(F1)) }
+# PML expression of Gamma(1 + 1/b) (Stirling series after a shift of 5; error &lt; 1e-8)
+fm_pml_gamma &lt;- function(b) { z &lt;- sprintf("(1 + 1/%s)", b); w &lt;- sprintf("(6 + 1/%s)", b)
+  sprintf("exp((%1$s - 0.5)*log(%1$s) - %1$s + 0.918938533204673 + 1/(12*%1$s) - 1/(360*%1$s^3) + 1/(1260*%1$s^5) - log(%2$s*(%2$s+1)*(%2$s+2)*(%2$s+3)*(%2$s+4)))", w, z) }
+fm_ask_elim &lt;- function(ncmt, default = "linear") {
+  ch &lt;- ask_choice(sprintf("Elimination from the central compartment of the %d-compartment model:", ncmt),
+                   unname(FM_ELIM), FM_ELIM[[fm_elim_of(default)]])
+  names(FM_ELIM)[match(ch, FM_ELIM)]
+}
+# starting values of Vmax / Km (and Cl) when the model has a nonlinear part and they are not known yet:
+#   init = result of fm_mm_regression (CL per dose vs average concentration per dose), else the fallback
+#   fallback: Km = km0 (average concentration);  mm: Vmax = 2 * Cl * Km;  both: Cl / 2 and Vmax = Cl * Km
+#   (= the same elimination rate as Cl * C at C = Km)
+fm_elim_init &lt;- function(est, elim, km0, init = NULL) {
+  elim &lt;- fm_elim_of(elim)
+  if (elim == "linear") return(est)
+  if (!is.null(est$Vmax) &amp;&amp; is.finite(est$Vmax) &amp;&amp; !is.null(est$Km) &amp;&amp; is.finite(est$Km)) return(est)   # known from a previous fit
+  if (!is.null(init)) {
+    est$Vmax &lt;- init$Vmax; est$Km &lt;- init$Km
+    if (elim == "both") est$Cl &lt;- init$Cl
+    return(est)
+  }
+  est$Km &lt;- km0
+  if (elim == "mm") est$Vmax &lt;- 2 * est$Cl * est$Km else { est$Vmax &lt;- est$Cl * est$Km; est$Cl &lt;- est$Cl / 2 }
+  est
+}
+#&lt;&lt;&lt; QC piece S06
+#&gt;&gt;&gt; QC piece S08: lines 2115-2148 of step3_make_mmdl_from_mdl.R
+# ---- residual error of the parent (first model, kept for all its models) ----
+#   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
+#   add  : CObs = C + CEps                        CEps = additive SD
+#   comb : CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2)   CEps = additive SD, CMultStdev = proportional SD
+FM_ERR &lt;- c(prop = "Proportional", add = "Additive", comb = "Mixed (additive + proportional)")
+# proposed initial additive SD: 10th percentile of the positive observations (robust to LLOQ / floor values)
+fm_add_sd0 &lt;- function(y) { y &lt;- y[is.finite(y) &amp; y &gt; 0]; if (!length(y)) return(1)
+  signif(max(min(y), stats::quantile(y, 0.10, names = FALSE)), 3) }
+fm_err_lines &lt;- function(err, est) {
+  err &lt;- if (is.null(err) || !nzchar(err)) "comb" else err
+  switch(err,
+    prop = list(obs = c(sprintf("\terror(CEps = %s)                     # proportional SD", fm_fmt(est$prop)),
+                        sprintf("\tobserve(CObs = C + CEps * sqrt(%s + C^2))   # proportional error (tiny constant avoids a zero variance)",
+                                fm_fmt(if (is.null(est$tiny)) 1e-12 else est$tiny^2))), st = NULL, fx = NULL),
+    add  = list(obs = c(sprintf("\terror(CEps = %s)                     # additive SD", fm_fmt(est$add)),
+                        "\tobserve(CObs = C + CEps)   # additive error"), st = NULL, fx = NULL),
+    comb = list(obs = c(sprintf("\terror(CEps = %s)                     # additive SD", fm_fmt(est$add)),
+                        "\tobserve(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error"),
+                st = "\tstparm(CMultStdev = tvCMultStdev)",
+                fx = sprintf("\tfixef(tvCMultStdev = c(, %s, ))      # proportional SD", fm_fmt(est$prop))))
+}
+fm_err_txt &lt;- function(err, est) switch(if (is.null(err)) "comb" else err,
+  prop = sprintf("proportional, SD = %s", signif(est$prop, 4)),
+  add  = sprintf("additive, SD = %s", signif(est$add, 4)),
+  comb = sprintf("mixed, additive SD = %s + proportional SD = %s", signif(est$add, 4), signif(est$prop, 4)))
+
+# a nonlinear model cannot use the MatrixExponent ODE solver
+fm_fix_ode &lt;- function(estargs, elim) {
+  if (fm_elim_of(elim) != "linear" &amp;&amp; grepl("ODE=MatrixExponent", estargs, fixed = TRUE)) {
+    cat("   (nonlinear elimination: MatrixExponent cannot be used -&gt; ODE solver set to DVERK)\n")
+    estargs &lt;- sub("ODE=MatrixExponent", "ODE=DVERK", estargs, fixed = TRUE)
+  }
+  estargs
+}
+#&lt;&lt;&lt; QC piece S08
+#&gt;&gt;&gt; QC piece S10: lines 2442-2736 of step3_make_mmdl_from_mdl.R
+
+# ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
+#      keep first-order / 1 transit compartment / n transit compartments / transit statement
+fm_absorption_phase &lt;- function(ctx, base, estargs, host, yscale) {
+  M &lt;- ctx$M
+  if (is.na(M$ev)) return(list(base = base, ctx = ctx, new = list()))
+  # observed profiles of the oral route (all doses, first dose), for the preview
+  N &lt;- ctx$nca$res[[ctx$r]]
+  ob &lt;- ctx$S$obs[ctx$S$obs$.resp == ctx$r, , drop = FALSE]
+  obs &lt;- if (!is.null(ctx$nca$routes[[M$ev]])) fm_route_obs(ctx$S, ob, ctx$nca$routes[[M$ev]], ctx$nca$routes, character(0), "All") else NULL
+  if (is.null(obs) || !nrow(obs)) { cat("No observed profile of the oral route -&gt; absorption kept as first-order.\n"); return(list(base = base, ctx = ctx, new = list())) }
+  base$abs &lt;- list(type = "first")
+  cand &lt;- list(base); new &lt;- list()
+  repeat {
+    hr(sprintf("ABSORPTION - %s, oral dose into %s", fm_lab(list(ncmt = base$ncmt, elim = base$elim)), M$ev))
+    if (length(cand) &gt; 1L) fm_compare(cand)
+    bestc &lt;- fm_best(cand)
+    fin &lt;- vapply(cand, function(m) sprintf("Keep %s  (-2LL = %.2f, AIC = %.2f) -&gt; next: the elimination", fm_abs_short(m$abs), m$ofv, m$aic), "")
+    if (length(cand) &gt; 1L) fin[bestc] &lt;- paste0(fin[bestc], "   &lt;- SUGGESTED")
+    tst &lt;- c(lag1  = "Add a lag time to the first-order absorption (Ka, Tlag: absorption starts Tlag after each dose)",
+             one   = "Add 1 transit compartment              (dose -&gt; 1 compartment, Ktr = 1/MTT -&gt; Ka)",
+             n     = "Add n transit compartments (you choose n) (Ktr = n/MTT, integer n)",
+             trans = "Transit statement: number of transit compartments ESTIMATED (fractional)",
+             weib1 = "Weibull: the whole dose released by 1 Weibull (Ntr, Ktr; no Ka)",
+             weib2 = "Double Weibull: dose split over 2 release sites (Ntr, Ktr each; fraction F1 in the logit domain)",
+             weib3 = "Triple Weibull: dose split over 3 release sites (Ntr, Ktr each; 2 cumulative logits for the fractions)",
+             split2 = "Split first-order: dose split over 2 absorption sites (Ka1, Ka2; fraction F1 in the logit domain)",
+             split3 = "Split first-order: dose split over 3 absorption sites (Ka1, Ka2, Ka3; 2 cumulative logits for the fractions)")
+    opts &lt;- c(fin, unname(tst), "Stop here")
+    def &lt;- if (length(cand) &gt; 1L) opts[grep("SUGGESTED", opts)[1]] else opts[1]
+    ch &lt;- match(ask_choice(sprintf("Absorption of the oral dose (%s) - what next?", M$ev), opts, def), opts)
+    if (opts[ch] == "Stop here") return(list(base = NULL, ctx = ctx, new = new))
+    if (ch &lt;= length(fin)) {
+      chosen &lt;- cand[[ch]]; M$abs &lt;- chosen$abs; ctx$M &lt;- M
+      cat("\nAbsorption kept:", fm_abs_short(chosen$abs), "\n")
+      return(list(base = chosen, ctx = ctx, new = new))
+    }
+    which &lt;- names(tst)[ch - length(fin)]
+    abs &lt;- switch(which, lag1 = list(type = "first", lag = TRUE), one = list(type = "chain", n = 1L),
+                  n = list(type = "chain", n = as.integer(ask_number("  Number of transit compartments n (integer)", 4, integer = TRUE, min = 1))),
+                  trans = list(type = "transit"), weib1 = list(type = "weibull", k = 1L),
+                  weib2 = list(type = "weibull", k = 2L), weib3 = list(type = "weibull", k = 3L),
+                  split2 = list(type = "split", k = 2L), split3 = list(type = "split", k = 3L))
+    if (abs$type %in% c("weibull", "split"))
+      abs$lag &lt;- if (abs$k == 1) ask_yn("A lag time (Tlag1 &gt;= 0: the release starts Tlag1 after each dose)?", FALSE) else
+        ask_yn(sprintf("A lag time per %s site? (site 1 starts at Tlag1, site 2 at Tlag1 + Tlag2%s; all &gt;= 0)",
+                       if (abs$type == "split") "absorption" else "Weibull",
+                       if (abs$k == 3) ", site 3 at Tlag1 + Tlag2 + Tlag3" else ""), FALSE)
+    # starting values: from the base fit; MTT = about half the time of the observed maximum; Ntr = n - 1 of the chain or 3
+    e2 &lt;- cand[[bestc]]$est
+    if (is.null(e2$MTT) || !is.finite(e2$MTT)) {
+      mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
+      e2$MTT &lt;- signif(max(0.5 * mn[[1]][which.max(mn$.y)], 0.05), 3)
+    }
+    if (abs$type == "first" &amp;&amp; isTRUE(abs$lag) &amp;&amp; (is.null(e2$Tlag) || !is.finite(e2$Tlag))) {
+      # starting lag time: the time of the first observation with a concentration above 1 % of the maximum, x 0.5 (else 0.1 x tmax)
+      mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean); tt &lt;- mn[[1]]
+      t1 &lt;- suppressWarnings(min(tt[tt &gt; 0 &amp; mn$.y &gt; 0.01 * max(mn$.y)]))
+      e2$Tlag &lt;- signif(if (is.finite(t1)) 0.5 * t1 else max(0.1 * tt[which.max(mn$.y)], 0.01), 2)
+    }
+    if (abs$type == "transit" &amp;&amp; (is.null(e2$Ntr) || !is.finite(e2$Ntr))) {
+      prev &lt;- Filter(function(m) fm_abs_of(m$abs)$type == "chain", cand)
+      e2$Ntr &lt;- if (length(prev)) max(prev[[length(prev)]]$abs$n - 1, 0.5) else 3
+    }
+    if (abs$type == "split") {
+      # starting values: Ka of the sites from fast to slow around the Ka of the base fit (x 2, / 3, / 10)
+      # (a previous split fit gives its estimates instead); lags and fractions as for the Weibull
+      k &lt;- abs$k; mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
+      tmx &lt;- max(mn[[1]][which.max(mn$.y)], 0.05)
+      ka0 &lt;- if (!is.null(e2$Ka) &amp;&amp; is.finite(e2$Ka)) e2$Ka else signif(log(2) / (tmx / 2), 3)
+      mult &lt;- if (k == 2) c(2, 1 / 3) else c(2, 1 / 3, 1 / 10)
+      for (i in seq_len(k)) {
+        if (is.null(e2[[paste0("Ka", i)]]) || !is.finite(e2[[paste0("Ka", i)]])) e2[[paste0("Ka", i)]] &lt;- signif(ka0 * mult[i], 3)
+        if (isTRUE(abs$lag) &amp;&amp; (is.null(e2[[paste0("Tlag", i)]]) || !is.finite(e2[[paste0("Tlag", i)]])))
+          e2[[paste0("Tlag", i)]] &lt;- signif(tmx * if (i == 1) 0.1 else 0.25, 2)
+      }
+      if (k == 2) for (p in "Ka3") e2[[p]] &lt;- NULL
+      if (!isTRUE(abs$lag)) for (i in 1:3) e2[[paste0("Tlag", i)]] &lt;- NULL
+      if (k == 2) { if (is.null(e2$logitF1) || !is.null(e2$dlogitF2)) e2$logitF1 &lt;- 0; e2$dlogitF2 &lt;- NULL
+      } else {
+        cat("\nInitial fractions of the dose (they become 2 cumulative logits, so F1 + F2 + F3 = 1, none negative):\n")
+        f1 &lt;- ask_number("  Initial fraction F1 (site 1, fast)", 0.33, min = 0.01, max = 0.98)
+        f2 &lt;- ask_number("  Initial fraction F2 (site 2)", signif(min(0.33, (1 - f1) / 2), 2), min = 0.005, max = 0.99 - f1)
+        lg &lt;- fm_weib_logits(f1, f2); e2$logitF1 &lt;- unname(lg["logitF1"]); e2$dlogitF2 &lt;- unname(lg["dlogitF2"])
+        cat(sprintf("  -&gt; F3 = %.2f;  logitF1 = %.3f, dlogitF2 = %.3f\n", 1 - f1 - f2, e2$logitF1, e2$dlogitF2))
+      }
+    }
+    if (abs$type == "weibull") {
+      # starting values: release sites from fast to slow around the time of the observed maximum (tmx):
+      #   double: MTT 0.5 x tmx and 3 x tmx; triple: 0.5, 2 and 6 x tmx; Ntr = 1, 2, 3 (shape b = 1.46, 1.82, 2.12)
+      # (a previous Weibull fit with the same number of sites gives its estimates instead)
+      k &lt;- abs$k; mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
+      tmx &lt;- max(mn[[1]][which.max(mn$.y)], 0.05)
+      mtt &lt;- tmx * (if (k == 1) 0.7 else if (k == 2) c(0.5, 3) else c(0.5, 2, 6))     # single: MTT 0.7 x tmx
+      for (i in seq_len(k)) {
+        if (is.null(e2[[paste0("Ntr", i)]]) || !is.finite(e2[[paste0("Ntr", i)]])) e2[[paste0("Ntr", i)]] &lt;- i
+        if (is.null(e2[[paste0("Ktr", i)]]) || !is.finite(e2[[paste0("Ktr", i)]])) e2[[paste0("Ktr", i)]] &lt;- signif((e2[[paste0("Ntr", i)]] + 1) / mtt[i], 3)
+        # lag times: Tlag1 = 0.1 x tmx; each later site starts 0.25 x tmx after the previous one (change them with the sliders)
+        if (isTRUE(abs$lag) &amp;&amp; (is.null(e2[[paste0("Tlag", i)]]) || !is.finite(e2[[paste0("Tlag", i)]])))
+          e2[[paste0("Tlag", i)]] &lt;- signif(tmx * if (i == 1) 0.1 else 0.25, 2)
+      }
+      if (!isTRUE(abs$lag)) for (i in 1:3) e2[[paste0("Tlag", i)]] &lt;- NULL
+      if (k == 1) { e2$logitF1 &lt;- NULL; e2$dlogitF2 &lt;- NULL                         # single: the whole dose, no fraction
+      } else if (k == 2) {
+        if (is.null(e2$logitF1) || !is.null(e2$dlogitF2)) e2$logitF1 &lt;- 0          # always proposed: 0 = 50 %
+        e2$dlogitF2 &lt;- NULL
+      } else {
+        cat("\nInitial fractions of the dose (they become 2 cumulative logits, so F1 + F2 + F3 = 1, none negative):\n")
+        f1 &lt;- ask_number("  Initial fraction F1 (Weibull 1, fast)", 0.33, min = 0.01, max = 0.98)
+        f2 &lt;- ask_number("  Initial fraction F2 (Weibull 2)", signif(min(0.33, (1 - f1) / 2), 2), min = 0.005, max = 0.99 - f1)
+        lg &lt;- fm_weib_logits(f1, f2); e2$logitF1 &lt;- unname(lg["logitF1"]); e2$dlogitF2 &lt;- unname(lg["dlogitF2"])
+        cat(sprintf("  -&gt; F3 = %.2f;  logitF1 = %.3f, dlogitF2 = %.3f\n", 1 - f1 - f2, e2$logitF1, e2$dlogitF2))
+      }
+    }
+    e2 &lt;- fm_tune_abs(ctx, e2, base$ncmt, base$elim, abs, obs, yscale, gsub("[^a-z0-9]", "", fm_abs_tag(abs)))
+    if (!ask_yn("Same estimation settings as the previous fit?", TRUE)) estargs &lt;- ask_estargs(ode_default = "DVERK")
+    ctx2 &lt;- ctx; ctx2$M$abs &lt;- abs
+    lab &lt;- fm_lab(list(ncmt = base$ncmt, elim = base$elim, abs = abs))
+    hr(paste("FIT OF THE WHOLE DATASET -", lab))
+    nw &lt;- fm_fit(ctx2, e2, base$ncmt, estargs, host, base$elim)
+    if (is.null(nw)) { cat("The fit of the", lab, "model failed.\n"); next }
+    nw$lrt &lt;- fm_lrt_ref(cand, base, nw)
+    nw &lt;- fm_show_gof(nw, lab)
+    cand[[length(cand) + 1L]] &lt;- nw; new[[length(new) + 1L]] &lt;- nw
+  }
+}
+
+# EDITED model code (the user changed the .mmdl after a fit): the code is used as it is; only the initial
+# values are updated from the estimates of the latest fit (est$th: fixef + error SD; est$om: ranef diag)
+fm_custom_lines &lt;- function(custom, est) {
+  l &lt;- custom$model; th &lt;- est$th; om &lt;- est$om
+  if (length(th)) {
+    pat &lt;- "fixef\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*c\\(([^,()]*),([^,()]*),([^,()]*)\\)\\s*\\)"
+    for (i in grep(pat, l, perl = TRUE)) {
+      m &lt;- regmatches(l[i], regexec(pat, l[i], perl = TRUE))[[1]]
+      if (length(m) == 5 &amp;&amp; !is.na(th[m[2]]))
+        l[i] &lt;- sub(m[1], sprintf("fixef(%s = c(%s, %s, %s))", m[2], m[3], fm_fmt(th[[m[2]]]), m[5]), l[i], fixed = TRUE)
+    }
+    pe &lt;- "error\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*([-0-9.eE+]+)\\s*\\)"
+    for (i in grep(pe, l, perl = TRUE)) {
+      m &lt;- regmatches(l[i], regexec(pe, l[i], perl = TRUE))[[1]]
+      if (length(m) == 3 &amp;&amp; !is.na(th[m[2]])) l[i] &lt;- sub(m[1], sprintf("error(%s = %s)", m[2], fm_fmt(th[[m[2]]])), l[i], fixed = TRUE)
+    }
+  }
+  if (length(om)) {
+    pr &lt;- "ranef\\(\\s*diag\\(([^)]*)\\)\\s*=\\s*c\\(([^)]*)\\)\\s*\\)"
+    for (i in grep(pr, l, perl = TRUE)) {
+      m &lt;- regmatches(l[i], regexec(pr, l[i], perl = TRUE))[[1]]
+      et &lt;- trimws(strsplit(m[2], ",")[[1]])
+      if (length(et) &amp;&amp; all(et %in% names(om)))
+        l[i] &lt;- sub(m[1], sprintf("ranef(diag(%s) = c(%s))", paste(et, collapse = ", "), paste(fm_fmt(om[et]), collapse = ", ")), l[i], fixed = TRUE)
+    }
+  }
+  l
+}
+
+fm_mdl_lines &lt;- function(M, est, ncmt = 1L, elim = "linear") {
+  if (!is.null(M$custom)) return(fm_custom_lines(M$custom, est))       # edited code: used as it is
+  ev &lt;- M$ev; iv &lt;- M$iv; bio &lt;- M$bio; elim &lt;- fm_elim_of(elim)
+  ab &lt;- if (!is.na(ev)) fm_abs_of(M$abs) else list(type = "first")
+  per &lt;- if (ncmt &gt;= 2) 2:ncmt else integer(0)                # peripheral compartments
+  dist &lt;- paste0(vapply(per, function(j) sprintf(" - Cl%d * (C - C%d)", j, j), ""), collapse = "")
+  elim_rhs &lt;- switch(elim, linear = "- Cl * C", mm = "- Vmax * C / (Km + C)", both = "- Cl * C - Vmax * C / (Km + C)")
+  # absorption lines: the compartment feeding the central one (Ka * ...) and its equations
+  aa &lt;- if (ab$type == "chain") "Aabs" else ev
+  abs_lines &lt;- if (is.na(ev)) NULL else switch(ab$type,
+    first   = c(sprintf("\t# first-order absorption from %s (Ka)%s", ev, if (bio) ", bioavailability in the logit domain" else ""),
+                if (isTRUE(ab$lag)) "\t# lag time: each dose reaches the depot Tlag after its dose time (dose point tlag)",
+                sprintf("\tderiv(%s = - Ka * %s)", ev, ev)),
+    chain   = { n &lt;- as.integer(ab$n); tr &lt;- c(ev, if (n &gt;= 2) paste0("Atr", 2:n))
+                c(sprintf("\t# absorption: dose into %s -&gt; %d transit compartment%s (Ktr = %d / MTT) -&gt; Aabs -&gt; first-order (Ka)",
+                          ev, n, if (n &gt; 1) "s" else "", n),
+                  sprintf("\tderiv(%s = - Ktr * %s)", ev, ev),
+                  if (n &gt;= 2) vapply(2:n, function(j) sprintf("\tderiv(%s = Ktr * (%s - %s))", tr[j], tr[j - 1], tr[j]), ""),
+                  sprintf("\tderiv(Aabs = Ktr * %s - Ka * Aabs)", tr[n]),
+                  sprintf("\tKtr = %d / MTT", n)) },
+    transit = c(sprintf("\t# absorption: transit statement, dose into %s -&gt; Ntr + 1 stages (Ktr = (Ntr + 1) / MTT) -&gt; %s -&gt; first-order (Ka)", ev, ev),
+                sprintf("\ttransit(%s, MTT, Ntr, max = 50, out = - Ka * %s)", ev, ev)),
+    weibull = { k &lt;- as.integer(ab$k); s &lt;- fm_weib_sites(ev, k); lag &lt;- isTRUE(ab$lag)
+                c(if (k == 1) sprintf("\t# absorption: %s - the whole oral dose goes to %s,", fm_abs_short(ab), s) else
+                    sprintf("\t# absorption: %s - the oral dose is split over %d release sites (%s),", fm_abs_short(ab), k, paste(s, collapse = ", ")),
+                  "\t# released straight into the central compartment with a Weibull hazard (no Ka).",
+                  "\t# Parameters as in a transit chain: n = Ntr + 1, Ktr (MTT = n / Ktr);",
+                  "\t# classical Weibull: shape b = n^0.543, scale a = MTT / Gamma(1 + 1/b)",
+                  "\t# multiple doses: tad_i = time since the last dose reached site i (reset by its dose point, after its lag);",
+                  "\t# the hazard uses tad_i, so the release restarts with every dose",
+                  if (lag) c(if (k == 1) "\t# lag time: the release starts Lag1 = Tlag1 after each dose" else
+                               "\t# lag times: site 1 starts at Lag1 = Tlag1, site 2 at Lag2 = Tlag1 + Tlag2 (always after site 1)",
+                             if (k == 3) "\t#            site 3 at Lag3 = Lag2 + Tlag3 (always after site 2)",
+                             sprintf("\tLag%d = %s", seq_len(k), vapply(seq_len(k), function(i) if (i == 1) "Tlag1" else sprintf("Lag%d + Tlag%d", i - 1, i), ""))),
+                  unlist(lapply(seq_len(k), function(i) c(
+                    sprintf("\tderiv(tad%1$d = 1)                       # time since the last dose reached site %1$d", i),
+                    sprintf("\tn%1$d = Ntr%1$d + 1", i),
+                    sprintf("\tb%1$d = n%1$d^0.543                     # Weibull %1$d shape", i),
+                    sprintf("\ta%1$d = (n%1$d / Ktr%1$d) / %2$s   # Weibull %1$d scale", i, fm_pml_gamma(sprintf("b%d", i))),
+                    sprintf("\th%1$d = (b%1$d / a%1$d) * (max(tad%1$d, 1e-6) / a%1$d)^(b%1$d - 1)", i),
+                    sprintf("\tderiv(%s = - h%d * %s)", s[i], i, s[i])))),
+                  if (k == 1) NULL
+                  else if (k == 2) c("\t# fractions of the dose: logit domain, F1 + F2 = 1",
+                                "\tF1 = ilogit(logitF1)", "\tF2 = 1 - F1")
+                  else c("\t# fractions of the dose: 2 cumulative logits CL1 &lt;= CL2 (dlogitF2 &gt;= 0)",
+                         "\t#   -&gt; F1, F2, F3 &gt;= 0 and F1 + F2 + F3 = 1",
+                         "\tCL1 = logitF1                         # logit(F1)",
+                         "\tCL2 = logitF1 + dlogitF2              # logit(F1 + F2)",
+                         "\tF1 = ilogit(CL1)", "\tF2 = ilogit(CL2) - ilogit(CL1)", "\tF3 = 1 - ilogit(CL2)")) },
+    split   = { k &lt;- as.integer(ab$k); s &lt;- fm_split_sites(ev, k); lag &lt;- isTRUE(ab$lag)
+                c(sprintf("\t# absorption: %s -", fm_abs_short(ab)),
+                  sprintf("\t# the oral dose is split over %d depots (%s), each absorbed first-order (Ka1..Ka%d) into the central compartment.", k, paste(s, collapse = ", "), k),
+                  "\t# multiple doses: every dose is split the same way (dose point bioavail = fraction, tlag = lag of the site)",
+                  if (lag) c("\t# lag times: site 1 starts at Lag1 = Tlag1, site 2 at Lag2 = Tlag1 + Tlag2 (always after site 1)",
+                             if (k == 3) "\t#            site 3 at Lag3 = Lag2 + Tlag3 (always after site 2)",
+                             sprintf("\tLag%d = %s", seq_len(k), vapply(seq_len(k), function(i) if (i == 1) "Tlag1" else sprintf("Lag%d + Tlag%d", i - 1, i), ""))),
+                  sprintf("\tderiv(%s = - Ka%d * %s)", s, seq_len(k), s),
+                  if (k == 2) c("\t# fractions of the dose: logit domain, F1 + F2 = 1", "\tF1 = ilogit(logitF1)", "\tF2 = 1 - F1")
+                  else c("\t# fractions of the dose: 2 cumulative logits CL1 &lt;= CL2 (dlogitF2 &gt;= 0)",
+                         "\t#   -&gt; F1, F2, F3 &gt;= 0 and F1 + F2 + F3 = 1",
+                         "\tCL1 = logitF1                         # logit(F1)",
+                         "\tCL2 = logitF1 + dlogitF2              # logit(F1 + F2)",
+                         "\tF1 = ilogit(CL1)", "\tF2 = ilogit(CL2) - ilogit(CL1)", "\tF3 = 1 - ilogit(CL2)")) })
+  spl &lt;- ab$type == "split"; ks &lt;- if (spl) as.integer(ab$k) else 0L
+  ssites &lt;- if (spl) fm_split_sites(ev, ks) else character(0)
+  weib &lt;- ab$type == "weibull"; kw &lt;- if (weib) as.integer(ab$k) else 0L
+  wsites &lt;- if (weib) fm_weib_sites(ev, kw) else character(0)
+  msite &lt;- weib || spl; nsite &lt;- max(kw, ks)                    # multi-site absorption: Lag / fraction parameters
+  a1_in &lt;- if (is.na(ev)) "" else if (weib) paste0(paste(sprintf("h%d * %s", seq_len(kw), wsites), collapse = " + "), " ") else
+    if (spl) paste0(paste(sprintf("Ka%d * %s", seq_len(ks), ssites), collapse = " + "), " ") else paste0("Ka * ", aa, " ")
+  ev_dose &lt;- if (is.na(ev)) NULL else if (spl) vapply(seq_len(ks), function(i)
+      sprintf("\tdosepoint(%s, %sbioavail = (%sF%d))", ssites[i], if (isTRUE(ab$lag)) sprintf("tlag = (Lag%d), ", i) else "",
+              if (bio) "bio * " else "", i), "") else if (weib) vapply(seq_len(kw), function(i)
+      sprintf("\tdosepoint(%s, %s%sdoafter = {tad%d = 0})", wsites[i], if (isTRUE(ab$lag)) sprintf("tlag = (Lag%d), ", i) else "",
+              if (kw &gt;= 2) sprintf("bioavail = (%sF%d), ", if (bio) "bio * " else "", i) else if (bio) "bioavail = (bio), " else "", i), "") else
+    { flag &lt;- ab$type == "first" &amp;&amp; isTRUE(ab$lag)
+      args &lt;- c(if (flag) "tlag = (Tlag)", if (bio) "bioavail = (bio)")
+      if (length(args)) sprintf("\tdosepoint(%s, %s)", ev, paste(args, collapse = ", ")) else sprintf("\tdosepoint(%s)", ev) }
+  # random effects: on Cl (linear, linear + MM) or on Vmax (MM only); Km (and Vmax in linear + MM) without eta
+  om &lt;- est$om; etas &lt;- c("nV", if (elim == "mm") "nVmax" else "nCl", if (!is.na(ev) &amp;&amp; !msite) "nKa",
+                          if (ab$type %in% c("chain", "transit")) "nMTT", if (weib) paste0("nKtr", seq_len(kw)), if (spl) paste0("nKa", seq_len(ks)))
+  wv &lt;- function(n, d) { x &lt;- est[[n]]; if (is.null(x) || !is.finite(x)) d else x }
+  omv &lt;- vapply(etas, function(e) if (!is.null(om) &amp;&amp; !is.na(om[e])) om[[e]] else 0.1, numeric(1))
+  c("test(){",
+    sprintf("\t# %d-compartment model, %s elimination%s", ncmt,
+            switch(elim, linear = "first-order (Cl)", mm = "Michaelis-Menten (Vmax, Km)", both = "first-order (Cl) + Michaelis-Menten (Vmax, Km)"),
+            if (ncmt == 1) " - initial estimates from the NCA" else sprintf(" - initial estimates from the %d-compartment fit", ncmt - 1)),
+    abs_lines,
+    sprintf("\tderiv(A1 = %s%s%s)", a1_in, elim_rhs, dist),
+    vapply(per, function(j) sprintf("\tderiv(A%d = Cl%d * (C - C%d))", j, j, j), ""),
+    "\tC = A1 / V",
+    vapply(per, function(j) sprintf("\tC%d = A%d / V%d", j, j, j), ""),
+    if (!is.na(iv)) (if (M$inf) "\tdosepoint(A1, duration = (Dur))" else "\tdosepoint(A1)"),
+    ev_dose,
+    if (M$inf) "\tcovariate(Dur)                       # IV infusion duration",
+    fm_err_lines(M$err, est)$obs,
+    if (bio) "\tbio = ilogit(logitbio)",
+    "\tstparm(V = tvV * exp(nV))",
+    if (elim != "mm") "\tstparm(Cl = tvCl * exp(nCl))",
+    if (elim == "mm") "\tstparm(Vmax = tvVmax * exp(nVmax))",
+    if (elim == "both") "\tstparm(Vmax = tvVmax)",
+    if (elim != "linear") "\tstparm(Km = tvKm)",
+    if (!is.na(ev) &amp;&amp; !msite) "\tstparm(Ka = tvKa * exp(nKa))",
+    if (!is.na(ev) &amp;&amp; ab$type == "first" &amp;&amp; isTRUE(ab$lag)) "\tstparm(Tlag = tvTlag)",
+    if (spl) sprintf("\tstparm(Ka%1$d = tvKa%1$d * exp(nKa%1$d))", seq_len(ks)),
+    if (ab$type %in% c("chain", "transit")) "\tstparm(MTT = tvMTT * exp(nMTT))",
+    if (ab$type == "transit") "\tstparm(Ntr = tvNtr)",
+    if (weib) unlist(lapply(seq_len(kw), function(i) c(sprintf("\tstparm(Ntr%1$d = tvNtr%1$d)", i),
+                                                      sprintf("\tstparm(Ktr%1$d = tvKtr%1$d * exp(nKtr%1$d))", i)))),
+    if (msite &amp;&amp; isTRUE(ab$lag)) sprintf("\tstparm(Tlag%1$d = tvTlag%1$d)", seq_len(nsite)),
+    if (msite &amp;&amp; nsite &gt;= 2) "\tstparm(logitF1 = tvlogitF1)",
+    if (msite &amp;&amp; nsite == 3) "\tstparm(dlogitF2 = tvdlogitF2)",
+    vapply(per, function(j) sprintf("\tstparm(V%d = tvV%d)\n\tstparm(Cl%d = tvCl%d)", j, j, j, j), ""),
+    if (bio) "\tstparm(logitbio = tvlogitbio)",
+    fm_err_lines(M$err, est)$st,
+    sprintf("\tfixef(tvV = c(, %s, ))", fm_fmt(est$V)),
+    if (elim != "mm") sprintf("\tfixef(tvCl = c(, %s, ))", fm_fmt(est$Cl)),
+    if (elim != "linear") sprintf("\tfixef(tvVmax = c(0, %s, ))", fm_fmt(est$Vmax)),
+    if (elim != "linear") sprintf("\tfixef(tvKm = c(0, %s, ))", fm_fmt(est$Km)),
+    if (!is.na(ev) &amp;&amp; !msite) sprintf("\tfixef(tvKa = c(, %s, ))", fm_fmt(est$Ka)),
+    if (!is.na(ev) &amp;&amp; ab$type == "first" &amp;&amp; isTRUE(ab$lag)) sprintf("\tfixef(tvTlag = c(0, %s, ))      # lag time (&gt;= 0)", fm_fmt(wv("Tlag", 0.1))),
+    if (spl) vapply(seq_len(ks), function(i) sprintf("\tfixef(tvKa%d = c(0, %s, ))       # absorption rate of site %d", i,
+                                                     fm_fmt(wv(paste0("Ka", i), 1)), i), ""),
+    if (ab$type %in% c("chain", "transit")) sprintf("\tfixef(tvMTT = c(0, %s, ))", fm_fmt(est$MTT)),
+    if (ab$type == "transit") sprintf("\tfixef(tvNtr = c(0, %s, 49))", fm_fmt(est$Ntr)),
+    if (weib) unlist(lapply(seq_len(kw), function(i) c(
+      sprintf("\tfixef(tvNtr%d = c(-0.9, %s, 49))       # Weibull %d: n - 1 (shape b = (Ntr + 1)^0.543)", i, fm_fmt(wv(paste0("Ntr", i), i)), i),
+      sprintf("\tfixef(tvKtr%d = c(0, %s, ))", i, fm_fmt(wv(paste0("Ktr", i), 1)))))),
+    if (msite &amp;&amp; isTRUE(ab$lag)) vapply(seq_len(nsite), function(i) sprintf("\tfixef(tvTlag%d = c(0, %s, ))      # %s", i,
+      fm_fmt(wv(paste0("Tlag", i), 0.01)), if (i == 1) "lag time of site 1" else sprintf("extra lag of site %d after site %d (&gt;= 0)", i, i - 1)), ""),
+    if (msite &amp;&amp; nsite &gt;= 2) sprintf("\tfixef(tvlogitF1 = c(, %s, ))      # logit(F1)%s", fm_fmt(wv("logitF1", 0)), if (nsite == 2) " (0 = 50 %)" else ""),
+    if (msite &amp;&amp; nsite == 3) sprintf("\tfixef(tvdlogitF2 = c(0, %s, ))     # logit(F1 + F2) - logit(F1) &gt;= 0", fm_fmt(wv("dlogitF2", log(2) * 2))),
+    vapply(per, function(j) sprintf("\tfixef(tvV%d = c(, %s, ))\n\tfixef(tvCl%d = c(, %s, ))", j, fm_fmt(est[[paste0("V", j)]]),
+                                    j, fm_fmt(est[[paste0("Cl", j)]])), ""),
+    if (bio) sprintf("\tfixef(tvlogitbio = c(, %s, ))", fm_fmt(log(est$F / (1 - est$F)))),
+    fm_err_lines(M$err, est)$fx,
+    sprintf("\tranef(diag(%s) = c(%s))", paste(etas, collapse = ", "), paste(fm_fmt(omv), collapse = ", ")),
+    "}")
+}
+#&lt;&lt;&lt; QC piece S10
+#&gt;&gt;&gt; QC piece S15: lines 2887-3296 of step3_make_mmdl_from_mdl.R
+
+run_first_model &lt;- function(S, nca, yscale) {
+  # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
+  if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 &lt;- nca$res[[r0]]
+    tab &lt;- if (isTRUE(N0$sparse)) { p0 &lt;- N0$pooled
+      if (all(c("Tmax", "Lambda_z", "Stratum") %in% names(p0))) lapply(split(p0, p0$Stratum), function(x) nca_ka_tmax(x$Tmax, x$Lambda_z)) else NULL
+    } else { i0 &lt;- N0$ind
+      if (all(c("Tmax", "Lambda_z") %in% names(i0))) {
+        lb &lt;- if (length(N0$st)) do.call(paste, c(lapply(N0$st, function(s) paste(s, "=", i0[[s]])), sep = ", ")) else rep("All", nrow(i0))
+        c(list(All = nca_ka_tmax(i0$Tmax, i0$Lambda_z)), if (length(N0$st)) lapply(split(i0, lb), function(x) nca_ka_tmax(x$Tmax, x$Lambda_z)))
+      } else NULL }
+    tab &lt;- Filter(Negate(is.null), tab)
+    if (length(tab)) {
+      cat(sprintf("\nKa proposed from Tmax and lambda_z (%s, 1 compartment, geometric mean): the starting Ka of the model\n", r0))
+      for (s in names(tab)) cat(sprintf("  %-22s Ka = %-8s /h   (flip-flop alternative: Ka = %s /h)\n", s, format(tab[[s]][1]), format(tab[[s]][2])))
+    } }
+  hr("MODEL - initial estimates from the NCA")
+  if (!ask_yn(paste0("Build a model now? (next you choose: step by step from the NCA (1 -&gt; 2 -&gt; 3 compartments ...), ",
+                     "or a model from the Model builder / library)"), TRUE)) return(invisible(NULL))
+  dp &lt;- S$dosepoints[S$dosepoints %in% names(S$data)]
+  if (!length(dp)) {
+    cat("The model needs the dosepoint columns of an RsNLME dataset (step 2, e.g. A1 / Aa) -&gt; stopping here.\n")
+    return(invisible(NULL))
+  }
+  resps &lt;- names(nca$res)
+  r &lt;- if (length(resps) &gt; 1L) ask_choice("Which response do you model (the parent)?", resps, resps[1]) else resps[1]
+  N &lt;- nca$res[[r]]; ind &lt;- N$ind
+  clc &lt;- if ("CL" %in% names(ind)) "CL" else "CL_F"; vc &lt;- if ("Vz" %in% names(ind)) "Vz" else "Vz_F"
+  lv &lt;- levels(N$obs$.str)
+  src &lt;- if (length(lv) &gt; 1L) ask_choice(sprintf("Take CL and V from which NCA stratum of %s (%s, %s)?", r, nca$route$label,
+                                                 if (nca$first_only) "first dose" else "all doses"), lv, lv[1]) else lv[1]
+  if (N$sparse) {
+    pr &lt;- N$pooled[N$pooled$Stratum == src, , drop = FALSE]
+    cl0 &lt;- pr[[clc]][1]; v0 &lt;- pr[[vc]][1]; how &lt;- "naive pooled NCA"
+    kr &lt;- if (all(c("Tmax", "Lambda_z") %in% names(pr))) pr else NULL
+  } else {
+    lab &lt;- if (length(N$st)) do.call(paste, c(lapply(N$st, function(s) paste(s, "=", ind[[s]])), sep = ", ")) else rep("All", nrow(ind))
+    ii &lt;- lab == src
+    cl0 &lt;- fm_geo(ind[[clc]][ii]); v0 &lt;- fm_geo(ind[[vc]][ii]); how &lt;- sprintf("geometric mean of %d individual NCA", sum(ii &amp; is.finite(ind[[clc]])))
+    kr &lt;- if (all(c("Tmax", "Lambda_z") %in% names(ind))) ind[ii, , drop = FALSE] else NULL
+  }
+  if (!is.finite(cl0) || !is.finite(v0)) { cat("CL / V could not be computed for", src, "-&gt; stopping here.\n"); return(invisible(NULL)) }
+  cat(sprintf("\nFrom the NCA (%s, %s, %s): %s = %s, %s = %s\n", src, nca$route$label, how, clc, signif(cl0, 4), vc, signif(v0, 4)))
+  # extravascular: Ka from Tmax and lambda_z (the same as for the Model builder); otherwise Ka = 1
+  ka0 &lt;- 1
+  if (identical(nca$type, "Extravascular") &amp;&amp; !is.null(kr)) { kk &lt;- nca_ka_tmax(kr$Tmax, kr$Lambda_z)
+    if (!is.null(kk)) { ka0 &lt;- kk[1]
+      cat(sprintf("From the NCA: Ka = %s /h from Tmax and lambda_z (absorption faster than elimination). Flip-flop alternative (not identifiable without IV): Ka = %s, V = %s\n",
+                  format(kk[1]), format(kk[2]), format(signif(cl0 / kk[1], 4)))) } }
+
+  durcol &lt;- eda_find(names(S$data), c("DUR", "Dur", "DURATION", "TINF"))
+  iv &lt;- if ("A1" %in% dp) "A1" else NA_character_
+  ev &lt;- setdiff(dp, "A1"); ev &lt;- if (length(ev)) ev[1] else NA_character_
+  inf &lt;- !is.na(iv) &amp;&amp; nzchar(durcol) &amp;&amp; any(eda_num(S$data[[durcol]][is.finite(eda_num(S$data[[iv]])) &amp; eda_num(S$data[[iv]]) &gt; 0]) &gt; 0, na.rm = TRUE)
+  M &lt;- list(iv = iv, ev = ev, bio = !is.na(iv) &amp;&amp; !is.na(ev), inf = inf, durcol = durcol, resp = r)
+  cat("Model: 1 compartment;", if (!is.na(iv)) paste0("A1 = IV", if (inf) paste0(" infusion (duration column ", durcol, ")") else " bolus") else "",
+      if (!is.na(ev)) paste0(if (!is.na(iv)) "; " else "", ev, " = first-order absorption (Ka)", if (M$bio) ", bioavailability in the logit domain" else ""), "\n")
+  # how the model is built: step by step (generated models) or a model drawn in the Model builder / any PML .mdl
+  how_opts &lt;- c("Step by step from the NCA: 1 -&gt; 2 -&gt; 3 compartments, absorption, elimination (sliders at each level)",
+                "Use a model drawn in the Model builder (or any PML .mdl file): sliders, parameter settings, fit, GOF, VPC")
+  if (!is.null(.S3$tr_preset)) how_opts[2] &lt;- paste0("Use the model translated from NONMEM (", basename(.S3$tr_preset$mdl), "): sliders, parameter settings, fit, GOF, VPC")
+  cust &lt;- identical(ask_choice("How do you want to build the model?", how_opts, how_opts[if (is.null(.S3$tr_preset)) 1 else 2]), how_opts[2])
+  yo &lt;- S$obs$.y[S$obs$.resp == r &amp; S$obs$.y &gt; 0]
+  # residual error model (kept for all the models of this response): mixed (default), proportional or additive.
+  # Proposed additive SD = 10th percentile of the observed values (not the smallest value: that is often an
+  # LLOQ / floor value repeated many times, and an additive SD started there can stay stuck)
+  add0 &lt;- fm_add_sd0(yo)
+  if (!cust) {
+    emix &lt;- sprintf("Mixed: additive + proportional  (proposed: additive SD = %s, proportional SD = 0.3)", add0)
+    errc &lt;- ask_choice(sprintf("Residual error model of %s:", r),
+                       c(emix, "Proportional  (proposed SD = 0.3)",
+                         sprintf("Additive  (proposed SD = %s)", add0)),
+                       emix)
+    M$err &lt;- c("prop", "add", "comb")[match(substr(errc, 1, 3), c("Pro", "Add", "Mix"))]
+  } else M$err &lt;- "comb"                   # the drawn model has its own error model (its error line is used as it is)
+  est &lt;- list(V = v0, Cl = cl0, Ka = ka0, F = 0.5, prop = 0.3, add = add0,
+              tiny = signif(0.001 * stats::median(yo), 2), err = M$err)
+  if (!cust) {
+    if (M$err != "add")  est$prop &lt;- ask_number("  Proportional SD", 0.3, min = 1e-12)
+    if (M$err != "prop") est$add  &lt;- ask_number(sprintf("  Additive SD (10th percentile of %s = %s, smallest = %s)", r, add0, signif(min(yo), 3)), add0, min = 1e-12)
+    cat("Residual error:", fm_err_txt(M$err, est), "\n")
+  }
+
+  stem &lt;- tools::file_path_sans_ext(basename(S$path))
+  mb &lt;- if (!is.null(S$base)) S$base else dirname(S$path)
+  mdir &lt;- .s3_dir(paste0("models|", mb), function() {      # keyed by the folder (Back + another folder: the new one)
+    i &lt;- 1L
+    repeat { m &lt;- file.path(mb, sprintf("models_%s_%02d", stem, i)); if (!dir.exists(m)) break; i &lt;- i + 1L }
+    m
+  })
+  mdir &lt;- normalizePath(mdir, winslash = "/")
+  try({ hf &lt;- file.path(pkwf_project_home(), "report_folders.txt")   # folders the app's Report tab offers (of the current project)
+        dir.create(dirname(hf), showWarnings = FALSE, recursive = TRUE)
+        writeLines(utils::head(unique(c(mdir, if (file.exists(hf)) readLines(hf, warn = FALSE))), 50), hf) }, silent = TRUE)
+  # the number of compartments is searched with LINEAR elimination; the elimination (keep linear /
+  # add nonlinear / nonlinear only) is proposed once the number of compartments is agreed (phase 2).
+  # nonlinear part -&gt; regression of the NCA CL per dose level (done once per type)
+  km0 &lt;- signif(mean(N$obs$.y[is.finite(N$obs$.y) &amp; N$obs$.y &gt; 0]), 4)   # fallback Km = average concentration
+  mmc &lt;- new.env()
+  mm_init &lt;- function(elim) {
+    elim &lt;- fm_elim_of(elim); if (elim == "linear") return(NULL)
+    if (!exists(elim, envir = mmc, inherits = FALSE)) assign(elim, list(r = fm_mm_setup(N, clc, elim, mdir)), envir = mmc)
+    get(elim, envir = mmc)$r
+  }
+  elim1 &lt;- "linear"
+  mname &lt;- paste0(stem, "_1cmt", fm_elim_tag(elim1))
+  mdl_file &lt;- file.path(mdir, paste0(mname, ".mdl"))
+
+  # observed first-dose profiles per route (same stratum as the NCA source when possible)
+  ob &lt;- S$obs[S$obs$.resp == r, , drop = FALSE]
+  blq &lt;- eda_find(names(ob), c("BLQ", "BQL", "CENS")); if (nzchar(blq)) ob &lt;- ob[!(eda_num(ob[[blq]]) %in% 1), , drop = FALSE]
+  route_obs &lt;- list()
+  for (nm in c(iv, ev)[!is.na(c(iv, ev))]) if (!is.null(nca$routes[[nm]]))
+    route_obs[[nm]] &lt;- fm_route_obs(S, ob, nca$routes[[nm]], nca$routes, N$st, src)
+  # the SLIDERS (every level: first model, more compartments, nonlinear elimination, drawn model) show EVERY dose
+  # group, one panel per dose - not only the NCA stratum CL and V come from (route_obs: the console previews)
+  route_all &lt;- list()
+  for (nm in names(route_obs)) route_all[[nm]] &lt;- fm_route_obs(S, ob, nca$routes[[nm]], nca$routes, character(0), "All")
+
+  # app: sliders + live curve of every route and dose (console: the preview / type-the-values loop below)
+  if (!cust &amp;&amp; !is.null(getOption("pkwf.bridge_dir"))) {
+    ctx0 &lt;- list(S = S, M = M, mdir = mdir)
+    e1 &lt;- fm_tune_gen(ctx0, M, est, 1L, elim1, route_all, yscale, "first_1cmt", "first model, 1 compartment, linear elimination (from the NCA)")
+    if (!is.null(e1)) { est &lt;- e1; writeLines(fm_mdl_lines(M, est, 1L, elim1), mdl_file) }
+  }
+  k &lt;- 0L
+  repeat {
+    if (cust) break                                                              # drawn model: its own sliders below
+    if (!is.null(getOption("pkwf.bridge_dir")) &amp;&amp; length(route_obs)) break      # the sliders above replaced this loop
+    k &lt;- k + 1L
+    writeLines(fm_mdl_lines(M, est, 1L, elim1), mdl_file)
+    cat("\nInitial estimates (written to ", basename(mdl_file), "; ", fm_elim_short(elim1), " elimination):\n", sep = "")
+    cat(sprintf("   V   = %s\n", signif(est$V, 5)))
+    if (elim1 != "mm") cat(sprintf("   Cl  = %s\n", signif(est$Cl, 5)))
+    if (elim1 != "linear") cat(sprintf("   Vmax = %s\n   Km   = %s\n", signif(est$Vmax, 5), signif(est$Km, 5)))
+    if (!is.na(ev)) cat(sprintf("   Ka  = %s\n", signif(est$Ka, 5)))
+    if (M$bio) cat(sprintf("   bio = %s   (logitbio = %s)\n", signif(est$F, 4), signif(log(est$F / (1 - est$F)), 4)))
+    cat("   residual error:", fm_err_txt(M$err, est), "\n")
+    fm_preview(S, M, est, route_obs, yscale, mdir, sprintf("%02d", k), elim1)
+    cat("   preview plot (observed mean vs predicted typical profile) in", mdir, "\n")
+    if (ask_yn("Accept these initial estimates?", TRUE)) break
+    cat("Enter the new values (Enter = keep):\n")
+    est$V  &lt;- ask_number("  V",  signif(est$V, 5),  min = 1e-12)
+    if (elim1 != "mm") est$Cl &lt;- ask_number("  Cl", signif(est$Cl, 5), min = 1e-12)
+    if (elim1 != "linear") { est$Vmax &lt;- ask_number("  Vmax", signif(est$Vmax, 5), min = 1e-12)
+                             est$Km   &lt;- ask_number("  Km",   signif(est$Km, 5),   min = 1e-12) }
+    if (!is.na(ev)) est$Ka &lt;- ask_number("  Ka", signif(est$Ka, 5), min = 1e-12)
+    if (M$bio) repeat { est$F &lt;- ask_number("  bio (between 0 and 1)", signif(est$F, 4), min = 1e-6); if (est$F &lt; 1) break
+                        cat("  -&gt; bio must be &lt; 1\n") }
+  }
+
+  # ---- fit the whole dataset, compare 1 -&gt; 2 -&gt; 3 compartments ----------------
+  if (!requireNamespace("Certara.RsNLME", quietly = TRUE)) { cat("Certara.RsNLME is not installed -&gt; cannot fit here.\n"); return(invisible(NULL)) }
+  ctx &lt;- list(S = S, M = M, dp = dp, r = r, src = src, nca = nca, mdir = mdir, stem = stem)
+  if (cust) {                                   # ---- model drawn in the Model builder (or any PML .mdl)
+    cs &lt;- fm_custom_start(ctx, est, route_all)
+    if (is.null(cs)) return(invisible(list(dir = mdir, est = est)))
+    ctx &lt;- cs$ctx
+  }
+  estargs &lt;- ask_estargs(ode_default = if (cust || elim1 != "linear") "DVERK" else "MatrixExponent")
+  host &lt;- ask_cores()
+  hr(if (cust) paste("FIT OF THE WHOLE DATASET -", basename(ctx$M$custom$file)) else "FIT OF THE WHOLE DATASET - 1 compartment, linear elimination")
+  cur &lt;- if (cust) fm_fit(ctx, list(err = M$err), cs$ncmt, estargs, host, "linear", mname = cs$mname,
+                          desc = paste("model drawn in the Model builder:", basename(ctx$M$custom$file), "(step 3)")) else
+    fm_fit(ctx, est, 1L, estargs, host, "linear")
+  if (is.null(cur)) return(invisible(list(dir = mdir, mdl = mdl_file, est = est)))
+  models &lt;- list(cur)
+  cur &lt;- fm_show_gof(cur, fm_lab(cur)); models[[1]] &lt;- cur
+  fin_txt &lt;- function(m) sprintf("%s  (-2LL = %.2f, AIC = %.2f%s)", fm_lab(m), m$ofv, m$aic,
+                                 if (!is.null(m$lrt)) sprintf(", p vs %s = %s", m$lrt$ref_lab, format.pval(m$lrt$p, digits = 3)) else "")
+  final &lt;- NULL; base &lt;- NULL
+  if (cust) final &lt;- cur                       # drawn model: no step-by-step phases -&gt; its fit is the final model
+  # ---- PHASE 1: number of compartments (linear elimination) -----------------
+  if (!cust) repeat {
+    n &lt;- cur$ncmt
+    best &lt;- fm_best(models)    # simplest model unless the LRT says the next one is significantly better
+    if (length(models) &gt; 1L) fm_compare(models)
+    test_lab &lt;- if (n &lt; 3) sprintf("Test %d compartments  (V%d = %s, Cl%d = %s; other parameters from the %d-compartment fit)",
+                                   n + 1, n + 1, if (n == 1) "V" else paste0("V", n), n + 1, if (n == 1) "Cl" else paste0("Cl", n), n) else NULL
+    fin_lab &lt;- vapply(models, function(m) sprintf("Keep %d compartment%s  %s -&gt; next: the elimination (keep linear / add nonlinear / nonlinear only)",
+                                                  m$ncmt, if (m$ncmt &gt; 1) "s" else "", sub("^[^(]*", "", fin_txt(m))), "")
+    # 1 compartment: test 2 first (default); later: the models, then the next test
+    # suggestion: next test if the last model was significantly better (p &lt; FM_ALPHA), else the best model
+    if (n &gt; 1) {
+      if (best == length(models) &amp;&amp; !is.null(test_lab)) test_lab &lt;- paste0(test_lab, "   &lt;- SUGGESTED")
+      else fin_lab[best] &lt;- paste0(fin_lab[best], "   &lt;- SUGGESTED")
+    }
+    opts &lt;- if (n == 1) c(test_lab, fin_lab, "Stop here") else c(fin_lab, test_lab, "Stop here")
+    def &lt;- if (n == 1) opts[1] else opts[grep("SUGGESTED", opts)[1]]
+    ch &lt;- match(ask_choice(sprintf("Number of compartments - what next? (fitted: %s)", paste0(vapply(models, `[[`, 1L, "ncmt"), "C", collapse = ", ")), opts, def), opts)
+    if (!is.null(test_lab) &amp;&amp; identical(opts[ch], test_lab)) {
+      e2 &lt;- cur$est
+      e2[[paste0("V", n + 1)]]  &lt;- if (n == 1) e2$V  else e2[[paste0("V", n)]]
+      e2[[paste0("Cl", n + 1)]] &lt;- if (n == 1) e2$Cl else e2[[paste0("Cl", n)]]
+      e3 &lt;- fm_tune_gen(ctx, M, e2, n + 1L, "linear", route_all, yscale, sprintf("cmt%d", n + 1),
+                        sprintf("%d compartments, linear elimination (other parameters from the %d-compartment fit)", n + 1, n))
+      if (!is.null(e3)) e2 &lt;- e3
+      if (!ask_yn("Same estimation settings as the previous fit?", TRUE)) estargs &lt;- ask_estargs()
+      hr(sprintf("FIT OF THE WHOLE DATASET - %d compartments, linear elimination", n + 1))
+      nw &lt;- fm_fit(ctx, e2, n + 1L, estargs, host, "linear")
+      if (is.null(nw)) { cat("The", n + 1, "compartment fit failed - you stay with", n, "compartment(s).\n"); next }
+      nw$lrt &lt;- fm_lrt_ref(models, cur, nw)
+      nw &lt;- fm_show_gof(nw, fm_lab(nw))
+      models[[length(models) + 1L]] &lt;- nw
+      cur &lt;- nw
+      next
+    }
+    if (opts[ch] == "Stop here") break
+    base &lt;- models[[match(opts[ch], fin_lab)]]
+    break
+  }
+  # ---- PHASE 1b: absorption of the oral dose (first-order / transit compartments / transit statement) ----
+  if (!is.null(base) &amp;&amp; !is.na(M$ev)) {
+    ab &lt;- fm_absorption_phase(ctx, base, estargs, host, yscale)
+    base &lt;- ab$base; ctx &lt;- ab$ctx; M &lt;- ctx$M
+    models &lt;- c(models, ab$new)
+  }
+  # ---- PHASE 2: elimination of the agreed number of compartments --------------
+  #   keep linear / linear + Michaelis-Menten / Michaelis-Menten only; starting values of the
+  #   nonlinear part from the regression CL = [CLbase +] Vmax / (Km + Cavg) on the NCA dose levels
+  if (!is.null(base)) {
+    nb &lt;- base$ncmt
+    cand &lt;- list(base)
+    repeat {
+      hr(sprintf("ELIMINATION - %d compartment%s", nb, if (nb &gt; 1) "s" else ""))
+      if (length(cand) &gt; 1L) fm_compare(cand)
+      bestc &lt;- fm_best(cand)
+      left &lt;- setdiff(c("both", "mm"), vapply(cand, function(m) fm_elim_of(m$elim), ""))
+      tst &lt;- c(both = sprintf("Add a nonlinear part        -&gt; test %d compartment%s, linear + Michaelis-Menten elimination", nb, if (nb &gt; 1) "s" else ""),
+               mm   = sprintf("Nonlinear only              -&gt; test %d compartment%s, Michaelis-Menten elimination", nb, if (nb &gt; 1) "s" else ""))[left]
+      fin &lt;- vapply(cand, function(m) paste0(if (fm_elim_of(m$elim) == "linear" &amp;&amp; length(cand) == 1L) "Keep linear elimination     -&gt; " else "",
+                                             "Final model = ", fin_txt(m), " -&gt; all GOF + VPC + final .mdl/.mmdl"), "")
+      if (length(cand) &gt; 1L) fin[bestc] &lt;- paste0(fin[bestc], "   &lt;- SUGGESTED")
+      opts &lt;- c(fin, unname(tst), "Stop here")
+      def &lt;- if (length(cand) &gt; 1L) opts[grep("SUGGESTED", opts)[1]] else opts[1]
+      ch &lt;- match(ask_choice(sprintf("Elimination of the %d-compartment model:", nb), opts, def), opts)
+      if (opts[ch] == "Stop here") break
+      if (ch &lt;= length(fin)) { final &lt;- cand[[ch]]; break }
+      elim_new &lt;- names(tst)[ch - length(fin)]
+      e2 &lt;- fm_elim_init(base$est, elim_new, km0, mm_init(elim_new))   # peripheral / other parameters from the linear fit
+      cat("\nStarting values:", if (elim_new == "both") sprintf("Cl = %s,", signif(e2$Cl, 4)) else "",
+          sprintf("Vmax = %s, Km = %s\n", signif(e2$Vmax, 4), signif(e2$Km, 4)))
+      if (is.null(base$custom)) {
+        Mb &lt;- M; if (!is.null(base$abs)) Mb$abs &lt;- base$abs
+        e3 &lt;- fm_tune_gen(ctx, Mb, e2, nb, elim_new, route_all, yscale, paste0("elim_", elim_new, nb), fm_lab(list(ncmt = nb, elim = elim_new, abs = base$abs)))
+        if (!is.null(e3)) e2 &lt;- e3
+      }
+      if (!ask_yn("Same estimation settings as the previous fit? (MatrixExponent is switched to DVERK automatically)", TRUE))
+        estargs &lt;- ask_estargs(ode_default = "DVERK")
+      lab &lt;- fm_lab(list(ncmt = nb, elim = elim_new))
+      hr(paste("FIT OF THE WHOLE DATASET -", lab))
+      nw &lt;- fm_fit(ctx, e2, nb, estargs, host, elim_new)
+      if (is.null(nw)) { cat("The fit of the", lab, "model failed.\n"); next }
+      nw$lrt &lt;- fm_lrt_ref(cand, base, nw)
+      nw &lt;- fm_show_gof(nw, lab)
+      cand[[length(cand) + 1L]] &lt;- nw
+      models[[length(models) + 1L]] &lt;- nw
+    }
+  }
+  repeat {
+    if (is.null(final)) break
+    # ---- final model ---------------------------------------------------------
+    cmt_txt &lt;- fm_lab(final)
+    # FINAL_MODEL folder = final .mdl + .mmdl (final estimates as initial values) + the dataset -&gt; open it in Pirana
+    fdir &lt;- file.path(mdir, "FINAL_MODEL"); dir.create(fdir, showWarnings = FALSE)
+    file.copy(S$path, fdir, overwrite = TRUE)
+    Mf &lt;- M; Mf$custom &lt;- final$custom; if (!is.null(final$abs)) Mf$abs &lt;- final$abs     # edited code / absorption of the final model
+    writeLines(fm_mdl_lines(Mf, final$est, final$ncmt, final$elim), file.path(fdir, basename(final$mdl)))
+    mm &lt;- readLines(final$mmdl, warn = FALSE)
+    i1 &lt;- which(mm == "##MODEL"); i2 &lt;- which(mm == "##ESTARGS")
+    mm &lt;- c(mm[seq_len(i1)], fm_mdl_lines(Mf, final$est, final$ncmt, final$elim), "", mm[i2:length(mm)])
+    mm &lt;- sub("^##DATA .*$", paste0("##DATA ", basename(S$path)), mm)
+    mm &lt;- sub("^##Description: (.*)$", "##Description: FINAL \\1 - initial values = final estimates", mm)
+    writeLines(mm, file.path(fdir, basename(final$mmdl)))
+    hr(sprintf("FINAL MODEL: %s", cmt_txt))
+    fm_final_box(fdir, final, S, cmt_txt)
+    if (ask_yn("All GOF plots of the final model?", TRUE))
+      final &lt;- fm_show_gof(final, paste("FINAL -", cmt_txt), all = TRUE)
+    final &lt;- fm_final_extras(final, S$data, S$id, S$time, host, yscale, fdir, paste("FINAL", r, "-", cmt_txt),
+                             excl = c(dp, unique(S$obs$.resp)),      # dosepoints / observations are never strata
+                             model_files = list(mmdl = file.path(fdir, basename(final$mmdl)), mdl = file.path(fdir, basename(final$mdl))), inplace = TRUE,
+                             final_dir = fdir)
+    cat("\nFINAL MODEL (", cmt_txt, "):\n   folder for Pirana: ", fdir,
+        "\n      ", basename(final$mdl), " + ", basename(final$mmdl), " + ", basename(S$path),
+        "\n   fit: ", final$fit_dir,
+        if (!is.null(final$gof_dir)) paste0("\n   GOF: ", final$gof_dir),
+        if (!is.null(final$par_file)) paste0("\n   parameters: ", final$par_file),
+        if (!is.null(final$vpc_dir)) paste0("\n   VPC: ", final$vpc_dir), "\n", sep = "")
+    if (interactive() &amp;&amp; !isTRUE(.S3$muted) &amp;&amp; .Platform$OS.type == "windows") try(shell.exec(fdir), silent = TRUE)
+    break
+  }
+  invisible(list(dir = mdir, models = models, final = final, ctx = ctx, host = host, estargs = estargs))
+}
+
+# ---- a model drawn in the Model builder (or any PML .mdl / .mmdl) ---------------------------------------
+# picks the file, maps its dosepoints / observations / covariates to the dataset columns, offers the NCA
+# V and Cl, sliders (curve drawn by the NLME engine), and returns ctx with M$custom set (+ ncmt, mname)
+# the folder of the app's current project (PK_workflow/projects/&lt;name&gt;, from current_project.txt), else PK_workflow
+# the workflow folder chosen when PK_workflow_app.R installed it (PKWF_HOME from the app, else the remembered choice), else Documents/PK_workflow
+pkwf_root &lt;- function() {
+  h &lt;- Sys.getenv("PKWF_HOME"); if (nzchar(h)) return(normalizePath(h, winslash = "/", mustWork = FALSE))
+  pf &lt;- tryCatch(file.path(tools::R_user_dir("PKworkflow", "config"), "location.txt"), error = function(e) "")
+  if (nzchar(pf) &amp;&amp; file.exists(pf)) { p &lt;- trimws(readLines(pf, warn = FALSE)[1]); if (length(p) &amp;&amp; !is.na(p) &amp;&amp; dir.exists(p)) return(p) }
+  file.path(normalizePath("~", winslash = "/", mustWork = FALSE), "PK_workflow")
+}
+pkwf_project_home &lt;- function() {
+  root &lt;- pkwf_root(); cf &lt;- file.path(root, "current_project.txt")
+  n &lt;- if (file.exists(cf)) trimws(readLines(cf, warn = FALSE)[1]) else ""
+  if (!length(n) || is.na(n) || !nzchar(n)) return(root)
+  lf &lt;- file.path(root, "project_locations.txt")            # projects saved in another folder (chosen at creation)
+  if (file.exists(lf)) { l &lt;- strsplit(readLines(lf, warn = FALSE, encoding = "UTF-8"), "\t", fixed = TRUE)
+    for (x in l) if (length(x) &gt;= 2 &amp;&amp; identical(x[1], n) &amp;&amp; dir.exists(x[2])) return(x[2]) }
+  if (dir.exists(file.path(root, "projects", n))) file.path(root, "projects", n) else root
+}
+fm_custom_start &lt;- function(ctx, est, route_obs) {
+  S &lt;- ctx$S; cols &lt;- names(S$data)
+  home &lt;- pkwf_root()
+  mbd &lt;-file.path(pkwf_project_home(), "model_builder"); lib &lt;- file.path(home, "model_library")   # my models: of the project; library: shared
+  lst &lt;- function(d) { x &lt;- if (dir.exists(d)) list.files(d, "\\.(mdl|mmdl)$", full.names = TRUE) else character(0); x[order(file.info(x)$mtime, decreasing = TRUE)] }
+  fl &lt;- lst(lib); fl &lt;- fl[order(basename(fl))]                       # library: alphabetical; my models: newest first
+  fs &lt;- c(lst(mbd), fl)
+  lab &lt;- c(paste("My models:", basename(lst(mbd))), if (length(fl)) paste("Library:", gsub("_", " ", sub("\\.(mdl|mmdl)$", "", basename(fl)))))
+  other &lt;- "Another PML file (.mdl / .mmdl) - choose it"
+  f &lt;- if (!is.null(.S3$tr_preset$mdl) &amp;&amp; file.exists(.S3$tr_preset$mdl)) {      # translated from NONMEM: that model
+    cat("Model translated from NONMEM:", normalizePath(.S3$tr_preset$mdl, winslash = "/"), "\n"); .S3$tr_preset$mdl
+  } else if (length(fs)) {
+    cat("My models:", mbd, "\nLibrary:  ", lib, "\n")
+    a &lt;- ask_choice("Which model (your models newest first, then the library)?", c(lab, other), lab[1])
+    if (a == other) "" else fs[match(a, lab)]
+  } else { cat("No model saved in", mbd, "yet (Model builder tab: draw it, then 'Save').\n"); "" }
+  if (!nzchar(f)) f &lt;- ask_file("Choose the PML model file (.mdl or .mmdl)", c("mdl", "mmdl", "txt"), if (dir.exists(mbd)) mbd else NULL, "PML model")
+  if (!length(f) || !nzchar(f) || !file.exists(f)) { cat("No model file -&gt; stopping here.\n"); return(NULL) }
+  txt &lt;- readLines(f, warn = FALSE)
+  i1 &lt;- which(trimws(txt) == "##MODEL")[1]
+  if (!is.na(i1)) { j &lt;- grep("^##", txt); i2 &lt;- j[j &gt; i1][1]; if (is.na(i2)) i2 &lt;- length(txt) + 1L; txt &lt;- txt[(i1 + 1L):(i2 - 1L)] }
+  txt &lt;- txt[cumsum(nzchar(trimws(txt))) &gt; 0]
+  if (!any(grepl("\\{", txt))) { cat("This file has no PML model block ( name(){ ... } ) -&gt; stopping here.\n"); return(NULL) }
+  txt &lt;- txt[!grepl("^\\s*# mg_model ", txt)]          # the builder's drawing (one long comment line) stays in the library file
+  code &lt;- sub("#.*$", "", txt)
+  grab &lt;- function(pat) unique(unlist(lapply(regmatches(code, gregexpr(pat, code, perl = TRUE)), function(x) sub(pat, "\\1", x, perl = TRUE))))
+  dps  &lt;- grab("dosepoint2?\\(\\s*([A-Za-z_][A-Za-z0-9_]*)")
+  obsn &lt;- grab("observe\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=")
+  covs &lt;- unique(trimws(gsub("[()*]", "", unlist(strsplit(grab("(?:f?covariate|interpolate)\\(([^;]*?)\\)\\s*$"), ",")))))
+  covs &lt;- covs[nzchar(covs)]
+  if (!length(dps) || !length(obsn)) { cat("The model needs at least one dosepoint and one observe statement -&gt; stopping here.\n"); return(NULL) }
+  cat("\nModel:", basename(f), "\n   dose points:", paste(dps, collapse = ", "), "  observations:", paste(obsn, collapse = ", "),
+      if (length(covs)) paste("  covariates:", paste(covs, collapse = ", ")) else "", "\n")
+  # mapping: same name in the dataset, else asked
+  dcols &lt;- unique(c(ctx$dp, S$dosepoints[S$dosepoints %in% cols]))
+  pick &lt;- function(q, opts, def) if (length(opts) == 1L) opts else ask_choice(q, opts, def)
+  map &lt;- c(paste0("id=", S$id), paste0("time=", S$time))
+  # '# dosecol X = Y' (written by the builder): the dose point X reads the dataset column of Y (e.g. a dose split
+  # over 2 absorption sites: both dose points read the same column)
+  hint &lt;- regmatches(txt, regexec("#\\s*dosecol\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*([A-Za-z_][A-Za-z0-9_]*)", txt))
+  hint &lt;- do.call(rbind, lapply(hint[lengths(hint) == 3], function(x) data.frame(dp = x[2], col = x[3], stringsAsFactors = FALSE)))
+  dmap &lt;- character(0)
+  for (d in dps) { h &lt;- if (!is.null(hint)) hint$col[hint$dp == d][1] else NA
+    cl &lt;- if (d %in% cols) d else if (!is.na(h) &amp;&amp; h %in% cols) h else if (!is.na(h) &amp;&amp; !is.na(dmap[h])) dmap[[h]] else
+      pick(sprintf("Which dataset column holds the doses of the dose point %s?", d), dcols, dcols[1])
+    dmap[d] &lt;- cl; map &lt;- c(map, paste0(d, "=", cl)) }
+  # responses: same name in the dataset; else the response of this step-3 run (first observe), else asked among
+  # the responses of the dataset not used yet
+  resp_cols &lt;- unique(c(ctx$r, setdiff(unique(as.character(S$obs$.resp)), ctx$r)))
+  used &lt;- intersect(obsn, cols)
+  for (k in seq_along(obsn)) { o &lt;- obsn[k]
+    left &lt;- setdiff(resp_cols[resp_cols %in% cols], used)
+    cl &lt;- if (o %in% cols) o else if (k == 1L &amp;&amp; !ctx$r %in% used) ctx$r else
+      pick(sprintf("Which dataset column holds the observations %s?", o), c(left, setdiff(cols, left)), if (length(left)) left[1] else cols[1])
+    used &lt;- c(used, cl); map &lt;- c(map, paste0(o, "=", cl)) }
+  if (length(obsn) &gt; 1) cat("Several responses: they are fitted SIMULTANEOUSLY (one -2LL, one residual error per response).\n")
+  for (cv in covs) { cl &lt;- if (cv %in% cols) cv else if (tolower(cv) %in% c("dur", "duration") &amp;&amp; nzchar(ctx$M$durcol)) ctx$M$durcol else
+      pick(sprintf("Which dataset column is the covariate %s?", cv), cols, cols[1])
+    map &lt;- c(map, paste0(cv, "=", cl)) }
+  mdv &lt;- eda_find(cols, "MDV"); if (nzchar(mdv) &amp;&amp; !any(startsWith(map, "MDV="))) map &lt;- c(map, paste0("MDV=", mdv))
+  cat("Mapping:", paste(map, collapse = "  "), "\n")
+  # NCA values for the central volume and the clearance (when the model has tvV / tvCl)
+  fx &lt;- fm_fixefs(txt); nca &lt;- list()
+  nmv &lt;- fx$name[tolower(fx$name) == "tvv"][1]; nmc &lt;- fx$name[tolower(fx$name) == "tvcl"][1]   # tvCL / TVV of a translated model too
+  if (!is.na(nmv) &amp;&amp; is.finite(est$V)) nca[[nmv]] &lt;- signif(est$V, 4)
+  if (!is.na(nmc) &amp;&amp; is.finite(est$Cl)) nca[[nmc]] &lt;- signif(est$Cl, 4)
+  if (length(nca) &amp;&amp; ask_yn(sprintf("Start %s from the NCA?", paste(sprintf("%s = %s", names(nca), unlist(nca)), collapse = ", ")), TRUE))
+    txt &lt;- fm_set_fixefs(txt, nca)
+  # working copy next to the dataset in the models folder (the sliders write the accepted values into it)
+  nm &lt;- gsub("[^A-Za-z0-9_]", "_", tools::file_path_sans_ext(basename(f)))
+  mname &lt;- fm_short_mname(paste0("drawn_", nm), ctx$mdir)       # the models folder already carries the dataset name
+  wf &lt;- file.path(ctx$mdir, paste0(mname, "_start.mmdl"))
+  writeLines(c(paste0("##DATA ", basename(S$path)), "", paste0("##MAP  ", paste(map, collapse = " ")), "", "##MODEL", txt, "",
+               "##ESTARGS", "sort=FALSE method=FOCE-ELS ODE=DVERK", ""), wf)
+  if (!identical(tolower(normalizePath(dirname(S$path), winslash = "/")), tolower(ctx$mdir))) file.copy(S$path, ctx$mdir, overwrite = TRUE)
+  if (!is.null(getOption("pkwf.bridge_dir")) &amp;&amp; ask_yn("Play with the initial estimates (sliders; curve drawn by the NLME engine)?", TRUE)) {
+    obs0 &lt;- NULL
+    for (r0 in names(route_obs)) { o &lt;- route_obs[[r0]]; if (is.null(o) || !nrow(o)) next
+      obs0 &lt;- rbind(obs0, data.frame(id = paste(r0, o$.id, o$.dose_no), dose = o$.dose, t = o$.tad_nca, y = o$.y)) }
+    if (is.null(obs0)) obs0 &lt;- data.frame(id = character(0), dose = numeric(0), t = numeric(0), y = numeric(0))
+    fm_tune_custom(wf, NULL, ctx, obs0)
+    w &lt;- readLines(wf, warn = FALSE); j1 &lt;- which(w == "##MODEL")[1]; j &lt;- grep("^##", w); j2 &lt;- j[j &gt; j1][1]
+    txt &lt;- w[(j1 + 1L):(j2 - 1L)]; txt &lt;- txt[seq_len(max(which(nzchar(trimws(txt)))))]
+  }
+  # compartments = the states, not the dose clocks (tad_*) and not the absorption depots (a dose point whose
+  # equation only loses drug, e.g. deriv(Aa = -Ka * Aa)): ADVAN2 = 1 compartment, as NONMEM counts it
+  dl &lt;- grep("^\\s*deriv\\(\\s*[A-Za-z_][A-Za-z0-9_]*\\s*=", code, value = TRUE); dl &lt;- dl[!grepl("^\\s*deriv\\(\\s*tad_", dl)]
+  dnm &lt;- sub("^\\s*deriv\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=.*$", "\\1", dl)
+  rhs &lt;- trimws(sub("\\)\\s*(#.*)?$", "", sub("^[^=]*=", "", dl)))
+  dps &lt;- unlist(regmatches(code, gregexpr("dosepoint1?\\(\\s*[A-Za-z_][A-Za-z0-9_]*", code)))
+  dps &lt;- sub("^dosepoint1?\\(\\s*", "", dps)
+  depot &lt;- dnm %in% dps &amp; startsWith(rhs, "-") &amp; !grepl("\\+", rhs)
+  ncmt &lt;- max(1L, sum(!depot))
+  ctx$M$custom &lt;- list(model = txt, map = map, file = f, drawn = TRUE, name = nm, obs_cols = unique(used))
+  list(ctx = ctx, ncmt = ncmt, mname = mname)
+}
+#&lt;&lt;&lt; QC piece S15
+#&gt;&gt;&gt; QC piece S17: lines 3387-3517 of step3_make_mmdl_from_mdl.R
+
+# ---- EDITED code: new structural parameters -------------------------------------------------------------
+# names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) -&gt;
+# new structural parameters; stparm(X = tvX ...) without fixef(tvX ...) -&gt; missing fixef; n&lt;X&gt; etas used in a
+# stparm but in no ranef -&gt; missing random effect. Returns list(new, nofx, noeta, stparm).
+FM_PML_WORDS &lt;- c("deriv", "dosepoint", "dosepoint2", "urinecpt", "transit", "observe", "multi", "LL", "count", "ordinal", "event",
+                  "error", "stparm", "fixef", "ranef", "covariate", "fcovariate", "interpolate", "sequence", "sleep", "diag", "block", "same",
+                  "c", "exp", "log", "log10", "sqrt", "abs", "min", "max", "ilogit", "logit", "sin", "cos", "tan", "pow", "lgamm", "lgamma",
+                  "sigma", "if", "else", "probit", "iprobit", "floor", "ceil", "phi", "t", "freeze", "delay", "delayInfCpt", "gammaDistrib",
+                  "secondary", "real", "double", "int", "return", "dobefore", "doafter", "cfMicro", "cfMacro", "cfMacro1", "strip", "test")
+fm_code_names &lt;- function(body) {
+  l &lt;- sub("#.*$", "", body); l &lt;- l[!grepl("^\\s*ranef\\s*\\(", l)]
+  eta &lt;- unique(unlist(regmatches(sub("#.*$", "", body)[grepl("^\\s*ranef\\s*\\(", body)],
+                                  gregexpr("\\bn[A-Za-z0-9_]+\\b", sub("#.*$", "", body)[grepl("^\\s*ranef\\s*\\(", body)]))))
+  x &lt;- paste(l, collapse = " ; ")
+  x &lt;- gsub("(?&lt;![A-Za-z0-9_.])[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?", " ", x, perl = TRUE)          # numbers
+  tok &lt;- regmatches(x, gregexpr("[A-Za-z_][A-Za-z0-9_]*\\s*(==|=|\\()?", x))[[1]]
+  nm &lt;- trimws(sub("\\s*(==|=|\\()$", "", tok))
+  def &lt;- unique(nm[grepl("[^=]=$", tok) | grepl("^[A-Za-z_][A-Za-z0-9_]*=$", gsub("\\s", "", tok))])   # X = ... (assignment / argument name)
+  fun &lt;- unique(nm[grepl("\\($", tok)])
+  first &lt;- function(fn) unique(unlist(lapply(regmatches(x, gregexpr(sprintf("\\b%s\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)", fn), x, perl = TRUE)),
+                                                function(z) sub(sprintf("^%s\\s*\\(\\s*", fn), "", z, perl = TRUE))))
+  states &lt;- unique(c(first("transit"), first("dosepoint2?"), first("deriv"), first("urinecpt")))
+  covs &lt;- unique(unlist(lapply(regmatches(x, gregexpr("\\b(f?covariate|interpolate)\\s*\\(([^)]*)\\)", x, perl = TRUE)),
+                               function(z) trimws(unlist(strsplit(gsub("^[a-z]+\\s*\\(|\\)$|\\*|\\(|\\)", "", z), ","))))))
+  st &lt;- unique(sub("^stparm\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", regmatches(x, gregexpr("stparm\\s*\\(\\s*[A-Za-z_][A-Za-z0-9_]*", x))[[1]]))
+  fxn &lt;- fm_fixefs(body)$name
+  used &lt;- setdiff(unique(nm), c(def, fun, states, covs, eta, fxn, FM_PML_WORDS))
+  stu &lt;- regmatches(x, gregexpr("stparm\\s*\\([^;]*", x))[[1]]
+  nofx &lt;- st[vapply(st, function(p) any(grepl(sprintf("\\btv%s\\b", p), stu)) &amp;&amp; !paste0("tv", p) %in% fxn, logical(1))]
+  noeta &lt;- intersect(grep("^n[A-Za-z0-9_]+$", used, value = TRUE), unlist(regmatches(stu, gregexpr("\\bn[A-Za-z0-9_]+\\b", stu))))
+  new &lt;- setdiff(used, c(paste0("tv", st), noeta))
+  list(new = new, nofx = nofx, noeta = noeta, stparm = st)
+}
+# proposed settings of a new parameter from its name: initial value, bounds, random effect
+fm_newpar_default &lt;- function(p) {
+  r &lt;- function(v, lo, up, eta) list(value = v, lower = lo, upper = up, eta = eta)
+  if (grepl("^Ntr", p)) r(3, 0, 49, FALSE) else if (grepl("^(logit|dlogit)", p)) r(0, NA, NA, FALSE) else
+  if (grepl("^(Tlag|Lag|tlag)", p)) r(0.5, 0, NA, FALSE) else if (grepl("^MTT", p)) r(2, 0, NA, TRUE) else
+  if (grepl("^(Ktr|Ka|ka|k[0-9])", p)) r(1, 0, NA, TRUE) else if (grepl("^V", p)) r(10, 0, NA, TRUE) else
+  if (grepl("^(Cl|CL|Q)", p)) r(1, 0, NA, TRUE) else if (grepl("^(D|Dur)[0-9]*$", p)) r(1, 0, NA, FALSE) else r(1, 0, NA, FALSE)
+}
+# after editing: list the structural parameters added by the edit and complete the code of the new ones
+# (stparm + fixef [+ ranef]), so they appear in the initial estimates (sliders) and the edited model fits
+fm_complete_params &lt;- function(ef, old_body = character(0)) {
+  txt &lt;- readLines(ef, warn = FALSE); i1 &lt;- which(txt == "##MODEL")[1]; if (is.na(i1)) return(invisible(FALSE))
+  j &lt;- grep("^##", txt); i2 &lt;- j[j &gt; i1][1]; if (is.na(i2)) i2 &lt;- length(txt) + 1L
+  body &lt;- txt[(i1 + 1L):(i2 - 1L)]; K &lt;- fm_code_names(body)
+  summ &lt;- function(b) if (length(old_body)) { old &lt;- fm_code_names(old_body)$stparm; now &lt;- fm_code_names(b)$stparm
+    a &lt;- setdiff(now, old); g &lt;- setdiff(old, now)
+    if (length(a)) cat("\nStructural parameters ADDED by your edit:", paste(a, collapse = ", "), "(they are in the initial estimates)\n")
+    if (length(g)) cat("Structural parameters REMOVED by your edit:", paste(g, collapse = ", "), "\n") }
+  if (!length(K$new) &amp;&amp; !length(K$nofx) &amp;&amp; !length(K$noeta)) { summ(body); return(invisible(TRUE)) }
+  hr("NEW STRUCTURAL PARAMETERS IN THE EDITED CODE")
+  if (length(K$new)) cat("Used in the code but defined nowhere:", paste(K$new, collapse = ", "),
+                         "\n(an unknown name = a new parameter; a typo of an existing name: answer No and fix it in the code)\n")
+  if (length(K$nofx)) cat("stparm without a fixef (typical value):", paste(K$nofx, collapse = ", "), "\n")
+  if (length(K$noeta)) cat("random effects used in a stparm but in no ranef:", paste(K$noeta, collapse = ", "), "\n")
+  if (!ask_yn("Add them to the model (stparm + fixef, random effect if you want), so they get initial estimates?", TRUE)) return(invisible(FALSE))
+  add &lt;- character(0); etas &lt;- character(0); om &lt;- numeric(0)
+  for (p in K$new) { d &lt;- fm_newpar_default(p)
+    v &lt;- ask_number(sprintf("  Initial value of %s", p), d$value, min = if (is.finite(d$lower)) d$lower else -Inf, max = if (is.finite(d$upper)) d$upper else Inf)
+    e &lt;- ask_yn(sprintf("  Random effect (between-subject variability) on %s?", p), d$eta)
+    pos &lt;- is.finite(d$lower) &amp;&amp; d$lower &gt;= 0
+    add &lt;- c(add, if (e &amp;&amp; pos) sprintf("\tstparm(%s = tv%s * exp(n%s))", p, p, p) else if (e) sprintf("\tstparm(%s = tv%s + n%s)", p, p, p) else sprintf("\tstparm(%s = tv%s)", p, p),
+             sprintf("\tfixef(tv%s = c(%s, %s, %s))", p, if (is.finite(d$lower)) fm_fmt(d$lower) else "", fm_fmt(v), if (is.finite(d$upper)) fm_fmt(d$upper) else ""))
+    if (e) { etas &lt;- c(etas, paste0("n", p)); om &lt;- c(om, 0.1) } }
+  for (p in K$nofx) { d &lt;- fm_newpar_default(p)
+    v &lt;- ask_number(sprintf("  Initial value of tv%s (typical %s)", p, p), d$value)
+    add &lt;- c(add, sprintf("\tfixef(tv%s = c(%s, %s, %s))", p, if (is.finite(d$lower)) fm_fmt(d$lower) else "", fm_fmt(v), if (is.finite(d$upper)) fm_fmt(d$upper) else "")) }
+  for (n in K$noeta) { etas &lt;- c(etas, n); om &lt;- c(om, 0.1) }
+  if (length(etas)) {                    # new random effects: into the existing ranef(...) (one ranef statement), else a new one
+    dg &lt;- sprintf("diag(%s) = c(%s)", paste(etas, collapse = ", "), paste(fm_fmt(om), collapse = ", "))
+    rk &lt;- grep("^\\s*ranef\\s*\\(.*\\)\\s*(#.*)?$", body)
+    if (length(rk)) { r &lt;- rk[length(rk)]; cm &lt;- if (grepl("#", body[r])) sub("^[^#]*", "", body[r]) else ""
+      code &lt;- sub("\\s*(#.*)?$", "", body[r]); body[r] &lt;- paste0(sub("\\)$", "", code), ", ", dg, ")", if (nzchar(cm)) paste0("   ", cm) else "")
+      cat("Random effect(s) added to the ranef statement:", paste(etas, collapse = ", "), "\n")
+    } else add &lt;- c(add, sprintf("\tranef(%s)", dg)) }
+  k &lt;- max(which(trimws(body) == "}")); body &lt;- append(body, c("\t# --- parameters added for the edited code (step 3) ---", add), after = k - 1L)
+  writeLines(c(txt[seq_len(i1)], body, if (i2 &lt;= length(txt)) txt[i2:length(txt)]), ef)
+  cat("Added to", basename(ef), ":\n", paste0("   ", trimws(add), "\n"), sep = "")
+  summ(body)
+  invisible(TRUE)
+}
+
+# the drawing of a custom model: &lt;file&gt;.drawing (edited in the Model builder from tab 3), or the .mdl / .mmdl drawn there
+fm_graph_file &lt;- function(...) { for (f in c(...)) { if (!length(f) || is.na(f)) next; g &lt;- sub("\\.[A-Za-z]+$", ".drawing", f); if (file.exists(g)) return(normalizePath(g, winslash = "/"))
+    if (file.exists(f) &amp;&amp; any(grepl("^\\s*# mg_(model|graph_before_edit) ", readLines(f, warn = FALSE)))) return(normalizePath(f, winslash = "/")) }
+  "" }
+
+# after a fit: edit its .mmdl (model code, mapping, estimation settings) and fit the edited code;
+# the edited model REPLACES this one (it is compared, can be chosen, carries on into the covariate
+# search and the FINAL folder). Proposed initial values = the estimates of this fit.
+fm_offer_edit &lt;- function(ctx, res, ncmt, estargs, host, elim, mname) {
+  repeat {
+    if (!ask_yn("Edit the code of this model (.mmdl) and fit it again?", FALSE)) return(res)
+    src &lt;- c(file.path(res$fit_dir, "fitted_model.mmdl"), res$mmdl); src &lt;- src[file.exists(src)][1]
+    txt &lt;- readLines(src, warn = FALSE)
+    i1 &lt;- which(txt == "##MODEL")[1]; i2 &lt;- grep("^##(ESTARGS|SIMARGS|TABLES)", txt); i2 &lt;- i2[i2 &gt; i1][1]
+    if (is.na(i1)) { cat("  no ##MODEL block in", src, "\n"); return(res) }
+    if (is.na(i2)) i2 &lt;- length(txt) + 1L
+    body &lt;- fm_custom_lines(list(model = txt[(i1 + 1L):(i2 - 1L)]), res$est)             # initial values = estimates
+    txt &lt;- c(txt[seq_len(i1)], body, if (i2 &lt;= length(txt)) txt[i2:length(txt)])
+    base_nm &lt;- sub("_edit[0-9]+$", "", mname); k &lt;- 1L
+    while (file.exists(file.path(ctx$mdir, sprintf("%s_edit%02d.mmdl", base_nm, k)))) k &lt;- k + 1L
+    ef &lt;- file.path(ctx$mdir, sprintf("%s_edit%02d.mmdl", base_nm, k))
+    writeLines(txt, ef)
+    if (!fm_edit_file(ef, fm_lab(res), fm_graph_file(res$custom$file, ctx$M$custom$file))) next
+    fm_complete_params(ef, body)                                  # new names in the code -&gt; structural parameters (stparm, fixef, ranef)
+    if (!is.null(getOption("pkwf.bridge_dir")) &amp;&amp;
+        ask_yn("Play with the initial estimates of the edited code (sliders; curve drawn by the NLME engine)?", TRUE))
+      fm_tune_custom(ef, res, ctx)
+    new &lt;- readLines(ef, warn = FALSE)
+    j1 &lt;- which(new == "##MODEL")[1]; j2 &lt;- grep("^##", new); j2 &lt;- j2[j2 &gt; j1][1]; if (is.na(j2)) j2 &lt;- length(new) + 1L
+    if (is.na(j1)) { cat("  the edited file has no ##MODEL line - not fitted\n"); next }
+    ml &lt;- grep("^##MAP", new, value = TRUE); ea &lt;- which(grepl("^##ESTARGS", new))
+    custom &lt;- list(model = new[(j1 + 1L):(j2 - 1L)],
+                   map = if (length(ml)) strsplit(trimws(sub("^##MAP", "", ml[1])), "[[:space:]]+")[[1]] else NULL, file = ef)
+    es &lt;- if (length(ea) &amp;&amp; ea[1] &lt; length(new) &amp;&amp; nzchar(trimws(new[ea[1] + 1L])) &amp;&amp; !startsWith(new[ea[1] + 1L], "##")) new[ea[1] + 1L] else estargs
+    ctx2 &lt;- ctx; ctx2$M$custom &lt;- custom
+    e0 &lt;- res$est; e0$th &lt;- NULL; e0$om &lt;- NULL                  # keep YOUR initial values for this fit
+    lab &lt;- paste0(fm_lab(res), if (is.null(res$custom)) ", edited code" else "")
+    hr(paste("FIT OF THE EDITED CODE -", lab))
+    nw &lt;- fm_fit(ctx2, e0, ncmt, es, host, elim, mname = sprintf("%s_edit%02d", base_nm, k),
+                 desc = paste0(lab, " (edited in step 3: ", basename(ef), ")"))
+    if (is.null(nw)) { cat("The fit of the edited code failed - the model before the edit is kept.\n"); next }
+    if (!is.null(res$lrt)) nw$lrt &lt;- NULL
+    cat(sprintf("\nEdited model: -2LL %.2f -&gt; %.2f, AIC %.2f -&gt; %.2f (before -&gt; after the edit)\n", res$ofv, nw$ofv, res$aic, nw$aic))
+    return(nw)
+  }
+}
+#&lt;&lt;&lt; QC piece S17
+#&gt;&gt;&gt; QC piece S23: lines 4723-4736 of step3_make_mmdl_from_mdl.R
+
+# open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
+# graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder
+fm_edit_file &lt;- function(f, what = "", graph = "") {
+  if (!is.null(getOption("pkwf.bridge_dir"))) {
+    .S3$edit &lt;- f; .S3$graph &lt;- graph; on.exit({ .S3$edit &lt;- NULL; .S3$graph &lt;- NULL }, add = TRUE)
+    .S3$qkey &lt;- paste0("edit: ", basename(f))
+    a &lt;- .read_line(sprintf("Edit the code of %s, then fit it [ok]: ", what))
+    return(!tolower(trimws(a)) %in% c("cancel", "no", "n"))
+  }
+  cat("\nThe code is in:", f, "\n   change it, SAVE it, then come back here.\n")
+  if (rstudio_ok()) try(rstudioapi::navigateToFile(f), silent = TRUE) else try(utils::file.edit(f), silent = TRUE)
+  ask_yn("Fit the edited file now?", TRUE)
+}
+#&lt;&lt;&lt; QC piece S23
+</pre>
+<div class="pn"><span><a href="05_initial_estimates.html">&larr; 05. Initial estimates</a></span><span><a href="07_parameter_settings.html">07. Parameter settings: fixed effects, random effects, omega matrix &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 25 Bioequivalence and optimal sampling times - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 25. Bioequivalence and optimal sampling times</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Bioequivalence test and trial simulation, choice of sampling times.</td></tr><tr><th>Input</th><td>Dataset or design</td></tr><tr><th>Output</th><td>Tables and plots</td></tr><tr><th>To check</th><td>The 90 % confidence interval of examples 73 and 74</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="25_bioequivalence_and_sampling_design.R" download>Download 25_bioequivalence_and_sampling_design.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 25 - Bioequivalence and optimal sampling times
+#
+#  Does:      Bioequivalence test and trial simulation, choice of sampling times.
+#  Input:     Dataset or design
+#  Output:    Tables and plots
+#  Check:     The 90 % confidence interval of examples 73 and 74
+#
+#  Source:    08_be_design/pk_design_engine.R (copied word for word; do not edit here)
+#
+#  Functions: pkd_struct_pars, pkd_is_oral, pkd_regimen, pkd_regimen_text, pkd_unit,
+#             pkd_conc_mat, pkd_conc, pkd_thalf, pkd_nca_mat, pkd_tost_contrast,
+#             pkd_tost_parallel, pkd_draw_eta, pkd_ind_pars, pkd_add_error, pkd_be_sim,
+#             pkd_power_cv, pkd_power_se, pkd_cmax_ratio, pkd_mb_power, pkd_be_test,
+#             pkd_occ_deriv, pkd_fim_params, pkd_fim_subject, pkd_fim, pkd_sub_occ,
+#             pkd_rse, pkd_logdet, pkd_crit, pkd_optimize, pkd_design_fim, pkd_deff,
+#             pkd_window_eff, pkd_grid, pkd_parse_times, pkd_mbbe, pkd_read_fit,
+#             pkd_guess_map, pkd_example_spec, pkd_example_be, pkd_example_dopt
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+# =============================================================================
+# pk_design_engine.R - PK model + simulation + bioequivalence + optimal design, in pure R (no extra package)
+# Used by the app: tab 9 "Bioequivalence" and tab 10 "Optimal sampling" (06_shiny_app/be_design_tabs.R).
+# Examples 73 and 74 (testing_shiny); their expected results: 08_be_design/make_expected_73_74.R.
+# Also usable alone in RStudio: source() this file, then see the examples at the end (pkd_example_*).
+#
+#   pkd_conc_mat()   concentrations, analytic 1- or 2-compartment model, oral (first-order absorption, lag time) or IV
+#                    (bolus / infusion), any regimen (superposition), one row per subject (parameters can differ)
+#   pkd_nca_mat()    NCA of many profiles at once: Cmax, Tmax, AUC(0-tlast) linear-up / log-down, AUC(0-inf)
+#   pkd_be_sim()     clinical trial simulation of a bioequivalence study (2x2 crossover, 4-period replicate, parallel)
+#                    from the population model -&gt; NCA -&gt; TOST (90 % CI inside 80-125 %) -&gt; power vs number of subjects
+#   pkd_be_test()    the BE test of REAL data (NCA + ANOVA + 90 % CI), crossover, replicate or parallel
+#   pkd_fim()        population Fisher information matrix (FO approximation, block diagonal, like PFIM / PopED):
+#                    expected standard errors of a design WITHOUT simulating; used for
+#                      - model-based BE power (SE of the formulation effect for a sparse design)
+#                      - D-optimal sampling (pkd_optimize)
+#   pkd_optimize()   D / Ds / robust (ED) optimal sampling times on a time grid with constraints (samples per patient,
+#                    minimum time between 2 samples, allowed windows, fixed times, LLOQ, several sampling groups)
+#
+# Parameters (natural scale, named): CL, V, KA, Q, V2, TLAG (oral), F (bioavailability, 1 = reference).
+# Every random effect is exponential (log-normal). Residual error: additive SD 'add' and proportional SD 'prop'.
+# =============================================================================
+
+PKD_MODELS &lt;- c("1 compartment, oral (CL, V, KA)" = "1cmt_oral",
+                "2 compartments, oral (CL, V, Q, V2, KA)" = "2cmt_oral",
+                "1 compartment, IV (CL, V)" = "1cmt_iv",
+                "2 compartments, IV (CL, V, Q, V2)" = "2cmt_iv")
+
+pkd_struct_pars &lt;- function(model, tlag = FALSE) {
+  p &lt;- c("CL", "V"); if (grepl("^2cmt", model)) p &lt;- c(p, "Q", "V2")
+  if (grepl("oral", model)) { p &lt;- c(p, "KA"); if (isTRUE(tlag)) p &lt;- c(p, "TLAG") }
+  p }
+pkd_is_oral &lt;- function(model) grepl("oral", model)
+
+# ---- regimen: data frame time, amt, dur (0 = bolus or oral) ---------------------------------------------------
+# n doses every ii hours from 'start'; ss = TRUE adds enough earlier doses to be at steady state at 'start'
+pkd_regimen &lt;- function(dose, ii = 24, n = 1, dur = 0, start = 0, ss = FALSE, t_half = NULL) {
+  n &lt;- max(1L, as.integer(n)); tt &lt;- start + (seq_len(n) - 1) * ii
+  if (isTRUE(ss) &amp;&amp; n &gt;= 1 &amp;&amp; ii &gt; 0) { th &lt;- if (is.null(t_half) || !is.finite(t_half)) 10 * ii else t_half
+    npre &lt;- min(400L, ceiling(8 * th / ii)); tt &lt;- c(start - rev(seq_len(npre)) * ii, tt) }
+  data.frame(time = tt, amt = rep(dose, length.out = length(tt)), dur = dur) }
+# a regimen typed as text: "0:100, 24:100, 48:100" (time:amount[:duration]); returns NULL if not readable
+pkd_regimen_text &lt;- function(txt) {
+  it &lt;- trimws(unlist(strsplit(txt %||% "", "[,;\n]+"))); it &lt;- it[nzchar(it)]; if (!length(it)) return(NULL)
+  m &lt;- do.call(rbind, lapply(strsplit(it, ":"), function(z) { z &lt;- suppressWarnings(as.numeric(z)); c(z[1], z[2], if (length(z) &gt; 2) z[3] else 0) }))
+  if (any(!is.finite(m[, 1:2]))) return(NULL)
+  data.frame(time = m[, 1], amt = m[, 2], dur = ifelse(is.finite(m[, 3]), m[, 3], 0)) }
+if (!exists("%||%", mode = "function")) `%||%` &lt;- function(a, b) if (is.null(a)) b else a
+
+# ---- unit response of the central compartment to a unit IV bolus: sum_i c_i exp(-lam_i t) -----------------------
+# P: data frame / list of parameter vectors (one value per subject)
+pkd_unit &lt;- function(P, model) {
+  CL &lt;- P$CL; V &lt;- P$V; k &lt;- CL / V
+  if (grepl("^1cmt", model)) return(list(c = matrix(1 / V, ncol = 1), lam = matrix(k, ncol = 1)))
+  k12 &lt;- P$Q / V; k21 &lt;- P$Q / P$V2; s &lt;- k + k12 + k21; disc &lt;- sqrt(pmax(s^2 - 4 * k * k21, 0))
+  a &lt;- (s + disc) / 2; b &lt;- (s - disc) / 2; b &lt;- pmin(b, a * (1 - 1e-9))
+  list(c = cbind((a - k21) / (V * (a - b)), (k21 - b) / (V * (a - b))), lam = cbind(a, b)) }
+
+# concentrations: matrix n_subjects x length(t); P = data frame with CL, V (, Q, V2, KA, TLAG, F), one row per subject
+pkd_conc_mat &lt;- function(t, reg, P, model) {
+  P &lt;- as.list(P); ns &lt;- length(P$CL); nt &lt;- length(t)
+  u &lt;- pkd_unit(P, model); oral &lt;- pkd_is_oral(model)
+  Fb &lt;- if (!is.null(P$F)) P$F else rep(1, ns); Fb &lt;- rep(Fb, length.out = ns)
+  tl &lt;- if (oral &amp;&amp; !is.null(P$TLAG)) rep(P$TLAG, length.out = ns) else rep(0, ns)
+  out &lt;- matrix(0, ns, nt)
+  for (j in seq_len(nrow(reg))) {
+    tau &lt;- outer(-tl, t - reg$time[j], "+")              # ns x nt: time since the dose (after the lag)
+    pos &lt;- tau &gt; 0; if (!any(pos)) next; tau[!pos] &lt;- 0
+    for (i in seq_len(ncol(u$c))) {
+      ci &lt;- u$c[, i]; li &lt;- u$lam[, i]
+      if (oral) { ka &lt;- P$KA; d &lt;- ka - li; d[abs(d) &lt; 1e-8 * ka] &lt;- 1e-8 * ka[abs(d) &lt; 1e-8 * ka]
+        out &lt;- out + pos * (Fb * reg$amt[j] * ci * ka / d) * (exp(-li * tau) - exp(-ka * tau))
+      } else if (reg$dur[j] &gt; 0) { R &lt;- reg$amt[j] / reg$dur[j]; tin &lt;- pmin(tau, reg$dur[j])
+        out &lt;- out + pos * (R * ci / li) * (1 - exp(-li * tin)) * exp(-li * (tau - tin))
+      } else out &lt;- out + pos * (reg$amt[j] * ci) * exp(-li * tau)
+    } }
+  out }
+pkd_conc &lt;- function(t, reg, p, model) as.vector(pkd_conc_mat(t, reg, as.data.frame(as.list(p)), model))
+
+# terminal half-life of typical values (for steady state and default sampling windows)
+pkd_thalf &lt;- function(p, model) { u &lt;- pkd_unit(as.data.frame(as.list(p)), model); log(2) / min(u$lam) }
+
+# ---- NCA of many profiles at once (rows = profiles, values &lt;= lloq or NA = not quantifiable) --------------------
+pkd_nca_mat &lt;- function(t, C, lloq = 0, lambda = TRUE, c0 = TRUE) {
+  if (c0 &amp;&amp; t[1] &gt; 0) { t &lt;- c(0, t); C &lt;- cbind(0, C) }       # extravascular: concentration 0 at the dose time
+  C[!is.finite(C) | C &lt;= lloq] &lt;- 0; nt &lt;- ncol(C); n &lt;- nrow(C)
+  cmax &lt;- apply(C, 1, max); tmax &lt;- t[max.col(C, ties.method = "first")]
+  q &lt;- C &gt; 0; last &lt;- ifelse(rowSums(q) &gt; 0, max.col(q * matrix(seq_len(nt), n, nt, byrow = TRUE), ties.method = "last"), 0)
+  c1 &lt;- C[, -nt, drop = FALSE]; c2 &lt;- C[, -1, drop = FALSE]; dt &lt;- matrix(diff(t), n, nt - 1, byrow = TRUE)
+  lin &lt;- (c1 + c2) / 2 * dt
+  logd &lt;- ifelse(c2 &lt; c1 &amp; c2 &gt; 0 &amp; c1 &gt; 0, (c1 - c2) / log(c1 / c2) * dt, lin)
+  seg &lt;- ifelse(c2 &lt; c1, logd, lin); seg[col(seg) &gt;= last] &lt;- 0
+  auct &lt;- rowSums(seg)
+  # lambda_z from the last 3 quantifiable points
+  lz &lt;- rep(NA_real_, n); clast &lt;- rep(NA_real_, n)
+  for (r in if (lambda) which(last &gt;= 3) else integer(0)) { k &lt;- (last[r] - 2):last[r]; y &lt;- C[r, k]; if (all(y &gt; 0)) {
+      b &lt;- -stats::cov(t[k], log(y)) / stats::var(t[k]); if (is.finite(b) &amp;&amp; b &gt; 0) { lz[r] &lt;- b; clast[r] &lt;- y[3] } } }
+  aucinf &lt;- auct + clast / lz
+  cmax[cmax &lt;= 0] &lt;- NA; auct[auct &lt;= 0] &lt;- NA
+  data.frame(Cmax = cmax, Tmax = tmax, AUClast = auct, AUCinf = aucinf, lambda_z = lz) }
+
+# ---- the BE statistics ------------------------------------------------------------------------------------------
+# intra-subject contrast (2x2 crossover TR/RT and 4-period replicate TRTR/RTRT): d = mean log T - mean log R of a
+# subject; the period effects cancel in the average of the 2 sequences. Vectorised over trials (rows).
+#   d: matrix trials x subjects, seq: 1/2 per subject (NA d = subject dropped)
+pkd_tost_contrast &lt;- function(d, seq, alpha = 0.05, lim = c(0.8, 1.25)) {
+  s1 &lt;- seq == 1; s2 &lt;- seq == 2
+  n1 &lt;- rowSums(is.finite(d[, s1, drop = FALSE])); n2 &lt;- rowSums(is.finite(d[, s2, drop = FALSE]))
+  m1 &lt;- rowMeans(d[, s1, drop = FALSE], na.rm = TRUE); m2 &lt;- rowMeans(d[, s2, drop = FALSE], na.rm = TRUE)
+  ss &lt;- rowSums((d[, s1, drop = FALSE] - m1)^2, na.rm = TRUE) + rowSums((d[, s2, drop = FALSE] - m2)^2, na.rm = TRUE)
+  df &lt;- n1 + n2 - 2; s2p &lt;- ss / pmax(df, 1)
+  est &lt;- (m1 + m2) / 2; se &lt;- sqrt(s2p / 4 * (1 / n1 + 1 / n2)); tq &lt;- stats::qt(1 - alpha, pmax(df, 1))
+  lo &lt;- est - tq * se; hi &lt;- est + tq * se
+  data.frame(gmr = exp(est), lo = exp(lo), hi = exp(hi), be = lo &gt;= log(lim[1]) &amp; hi &lt;= log(lim[2]) &amp; df &gt; 0, df = df) }
+# parallel groups: log values of the T group vs the R group (pooled variance t interval)
+pkd_tost_parallel &lt;- function(yT, yR, alpha = 0.05, lim = c(0.8, 1.25)) {
+  nT &lt;- rowSums(is.finite(yT)); nR &lt;- rowSums(is.finite(yR)); mT &lt;- rowMeans(yT, na.rm = TRUE); mR &lt;- rowMeans(yR, na.rm = TRUE)
+  ss &lt;- rowSums((yT - mT)^2, na.rm = TRUE) + rowSums((yR - mR)^2, na.rm = TRUE); df &lt;- nT + nR - 2
+  se &lt;- sqrt(ss / pmax(df, 1) * (1 / nT + 1 / nR)); est &lt;- mT - mR; tq &lt;- stats::qt(1 - alpha, pmax(df, 1))
+  data.frame(gmr = exp(est), lo = exp(est - tq * se), hi = exp(est + tq * se),
+             be = est - tq * se &gt;= log(lim[1]) &amp; est + tq * se &lt;= log(lim[2]) &amp; df &gt; 0, df = df) }
+
+# ---- individual parameters ------------------------------------------------------------------------------------
+# spec: list(model, tlag, theta = c(CL=, V=, KA=, ...), omega = c(CL = variance, ...), iov = c(CL=, KA=, F=, ...),
+#            ratio = c(F = T/R ratio, KA = T/R ratio, CL = ..., V = ...), add = SD, prop = SD)
+pkd_draw_eta &lt;- function(n, omega) { if (!length(omega)) return(NULL)
+  m &lt;- vapply(names(omega), function(k) stats::rnorm(n, 0, sqrt(max(omega[[k]], 0))), numeric(n)); matrix(m, n, dimnames = list(NULL, names(omega))) }
+pkd_ind_pars &lt;- function(spec, eta, kappa = NULL, form = "R", ratio = spec$ratio) {
+  n &lt;- if (is.null(eta)) 1 else nrow(eta); th &lt;- spec$theta
+  P &lt;- lapply(pkd_struct_pars(spec$model, spec$tlag), function(k) rep(th[[k]], n)); names(P) &lt;- pkd_struct_pars(spec$model, spec$tlag)
+  P$F &lt;- rep(1, n)
+  for (k in intersect(colnames(eta), names(P))) P[[k]] &lt;- P[[k]] * exp(eta[, k])
+  if (!is.null(kappa)) for (k in intersect(colnames(kappa), names(P))) P[[k]] &lt;- P[[k]] * exp(kappa[, k])
+  if (form == "T") for (k in intersect(names(ratio), names(P))) P[[k]] &lt;- P[[k]] * ratio[[k]]
+  as.data.frame(P) }
+pkd_add_error &lt;- function(C, add = 0, prop = 0) {
+  e &lt;- C * (1 + matrix(stats::rnorm(length(C), 0, prop), nrow(C))) + matrix(stats::rnorm(length(C), 0, add), nrow(C)); e }
+
+# ---- clinical trial simulation of a BE study -------------------------------------------------------------------
+# design: "2x2" (TR/RT), "2x2x4" (TRTR/RTRT, full replicate), "parallel"; n_grid: numbers of subjects (total);
+# times: sampling times after each dose (single dose per period, or the regimen 'reg' given per period);
+# ratio_sd: SD of log(F ratio) between trials (uncertainty of the formulation effect -&gt; "assurance")
+pkd_be_sim &lt;- function(spec, reg, times, design = "2x2", n_grid = c(12, 24, 36, 48), nsim = 500, alpha = 0.05,
+                       lim = c(0.8, 1.25), lloq = 0, ratio_sd = 0, metrics = c("AUClast", "Cmax"), seed = 1, progress = NULL) {
+  set.seed(seed); nmax &lt;- max(n_grid); n_grid &lt;- sort(unique(n_grid))
+  per &lt;- switch(design, "2x2" = list(c("T", "R"), c("R", "T")), "2x2x4" = list(c("T", "R", "T", "R"), c("R", "T", "R", "T")),
+                parallel = list("T", "R"))
+  sq &lt;- rep(1:2, length.out = nmax)                      # alternate sequences: the first n subjects are balanced
+  res &lt;- list(); keep &lt;- list(); ex &lt;- NULL
+  for (r in seq_len(nsim)) {
+    if (!is.null(progress) &amp;&amp; r %% 25 == 0) progress(r / nsim)
+    rat &lt;- spec$ratio; if (ratio_sd &gt; 0 &amp;&amp; !is.null(rat[["F"]])) rat[["F"]] &lt;- rat[["F"]] * exp(stats::rnorm(1, 0, ratio_sd))
+    eta &lt;- pkd_draw_eta(nmax, spec$omega)
+    np &lt;- length(per[[1]]); L &lt;- array(NA_real_, c(nmax, np, length(metrics)))
+    for (k in seq_len(np)) {
+      kap &lt;- pkd_draw_eta(nmax, spec$iov)
+      for (s in 1:2) { w &lt;- which(sq == s); if (!length(w)) next
+        P &lt;- pkd_ind_pars(spec, eta[w, , drop = FALSE], if (!is.null(kap)) kap[w, , drop = FALSE], per[[s]][k], rat)
+        C &lt;- pkd_add_error(pkd_conc_mat(times, reg, P, spec$model), spec$add, spec$prop)
+        nc &lt;- pkd_nca_mat(times, C, lloq, lambda = "AUCinf" %in% metrics)
+        for (m in seq_along(metrics)) L[w, k, m] &lt;- log(nc[[metrics[m]]])
+        if (r == 1 &amp;&amp; k &lt;= 2) ex &lt;- rbind(ex, data.frame(ID = rep(w, each = length(times)), PERIOD = k, SEQ = s, FORM = per[[s]][k],
+                                                         TIME = rep(times, length(w)), DV = as.vector(t(C)))) } }
+    for (m in seq_along(metrics)) {
+      if (design == "parallel") keep[[metrics[m]]] &lt;- rbind(keep[[metrics[m]]], ifelse(sq == 1, L[, 1, m], NA), ifelse(sq == 2, L[, 1, m], NA))
+      else { isT &lt;- t(vapply(1:nmax, function(i) per[[sq[i]]] == "T", logical(np)))
+        isT &lt;- matrix(isT, nmax, np)
+        d &lt;- rowMeans(ifelse(isT, L[, , m], NA), na.rm = TRUE) - rowMeans(ifelse(!isT, L[, , m], NA), na.rm = TRUE)
+        keep[[metrics[m]]] &lt;- rbind(keep[[metrics[m]]], d) } } }
+  # TOST for every number of subjects (the first n subjects of each simulated trial)
+  out &lt;- NULL; est &lt;- NULL
+  for (n in n_grid) { ok &lt;- NULL
+    for (m in metrics) { X &lt;- keep[[m]]
+      tt &lt;- if (design == "parallel") { yT &lt;- X[seq(1, nrow(X), 2), seq_len(n), drop = FALSE]; yR &lt;- X[seq(2, nrow(X), 2), seq_len(n), drop = FALSE]
+          pkd_tost_parallel(yT, yR, alpha, lim) } else pkd_tost_contrast(X[, seq_len(n), drop = FALSE], sq[seq_len(n)], alpha, lim)
+      out &lt;- rbind(out, data.frame(N = n, metric = m, power = mean(tt$be, na.rm = TRUE), gmr_median = stats::median(tt$gmr, na.rm = TRUE)))
+      est &lt;- rbind(est, data.frame(N = n, metric = m, trial = seq_len(nrow(tt)), tt))
+      ok &lt;- if (is.null(ok)) tt$be else ok &amp; tt$be }
+    out &lt;- rbind(out, data.frame(N = n, metric = "all", power = mean(ok, na.rm = TRUE), gmr_median = NA)) }
+  list(power = out, trials = est, example = ex, design = design, nsim = nsim, times = times) }
+
+# analytic power of the classic TOST (2x2 crossover) from a within-subject CV and a true GMR (shifted t approximation,
+# within 1 % of the exact Owen formula for usual sizes); parallel: cv = total CV
+pkd_power_cv &lt;- function(n, cv, gmr, alpha = 0.05, lim = c(0.8, 1.25), design = "2x2") {
+  s2 &lt;- log(cv^2 + 1); se &lt;- if (design == "parallel") sqrt(s2 * 4 / n) else sqrt(s2 * 2 / n)
+  if (design == "2x2x4") se &lt;- sqrt(s2 / n); df &lt;- pmax(n - 2, 1); tq &lt;- stats::qt(1 - alpha, df); d &lt;- log(gmr)
+  pmax(0, stats::pt((log(lim[2]) - d) / se - tq, df) + stats::pt((d - log(lim[1])) / se - tq, df) - 1) }
+# the same from a standard error of log(GMR) (model-based: SE from the Fisher information), normal approximation
+pkd_power_se &lt;- function(se, gmr, alpha = 0.05, lim = c(0.8, 1.25)) { z &lt;- stats::qnorm(1 - alpha); d &lt;- log(gmr)
+  pmax(0, stats::pnorm((log(lim[2]) - d) / se - z) + stats::pnorm((d - log(lim[1])) / se - z) - 1) }
+
+# ---- model-based BE power (Fisher information): the formulation effect is estimated by a population model fitted
+# to ALL the concentrations of a (possibly sparse) crossover / parallel study. SE(log AUC ratio) = SE(bF); SE(log Cmax
+# ratio) by the delta method on the typical profiles. Power of the TOST on these SEs (normal approximation).
+pkd_cmax_ratio &lt;- function(spec, reg, tmax = NULL) {
+  tt &lt;- seq(0, tmax %||% (max(reg$time) + 5 * pkd_thalf(spec$theta, spec$model)), length.out = 800)
+  pR &lt;- pkd_ind_pars(spec, NULL, NULL, "R"); pT &lt;- pkd_ind_pars(spec, NULL, NULL, "T")
+  max(pkd_conc_mat(tt, reg, pT, spec$model)) / max(pkd_conc_mat(tt, reg, pR, spec$model)) }
+pkd_mb_power &lt;- function(spec, reg, times, design = "2x2", n_grid = c(12, 24, 36, 48), alpha = 0.05, lim = c(0.8, 1.25)) {
+  forms &lt;- switch(design, "2x2" = list(c("T", "R"), c("R", "T")), "2x2x4" = list(c("T", "R", "T", "R"), c("R", "T", "R", "T")), parallel = list("T", "R"))
+  occ &lt;- list(R = pkd_occ_deriv(spec, reg, times, "R"), T = pkd_occ_deriv(spec, reg, times, "T"))
+  M1 &lt;- pkd_fim(spec, lapply(forms, function(s) list(n = 1 / length(forms), occs = lapply(s, function(f) occ[[f]]))), be = TRUE)
+  if (is.null(M1)) return(NULL)
+  fx &lt;- pkd_fim_params(spec, TRUE)$fixed; C1 &lt;- tryCatch(solve(M1[fx, fx]), error = function(e) NULL); if (is.null(C1)) return(NULL)
+  # gradient of log(Cmax ratio) w.r.t. the fixed effects (log typical values, bF, bKA)
+  g0 &lt;- log(pkd_cmax_ratio(spec, reg)); h &lt;- 1e-4
+  gr &lt;- vapply(fx, function(k) { s1 &lt;- spec; s2 &lt;- spec
+    if (k %in% names(spec$theta)) { s1$theta[[k]] &lt;- s1$theta[[k]] * exp(h); s2$theta[[k]] &lt;- s2$theta[[k]] * exp(-h) }
+    else { r &lt;- sub("^b", "", k); s1$ratio[[r]] &lt;- s1$ratio[[r]] * exp(h); s2$ratio[[r]] &lt;- s2$ratio[[r]] * exp(-h) }
+    (log(pkd_cmax_ratio(s1, reg)) - log(pkd_cmax_ratio(s2, reg))) / (2 * h) }, 0)
+  se1 &lt;- c(AUC = if ("bF" %in% fx) sqrt(C1["bF", "bF"]) else NA, Cmax = sqrt(drop(t(gr) %*% C1 %*% gr)))
+  gmr &lt;- c(AUC = unname(spec$ratio[["F"]] %||% 1), Cmax = exp(g0))
+  out &lt;- do.call(rbind, lapply(n_grid, function(n) { se &lt;- se1 / sqrt(n); pw &lt;- pkd_power_se(se, gmr, alpha, lim)
+    data.frame(N = n, metric = c("AUC", "Cmax", "all"), SE_log_ratio = c(se, NA), true_ratio = c(gmr, NA),
+               power = c(pw, max(0, pw[1] + pw[2] - 1))) }))     # 'all': lower bound (Bonferroni-like)
+  list(power = out, se1 = se1, gmr = gmr, rse = pkd_rse(spec, M1 * max(n_grid))) }
+
+# ---- BE test of real data: NCA per subject and period, then ANOVA (log scale) and the 90 % CI -------------------
+# d: data frame with the columns named in cols (id, time, dv, form, period [, seq]); ref / test: the codes of form
+pkd_be_test &lt;- function(d, cols, ref, test, alpha = 0.05, lim = c(0.8, 1.25), lloq = 0, metrics = c("AUClast", "AUCinf", "Cmax")) {
+  g &lt;- function(k) d[[cols[[k]]]]
+  per &lt;- if (!is.null(cols$period) &amp;&amp; nzchar(cols$period)) g("period") else stats::ave(seq_len(nrow(d)), g("id"), g("form"), FUN = function(z) 1)
+  key &lt;- paste(g("id"), per, g("form"), sep = "\r"); ks &lt;- unique(key)
+  nca &lt;- do.call(rbind, lapply(ks, function(k) { w &lt;- which(key == k); o &lt;- order(g("time")[w]); w &lt;- w[o]
+    tt &lt;- as.numeric(g("time")[w]); y &lt;- as.numeric(g("dv")[w]); ok &lt;- is.finite(tt) &amp; !is.na(y); tt &lt;- tt[ok]; y &lt;- y[ok]
+    if (length(tt) &lt; 2) return(NULL)
+    r &lt;- pkd_nca_mat(tt, matrix(y, 1), lloq)
+    data.frame(ID = g("id")[w[1]], PERIOD = per[w[1]], FORM = as.character(g("form")[w[1]]), r, check.names = FALSE) }))
+  nca$FORM &lt;- ifelse(nca$FORM == as.character(test), "T", ifelse(nca$FORM == as.character(ref), "R", NA)); nca &lt;- nca[!is.na(nca$FORM), ]
+  if (!is.null(cols$seq) &amp;&amp; nzchar(cols$seq)) nca$SEQ &lt;- d[[cols$seq]][match(nca$ID, d[[cols$id]])]
+  else nca$SEQ &lt;- stats::ave(seq_len(nrow(nca)), nca$ID, FUN = function(i) paste(nca$FORM[i][order(nca$PERIOD[i])], collapse = ""))
+  crossover &lt;- any(tapply(nca$FORM, nca$ID, function(z) length(unique(z)) &gt; 1))
+  tab &lt;- NULL
+  for (m in metrics) { x &lt;- nca[is.finite(nca[[m]]) &amp; nca[[m]] &gt; 0, ]; if (nrow(x) &lt; 4) next
+    x$y &lt;- log(x[[m]]); x$FORM &lt;- factor(x$FORM, c("R", "T"))
+    if (crossover) { x &lt;- x[x$ID %in% names(which(tapply(x$FORM, x$ID, function(z) all(c("R", "T") %in% z)))), ]
+      fit &lt;- stats::lm(y ~ factor(SEQ) + factor(ID) + factor(PERIOD) + FORM, data = x) } else fit &lt;- stats::lm(y ~ FORM, data = x)
+    cf &lt;- stats::coef(summary(fit)); if (!"FORMT" %in% rownames(cf)) next
+    est &lt;- cf["FORMT", 1]; se &lt;- cf["FORMT", 2]; df &lt;- fit$df.residual; tq &lt;- stats::qt(1 - alpha, df); mse &lt;- sum(fit$residuals^2) / df
+    lo &lt;- est - tq * se; hi &lt;- est + tq * se
+    tab &lt;- rbind(tab, data.frame(metric = m, n_subjects = length(unique(x$ID)), GMR = exp(est), CI_low = exp(lo), CI_high = exp(hi),
+                                 CV_percent = 100 * sqrt(exp(mse) - 1), cv_type = if (crossover) "within-subject" else "total",
+                                 df = df, BE = lo &gt;= log(lim[1]) &amp; hi &lt;= log(lim[2]))) }
+  list(nca = nca, table = tab, crossover = crossover) }
+
+# ---- population Fisher information matrix (FO, block diagonal) ---------------------------------------------------
+# Per occasion: the typical prediction f and its derivatives G = d f / d log(parameter) on a time vector; computed
+# once (on the candidate grid), then any design only picks rows -&gt; fast optimisation.
+pkd_occ_deriv &lt;- function(spec, reg, times, form = "R", h = 1e-4) {
+  p0 &lt;- pkd_ind_pars(spec, NULL, NULL, form); f &lt;- as.vector(pkd_conc_mat(times, reg, p0, spec$model))
+  ks &lt;- pkd_struct_pars(spec$model, spec$tlag)
+  G &lt;- vapply(ks, function(k) { pu &lt;- p0; pd &lt;- p0; pu[[k]] &lt;- pu[[k]] * exp(h); pd[[k]] &lt;- pd[[k]] * exp(-h)
+    (as.vector(pkd_conc_mat(times, reg, pu, spec$model)) - as.vector(pkd_conc_mat(times, reg, pd, spec$model))) / (2 * h) }, numeric(length(times)))
+  G &lt;- matrix(G, length(times), dimnames = list(NULL, ks))
+  if (pkd_is_oral(spec$model)) G &lt;- cbind(G, F = f)            # d f / d log F = f
+  list(f = f, G = G, form = form, times = times) }
+
+# the parameters estimated with a design (names) and their kind
+pkd_fim_params &lt;- function(spec, be = FALSE) {
+  fx &lt;- pkd_struct_pars(spec$model, spec$tlag); if (be) fx &lt;- c(fx, intersect(c("bF", "bKA"), paste0("b", names(spec$ratio))))
+  okp &lt;- c(pkd_struct_pars(spec$model, spec$tlag), if (pkd_is_oral(spec$model)) "F")
+  om &lt;- intersect(names(spec$omega)[spec$omega &gt; 0], okp); iv &lt;- intersect(names(spec$iov)[spec$iov &gt; 0], okp)
+  sg &lt;- c(if (spec$add &gt; 0) "sig_add", if (spec$prop &gt; 0) "sig_prop")
+  list(fixed = fx, omega = om, iov = iv, sigma = sg,
+       all = c(fx, if (length(om)) paste0("om_", om), if (length(iv)) paste0("iov_", iv), sg)) }
+
+# FIM of ONE subject: occs = list of pkd_occ_deriv results restricted to the subject's sampling times
+pkd_fim_subject &lt;- function(spec, occs, be = FALSE) {
+  pr &lt;- pkd_fim_params(spec, be)
+  f &lt;- unlist(lapply(occs, `[[`, "f")); n &lt;- length(f); if (!n) return(NULL)
+  G &lt;- do.call(rbind, lapply(occs, `[[`, "G")); occ_id &lt;- rep(seq_along(occs), vapply(occs, function(o) length(o$f), 1L))
+  isT &lt;- rep(vapply(occs, function(o) o$form == "T", TRUE), vapply(occs, function(o) length(o$f), 1L))
+  J &lt;- G[, setdiff(pr$fixed, c("bF", "bKA")), drop = FALSE]
+  if ("bF" %in% pr$fixed) J &lt;- cbind(J, bF = G[, "F"] * isT)
+  if ("bKA" %in% pr$fixed) J &lt;- cbind(J, bKA = G[, "KA"] * isT)
+  dV &lt;- list()
+  for (k in pr$omega) dV[[paste0("om_", k)]] &lt;- tcrossprod(G[, k])
+  for (k in pr$iov) { M &lt;- matrix(0, n, n); for (o in unique(occ_id)) { w &lt;- occ_id == o; M[w, w] &lt;- tcrossprod(G[w, k]) }; dV[[paste0("iov_", k)]] &lt;- M }
+  if (spec$add &gt; 0) dV$sig_add &lt;- diag(n)
+  if (spec$prop &gt; 0) dV$sig_prop &lt;- diag(f^2, n)
+  V &lt;- diag(spec$add^2 + spec$prop^2 * f^2, n)
+  for (k in pr$omega) V &lt;- V + spec$omega[[k]] * dV[[paste0("om_", k)]]
+  for (k in pr$iov) V &lt;- V + spec$iov[[k]] * dV[[paste0("iov_", k)]]
+  Vi &lt;- tryCatch(solve(V), error = function(e) NULL); if (is.null(Vi)) return(NULL)
+  Mf &lt;- crossprod(J, Vi %*% J)
+  A &lt;- lapply(dV, function(D) Vi %*% D); nv &lt;- length(A); Mv &lt;- matrix(0, nv, nv, dimnames = list(names(dV), names(dV)))
+  for (a in seq_len(nv)) for (b in a:nv) Mv[a, b] &lt;- Mv[b, a] &lt;- 0.5 * sum(A[[a]] * t(A[[b]]))
+  M &lt;- matrix(0, length(pr$all), length(pr$all), dimnames = list(pr$all, pr$all))
+  M[colnames(J), colnames(J)] &lt;- Mf; if (nv) M[names(dV), names(dV)] &lt;- Mv
+  M }
+
+# population FIM of a design: groups = list(list(n = subjects, occs = list of occasion derivative lists)), each
+# occasion restricted to the group's times
+pkd_fim &lt;- function(spec, groups, be = FALSE) {
+  M &lt;- NULL; for (g in groups) { m &lt;- pkd_fim_subject(spec, g$occs, be); if (is.null(m)) return(NULL); M &lt;- if (is.null(M)) g$n * m else M + g$n * m }
+  M }
+pkd_sub_occ &lt;- function(o, idx) list(f = o$f[idx], G = o$G[idx, , drop = FALSE], form = o$form, times = o$times[idx])
+
+# expected precision: SE and RSE % (fixed structural: RSE of the parameter = SE of its log x 100; formulation
+# effects bF/bKA: SE of the log ratio; omega, iov, sigma: RSE of the variance)
+pkd_rse &lt;- function(spec, M) {
+  C &lt;- tryCatch(solve(M), error = function(e) NULL); nm &lt;- rownames(M)
+  if (is.null(C)) return(data.frame(parameter = nm, value = NA, SE = NA, RSE_percent = NA))
+  se &lt;- sqrt(pmax(diag(C), 0))
+  val &lt;- vapply(nm, function(k) { if (k %in% names(spec$theta)) spec$theta[[k]] else if (k == "bF") log(spec$ratio[["F"]] %||% 1)
+      else if (k == "bKA") log(spec$ratio[["KA"]] %||% 1) else if (startsWith(k, "om_")) spec$omega[[sub("om_", "", k)]]
+      else if (startsWith(k, "iov_")) spec$iov[[sub("iov_", "", k)]] else if (k == "sig_add") spec$add^2 else spec$prop^2 }, 0)
+  rse &lt;- ifelse(nm %in% names(spec$theta), 100 * se, ifelse(nm %in% c("bF", "bKA"), NA, 100 * se / val))
+  data.frame(parameter = nm, value = signif(val, 4), SE = signif(se, 3), RSE_percent = round(rse, 1), row.names = NULL) }
+
+# singular FIM (some parameter not estimable with the design: e.g. fewer distinct times than parameters) -&gt; -Inf;
+# tested on the scale-free matrix M_ij / sqrt(M_ii M_jj)
+pkd_logdet &lt;- function(M) { if (is.null(M) || any(!is.finite(M))) return(-Inf); s &lt;- sqrt(pmax(diag(M), 0)); if (any(s &lt;= 0)) return(-Inf)
+  if (rcond(M / outer(s, s)) &lt; 1e-11) return(-Inf); r &lt;- tryCatch(determinant(M, logarithm = TRUE), error = function(e) NULL)
+  if (is.null(r) || r$sign &lt;= 0 || !is.finite(r$modulus)) -Inf else as.numeric(r$modulus) }
+# D criterion (log det of the whole FIM) or Ds (only the parameters of interest: log det of the inverse of their
+# block of the inverse FIM)
+pkd_crit &lt;- function(M, interest = NULL) {
+  if (is.null(M)) return(-Inf); if (is.null(interest) || !length(interest) || all(rownames(M) %in% interest)) return(pkd_logdet(M))
+  C &lt;- tryCatch(solve(M), error = function(e) NULL); if (is.null(C)) return(-Inf); w &lt;- rownames(M) %in% interest
+  -pkd_logdet(C[w, w, drop = FALSE]) }
+
+# ---- optimal sampling times ---------------------------------------------------------------------------------
+# cand: candidate times (the grid, already restricted to the windows); nsamp: samples per patient; sizes: patients
+# per group; min_gap: minimum time between 2 samples of a patient; fixed: times every patient has (counted in nsamp);
+# draws: list of specs (robust ED design: the mean criterion over parameter draws); interest: Ds parameters
+# Strata: cand may be a LIST (one vector of allowed times per group, e.g. group 1 at 1, 3, 5 h and group 2 at 4, 6, 8 h)
+# and nsamp a vector (samples per patient of each group). A group with as many allowed times as samples is fixed (only
+# evaluated); a group with more allowed times than samples is optimised within its own set.
+pkd_optimize &lt;- function(spec, reg, cand, nsamp, sizes, min_gap = 0, fixed = numeric(0), interest = NULL,
+                         draws = NULL, nstart = 5, max_sweep = 30, seed = 1, progress = NULL) {
+  set.seed(seed); specs &lt;- if (length(draws)) draws else list(spec)
+  G &lt;- length(sizes); candL &lt;- if (is.list(cand)) cand else rep(list(cand), G)
+  if (length(candL) != G) stop("Give one set of allowed times per group.")
+  fixed &lt;- sort(unique(fixed)); cand &lt;- sort(unique(c(unlist(candL), fixed)))
+  D &lt;- lapply(specs, function(s) pkd_occ_deriv(s, reg, cand, "R"))
+  fi &lt;- match(fixed, cand); ns &lt;- rep_len(round(nsamp), G); nfree &lt;- ns - length(fi)
+  if (any(nfree &lt; 0)) stop("More fixed times than samples per patient.")
+  allow &lt;- lapply(candL, function(cg) setdiff(match(sort(unique(round(cg, 6))), round(cand, 6)), fi))
+  for (g in seq_len(G)) if (length(allow[[g]]) &lt; nfree[g])
+    stop(sprintf("Group %d: %d sample(s) to place but only %d allowed time(s) (after the LLOQ and the fixed times).", g, nfree[g], length(allow[[g]])))
+  crit &lt;- function(des) { v &lt;- vapply(seq_along(specs), function(k) {
+      gr &lt;- lapply(seq_len(G), function(g) list(n = sizes[g], occs = list(pkd_sub_occ(D[[k]], sort(c(fi, des[[g]]))))))
+      pkd_crit(pkd_fim(specs[[k]], gr), interest) }, 0); if (any(!is.finite(v))) -Inf else mean(v) }
+  feas &lt;- function(idx, j) all(abs(cand[j] - cand[idx]) &gt;= min_gap - 1e-9)
+  start_group &lt;- function(g) { for (attempt in 1:50) { s &lt;- integer(0)
+      for (q in seq_len(nfree[g])) { ok &lt;- allow[[g]][vapply(allow[[g]], function(j) !(j %in% c(fi, s)) &amp;&amp; feas(c(fi, s), j), TRUE)]
+        if (!length(ok)) break; s &lt;- c(s, if (length(ok) == 1) ok else sample(ok, 1)) }
+      if (length(s) == nfree[g]) return(sort(s)) }
+    stop(sprintf("Group %d: the constraints leave no room (fewer samples, a smaller minimum time between samples or more allowed times).", g)) }
+  start_design &lt;- function() lapply(seq_len(G), start_group)
+  best &lt;- NULL; bestv &lt;- -Inf; nev &lt;- 0
+  for (st in seq_len(nstart)) {
+    des &lt;- start_design(); v &lt;- crit(des); tries &lt;- 0
+    while (!is.finite(v) &amp;&amp; tries &lt; 20) { des &lt;- start_design(); v &lt;- crit(des); tries &lt;- tries + 1 }
+    for (sw in seq_len(max_sweep)) { improved &lt;- FALSE
+      for (g in seq_len(G)) for (q in seq_len(nfree[g])) {
+        others &lt;- c(fi, des[[g]][-q]); cj &lt;- allow[[g]][vapply(allow[[g]], function(j) !(j %in% others) &amp;&amp; feas(others, j), TRUE)]
+        for (j in cj) { if (j == des[[g]][q]) next; d2 &lt;- des; d2[[g]][q] &lt;- j; v2 &lt;- crit(d2); nev &lt;- nev + 1
+          if (v2 &gt; v + 1e-10) { des &lt;- d2; v &lt;- v2; improved &lt;- TRUE } }
+        des[[g]] &lt;- sort(des[[g]]) }
+      if (!is.null(progress)) progress((st - 1 + sw / max_sweep) / nstart)
+      if (!improved) break }
+    if (v &gt; bestv) { best &lt;- des; bestv &lt;- v }
+    if (all(lengths(allow) == nfree)) break }                     # every group fixed: nothing to optimise
+  times &lt;- lapply(best, function(s) cand[sort(c(fi, s))])
+  list(times = times, sizes = sizes, crit = bestv, evaluations = nev, fixed_group = lengths(allow) == nfree) }
+
+# FIM of a design given as times per group (any times, not only the grid)
+pkd_design_fim &lt;- function(spec, reg, times, sizes) {
+  gr &lt;- lapply(seq_along(times), function(g) list(n = sizes[g], occs = list(pkd_occ_deriv(spec, reg, sort(times[[g]]), "R"))))
+  pkd_fim(spec, gr) }
+# D-efficiency of design B relative to A (&gt; 1: B better); p = number of parameters
+pkd_deff &lt;- function(MA, MB, interest = NULL) { p &lt;- if (length(interest)) length(interest) else nrow(MA)
+  exp((pkd_crit(MB, interest) - pkd_crit(MA, interest)) / p) }
+
+# sampling windows: mean D-efficiency when each sample is taken uniformly within +/- w of its optimal time
+pkd_window_eff &lt;- function(spec, reg, times, sizes, widths = c(0.25, 0.5, 1, 2), nrep = 100, interest = NULL, lo = -Inf, hi = Inf, seed = 1) {
+  set.seed(seed); M0 &lt;- pkd_design_fim(spec, reg, times, sizes)
+  do.call(rbind, lapply(widths, function(w) { e &lt;- vapply(seq_len(nrep), function(r) {
+      tj &lt;- lapply(times, function(tt) pmin(pmax(tt + stats::runif(length(tt), -w, w), lo), hi))
+      pkd_deff(M0, pkd_design_fim(spec, reg, tj, sizes), interest) }, 0)
+    data.frame(window = w, mean_efficiency = mean(e), worst_5pct = unname(stats::quantile(e, 0.05))) })) }
+
+# candidate grid: windows "0-24; 144-168" and/or single times "1, 3, 5", step, and the LLOQ (no sample where the
+# typical concentration is below it)
+pkd_grid &lt;- function(windows, step, spec = NULL, reg = NULL, lloq = 0) {
+  w &lt;- trimws(unlist(strsplit(gsub("\\s*-\\s*", "-", windows %||% ""), "[;,\n ]+"))); w &lt;- w[nzchar(w)]
+  g &lt;- unlist(lapply(w, function(z) { a &lt;- suppressWarnings(as.numeric(strsplit(z, "-(?=[0-9.])", perl = TRUE)[[1]]))
+    if (length(a) == 1 &amp;&amp; is.finite(a)) return(a)
+    if (length(a) != 2 || any(!is.finite(a)) || a[2] &lt; a[1]) return(NULL); seq(a[1], a[2], by = step) }))
+  g &lt;- sort(unique(round(g, 6)))
+  if (length(g) &amp;&amp; lloq &gt; 0 &amp;&amp; !is.null(spec)) { f &lt;- pkd_conc(g, reg, c(spec$theta), spec$model); g &lt;- g[f &gt;= lloq] }
+  g }
+pkd_parse_times &lt;- function(txt) { v &lt;- suppressWarnings(as.numeric(trimws(unlist(strsplit(txt %||% "", "[,; \n]+"))))); sort(v[is.finite(v)]) }
+
+# ---- model-based BE from a fit: CI of the AUC and Cmax ratios from the estimates and their covariance -----------
+# est: named estimates (typical values and the formulation effects), cov: their covariance (same names; may be NULL)
+# map: list(CL = "tvCl", V = "tvV", KA = "tvKa", ...); effects: list(F = "dFdFORM", KA = ...) and form = "log" (ratio =
+# exp(theta)) or "lin" (ratio = 1 + theta); reg, times: the profile used for Cmax
+pkd_mbbe &lt;- function(model, est, cov, map, effects, eff_form = "log", reg, alpha = 0.05, lim = c(0.8, 1.25), nsamp = 2000, seed = 1) {
+  set.seed(seed); nm &lt;- names(est)
+  draw &lt;- matrix(est, nsamp, length(est), byrow = TRUE, dimnames = list(NULL, nm))
+  if (!is.null(cov)) { u &lt;- intersect(nm, rownames(cov)); u &lt;- u[is.finite(diag(cov)[u]) &amp; diag(cov)[u] &gt; 0]   # estimated (not frozen)
+    R &lt;- if (length(u)) tryCatch(chol(cov[u, u, drop = FALSE]), error = function(e) NULL)
+    if (!is.null(R)) draw[, u] &lt;- draw[, u, drop = FALSE] + matrix(stats::rnorm(nsamp * length(u)), nsamp) %*% R }
+  tt &lt;- seq(0, max(reg$time) + 72, length.out = 600)
+  one &lt;- function(v) {
+    p &lt;- list(); for (k in names(map)) if (nzchar(map[[k]] %||% "")) p[[k]] &lt;- v[[map[[k]]]]
+    rat &lt;- vapply(names(effects), function(k) { th &lt;- v[[effects[[k]]]]; if (eff_form == "log") exp(th) else 1 + th }, 0)
+    pT &lt;- p; for (k in names(rat)) if (k == "F") pT$F &lt;- (p$F %||% 1) * rat[[k]] else if (!is.null(pT[[k]])) pT[[k]] &lt;- pT[[k]] * rat[[k]]
+    cR &lt;- pkd_conc(tt, reg, unlist(p), model); cT &lt;- pkd_conc(tt, reg, unlist(pT), model)
+    a &lt;- function(c) sum(diff(tt) * (c[-1] + c[-length(c)]) / 2)
+    auc_r &lt;- (pT$F %||% 1) / (p$F %||% 1) * p$CL / pT$CL           # exact for linear PK: AUC = F dose / CL
+    c(AUC = auc_r, AUC_numeric = a(cT) / a(cR), Cmax = max(cT) / max(cR)) }
+  pt &lt;- one(est); sm &lt;- t(apply(draw, 1, one))
+  q &lt;- function(x, p) unname(stats::quantile(x, p, na.rm = TRUE))
+  out &lt;- data.frame(metric = c("AUC", "Cmax"), ratio = c(pt[["AUC"]], pt[["Cmax"]]),
+                    CI_low = c(q(sm[, "AUC"], alpha), q(sm[, "Cmax"], alpha)), CI_high = c(q(sm[, "AUC"], 1 - alpha), q(sm[, "Cmax"], 1 - alpha)))
+  out$BE &lt;- out$CI_low &gt;= lim[1] &amp; out$CI_high &lt;= lim[2]
+  out$se_log &lt;- c(stats::sd(log(sm[, "AUC"])), stats::sd(log(sm[, "Cmax"])))
+  list(table = out, draws = sm, profile = list(t = tt)) }
+
+# read the estimates of an RsNLME fit folder (theta.csv, thetaCovariance.csv, omega.csv)
+pkd_read_fit &lt;- function(dir) {
+  th &lt;- utils::read.csv(file.path(dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE)
+  est &lt;- stats::setNames(as.numeric(th$Estimate), th$Parameter); se &lt;- stats::setNames(suppressWarnings(as.numeric(th$Stderr)), th$Parameter)
+  cov &lt;- NULL; cf &lt;- file.path(dir, "thetaCovariance.csv")
+  if (file.exists(cf)) { cc &lt;- utils::read.csv(cf, check.names = FALSE, stringsAsFactors = FALSE); pn &lt;- names(cc)[-1]
+    m &lt;- suppressWarnings(as.matrix(sapply(cc[, -1, drop = FALSE], as.numeric))); m &lt;- matrix(m, nrow(cc), dimnames = list(pn[seq_len(nrow(cc))], pn))
+    m[is.na(m)] &lt;- 0; m &lt;- m + t(m) - diag(diag(m)); cov &lt;- m }
+  om &lt;- NULL; of &lt;- file.path(dir, "omega.csv")
+  if (file.exists(of)) { o &lt;- readLines(of, warn = FALSE); o &lt;- strsplit(o, ","); hdr &lt;- o[[1]][-(1:2)]
+    rows &lt;- o[vapply(o, function(z) length(z) &gt; 2 &amp;&amp; z[2] %in% hdr, TRUE)][seq_along(hdr)]
+    om &lt;- stats::setNames(vapply(seq_along(hdr), function(i) suppressWarnings(as.numeric(rows[[i]][i + 2])), 0), hdr) }
+  list(est = est, se = se, cov = cov, omega = om) }
+# guess which fit parameter is which PK parameter (RsNLME names: tvCl / tvCL, tvV, tvKa, tvCl2 / tvQ, tvV2, tvTlag)
+pkd_guess_map &lt;- function(nm) { f &lt;- function(p) { x &lt;- nm[grepl(p, nm, ignore.case = TRUE)]; if (length(x)) x[1] else "" }
+  list(CL = f("^tvCl$"), V = f("^tvV$"), KA = f("^tvKa$"), Q = f("^tv(Cl2|Q)$"), V2 = f("^tvV2$"), TLAG = f("^tvTlag$")) }
+
+# ---- examples (run in RStudio after source()) -------------------------------------------------------------------
+pkd_example_spec &lt;- function() list(model = "1cmt_oral", tlag = FALSE, theta = c(CL = 5, V = 50, KA = 1.2),
+  omega = c(CL = 0.09, V = 0.04, KA = 0.16), iov = c(CL = 0.01, KA = 0.04, F = 0.01), ratio = c(F = 0.95, KA = 1.25), add = 0.01, prop = 0.1)
+pkd_example_be &lt;- function() { sp &lt;- pkd_example_spec(); reg &lt;- pkd_regimen(100)
+  pkd_be_sim(sp, reg, c(0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48), "2x2", c(12, 24, 36), nsim = 200)$power }
+pkd_example_dopt &lt;- function() { sp &lt;- pkd_example_spec(); sp$iov &lt;- c(); sp$ratio &lt;- c(); reg &lt;- pkd_regimen(100)
+  r &lt;- pkd_optimize(sp, reg, pkd_grid("0-24", 0.5), nsamp = 4, sizes = 50, min_gap = 1); r$times }
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="24_mixture_model.html">&larr; 24. Mixture model (sub-populations), EM algorithm in R</a></span><span><a href="26_report.html">26. Report of the analysis &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

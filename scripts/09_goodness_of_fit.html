@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 09 Goodness-of-fit plots (GOF) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 09. Goodness-of-fit plots (GOF)</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Observed against predicted, weighted residuals against time and prediction, random effects against covariates.</td></tr><tr><th>Input</th><td>residuals.csv and Eta.csv of the fit folder</td></tr><tr><th>Output</th><td>GOF_*.png, GOF_all.pdf, ETA_vs_COV_*.png</td></tr><tr><th>To check</th><td>The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="09_goodness_of_fit.R" download>Download 09_goodness_of_fit.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 09 - Goodness-of-fit plots (GOF)
+#
+#  Does:      Observed against predicted, weighted residuals against time and prediction,
+#             random effects against covariates.
+#  Input:     residuals.csv and Eta.csv of the fit folder
+#  Output:    GOF_*.png, GOF_all.pdf, ETA_vs_COV_*.png
+#  Check:     The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: fm_gof, fm_show_gof, fm_eta_cov
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S13: lines 2827-2874 of step3_make_mmdl_from_mdl.R
+
+# GOF from residuals.csv of a fit
+fm_gof &lt;- function(fit_dir, gof_dir) {
+  f &lt;- file.path(fit_dir, "residuals.csv")
+  if (!file.exists(f) || !requireNamespace("ggplot2", quietly = TRUE)) { cat("   no residuals.csv (or no ggplot2) -&gt; no GOF.\n"); return(invisible(NULL)) }
+  r &lt;- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
+  for (cc in intersect(c("IVAR", "TAD", "PRED", "IPRED", "DV", "CWRES", "IWRES"), names(r))) r[[cc]] &lt;- eda_num(r[[cc]])
+  if (!"ObsName" %in% names(r)) r$ObsName &lt;- "Obs"
+  dir.create(gof_dir, showWarnings = FALSE, recursive = TRUE)
+  gg &lt;- ggplot2::ggplot; A &lt;- ggplot2::aes; th &lt;- ggplot2::theme_bw(base_size = 11)
+  pts &lt;- ggplot2::geom_point(alpha = 0.35, size = 1.2, colour = "grey25")
+  smo &lt;- ggplot2::geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "red", linewidth = 0.9)
+  idl &lt;- ggplot2::geom_abline(slope = 1, intercept = 0, colour = "blue", linewidth = 0.8)
+  hl &lt;- list(ggplot2::geom_hline(yintercept = 0, colour = "blue", linewidth = 0.8),
+             ggplot2::geom_hline(yintercept = c(-2, 2), colour = "blue", linetype = "dashed"))
+  allp &lt;- list()
+  for (o in unique(r$ObsName)) {
+    d &lt;- r[r$ObsName == o &amp; is.finite(r$DV), , drop = FALSE]
+    P &lt;- list(
+      DV_vs_PRED  = gg(d, A(PRED, DV)) + pts + idl + smo + th + ggplot2::labs(title = paste(o, ": observed vs PRED"), x = "PRED", y = "Observed"),
+      DV_vs_IPRED = gg(d, A(IPRED, DV)) + pts + idl + smo + th + ggplot2::labs(title = paste(o, ": observed vs IPRED"), x = "IPRED", y = "Observed"),
+      CWRES_vs_PRED = gg(d, A(PRED, CWRES)) + pts + hl + smo + th + ggplot2::labs(title = paste(o, ": CWRES vs PRED")),
+      CWRES_vs_TIME = gg(d, A(IVAR, CWRES)) + pts + hl + smo + th + ggplot2::labs(title = paste(o, ": CWRES vs time"), x = "Time"),
+      absIWRES_vs_IPRED = gg(d, A(IPRED, abs(IWRES))) + pts + smo + th + ggplot2::labs(title = paste(o, ": |IWRES| vs IPRED"), y = "|IWRES|"),
+      QQ_CWRES = gg(d, A(sample = CWRES)) + ggplot2::stat_qq(alpha = 0.35) + ggplot2::stat_qq_line(colour = "blue") + th +
+        ggplot2::labs(title = paste(o, ": QQ plot of CWRES"), x = "Theoretical N(0,1)", y = "CWRES"))
+    dl &lt;- d[d$DV &gt; 0 &amp; d$PRED &gt; 0 &amp; d$IPRED &gt; 0, , drop = FALSE]
+    if (nrow(dl) &gt; 5) {
+      P$DV_vs_PRED_log  &lt;- gg(dl, A(PRED, DV)) + pts + idl + smo + th + ggplot2::scale_x_log10() + ggplot2::scale_y_log10() +
+        ggplot2::labs(title = paste(o, ": observed vs PRED (log-log)"), x = "PRED", y = "Observed")
+      P$DV_vs_IPRED_log &lt;- gg(dl, A(IPRED, DV)) + pts + idl + smo + th + ggplot2::scale_x_log10() + ggplot2::scale_y_log10() +
+        ggplot2::labs(title = paste(o, ": observed vs IPRED (log-log)"), x = "IPRED", y = "Observed")
+    }
+    for (n in names(P)) suppressMessages(suppressWarnings(ggplot2::ggsave(file.path(gof_dir, sprintf("GOF_%s_%s.png", o, n)), P[[n]], width = 7, height = 6, dpi = 130)))
+    if (requireNamespace("gridExtra", quietly = TRUE)) {
+      g &lt;- suppressMessages(suppressWarnings(gridExtra::arrangeGrob(grobs = P[c("DV_vs_PRED", "DV_vs_IPRED", "CWRES_vs_PRED", "CWRES_vs_TIME", "absIWRES_vs_IPRED", "QQ_CWRES")], ncol = 3)))
+      suppressMessages(ggplot2::ggsave(file.path(gof_dir, sprintf("GOF_%s_panel.png", o)), g, width = 16, height = 10, dpi = 110))
+    }
+    cw &lt;- d$CWRES[is.finite(d$CWRES)]
+    cat(sprintf("   GOF %s: %d observations; CWRES mean %.2f, SD %.2f, |CWRES|&gt;4: %d\n", o, nrow(d), mean(cw), stats::sd(cw), sum(abs(cw) &gt; 4)))
+    allp &lt;- c(allp, P)
+  }
+  grDevices::pdf(file.path(gof_dir, "GOF_all.pdf"), width = 8, height = 7)
+  for (p in allp) suppressMessages(suppressWarnings(print(p)))
+  grDevices::dev.off()
+  for (n in c("DV_vs_PRED", "DV_vs_IPRED", "CWRES_vs_TIME", "QQ_CWRES")) if (!is.null(allp[[n]])) suppressMessages(suppressWarnings(print(allp[[n]])))
+  invisible(allp)
+}
+#&lt;&lt;&lt; QC piece S13
+#&gt;&gt;&gt; QC piece S29: lines 5438-5513 of step3_make_mmdl_from_mdl.R
+
+# GOF: plots saved, panel shown in the Plots pane AND opened in front
+fm_show_gof &lt;- function(m, label, all = FALSE) {
+  gof_dir &lt;- file.path(dirname(m$fit_dir), paste0("GOF_", basename(m$fit_dir)))
+  hr(paste("GOF -", label))
+  allp &lt;- fm_gof(m$fit_dir, gof_dir)
+  if (!is.null(allp) &amp;&amp; requireNamespace("gridExtra", quietly = TRUE)) {
+    main &lt;- intersect(c("DV_vs_PRED", "DV_vs_IPRED", "CWRES_vs_PRED", "CWRES_vs_TIME", "absIWRES_vs_IPRED", "QQ_CWRES"), names(allp))
+    if (all) for (p in allp) suppressMessages(suppressWarnings(print(p)))
+    suppressMessages(suppressWarnings(gridExtra::grid.arrange(grobs = allp[main], ncol = 3, top = paste("GOF -", label))))
+  }
+  pan &lt;- list.files(gof_dir, "_panel\\.png$", full.names = TRUE)
+  if (length(pan) &amp;&amp; interactive() &amp;&amp; !isTRUE(.S3$muted) &amp;&amp; .Platform$OS.type == "windows") try(shell.exec(pan[1]), silent = TRUE)
+  cat("   GOF plots:", gof_dir, "\n   (the GOF panel is in the RStudio Plots pane and opens as a picture)\n")
+  m$gof_dir &lt;- gof_dir
+  try(.s3_write_index(quiet = TRUE), silent = TRUE)      # keep RESULTS_INDEX.txt up to date
+  invisible(m)
+}
+
+# ETA versus COVARIATES (after a fit): every between-subject random effect (Eta.csv; the IOV etas are left out)
+# against every covariate of the subject = the columns the model declares (covariate / fcovariate) and the other
+# numeric dataset columns that are constant within each subject (not structural, not doses / observations).
+# Continuous (&gt; 6 values): scatter + loess + zero line; categorical: boxplots. Saved as ETA_vs_COV_*.png next to the GOF.
+fm_eta_cov &lt;- function(fit_dir, sdat, idcol, out_dir, excl = character(0), model_file = NULL) {
+  f &lt;- file.path(fit_dir, "Eta.csv")
+  if (!file.exists(f) || !requireNamespace("ggplot2", quietly = TRUE) || is.null(sdat) || !idcol %in% names(sdat)) {
+    cat("   no Eta.csv (or no dataset) -&gt; no ETA-versus-covariate plots.\n"); return(invisible(NULL)) }
+  et &lt;- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
+  en &lt;- setdiff(names(et), c("Scenario", "ID", idcol)); en &lt;- en[!grepl("_shrinkage$|IOV[0-9]*$", en)]
+  idc &lt;- if ("ID" %in% names(et)) "ID" else idcol
+  if (!length(en) || !idc %in% names(et)) { cat("   no random effect in Eta.csv -&gt; no ETA-versus-covariate plots.\n"); return(invisible(NULL)) }
+  if ("Scenario" %in% names(et)) et &lt;- et[et$Scenario == et$Scenario[1], , drop = FALSE]
+  # declared covariates of the model
+  decl &lt;- character(0)
+  if (!is.null(model_file) &amp;&amp; file.exists(model_file)) { tx &lt;- paste(readLines(model_file, warn = FALSE), collapse = "\n")
+    mm &lt;- unlist(regmatches(tx, gregexpr("\\bf?covariate\\s*\\(([^)]*\\)?)\\)", tx)))
+    decl &lt;- unique(trimws(unlist(strsplit(gsub("\\(\\)", "", sub("^f?covariate\\s*\\((.*)\\)$", "\\1", mm)), ",")))) }
+  num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+  id &lt;- as.character(sdat[[idcol]])
+  cand &lt;- setdiff(names(sdat), c(idcol, excl))
+  cand &lt;- cand[toupper(cand) %in% toupper(decl) | (!toupper(cand) %in% EDA_STRUCT &amp; !grepl(EDA_TIMELIKE, toupper(cand)) &amp;
+               !grepl("_NM$|^RATE|^DUR|^AMT|^PH_|^MDV|^EVID|^CMT|^DVID|ORIG|OBS$|^A[0-9a]+$", toupper(cand)))]
+  cv &lt;- list()
+  for (cc in cand) { v &lt;- num(sdat[[cc]]); ok &lt;- is.finite(v); if (!any(ok)) next
+    per &lt;- tapply(v[ok], id[ok], function(z) length(unique(z)))
+    if (any(per &gt; 1)) next                                    # time-varying (e.g. occasion): not a subject covariate
+    cv[[cc]] &lt;- tapply(v[ok], id[ok], function(z) z[1]) }
+  if (!length(cv)) { cat("   no subject covariate in the dataset -&gt; no ETA-versus-covariate plots.\n"); return(invisible(NULL)) }
+  ids &lt;- as.character(et[[idc]])
+  long &lt;- do.call(rbind, lapply(names(cv), function(cc) do.call(rbind, lapply(en, function(e)
+    data.frame(cov = cc, eta = e, x = unname(cv[[cc]][ids]), y = num(et[[e]]), stringsAsFactors = FALSE)))))
+  long &lt;- long[is.finite(long$x) &amp; is.finite(long$y), , drop = FALSE]
+  nu &lt;- vapply(cv, function(z) length(unique(z)), 1L); cont &lt;- names(nu)[nu &gt; 6]; cats &lt;- names(nu)[nu &gt;= 2 &amp; nu &lt;= 6]
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  th &lt;- ggplot2::theme_bw(base_size = 11) + ggplot2::theme(strip.text = ggplot2::element_text(face = "bold"))
+  ht &lt;- function(n) max(3, 2.2 * n)
+  out &lt;- list()
+  if (length(cont)) { d &lt;- long[long$cov %in% cont, , drop = FALSE]
+    out$cont &lt;- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_hline(yintercept = 0, colour = "blue") +
+      ggplot2::geom_point(alpha = 0.6, colour = "grey25") +
+      ggplot2::geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "red", linewidth = 0.9, span = 1) +
+      ggplot2::facet_grid(eta ~ cov, scales = "free") + th +
+      ggplot2::labs(title = "ETA versus continuous covariates", subtitle = "a trend (red) away from 0 (blue) = a candidate covariate effect", x = NULL, y = "ETA")
+    suppressMessages(suppressWarnings(ggplot2::ggsave(file.path(out_dir, "ETA_vs_COV_continuous.png"), out$cont,
+                                                      width = max(5, 3.2 * length(cont)), height = ht(length(en)), dpi = 120, limitsize = FALSE))) }
+  if (length(cats)) { d &lt;- long[long$cov %in% cats, , drop = FALSE]; d$x &lt;- factor(d$x)
+    out$cat &lt;- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_hline(yintercept = 0, colour = "blue") +
+      ggplot2::geom_boxplot(outlier.shape = NA, fill = "#d6e4f0") + ggplot2::geom_jitter(width = 0.15, alpha = 0.5, size = 1) +
+      ggplot2::facet_grid(eta ~ cov, scales = "free") + th +
+      ggplot2::labs(title = "ETA versus categorical covariates", subtitle = "boxes shifted away from 0 = a candidate covariate effect", x = NULL, y = "ETA")
+    suppressMessages(suppressWarnings(ggplot2::ggsave(file.path(out_dir, "ETA_vs_COV_categorical.png"), out$cat,
+                                                      width = max(5, 3.2 * length(cats)), height = ht(length(en)), dpi = 120, limitsize = FALSE))) }
+  for (p in out) suppressMessages(suppressWarnings(print(p)))
+  cat(sprintf("   ETA versus covariates: %s x %s -&gt; %s\n", paste(en, collapse = ", "), paste(c(cont, cats), collapse = ", "), out_dir))
+  invisible(out)
+}
+#&lt;&lt;&lt; QC piece S29
+</pre>
+<div class="pn"><span><a href="08_run_fit.html">&larr; 08. Fit of the model with the NLME engine (Certara.RsNLME)</a></span><span><a href="10_results_and_model_comparison.html">10. Parameter estimates and comparison of models &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

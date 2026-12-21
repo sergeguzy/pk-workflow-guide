@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 34 Model builder: covariate search, bootstrap, profile, simulation, scenarios - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Runs these analyses on a finished fit; the covariate search, profile and simulation use scripts 11, 15 and 17.</td></tr><tr><th>Input</th><td>A finished fit, the choices of the user</td></tr><tr><th>Output</th><td>scm_log.csv, bootstrap and scenario tables</td></tr><tr><th>To check</th><td>p-value limits; number of bootstrap replicates and how many converged</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="34_builder_covariates_bootstrap_scenarios.R" download>Download 34_builder_covariates_bootstrap_scenarios.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 34 - Model builder: covariate search, bootstrap, profile, simulation, scenarios
+#
+#  Does:      Runs these analyses on a finished fit; the covariate search, profile and
+#             simulation use scripts 11, 15 and 17.
+#  Input:     A finished fit, the choices of the user
+#  Output:    scm_log.csv, bootstrap and scenario tables
+#  Check:     p-value limits; number of bootstrap replicates and how many converged
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G05: lines 1603-1802 of model_graph.R
+
+# ---- covariate search (SCM) of a drawn model. Runs in the step 3 process (tab 3): the step 3 SCM (scm_run:
+# forward inclusion / backward elimination, chi-square on the drop in -2LL) with step 3 fits (fm2_fit: validation,
+# reuse of identical fits); every candidate model = the drawn model + the relations, written by mg_pml.
+# spec_file (.rds): m (base model: the relations not tested), cands (par, cov, form, expr, init), map, data_file
+# (in rd), estargs, host, rd, afwd, abwd. Result: rd/scm_result.rds (covrel of the final model, fit folder).
+mg_scm_run &lt;- function(spec_file) {
+  B &lt;- readRDS(spec_file); ctx &lt;- list(mdir = B$rd); cv &lt;- B$m$covs
+  rels &lt;- lapply(seq_len(nrow(B$cands)), function(i) { r &lt;- B$cands[i, , drop = FALSE]; k &lt;- match(r$cov, cv$name); ct &lt;- identical(cv$type[k], "cat")
+    list(par = r$par, cov = r$cov, term = r$cov, type = if (ct) "cat" else "cont", levels = if (ct) setdiff(mg_lev(cv$levels[k]), cv$ref[k]) else character(0),
+         center = suppressWarnings(as.numeric(cv$center[k])), row = r, freeze = FALSE) })
+  build &lt;- function(est, rr) { m &lt;- B$m                       # + the relations; starting values = the estimates of the current model
+    for (r in rr) m$covrel &lt;- rbind(m$covrel, r$row)
+    th &lt;- est$th; pv &lt;- mg_params(m)
+    if (length(th)) { cfx &lt;- mg_cov_model(m, pv)$fx$name
+      for (n in names(th)) { b &lt;- sub("^tv", "", n)
+        if (n %in% cfx) m &lt;- mg_set_par(m, n, value = th[[n]]) else if (startsWith(n, "tv") &amp;&amp; b %in% pv$name) m &lt;- mg_set_par(m, b, value = th[[n]]) } }
+    om &lt;- est$om; for (e in names(om)) { p &lt;- sub("^n", "", e); if (p %in% pv$name &amp;&amp; is.finite(om[[e]]) &amp;&amp; om[[e]] &gt; 0) m &lt;- mg_set_par(m, p, omega = om[[e]]) }
+    m }
+  rid &lt;- function(rr) if (length(rr)) paste(vapply(rr, function(r) paste0(r$par, "-", r$cov), ""), collapse = ", ") else "none"
+  fit &lt;- function(est, rr, tag) { m &lt;- build(est, rr); l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+    mp &lt;- B$map; used &lt;- names(mg_cov_model(m)$decl); have &lt;- sub("=.*$", "", mp)       # covariates of this model: mapped (column of the same name)
+    if (length(used)) mp &lt;- c(mp, paste0(setdiff(used, have), "=", setdiff(used, have)))
+    r &lt;- tryCatch(fm2_fit(ctx, paste0("scm_", tag), l, mp, paste0(B$stem, " + covariates: ", rid(rr), " (Model builder SCM)"),
+                          B$data_file, B$estargs, B$host, est, list()), error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(r)) r$model &lt;- m
+    r }
+  scm_fit1 &lt;&lt;- function(ctx, base, est, rels, estargs, host, tag) fit(est, rels, tag)      # used by scm_run
+  hr(sprintf("COVARIATE SEARCH (SCM) - model %s from the Model builder", B$stem))
+  cat("Relations tested:", rid(rels), "\n")
+  kept0 &lt;- B$m$covrel; if (nrow(kept0)) cat("Always in the model (not tested):", paste(paste0(kept0$par, "-", kept0$cov, " (", kept0$form, ")"), collapse = ", "), "\n")
+  cat(sprintf("Forward inclusion p &lt; %s, backward elimination p &lt; %s; folder %s\n", B$afwd, B$abwd, B$rd))
+  hr("SCM - base model (without the tested relations)")
+  base &lt;- if (!is.null(B$base_fit)) { cat("Base model = the fit", basename(B$base_fit$fit_dir), "(already done)\n"); B$base_fit } else fit(list(), list(), "base")
+  if (is.null(base)) { cat("The base model fit failed -&gt; no covariate search.\n"); return(invisible(NULL)) }
+  res &lt;- scm_run(ctx, base, list(rels = rels, afwd = B$afwd, abwd = B$abwd), B$estargs, B$host)
+  logf &lt;- file.path(B$rd, "scm_log.csv"); utils::write.csv(res$log, logf, row.names = FALSE)
+  fin &lt;- res$final; fm &lt;- if (!is.null(fin$model)) fin$model else build(fin$est, res$rels)
+  fx &lt;- mg_cov_model(fm)$fx; th &lt;- fin$est$th
+  eff &lt;- if (nrow(fx)) data.frame(Effect = fx$name, Estimate = signif(unname(th[fx$name]), 4)) else NULL
+  hr("SCM SUMMARY (Model builder)")
+  cat(sprintf("Base model     : -2LL = %.3f\n", base$ofv))
+  cat(sprintf("After forward  : %s  (-2LL = %.3f)\n", rid(res$fwd_rels), res$fwd$ofv))
+  cat(sprintf("After backward : %s  (-2LL = %.3f)\n", rid(res$rels), fin$ofv))
+  if (!is.null(eff)) { cat("\nCovariate effects of the final model:\n"); print(eff, row.names = FALSE, right = FALSE) }
+  cat("\nAll SCM fits and p-values:", logf, "\nFinal model fit:", fin$fit_dir,
+      "\n\n-&gt; Model builder &gt; Run &gt; 'Take the SCM result into the model', then 'Run from here' for the VPC / FINAL folder.\n")
+  saveRDS(list(covrel = fm$covrel, fit_dir = fin$fit_dir, ofv = fin$ofv, base_ofv = base$ofv, selected = rid(res$rels), t = Sys.time()),
+          file.path(B$rd, "scm_result.rds"))
+  invisible(res)
+}
+# ==== BOOTSTRAP of a finished fit (RsNLME bootstrap): resample the subjects with replacement, refit each replicate ====
+# the model of the fit (fitted_model.mmdl) with its FINAL estimates (dmp.txt) as the initial values of every replicate;
+# no standard errors per replicate (not needed, faster); replicates run in parallel (Multicore, 'cores' at once).
+# Output in spec$rd: the RsNLME Boot*.csv files + BOOT_SUMMARY.csv (fit estimate, its SE if any, bootstrap median,
+# confidence interval, RSE) + BOOT_HISTOGRAMS.pdf + boot_result.rds (read by the app)
+mg_boot_run &lt;- function(spec_file) {
+  B &lt;- readRDS(spec_file); fd &lt;- B$fit_dir; rd &lt;- B$rd
+  hr(sprintf("BOOTSTRAP - %s (%d replicates)", basename(fd), as.integer(B$nrep)))
+  mm &lt;- readLines(file.path(fd, "fitted_model.mmdl"), warn = FALSE)
+  dat &lt;- trimws(sub("^##DATA\\s+", "", grep("^##DATA", mm, value = TRUE)[1]))
+  src &lt;- file.path(dirname(fd), dat); if (!file.exists(src)) src &lt;- dat
+  if (!file.exists(src)) stop("the dataset of the fit was not found: ", dat, call. = FALSE)
+  dir.create(rd, recursive = TRUE, showWarnings = FALSE); unlink(file.path(rd, "boot_result.rds"))
+  file.copy(src, file.path(rd, basename(src)), overwrite = TRUE)
+  mm &lt;- sub("^##DATA .*$", paste0("##DATA ", basename(src)), mm)
+  i_e &lt;- grep("^##ESTARGS", mm); if (length(i_e) &gt; 1) mm &lt;- mm[seq_len(i_e[2] - 1L)]    # one estimation only
+  mf &lt;- file.path(rd, "boot_model.mmdl"); writeLines(mm, mf)
+  wd &lt;- file.path(rd, "work"); unlink(wd, recursive = TRUE)
+  A &lt;- Certara.RsNLME:::.build_model_from_mmdl(mmdlfile = mf, directoryToRun = wd)
+  pr &lt;- A$params; if (is.list(pr) &amp;&amp; !inherits(pr, "NlmeEngineExtraParams")) pr &lt;- pr[[1]]
+  # the final estimates of the fit -&gt; initial values of every replicate
+  if (file.exists(file.path(fd, "dmp.txt"))) {
+    tm &lt;- tryCatch(Certara.NLME8::UpdateMDLfrom_dmptxt(dmpfile = "dmp.txt", SharedWorkingDir = fd, model_file = file.path(fd, "test.mdl"),
+                                                         compile = FALSE, output_file = file.path(rd, "boot_start.mdl")), error = function(e) NULL)
+    nm &lt;- if (!is.null(tm) &amp;&amp; file.exists(tm)) tm else file.path(fd, "test_new.mdl")
+    if (file.exists(nm)) { A$model@statements &lt;- as.list(readLines(nm, warn = FALSE)); cat("Initial values = the final estimates of", basename(fd), "\n") }
+  } else cat("dmp.txt not found: the initial values of the fitted model are used.\n")
+  pr@xstderr &lt;- 0L                                            # no standard errors in the replicates
+  cores &lt;- max(1L, as.integer(B$cores))
+  host &lt;- Certara.RsNLME::hostParams(parallelMethod = if (cores &gt; 1L) "Multicore" else "None", hostName = "local",
+                                     numCores = cores, sharedDirectory = wd)
+  bp &lt;- Certara.RsNLME::BootstrapParams(numReplicates = as.integer(B$nrep), numRetries = as.integer(B$retries),
+                                        randomNumSeed = as.integer(B$seed), confidenceLevel = as.numeric(B$ci),
+                                        stratifyColumns = if (length(B$strat)) paste(B$strat, collapse = ",") else "")
+  cat(sprintf("Replicates %d, seed %d, confidence level %s %%, retries %d, %d at a time%s\nFolder: %s\n\n", as.integer(B$nrep), as.integer(B$seed),
+              B$ci, as.integer(B$retries), cores, if (length(B$strat)) paste0(", stratified by ", paste(B$strat, collapse = ", ")) else "", rd))
+  t0 &lt;- Sys.time()
+  r &lt;- Certara.RsNLME::bootstrap(A$model, hostPlatform = host, params = pr, bootParams = bp)
+  for (f in list.files(wd, "^Boot.*\\.csv$", full.names = TRUE)) file.copy(f, rd, overwrite = TRUE)
+  rdcsv &lt;- function(f) { p &lt;- file.path(rd, f); if (file.exists(p)) utils::read.csv(p, check.names = FALSE, stringsAsFactors = FALSE) else NULL }
+  bo &lt;- rdcsv("BootOverall.csv"); bt &lt;- rdcsv("BootTheta.csv"); boc &lt;- rdcsv("BootOmegaCI.csv"); bsc &lt;- rdcsv("BootSigmaCI.csv")
+  nok &lt;- if (!is.null(bo)) sum(bo$ReturnCode %in% 1:3) else NA_integer_
+  th &lt;- tryCatch(utils::read.csv(file.path(fd, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
+  lo &lt;- grep("^[0-9.]+%$", names(bt), value = TRUE)          # 2.5% / 97.5% (not CV%)
+  S &lt;- NULL
+  if (!is.null(bt)) { k &lt;- if (!is.null(th)) match(bt$Parameter, th$Parameter) else rep(NA_integer_, nrow(bt))
+    est &lt;- if (!is.null(th)) suppressWarnings(as.numeric(th$Estimate[k])) else NA_real_
+    se &lt;- if (!is.null(th) &amp;&amp; "Stderr" %in% names(th)) suppressWarnings(as.numeric(th$Stderr[k])) else NA_real_
+    S &lt;- data.frame(Parameter = bt$Parameter, Type = ifelse(grepl("Eps$", bt$Parameter), "residual SD", "fixed effect"), Estimate = signif(est, 5),
+                    `RSE % (fit)` = ifelse(is.finite(se) &amp; is.finite(est) &amp; est != 0, signif(100 * se / abs(est), 3), NA),
+                    `Bootstrap median` = signif(bt$Median, 5), `Bootstrap mean` = signif(bt$Mean, 5),
+                    `RSE % (bootstrap)` = ifelse(is.finite(bt$Mean) &amp; bt$Mean != 0, signif(100 * bt$Stderr / abs(bt$Mean), 3), NA),
+                    Lower = signif(bt[[lo[1]]], 5), Upper = signif(bt[[lo[2]]], 5), check.names = FALSE) }
+  ex &lt;- function(x, nm, ty) { if (is.null(x) || !nrow(x)) return(NULL); if ("Diagonal" %in% names(x)) x &lt;- x[as.logical(x$Diagonal), , drop = FALSE]
+    l2 &lt;- grep("^[0-9.]+%$", names(x), value = TRUE); x[[nm]] &lt;- sub("^([A-Za-z0-9_]+?)_\\1$", "\\1", x[[nm]], perl = TRUE)   # nV_nV -&gt; nV
+    data.frame(Parameter = x[[nm]], Type = ty, Estimate = NA, `RSE % (fit)` = NA, `Bootstrap median` = signif(x$Median, 5), `Bootstrap mean` = signif(x$Mean, 5),
+               `RSE % (bootstrap)` = ifelse(x$Mean != 0, signif(100 * x$Stderr / abs(x$Mean), 3), NA),
+               Lower = signif(x[[l2[1]]], 5), Upper = signif(x[[l2[2]]], 5), check.names = FALSE) }
+  sg &lt;- ex(bsc, "Sigma", "residual SD"); if (!is.null(sg) &amp;&amp; !is.null(S)) sg &lt;- sg[!sg$Parameter %in% S$Parameter, , drop = FALSE]   # sigma already a fixed effect
+  S &lt;- rbind(S, ex(boc, "Omega", "omega (variance)"), sg)
+  # estimates of the omegas of the fit (diagonal of omega.csv)
+  om &lt;- tryCatch(utils::read.csv(file.path(fd, "omega.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
+  if (!is.null(S) &amp;&amp; !is.null(om)) for (i in which(S$Type == "omega (variance)")) { j &lt;- match(S$Parameter[i], om$Label)
+    if (!is.na(j) &amp;&amp; S$Parameter[i] %in% names(om)) S$Estimate[i] &lt;- signif(suppressWarnings(as.numeric(om[j, S$Parameter[i]])), 5) }
+  if (!is.null(S) &amp;&amp; !is.null(th)) for (i in which(S$Type == "residual SD")) { j &lt;- match(S$Parameter[i], th$Parameter)
+    if (!is.na(j)) S$Estimate[i] &lt;- signif(suppressWarnings(as.numeric(th$Estimate[j])), 5) }
+  if (!is.null(S)) { names(S)[names(S) == "Lower"] &lt;- sprintf("%s %% CI lower", B$ci); names(S)[names(S) == "Upper"] &lt;- sprintf("%s %% CI upper", B$ci)
+    utils::write.csv(S, file.path(rd, "BOOT_SUMMARY.csv"), row.names = FALSE, na = "") }
+  # histograms of the replicates, with the estimate of the fit (red) and the interval (dashed)
+  st &lt;- rdcsv("BootThetaStacked.csv")
+  if (!is.null(st) &amp;&amp; nrow(st)) try({ grDevices::pdf(file.path(rd, "BOOT_HISTOGRAMS.pdf"), width = 10, height = 7.5)
+    ps &lt;- unique(st$Theta); graphics::par(mfrow = c(3, 3), mar = c(4, 4, 2.5, 1))
+    for (p in ps) { v &lt;- st$Value[st$Theta == p]; v &lt;- v[is.finite(v)]; if (!length(v)) next
+      graphics::hist(v, breaks = 20, main = p, xlab = "estimate in the replicates", col = "#cfe3f2", border = "white")
+      e &lt;- if (!is.null(S)) S$Estimate[match(p, S$Parameter)] else NA
+      if (is.finite(e)) graphics::abline(v = e, col = "red", lwd = 2)
+      graphics::abline(v = stats::quantile(v, c((1 - B$ci / 100) / 2, 1 - (1 - B$ci / 100) / 2)), lty = 2) }
+    grDevices::dev.off() }, silent = TRUE)
+  mins &lt;- as.numeric(difftime(Sys.time(), t0, units = "mins"))
+  hr("BOOTSTRAP SUMMARY")
+  cat(sprintf("%s of %d replicates converged (return code 1-3) in %.1f min.\n\n", nok, as.integer(B$nrep), mins))
+  if (!is.null(S)) print(S, row.names = FALSE, right = FALSE)
+  cat("\nFiles:", file.path(rd, "BOOT_SUMMARY.csv"), "and BOOT_HISTOGRAMS.pdf; every replicate: BootThetaStacked.csv\n")
+  saveRDS(list(summary = S, nok = nok, nrep = as.integer(B$nrep), fit_dir = fd, ci = B$ci, mins = mins, t = Sys.time()), file.path(rd, "boot_result.rds"))
+  invisible(S)
+}
+
+# ==== LIKELIHOOD PROFILE of a finished fit (as the Phoenix 'Profile' run): fm_profile of step 3 ====
+# spec: fit_dir, rd (output folder), nse (range in SE), npts, level, cores, pars (empty = every estimated fixed effect)
+mg_prof_run &lt;- function(spec_file) {
+  B &lt;- readRDS(spec_file)
+  fm_profile(B$fit_dir, B$rd, cores = B$cores, nse = B$nse, npts = B$npts, level = B$level, pars = B$pars)
+}
+
+# ==== SIMULATION OF NEW DOSING REGIMENS with a finished fit ("what if"): fm_simulate of step 3 ====
+# spec: fit_dir, rd (output folder), regimens (text: amount, interval, doses[, infusion duration] per line), dose_to, nsub,
+# iiv, unc, tend, low, high, seed
+mg_sim_run &lt;- function(spec_file) {
+  B &lt;- readRDS(spec_file)
+  fm_simulate(B$fit_dir, B$rd, B$regimens, dose_to = B$dose_to, nsub = B$nsub, iiv = B$iiv, unc = B$unc, tend = B$tend,
+              low = B$low, high = B$high, seed = B$seed)
+}
+
+# ==== COVARIATE SCENARIOS (as in Phoenix): each scenario = a set of parameter-covariate relations chosen by the user ====
+# every scenario = the base model (the model without any of the relations used by the scenarios) + its relations, fitted
+# one after the other (an identical earlier fit is reused); compared by -2LL, AIC, BIC and the likelihood ratio test
+# against the base model. Output in spec$rd: SCENARIOS_RESULTS.csv + scen_result.rds (read by the app)
+mg_scen_run &lt;- function(spec_file) {
+  B &lt;- readRDS(spec_file); ctx &lt;- list(mdir = B$rd); cv &lt;- B$m$covs
+  hr(sprintf("COVARIATE SCENARIOS - model %s from the Model builder (%d scenarios)", B$stem, length(B$scen)))
+  unlink(file.path(B$rd, "scen_result.rds"))
+  row_of &lt;- function(key) { pc &lt;- strsplit(key, "|", fixed = TRUE)[[1]]; k &lt;- match(pc[2], cv$name)
+    old &lt;- match(key, B$old_key); form &lt;- if (identical(cv$type[k], "cat")) "cat" else "power"; expr &lt;- ""
+    if (!is.na(old) &amp;&amp; B$old_form[old] %in% c("power", "exp", "lin", "expr")) { form &lt;- B$old_form[old]; expr &lt;- B$old_expr[old] }
+    mg_df(par = pc[1], cov = pc[2], form = form, expr = expr, init = NA_real_) }
+  fit1 &lt;- function(keys, tag, label) { m &lt;- B$m; for (k in keys) m$covrel &lt;- rbind(m$covrel, row_of(k))
+    l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+    mp &lt;- B$map; used &lt;- names(mg_cov_model(m)$decl); have &lt;- sub("=.*$", "", mp)
+    if (length(used)) mp &lt;- c(mp, paste0(setdiff(used, have), "=", setdiff(used, have)))
+    hr(sprintf("SCENARIO %s: %s", label, if (length(keys)) gsub("|", "-", paste(keys, collapse = ", "), fixed = TRUE) else "no tested relation (base)"))
+    r &lt;- tryCatch(fm2_fit(ctx, paste0("sc_", tag), l, mp, paste0(B$stem, " - scenario ", label, " (Model builder)"),
+                          B$data_file, B$estargs, B$host, list(), list()), error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
+    ov &lt;- if (!is.null(r)) tryCatch(utils::read.csv(file.path(r$fit_dir, "Overall.csv"), check.names = FALSE), error = function(e) NULL) else NULL
+    list(keys = keys, fit_dir = if (!is.null(r)) r$fit_dir else NA_character_, covrel = m$covrel, ov = ov) }
+  tagof &lt;- function(s) substr(gsub("[^A-Za-z0-9]+", "_", s), 1, 24)
+  res &lt;- list()
+  if (isTRUE(B$base)) res[["(base)"]] &lt;- fit1(character(0), "base", "(base)")
+  for (nm in names(B$scen)) res[[nm]] &lt;- fit1(B$scen[[nm]], tagof(nm), nm)
+  g &lt;- function(o, k) if (!is.null(o) &amp;&amp; k %in% names(o)) suppressWarnings(as.numeric(o[[k]][1])) else NA_real_
+  T &lt;- do.call(rbind, lapply(names(res), function(nm) { x &lt;- res[[nm]]
+    data.frame(Scenario = nm, Relations = if (length(x$keys)) gsub("|", "-", paste(x$keys, collapse = ", "), fixed = TRUE) else "none",
+               `-2LL` = g(x$ov, "-2LL"), NPar = g(x$ov, "nParm"), AIC = g(x$ov, "AIC"), BIC = g(x$ov, "BIC"),
+               RetCode = g(x$ov, "RetCode"), Condition = g(x$ov, "Condition"), Fit = basename(x$fit_dir), check.names = FALSE) }))
+  b &lt;- T[T$Scenario == "(base)", , drop = FALSE]
+  T$dOFV &lt;- if (nrow(b)) T$`-2LL` - b$`-2LL`[1] else NA_real_
+  T$df &lt;- if (nrow(b)) T$NPar - b$NPar[1] else NA_real_
+  T$p &lt;- ifelse(is.finite(T$dOFV) &amp; T$df &gt; 0, signif(stats::pchisq(-T$dOFV, T$df, lower.tail = FALSE), 3), NA)
+  T$`Best AIC` &lt;- ifelse(is.finite(T$AIC) &amp; T$AIC == min(T$AIC, na.rm = TRUE), "&lt;-", "")
+  T$`Best BIC` &lt;- ifelse(is.finite(T$BIC) &amp; T$BIC == min(T$BIC, na.rm = TRUE), "&lt;-", "")
+  T &lt;- T[order(T$AIC), c("Scenario", "Relations", "-2LL", "NPar", "dOFV", "df", "p", "AIC", "BIC", "Best AIC", "Best BIC", "RetCode", "Condition", "Fit"), drop = FALSE]
+  utils::write.csv(T, file.path(B$rd, "SCENARIOS_RESULTS.csv"), row.names = FALSE, na = "")
+  hr("SCENARIOS SUMMARY (sorted by AIC)")
+  P &lt;- T; P$`-2LL` &lt;- round(P$`-2LL`, 2); P$dOFV &lt;- round(P$dOFV, 2); P$AIC &lt;- round(P$AIC, 2); P$BIC &lt;- round(P$BIC, 2); P$Condition &lt;- signif(P$Condition, 3)
+  print(P[, setdiff(names(P), "Fit")], row.names = FALSE, right = FALSE)
+  cat("\ndOFV, df, p: likelihood ratio test against the base model. Table:", file.path(B$rd, "SCENARIOS_RESULTS.csv"),
+      "\n-&gt; Model builder &gt; Run &gt; 'Take this scenario into the model', then 'Run from here' for the VPC / FINAL folder.\n")
+  saveRDS(list(table = T, fits = lapply(res, function(x) list(fit_dir = x$fit_dir, covrel = x$covrel)), t = Sys.time()), file.path(B$rd, "scen_result.rds"))
+  invisible(T)
+}
+#&lt;&lt;&lt; QC piece G05
+</pre>
+<div class="pn"><span><a href="33_builder_pml_code.html">&larr; 33. Model builder: from the drawing to the PML code</a></span><span><a href="35_builder_automatic_pk.html">35. Model builder: automatic PK route &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

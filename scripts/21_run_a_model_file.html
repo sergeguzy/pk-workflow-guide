@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 21 Stand-alone: run an existing .mmdl - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 21. Stand-alone: run an existing .mmdl</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Writes a short R script that runs one .mmdl, and runs it on request.</td></tr><tr><th>Input</th><td>A .mmdl file</td></tr><tr><th>Output</th><td>&lt;name&gt;_run_rsnlme.R and the fit folder</td></tr><tr><th>To check</th><td>Estimation settings and cores</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="21_run_a_model_file.R" download>Download 21_run_a_model_file.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 21 - Stand-alone: run an existing .mmdl
+#
+#  Does:      Writes a short R script that runs one .mmdl, and runs it on request.
+#  Input:     A .mmdl file
+#  Output:    &lt;name&gt;_run_rsnlme.R and the fit folder
+#  Check:     Estimation settings and cores
+#
+#  Source:    04_run_mmdl/step4_run_mmdl.R (copied word for word; do not edit here)
+#
+#  Functions: .rm_read, .rm_ask, .rm_yn, .rm_choice, .rm_number, .rm_hr, .rm_rstudio,
+#             .rm_pick_file, .rm_mpi, .ensure_pkgs, run_mmdl
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+###############################################################################
+#  step4_run_mmdl.R  -  STEP 4: RUN A METAMODEL (.mmdl)  -  Pirana or R (RsNLME)
+#
+#  Generic and interactive. Works from any folder on any laptop.
+#
+#  How to run (RStudio): click "Source" (Ctrl+Shift+S), OR select ALL the
+#  code (Ctrl+A) and click "Run" (Ctrl+Enter). Answer in the Console.
+#
+#  Questions asked, in order:
+#    1. Select the .mmdl (made in step 3). Fit or Simulation is detected
+#       from the file (##SIMARGS = simulation); cores are read from
+#       &lt;name&gt;_nlme_host.json if it is there.
+#    2. Run it with PIRANA or with R (RsNLME)?
+#         Pirana -&gt; instructions are printed, the script stops here.
+#         R      -&gt; 3. number of cores (MPI found the same way as RsNLME)
+#                   4. name of the R script to generate
+#                   5. run it now?
+#  The generated script  &lt;name&gt;_run_rsnlme.R  is written next to the .mmdl.
+#  It asks NO questions, so it can be re-run any time (Source or Ctrl+A+Run)
+#  and kept as the reproducible record of the run. It runs the .mmdl with
+#  Certara.RsNLME::run_metamodel(), puts the results in a new folder
+#  fitmodel_&lt;name&gt;_NN next to the .mmdl and prints/saves a short summary.
+#
+#  Only base R is needed to generate; Certara.RsNLME (+ NLME engine) to run.
+###############################################################################
+
+# ----------------------------------------------------------------------------
+# 0. Console helpers (interactive R, RStudio Source / Run, Rscript)
+# ----------------------------------------------------------------------------
+.rm_stdin &lt;- NULL
+.rm_read &lt;- function(prompt) {
+  if (interactive()) return(readline(prompt))
+  if (is.null(.rm_stdin)) .rm_stdin &lt;&lt;- file("stdin", open = "r")
+  cat(prompt)
+  x &lt;- readLines(.rm_stdin, n = 1L, warn = FALSE)
+  if (!length(x)) stop("No more input (stdin closed).", call. = FALSE)
+  cat(x, "\n"); x
+}
+.rm_ask &lt;- function(q, default = "", allow_blank = FALSE) {
+  repeat {
+    a &lt;- trimws(.rm_read(paste0(q, if (nzchar(default)) paste0(" [", default, "]") else "", ": ")))
+    if (nzchar(a)) return(a)
+    if (nzchar(default)) return(default)
+    if (allow_blank) return("")
+    cat("  -&gt; a value is required.\n")
+  }
+}
+.rm_yn &lt;- function(q, default = TRUE) {
+  repeat {
+    a &lt;- tolower(trimws(.rm_read(paste0(q, if (default) " [Y/n]: " else " [y/N]: "))))
+    if (!nzchar(a)) return(default)
+    if (a %in% c("y", "yes")) return(TRUE)
+    if (a %in% c("n", "no"))  return(FALSE)
+    cat("  -&gt; please answer y or n.\n")
+  }
+}
+.rm_choice &lt;- function(q, choices, default = 1L) {
+  cat("\n", q, "\n", sep = "")
+  for (i in seq_along(choices))
+    cat(sprintf("  %d) %s%s\n", i, choices[i], if (i == default) "   (default)" else ""))
+  repeat {
+    a &lt;- trimws(.rm_read(sprintf("Choice [%d]: ", default)))
+    if (!nzchar(a)) return(default)
+    if (grepl("^[0-9]+$", a) &amp;&amp; as.integer(a) %in% seq_along(choices)) return(as.integer(a))
+    cat("  -&gt; invalid choice.\n")
+  }
+}
+.rm_number &lt;- function(q, default, min = 1) {
+  repeat {
+    v &lt;- suppressWarnings(as.numeric(.rm_ask(q, as.character(default))))
+    if (!is.na(v) &amp;&amp; v &gt;= min &amp;&amp; v == round(v)) return(as.integer(v))
+    cat("  -&gt; please enter a whole number &gt;=", min, "\n")
+  }
+}
+.rm_hr &lt;- function(t) cat("\n", strrep("=", 78), "\n  ", t, "\n", strrep("=", 78), "\n", sep = "")
+.rm_rstudio &lt;- function()
+  requireNamespace("rstudioapi", quietly = TRUE) &amp;&amp;
+    isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE))
+
+# file picker: RStudio dialog (always in front) &gt; Windows dialog &gt; typed path
+.rm_pick_file &lt;- function(caption, ext = "mmdl", start_dir = getwd()) {
+  f &lt;- ""
+  if (interactive()) {
+    cat("\n&gt;&gt;", caption, "\n   A file-selection window is opening (check the taskbar if you don't see it)...\n")
+    flush.console()
+    f &lt;- tryCatch({
+      if (.rm_rstudio()) {
+        r &lt;- rstudioapi::selectFile(caption = caption, path = start_dir,
+                                    filter = sprintf("Metamodel (*.%s)", ext), existing = TRUE)
+        try(rstudioapi::executeCommand("activateConsole", quiet = TRUE), silent = TRUE)
+        if (is.null(r)) "" else r
+      } else if (.Platform$OS.type == "windows") {
+        r &lt;- utils::choose.files(caption = caption, multi = FALSE,
+                                 filters = rbind(c(sprintf("Metamodel (*.%s)", ext), sprintf("*.%s", ext)),
+                                                 c("All files (*.*)", "*.*")))
+        if (length(r)) r[1] else ""
+      } else ""
+    }, error = function(e) "")
+  }
+  repeat {
+    f &lt;- gsub("^[\"']|[\"']$", "", trimws(f))
+    if (nzchar(f) &amp;&amp; file.exists(f)) {
+      f &lt;- normalizePath(f, winslash = "/"); cat("   selected:", f, "\n"); return(f)
+    }
+    if (nzchar(f)) cat("  -&gt; file not found.\n") else cat("  -&gt; no file selected.\n")
+    f &lt;- .rm_ask(paste(caption, "- type the full path"), allow_blank = TRUE)
+  }
+}
+
+# MPI: same places the NLME engine / Phoenix use (Certara bundled MPI first)
+.rm_mpi &lt;- function() {
+  if (.Platform$OS.type != "windows") return(nzchar(Sys.which("mpiexec")))
+  cm &lt;- Sys.getenv("PhoenixMSMPIDir"); mb &lt;- Sys.getenv("MSMPI_BIN")
+  (nzchar(cm) &amp;&amp; file.exists(file.path(cm, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles(x86)", "C:/Program Files (x86)"), "Certara", "MPI", "mpiexec.exe")) ||
+    nzchar(Sys.which("mpiexec")) ||
+    (nzchar(mb) &amp;&amp; file.exists(file.path(mb, "mpiexec.exe"))) ||
+    file.exists(file.path(Sys.getenv("ProgramFiles", "C:/Program Files"), "Microsoft MPI", "Bin", "mpiexec.exe"))
+}
+
+# ----------------------------------------------------------------------------
+# 1. Template of the generated R script (tokens @@...@@ are filled in)
+# ----------------------------------------------------------------------------
+.rm_template &lt;- c(
+"###############################################################################",
+"#  @@SCRIPT@@",
+"#  Generated by step4_run_mmdl.R on @@DATE@@",
+"#  Runs  @@MMDL@@  (@@TYPE@@)  with Certara.RsNLME on @@CORES@@ core(s).",
+"#",
+"#  Re-run any time: click Source, or select all (Ctrl+A) and click Run.",
+"#  No questions are asked. Results go to a NEW folder  fitmodel_@@STEM@@_NN",
+"#  next to the .mmdl; a short summary is printed and saved there",
+"#  (run_summary.txt). To change the cores, edit n_cores below.",
+"###############################################################################",
+"",
+"## ---- settings (edit here if needed) -----------------------------------------",
+"mmdl_file &lt;- \"@@MMDL@@\"     # the .mmdl, in the same folder as this script",
+"n_cores   &lt;- @@CORES@@                # 1 = no parallelization; &gt; 1 uses MPI",
+"## ------------------------------------------------------------------------------",
+"",
+"if (!requireNamespace(\"Certara.RsNLME\", quietly = TRUE))",
+"  stop(\"The R package Certara.RsNLME is not installed on this computer.\")",
+"",
+"# folder of this script: works with Source, select all + Run, and Rscript;",
+"# falls back to the folder where the script was generated",
+"run_dir &lt;- local({",
+"  p &lt;- tryCatch(normalizePath(sys.frame(1)$ofile, winslash = \"/\"), error = function(e) \"\")",
+"  if (!nzchar(p)) {",
+"    a &lt;- grep(\"^--file=\", commandArgs(FALSE), value = TRUE)",
+"    if (length(a)) p &lt;- normalizePath(sub(\"^--file=\", \"\", a[1]), winslash = \"/\")",
+"  }",
+"  if (!nzchar(p) &amp;&amp; requireNamespace(\"rstudioapi\", quietly = TRUE) &amp;&amp;",
+"      isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE)))",
+"    p &lt;- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) \"\")",
+"  d &lt;- if (nzchar(p)) dirname(p) else \"\"",
+"  for (cand in c(d, getwd(), \"@@DIR@@\"))",
+"    if (nzchar(cand) &amp;&amp; file.exists(file.path(cand, mmdl_file))) return(normalizePath(cand, winslash = \"/\"))",
+"  stop(\"Cannot find \", mmdl_file, \" - keep this script in the same folder as the .mmdl.\")",
+"})",
+"mmdl_path &lt;- file.path(run_dir, mmdl_file)",
+"stem      &lt;- tools::file_path_sans_ext(mmdl_file)",
+"",
+"# host (cores): same json format Pirana uses; read by run_metamodel()",
+"host_file &lt;- file.path(run_dir, paste0(stem, \"_nlme_host.json\"))",
+"writeLines(c(\"{\", '  \"profile_name\": \"local\",', '  \"hostname\": \"localhost\",',",
+"             sprintf('  \"os\": \"%s\",', if (.Platform$OS.type == \"windows\") \"Windows\" else \"Linux\"),",
+"             sprintf('  \"parallel_mode\": \"%s\",', if (n_cores &gt; 1) \"LOCAL_MPI\" else \"None\"),",
+"             sprintf('  \"cores_number\": \"%d\"', as.integer(n_cores)), \"}\"), host_file)",
+"",
+"cat(\"\\nRunning \", mmdl_file, \" (@@TYPE@@) with \", n_cores, \" core(s) ...\\n\", sep = \"\")",
+"cat(\"Folder : \", run_dir, \"\\n\\n\", sep = \"\")",
+"t0  &lt;- Sys.time()",
+"res &lt;- Certara.RsNLME::run_metamodel(mmdlfile = mmdl_path, nlme_hostPath = host_file)",
+"elapsed &lt;- round(as.numeric(difftime(Sys.time(), t0, units = \"mins\")), 2)",
+"",
+"# results folder = most recent fitmodel_&lt;stem&gt;_NN",
+"dirs &lt;- list.dirs(run_dir, recursive = FALSE)",
+"dirs &lt;- dirs[grepl(paste0(\"^fitmodel_\", stem, \"_[0-9]+$\"), basename(dirs))]",
+"out_dir &lt;- if (length(dirs)) dirs[which.max(file.info(dirs)$mtime)] else NA_character_",
+"",
+"summary_lines &lt;- capture.output({",
+"  cat(\"RUN SUMMARY -\", mmdl_file, \"(@@TYPE@@)\\n\")",
+"  cat(\"Date    :\", format(Sys.time(), \"%Y-%m-%d %H:%M\"), \"  run time:\", elapsed, \"min\\n\")",
+"  cat(\"Cores   :\", n_cores, \"\\n\")",
+"  cat(\"Results :\", out_dir, \"\\n\\n\")",
+"  if (is.na(out_dir)) {",
+"    cat(\"No results folder found - check the messages above.\\n\")",
+"  } else if (\"@@TYPE@@\" == \"Fitting\") {",
+"    lg &lt;- file.path(out_dir, \"nlme7engine.log\")",
+"    if (file.exists(lg)) {",
+"      l &lt;- readLines(lg, warn = FALSE)",
+"      cat(\"Convergence:\", if (any(grepl(\"Convergence achieved\", l))) \"ACHIEVED\" else \"NOT reported - check out.txt\", \"\\n\")",
+"      rc &lt;- grep(\"return code\", l, value = TRUE, ignore.case = TRUE)",
+"      if (length(rc)) cat(trimws(tail(rc, 1)), \"\\n\")",
+"    }",
+"    f &lt;- file.path(out_dir, \"Overall.csv\")",
+"    if (file.exists(f)) {",
+"      ov &lt;- read.csv(f, check.names = FALSE)",
+"      keep &lt;- intersect(c(\"RetCode\", \"-2LL\", \"AIC\", \"BIC\", \"nParm\", \"nObs\", \"nSub\", \"EpsShrinkage\"), names(ov))",
+"      cat(\"\\nObjective function:\\n\"); print(ov[, keep, drop = FALSE], row.names = FALSE)",
+"    }",
+"    f &lt;- file.path(out_dir, \"theta.csv\")",
+"    if (file.exists(f)) {",
+"      th &lt;- read.csv(f, check.names = FALSE)",
+"      keep &lt;- intersect(c(\"Parameter\", \"Estimate\", \"Stderr\", \"CV%\", \"2.5%CI\", \"97.5%CI\"), names(th))",
+"      cat(\"\\nFixed effects (theta):\\n\"); print(th[, keep, drop = FALSE], row.names = FALSE)",
+"    }",
+"    f &lt;- file.path(out_dir, \"omega.csv\")",
+"    if (file.exists(f)) {",
+"      # omega.csv = blocks 'Omega' (matrix), 'Correlation' (matrix), 'Shrinkage' (one row)",
+"      om   &lt;- read.csv(f, check.names = FALSE, colClasses = \"character\")",
+"      etas &lt;- setdiff(names(om), c(\"Scenario\", \"Label\"))",
+"      i0   &lt;- which(om$Label == \"Omega\")[1]",
+"      if (length(etas) &amp;&amp; !is.na(i0)) {",
+"        blk &lt;- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]",
+"        blk &lt;- blk[blk$Label %in% etas, , drop = FALSE]",
+"        v   &lt;- vapply(seq_len(nrow(blk)), function(i)",
+"                 suppressWarnings(as.numeric(blk[i, blk$Label[i]]))[1], numeric(1))",
+"        tab &lt;- data.frame(Eta = blk$Label, Variance = signif(v, 4),",
+"                          CV_percent_if_exp = signif(100 * sqrt(exp(v) - 1), 3))",
+"        sh  &lt;- om[om$Label == \"Shrinkage\", , drop = FALSE]",
+"        if (nrow(sh)) tab$Shrinkage_percent &lt;- signif(100 * suppressWarnings(",
+"          as.numeric(unlist(sh[1, tab$Eta]))), 3)",
+"        cat(\"\\nRandom effects (omega diagonal; CV% assumes exponential IIV):\\n\")",
+"        print(tab, row.names = FALSE)",
+"      }",
+"    }",
+"  } else {",
+"    st &lt;- list.files(out_dir, pattern = \"^simtable|^simtbl\", ignore.case = TRUE)",
+"    tb &lt;- regmatches(readLines(mmdl_path, warn = FALSE), regexpr('file *= *\"[^\"]+\"', readLines(mmdl_path, warn = FALSE)))",
+"    st &lt;- unique(c(st, gsub('^file *= *\"|\"$', \"\", tb)))",
+"    st &lt;- st[file.exists(file.path(out_dir, st))]",
+"    if (!length(st)) cat(\"No simulation table found in the results folder.\\n\")",
+"    for (s in st) {",
+"      x &lt;- read.csv(file.path(out_dir, s), check.names = FALSE)",
+"      cat(\"Simulation table:\", s, \" (\", nrow(x), \" rows x \", ncol(x), \" columns)\\n\", sep = \"\")",
+"      print(utils::head(x, 5), row.names = FALSE); cat(\"\\n\")",
+"    }",
+"  }",
+"})",
+"cat(\"\\n\", paste(summary_lines, collapse = \"\\n\"), \"\\n\", sep = \"\")",
+"if (!is.na(out_dir)) {",
+"  writeLines(summary_lines, file.path(out_dir, \"run_summary.txt\"))",
+"  cat(\"\\nSummary saved: \", file.path(out_dir, \"run_summary.txt\"), \"\\n\", sep = \"\")",
+"}"
+)
+
+# ----------------------------------------------------------------------------
+# 2. Main
+# ----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+# Missing R packages are installed automatically (CRAN). The Certara NLME
+# engine itself comes with the Certara installer (not from CRAN).
+# ----------------------------------------------------------------------------
+.ensure_pkgs &lt;- function(pkgs) {
+  miss &lt;- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  if (!length(miss)) return(invisible(TRUE))
+  cat("\nInstalling missing R package(s):", paste(miss, collapse = ", "), "(once per laptop) ...\n")
+  repos &lt;- getOption("repos"); if (is.null(repos) || any(repos %in% c("", "@CRAN@"))) repos &lt;- c(CRAN = "https://cloud.r-project.org")
+  tryCatch(utils::install.packages(miss, repos = repos, quiet = TRUE),
+           error = function(e) cat("   installation problem:", conditionMessage(e), "\n"))
+  still &lt;- miss[!vapply(miss, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(still)) cat("   NOT installed:", paste(still, collapse = ", "),
+                         "- install them by hand: install.packages(c(", paste0('"', still, '"', collapse = ", "), "))\n")
+  else cat("   done.\n")
+  invisible(!length(still))
+}
+
+run_mmdl &lt;- function() {
+  .ensure_pkgs(c("rstudioapi", "Certara.RsNLME"))
+  .rm_hr("STEP 4 - RUN A METAMODEL (.mmdl)  -  Pirana or R (RsNLME)")
+
+  # --- Q1: the .mmdl ---------------------------------------------------------
+  mmdl_path &lt;- .rm_pick_file("Select the metamodel (.mmdl) to run")
+  mm   &lt;- readLines(mmdl_path, warn = FALSE)
+  sim  &lt;- any(grepl("^\\s*##\\s*SIMARGS", mm, ignore.case = TRUE))
+  type &lt;- if (sim) "Simulation" else "Fitting"
+  dir  &lt;- dirname(mmdl_path); name &lt;- basename(mmdl_path)
+  stem &lt;- tools::file_path_sans_ext(name)
+  data_line &lt;- grep("^\\s*##\\s*DATA", mm, value = TRUE, ignore.case = TRUE)
+  json &lt;- file.path(dir, paste0(stem, "_nlme_host.json"))
+  cores_def &lt;- 1L
+  if (file.exists(json)) {
+    cn &lt;- regmatches(paste(readLines(json, warn = FALSE), collapse = " "),
+                     regexpr('"cores_number"\\s*:\\s*"?[0-9]+', paste(readLines(json, warn = FALSE), collapse = " ")))
+    if (length(cn)) cores_def &lt;- as.integer(sub('.*[^0-9]([0-9]+)$', "\\1", cn))
+  }
+  cat("\n  Metamodel :", name, "\n  Type      :", type,
+      if (sim) "(##SIMARGS found)" else "(no ##SIMARGS -&gt; fit)", "\n",
+      " Dataset   :", if (length(data_line)) trimws(sub("^\\s*##\\s*DATA\\s*", "", data_line[1], ignore.case = TRUE)) else "?", "\n",
+      " Cores     :", cores_def, if (file.exists(json)) paste0("(from ", basename(json), ")") else "(default)", "\n")
+
+  # --- Q2: Pirana or R ---------------------------------------------------------
+  how &lt;- .rm_choice("How do you want to run it?",
+                    c("With R (RsNLME): generate an R script and run it",
+                      "With Pirana"), 1L)
+  if (how == 2L) {
+    .rm_hr("RUN WITH PIRANA")
+    cat("  1. Open Pirana and go to the folder:\n       ", dir, "\n",
+        " 2. Select  ", name, "  and run it as an NLME metamodel.\n",
+        " 3. Cores: Pirana uses its own NLME host profile (Settings &gt; NLME hosts),\n",
+        "    not the .mmdl. For ", cores_def, " core(s) set: parallel_mode = MPI, cores_number = ",
+        cores_def, ".\n",
+        " 4. Results appear in a new sub-folder of that folder.\n",
+        "\n  Nothing else to do in R for now - stopping here.\n", sep = "")
+    return(invisible(list(mode = "pirana", mmdl = mmdl_path)))
+  }
+
+  # --- Q3: cores -----------------------------------------------------------------
+  .rm_hr("NUMBER OF CORES")
+  n_avail &lt;- tryCatch(parallel::detectCores(), error = function(e) NA)
+  cat("Cores on this computer:", if (is.na(n_avail)) "unknown" else n_avail,
+      "  |  1 = no parallelization, &gt; 1 = MPI\n")
+  n &lt;- .rm_number("Number of cores to use", cores_def)
+  if (!is.na(n_avail) &amp;&amp; n &gt; n_avail) { cat("  -&gt; only", n_avail, "available; using", n_avail, "\n"); n &lt;- n_avail }
+  if (n &gt; 1) {
+    if (.rm_mpi()) cat("  MPI found - the run will use", n, "cores.\n") else {
+      cat("  WARNING: MPI (mpiexec) was not found (neither Certara's bundled MPI -\n",
+          "  variable PhoenixMSMPIDir - nor Microsoft MPI).\n", sep = "")
+      if (!.rm_yn(paste("  Keep", n, "cores anyway?"), TRUE)) n &lt;- 1L
+    }
+  }
+
+  # --- Q4: script name -----------------------------------------------------------------
+  .rm_hr("GENERATE THE R SCRIPT")
+  sname &lt;- .rm_ask("File name of the R script (written next to the .mmdl)", paste0(stem, "_run_rsnlme.R"))
+  if (!grepl("\\.R$", sname, ignore.case = TRUE)) sname &lt;- paste0(sname, ".R")
+  spath &lt;- file.path(dir, sname)
+  if (file.exists(spath) &amp;&amp; !.rm_yn(paste0("  '", sname, "' exists. Overwrite?"), TRUE))
+    stop("Stopped: script not overwritten.", call. = FALSE)
+
+  txt &lt;- .rm_template
+  rep &lt;- c("@@SCRIPT@@" = sname, "@@DATE@@" = format(Sys.time(), "%Y-%m-%d %H:%M"),
+           "@@MMDL@@" = name, "@@TYPE@@" = type, "@@CORES@@" = as.character(n),
+           "@@STEM@@" = stem, "@@DIR@@" = dir)
+  for (k in names(rep)) txt &lt;- gsub(k, rep[[k]], txt, fixed = TRUE)
+  writeLines(txt, spath)
+  ok &lt;- tryCatch({ parse(spath); TRUE }, error = function(e) { cat("  PARSE ERROR:", conditionMessage(e), "\n"); FALSE })
+  cat("  Written:", spath, if (ok) "(checked: valid R)" else "", "\n")
+  cat("  Re-run it later with Source (or Ctrl+A + Run) - it asks no questions.\n")
+  if (.rm_rstudio()) try(rstudioapi::navigateToFile(spath), silent = TRUE)
+
+  # --- Q5: run now -----------------------------------------------------------------------
+  if (!ok || !.rm_yn(paste0("\nRun it now with RsNLME (", n, " core(s))?"), TRUE)) {
+    cat("\n  Not run. Open ", sname, " and click Source when you are ready.\n", sep = "")
+    return(invisible(list(mode = "r", script = spath, run = FALSE)))
+  }
+  if (!requireNamespace("Certara.RsNLME", quietly = TRUE))
+    stop("Certara.RsNLME is not installed - the script was written but cannot run here.", call. = FALSE)
+  .rm_hr(paste("RUNNING", name, "WITH RsNLME"))
+  env &lt;- new.env()
+  sys.source(spath, envir = env, keep.source = FALSE, chdir = TRUE)
+  invisible(list(mode = "r", script = spath, run = TRUE, results_dir = env$out_dir))
+}
+
+# KEEP THIS AS THE LAST LINE OF THE FILE: with "select all + Run" any code
+# after it would be read as answers to the questions.
+if (sys.nframe() == 0L || interactive()) run_mmdl_result &lt;- run_mmdl()
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="20_main_workflow.html">&larr; 20. The order of the steps</a></span><span><a href="22_gof_and_vpc_of_a_fit.html">22. Stand-alone: GOF and VPC of an existing fit &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

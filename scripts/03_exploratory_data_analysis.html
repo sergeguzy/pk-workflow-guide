@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 03 Exploratory data analysis (EDA) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 03. Exploratory data analysis (EDA)</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Dataset set-up, descriptive statistics and concentration-time plots, overall and by stratum.</td></tr><tr><th>Input</th><td>RsNLME dataset (.csv)</td></tr><tr><th>Output</th><td>&lt;response&gt;_summary_*.csv, covariate tables, plots (.png, .pdf)</td></tr><tr><th>To check</th><td>N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="03_exploratory_data_analysis.R" download>Download 03_exploratory_data_analysis.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 03 - Exploratory data analysis (EDA)
+#
+#  Does:      Dataset set-up, descriptive statistics and concentration-time plots, overall
+#             and by stratum.
+#  Input:     RsNLME dataset (.csv)
+#  Output:    &lt;response&gt;_summary_*.csv, covariate tables, plots (.png, .pdf)
+#  Check:     N, mean, SD, median recomputed for one time point; records left out (missing,
+#             MDV = 1)
+#
+#  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
+#             here)
+#
+#  Functions: eda_is_missing, eda_cov_complete, eda_find, eda_ask_col, eda_ask_cols,
+#             eda_num, eda_ask_dosepoints, eda_setup, eda_ask_strata, eda_stats_vec,
+#             eda_by, eda_descriptive, eda_plots
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece S04: lines 1134-1587 of step3_make_mmdl_from_mdl.R
+
+# ----------------------------------------------------------------------------
+# 5b. NO .mdl YET  -&gt;  Pirana (stop) or R: EDA (exploratory data analysis)
+#     Generic for any PK dataset with continuous response(s). Each response
+#     (e.g. parent, metabolite) is explored SEPARATELY with the same questions.
+# ----------------------------------------------------------------------------
+# columns that are never covariates (NONMEM / RsNLME structure, times, dates)
+EDA_STRUCT &lt;- c("ID", "TIME", "MDV", "EVID", "CMT", "AMT", "RATE", "DUR", "ADDL", "II", "SS",
+                "DV", "DVID", "BLQ", "BQL", "LLOQ", "ULOQ", "CENS", "LIMIT", "ORIG_ROW", "RECN", "ROW",
+                "RECORD_TYPE", "LNDV", "C")
+EDA_TIMELIKE &lt;- "^(N?TA?D|N?TIME|NOMTIME|NTPD|NT|TSFD|TSLD|TALD|DAY|ATIME|RTIME|ADATE|DATE|DTC|CLOCK|VISIT)$"
+
+# a covariate is usable (stratum) only if EVERY subject has at least one non-missing value;
+# empty, ".", NA, -99, -999 and "missing" count as missing
+eda_is_missing &lt;- function(v) is.na(v) | tolower(trimws(as.character(v))) %in% c("", ".", "na", "nan", "missing", "-99", "-999")
+eda_cov_complete &lt;- function(v, id) all(tapply(!eda_is_missing(v), id, any))
+
+eda_find &lt;- function(cols, cands) {
+  for (cc in cands) { h &lt;- cols[toupper(cols) == toupper(cc)]; if (length(h)) return(h[1]) }
+  ""
+}
+eda_ask_col &lt;- function(q, cols, default = "", allow_blank = FALSE) {
+  msg &lt;- ""
+  repeat {
+    a &lt;- ask(paste0(msg, q), default, allow_blank = allow_blank)
+    if (!nzchar(a)) return("")
+    h &lt;- cols[toupper(cols) == toupper(a)]
+    if (length(h)) return(h[1])
+    # the reason goes INTO the next question so it is visible in the app too (not only in the console log)
+    msg &lt;- paste0("'", a, "' is not a column of this dataset (columns: ", paste(cols, collapse = ", "), "). ")
+    cat("  -&gt; ", msg, "\n", sep = "")
+  }
+}
+eda_ask_cols &lt;- function(q, cols, default = "") {
+  msg &lt;- ""
+  repeat {
+    a &lt;- ask(paste0(msg, q), default)
+    v &lt;- trimws(strsplit(a, "[,; ]+")[[1]]); v &lt;- v[nzchar(v)]
+    h &lt;- vapply(v, function(x) { m &lt;- cols[toupper(cols) == toupper(x)]; if (length(m)) m[1] else NA_character_ }, "")
+    if (length(h) &amp;&amp; !anyNA(h)) return(unique(unname(h)))
+    msg &lt;- paste0("Not a column of this dataset: ", paste(v[is.na(h)], collapse = ", "),
+                  " (columns: ", paste(cols, collapse = ", "), "). ")
+    cat("  -&gt; ", msg, "\n", sep = "")
+  }
+}
+eda_num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+
+# MAPPING when there is no step-2 mapping next to the dataset (RsNLME dataset used as is, or NONMEM dataset)
+#   (ID, time and response(s) are asked just before, in eda_setup)
+#   - MDV column (or none)
+#   - how the doses are coded:
+#       one column per dosepoint (RsNLME): column of the A1 doses (IV into the central compartment) and/or
+#                                          column of the Aa doses (extravascular, first-order absorption)
+#       AMT + CMT (NONMEM)               : one route question per dosing CMT (A1 / Aa / not used)
+#   - IV infusion of A1: bolus / duration column / rate column (-&gt; DUR = amount / rate)
+#   Columns are added only when needed (A1 / Aa named as the model terms, DUR); then the dataset is saved as
+#   &lt;name&gt;_dosepoints.csv. A &lt;dataset&gt;_mapping.rds is written next to the dataset used -&gt; found next time.
+eda_ask_dosepoints &lt;- function(d, data_path, id, tcol, resp, mdv) {
+  cols &lt;- names(d); changed &lt;- FALSE
+  hr("MAPPING - dosing (no step-2 mapping found next to the dataset; Enter = default)")
+  pos_col &lt;- function(cc) any(eda_num(d[[cc]]) &gt; 0, na.rm = TRUE)
+  dpl &lt;- cols[grepl("^A([0-9]+|a)$", cols, ignore.case = TRUE) &amp; vapply(cols, pos_col, logical(1))]
+  ac0 &lt;- eda_find(cols, c("AMT", "DOSE"))
+  how &lt;- c("One column per dosepoint (RsNLME dataset, e.g. A1 and/or Aa)", "AMT (+ CMT) column (NONMEM dataset)")
+  how_ch &lt;- ask_choice("How are the doses coded in the dataset?", how, if (length(dpl) || !nzchar(ac0)) how[1] else how[2])
+  used &lt;- character(0); route_txt &lt;- ""
+  if (how_ch == how[1]) {
+    num_pos &lt;- cols[vapply(cols, pos_col, logical(1)) &amp; !cols %in% c(id, tcol, resp, mdv)]
+    cat("Columns with positive values:", paste(num_pos, collapse = ", "), "\n")
+    repeat {
+      d1 &lt;- eda_find(dpl, c("A1", "Ac", "A0"))
+      da &lt;- eda_find(dpl, "Aa"); if (!nzchar(da)) da &lt;- setdiff(dpl, d1)[1]; if (is.na(da)) da &lt;- ""
+      c1 &lt;- eda_ask_col("Column with the doses into A1 = IV into the central compartment (blank = no IV dose)", cols, d1, allow_blank = TRUE)
+      ca &lt;- eda_ask_col("Column with the doses into Aa = extravascular, first-order absorption (blank = no such dose)", cols, da, allow_blank = TRUE)
+      if (!nzchar(c1) &amp;&amp; !nzchar(ca)) { cat("  -&gt; at least one dose column is needed.\n"); next }
+      if (nzchar(c1) &amp;&amp; identical(c1, ca)) { cat("  -&gt; A1 and Aa need two different columns.\n"); next }
+      break
+    }
+    for (pr in list(c("A1", c1), c("Aa", ca))) if (nzchar(pr[2])) {
+      if (pr[2] != pr[1]) {                      # the model term is the column name -&gt; copy under the term name
+        if (pr[1] %in% cols) cat("   note: column", pr[1], "is replaced by the values of", pr[2], "\n")
+        d[[pr[1]]] &lt;- eda_num(d[[pr[2]]]); changed &lt;- TRUE
+      }
+      used &lt;- c(used, pr[1])
+    }
+    route_txt &lt;- paste(c(if (nzchar(c1)) paste0("A1 = ", c1), if (nzchar(ca)) paste0("Aa = ", ca)), collapse = "; ")
+    k &lt;- integer(0); cm &lt;- ""; a &lt;- NULL; ac &lt;- if (nzchar(c1)) c1 else ca
+  } else {
+  ac &lt;- eda_ask_col("Dose amount column", cols, ac0)
+  a &lt;- eda_num(d[[ac]]); k &lt;- which(is.finite(a) &amp; a &gt; 0)
+  ev &lt;- eda_find(cols, "EVID"); if (nzchar(ev)) k &lt;- k[eda_num(d[[ev]][k]) %in% c(1, 4)]
+  if (!length(k)) { cat("No dose record (", ac, " &gt; 0) found -&gt; no dosepoints.\n", sep = ""); return(list(d = d, path = data_path, dose = character(0))) }
+  cm &lt;- eda_ask_col("Compartment column (CMT; blank = none, all doses go to the same place)", cols, eda_find(cols, c("CMT", "CMP", "PCMT")), allow_blank = TRUE)
+  grp &lt;- if (nzchar(cm)) as.character(d[[cm]][k]) else rep("all", length(k))
+  lv &lt;- sort(unique(grp))
+  # observation compartment (default route: dose CMT = observation CMT -&gt; IV, else absorption)
+  obs_cmt &lt;- if (nzchar(cm)) {
+    ok &lt;- is.finite(eda_num(d[[resp[1]]])) &amp; (if (nzchar(mdv)) !(eda_num(d[[mdv]]) %in% 1) else TRUE) &amp; !(seq_len(nrow(d)) %in% k)
+    u &lt;- unique(as.character(d[[cm]][ok])); if (length(u)) u[1] else NA } else NA
+  opts &lt;- c("IV into the central compartment  -&gt; A1",
+            "Extravascular, first-order absorption  -&gt; Aa",
+            "Not a dose for this model (ignore)")
+  cat(sprintf("Dose records: %d (column %s%s).\n", length(k), ac, if (nzchar(cm)) paste0(", by ", cm) else ""))
+  repeat {
+    route &lt;- character(0)
+    for (g in lv) {
+      n &lt;- sum(grp == g)
+      def &lt;- if (length(lv) == 1L) (if (!is.na(obs_cmt) &amp;&amp; g != obs_cmt) opts[2] else opts[1])
+             else if (!is.na(obs_cmt)) (if (g == obs_cmt) opts[1] else opts[2])
+             else if (g == lv[1]) opts[2] else opts[1]
+      q &lt;- if (g == "all") sprintf("Route of the doses (%d records):", n)
+           else sprintf("Route of the doses into %s = %s (%d records, amounts %s):", cm, g, n,
+                        paste(utils::head(sort(unique(signif(a[k][grp == g], 4))), 6), collapse = ", "))
+      route[g] &lt;- c("A1", "Aa", "")[match(ask_choice(q, opts, def), opts)]
+    }
+    used &lt;- route[nzchar(route)]
+    if (!length(used)) { cat("  -&gt; at least one route is needed.\n"); next }
+    if (any(duplicated(used))) { cat("  -&gt; each dosepoint (A1, Aa) can be used for one", if (nzchar(cm)) cm else "route", "only. Please answer again.\n"); next }
+    break
+  }
+  for (p in used) { v &lt;- rep(NA_real_, nrow(d)); kk &lt;- k[route[grp] == p]; v[kk] &lt;- a[kk]; d[[p]] &lt;- v }
+  changed &lt;- TRUE
+  route_txt &lt;- paste(sprintf("%s%s -&gt; %s", if (nzchar(cm)) paste0(cm, " = ") else "", names(used), used), collapse = "; ")
+  used &lt;- unname(used)
+  }
+  # ---- IV infusion of A1: bolus / duration column / rate column ----
+  # the first model reads the duration from a column named DUR / Dur / DURATION / TINF
+  if ("A1" %in% used) {
+    kk &lt;- which(is.finite(eda_num(d$A1)) &amp; eda_num(d$A1) &gt; 0)
+    durc &lt;- cols[grepl("dur|tinf", cols, ignore.case = TRUE) &amp; vapply(cols, function(cc) any(eda_num(d[[cc]][kk]) &gt; 0, na.rm = TRUE), logical(1))]
+    ratec &lt;- cols[grepl("rate", cols, ignore.case = TRUE) &amp; vapply(cols, function(cc) any(eda_num(d[[cc]][kk]) &gt; 0, na.rm = TRUE), logical(1))]
+    io &lt;- c("Bolus (no infusion)", "Infusion - duration column", "Infusion - rate column (duration = amount / rate)")
+    inf &lt;- ask_choice("A1 doses (IV): bolus or infusion?", io, if (length(durc)) io[2] else if (length(ratec)) io[3] else io[1])
+    if (inf != io[1]) {
+      isdur &lt;- inf == io[2]
+      cc &lt;- eda_ask_col(if (isdur) "  Infusion duration column" else "  Infusion rate column", cols,
+                        if (isdur) (if (length(durc)) durc[1] else "") else (if (length(ratec)) ratec[1] else ""))
+      v &lt;- eda_num(d[[cc]][kk])
+      du &lt;- if (isdur) v else ifelse(is.finite(v) &amp; v &gt; 0, eda_num(d$A1[kk]) / v, 0)
+      known &lt;- eda_find(cols, c("DUR", "Dur", "DURATION", "TINF"))
+      if (isdur &amp;&amp; nzchar(known) &amp;&amp; identical(known, cc)) {
+        cat("   infusion duration column:", cc, "\n")
+      } else {
+        dd &lt;- rep(NA_real_, nrow(d)); dd[kk] &lt;- du
+        tgt &lt;- if (nzchar(known)) known else "DUR"
+        d[[tgt]] &lt;- dd; changed &lt;- TRUE
+        cat(sprintf("   infusion duration of the A1 doses written to column %s%s\n", tgt,
+                    if (isdur) paste0(" (from ", cc, ")") else paste0(" (= amount / ", cc, ")")))
+      }
+    } else {
+      known &lt;- eda_find(cols, c("DUR", "Dur", "DURATION", "TINF"))
+      if (nzchar(known) &amp;&amp; any(eda_num(d[[known]][kk]) &gt; 0, na.rm = TRUE)) {
+        d[[known]][kk] &lt;- 0; changed &lt;- TRUE
+        cat("   bolus: the", known, "values of the A1 doses are set to 0\n")
+      }
+    }
+  }
+  cat("   dosing:", route_txt, "\n")
+  if (changed) {
+    newp &lt;- file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_dosepoints.csv"))
+    utils::write.csv(d, newp, row.names = FALSE, na = ".")
+    data_path &lt;- normalizePath(newp, winslash = "/")
+    cat("   dataset with the dosing columns for the model (used from now on):\n   ", data_path, "\n")
+  }
+  saveRDS(list(id_col = id, time_col = tcol, mdv_col = if (nzchar(mdv)) mdv else NULL,
+               responses = lapply(resp, function(r) list(name = r)),
+               dosing = lapply(used, function(p) list(dosepoint = p)), dosing_text = route_txt,
+               written_by = "step 3 (mapping questions)"),
+          file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_mapping.rds")))
+  list(d = d, path = data_path, dose = used)
+}
+
+# dataset + columns (uses the step-2 mapping .rds next to the dataset if present)
+eda_setup &lt;- function() {
+  # the dataset step 2 wrote into the current project (a .csv with its _mapping.rds), newest first: proposed
+  ph &lt;- tryCatch(pkwf_project_home(), error = function(e) "")
+  s2 &lt;- if (nzchar(ph) &amp;&amp; dir.exists(ph)) list.files(ph, "_mapping\\.rds$", full.names = TRUE) else character(0)
+  s2 &lt;- sub("_mapping\\.rds$", ".csv", s2); s2 &lt;- s2[file.exists(s2)]
+  s2 &lt;- s2[order(file.info(s2)$mtime, decreasing = TRUE)]
+  data_path &lt;- ""
+  if (!is.null(.S3$tr_preset$data) &amp;&amp; file.exists(.S3$tr_preset$data)) {          # translated from NONMEM: no question
+    data_path &lt;- .S3$tr_preset$data; cat("Dataset translated from NONMEM:", normalizePath(data_path, winslash = "/"), "\n")
+  } else if (length(s2) &amp;&amp; ask_yn(sprintf("Use the dataset of step 2: %s ?", normalizePath(s2[1], winslash = "/")), TRUE)) data_path &lt;- s2[1]
+  if (!nzchar(data_path))
+    data_path &lt;- ask_file("Select the dataset for the EDA (RsNLME dataset from step 2, or a NONMEM dataset)",
+                          exts = c("csv", "txt", "dat"), start_dir = if (nzchar(ph) &amp;&amp; dir.exists(ph)) ph else getwd(), filter_name = "Dataset")
+  d &lt;- utils::read.csv(data_path, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+  if (grepl("^#", names(d)[1])) names(d)[1] &lt;- sub("^#\\s*", "", names(d)[1])
+  cols &lt;- names(d)
+  cat("Dataset:", basename(data_path), "(", nrow(d), "rows x", ncol(d), "columns )\n")
+  mp &lt;- NULL
+  mf &lt;- file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_mapping.rds"))
+  if (file.exists(mf)) { mp &lt;- tryCatch(readRDS(mf), error = function(e) NULL); if (!is.null(mp)) cat("   mapping found (step 2 or an earlier step 3):", basename(mf), "\n") }
+
+  id_def   &lt;- if (!is.null(mp$id_col) &amp;&amp; mp$id_col %in% cols) mp$id_col else eda_find(cols, c("ID", "SUBJ", "SUBJECT", "USUBJID"))
+  time_def &lt;- if (!is.null(mp$time_col) &amp;&amp; mp$time_col %in% cols) mp$time_col else eda_find(cols, c("TIME", "TAFD", "TSFD", "ATIME"))
+  resp_mp  &lt;- if (!is.null(mp$responses)) unlist(lapply(mp$responses, `[[`, "name")) else character(0)
+  resp_mp  &lt;- resp_mp[resp_mp %in% cols]
+  resp_def &lt;- if (length(resp_mp)) paste(resp_mp, collapse = ", ") else eda_find(cols, c("DV", "CObs", "CONC", "CP", "Y", "OBS"))
+  dose_mp  &lt;- if (!is.null(mp$dosing)) unlist(lapply(mp$dosing, `[[`, "dosepoint")) else character(0)
+
+  hr("EDA - columns of the dataset (Enter = default)")
+  id   &lt;- eda_ask_col("Subject ID column", cols, id_def)
+  tcol &lt;- eda_ask_col("Time column", cols, time_def)
+  resp &lt;- eda_ask_cols("Response column(s) - continuous; several = comma list (e.g. PARENT, MET)", cols, resp_def)
+  mdv  &lt;- eda_find(cols, c(if (!is.null(mp$mdv_col)) mp$mdv_col, "MDV"))
+  evid &lt;- eda_find(cols, c("EVID"))
+  if (is.null(mp)) {        # no mapping -&gt; propose, the user can change it
+    mdv  &lt;- eda_ask_col("MDV column (1 = observation not used in the fit; blank = none)", cols, mdv, allow_blank = TRUE)
+    evid &lt;- eda_ask_col("EVID column (0 = observation, 1/4 = dose; blank = none)", cols, evid, allow_blank = TRUE)
+  }
+  split &lt;- ""
+  if (length(resp) == 1L) {   # one DV column holding several responses (NONMEM style)?
+    sc &lt;- eda_find(cols, c("DVID", "CMT", "YTYPE"))
+    if (nzchar(sc)) {
+      ob &lt;- d[is.finite(eda_num(d[[resp]])) &amp; (if (nzchar(mdv)) eda_num(d[[mdv]]) %in% 0 else TRUE), , drop = FALSE]
+      if (length(unique(ob[[sc]])) &gt; 1L)
+        split &lt;- eda_ask_col(sprintf("Response '%s' has several values of %s (%s). Split the response by which column? (blank = no split)",
+                                     resp, sc, paste(sort(unique(ob[[sc]])), collapse = ", ")), cols, sc, allow_blank = TRUE)
+    }
+  }
+  # no mapping (or the user wants to change it) -&gt; dosing questions here; adds the columns and saves the dataset
+  dose_ok &lt;- dose_mp[dose_mp %in% cols]
+  if (length(dose_ok))
+    cat(sprintf("\nDosing from the mapping: %s\n", if (!is.null(mp$dosing_text) &amp;&amp; nzchar(mp$dosing_text)) mp$dosing_text else paste(dose_ok, collapse = ", ")))
+  if (!length(dose_ok) || !ask_yn("Keep this dosing mapping? (n = answer the dosing questions again)", TRUE)) {
+    dq &lt;- eda_ask_dosepoints(d, data_path, id, tcol, resp, mdv)
+    d &lt;- dq$d; data_path &lt;- dq$path; dose_mp &lt;- dq$dose; cols &lt;- names(d)
+  }
+  tad  &lt;- eda_find(cols, c("TAD", "TSLD", "TALD"))
+  ntim &lt;- eda_find(cols, c("NTAD", "NTIME", "NOMTIME", "NTPD", "NT"))
+  dose_cols &lt;- unique(c(dose_mp, eda_find(cols, "AMT")))
+
+  # observations in long format: one row per observation, column .resp = response name
+  keep_row &lt;- rep(TRUE, nrow(d))
+  if (nzchar(mdv))  keep_row &lt;- keep_row &amp; !(eda_num(d[[mdv]]) %in% 1)
+  if (nzchar(evid)) keep_row &lt;- keep_row &amp; (is.na(eda_num(d[[evid]])) | eda_num(d[[evid]]) %in% 0)
+  obs &lt;- do.call(rbind, lapply(resp, function(r) {
+    y &lt;- eda_num(d[[r]]); k &lt;- keep_row &amp; is.finite(y)
+    if (!any(k)) return(NULL)
+    o &lt;- d[k, , drop = FALSE]; o$.y &lt;- y[k]
+    o$.resp &lt;- if (nzchar(split)) paste0(r, "_", split, o[[split]]) else r
+    o
+  }))
+  if (is.null(obs) || !nrow(obs)) stop("No observation rows found for: ", paste(resp, collapse = ", "), call. = FALSE)
+  obs$.id &lt;- obs[[id]]; obs$.t &lt;- eda_num(obs[[tcol]])
+
+  # categorical covariate candidates: 2..12 levels, not structural / time-like / response / dose
+  excl &lt;- c(id, tcol, resp, mdv, evid, split, tad, ntim, dose_cols)
+  cand &lt;- setdiff(cols, excl)
+  cand &lt;- cand[!toupper(cand) %in% EDA_STRUCT &amp; !grepl(EDA_TIMELIKE, toupper(cand)) &amp;
+               !grepl("_NM$|^RATE|^DUR|^AMT|^MDV|^EVID|^CMT|^DVID|ORIG", toupper(cand))]
+  info &lt;- lapply(cand, function(cc) {
+    v &lt;- d[[cc]]; u &lt;- sort(unique(v[!is.na(v)]))
+    if (length(u) &lt; 2L || length(u) &gt; 12L) return(NULL)
+    if (!eda_cov_complete(v, d[[id]])) return(NULL)   # every subject needs a (non-missing) value
+    per_subj &lt;- tapply(v, d[[id]], function(z) length(unique(z[!is.na(z)])) &lt;= 1L)
+    data.frame(name = cc, n = length(u),
+               levels = paste0(paste(utils::head(u, 8), collapse = ", "), if (length(u) &gt; 8) ", ..." else ""),
+               within = mean(per_subj, na.rm = TRUE) &lt; 0.95, stringsAsFactors = FALSE)
+  })
+  cats &lt;- do.call(rbind, info)
+  if (is.null(cats)) cats &lt;- data.frame(name = character(0), n = integer(0), levels = character(0), within = logical(0))
+  # continuous covariates (for the descriptive statistics): numeric, &gt; 12 values, constant within subject
+  conts &lt;- Filter(function(cc) {
+    v &lt;- eda_num(d[[cc]]); if (sum(is.finite(v)) &lt; 2L || length(unique(v[is.finite(v)])) &lt;= 12L) return(FALSE)
+    mean(tapply(v, d[[id]], function(z) length(unique(z[is.finite(z)])) &lt;= 1L), na.rm = TRUE) &gt;= 0.95
+  }, setdiff(cand, cats$name))
+
+  cat("\nSubjects:", length(unique(d[[id]])), "  responses:", paste(unique(obs$.resp), collapse = ", "), "\n")
+  cat("Categorical covariates found:", if (nrow(cats)) paste(cats$name, collapse = ", ") else "none", "\n")
+  cat("Continuous covariates found :", if (length(conts)) paste(conts, collapse = ", ") else "none", "\n")
+  stem &lt;- tools::file_path_sans_ext(basename(data_path))
+  # where ALL the results of this session go (EDA, NCA, models, fits, GOF, VPC, FINAL folders)
+  base &lt;- dirname(data_path)
+  cat("\nAll results of this session (EDA, NCA, models, fits, GOF, VPC, FINAL) go into one place.\n",
+      "Default: next to the dataset:  ", base, "\n", sep = "")
+  if (!ask_yn("Save the results next to the dataset?", TRUE)) {
+    base &lt;- ask_dir("Folder where the results are saved", base)
+    dir.create(base, recursive = TRUE, showWarnings = FALSE)
+    base &lt;- normalizePath(base, winslash = "/")
+    cat("   results go to:", base, "\n")
+  }
+  # keyed by the chosen folder: after Back + another folder, the EDA goes to the NEW folder (it stayed in the first one)
+  out &lt;- .s3_dir(paste0("eda|", base), function() {
+    i &lt;- 1L
+    repeat { o &lt;- file.path(base, sprintf("eda_%s_%02d", stem, i)); if (!dir.exists(o)) break; i &lt;- i + 1L }
+    o
+  })
+  list(data = d, path = data_path, obs = obs, id = id, time = tcol, tad = tad, ntime = ntim,
+       cats = cats, conts = conts, dosepoints = dose_mp, out = normalizePath(out, winslash = "/"), base = base,
+       resp_cols = resp, mdv = mdv)
+}
+
+# ask the strata one categorical covariate at a time
+eda_ask_strata &lt;- function(cats, what) {
+  if (!nrow(cats)) { cat("   (no categorical covariate in the dataset)\n"); return(character(0)) }
+  cat("   (Enter = no, y = yes, q = no more strata)\n")
+  pick &lt;- character(0)
+  for (k in seq_len(nrow(cats))) {
+    repeat {
+      a &lt;- tolower(trimws(.read_line(sprintf("  Stratify the %s by %s  (%d levels: %s%s)? [y/N/q]: ", what,
+                                             cats$name[k], cats$n[k], cats$levels[k],
+                                             if (cats$within[k]) "; changes within subject" else ""))))
+      if (a %in% c("", "n", "no", "y", "yes", "q")) break
+      cat("  -&gt; please answer y, n or q.\n")
+    }
+    if (a == "q") break
+    if (a %in% c("y", "yes")) pick &lt;- c(pick, cats$name[k])
+  }
+  if (length(pick)) cat("   strata chosen:", paste(pick, collapse = ", "), "\n")
+  pick
+}
+
+eda_stats_vec &lt;- function(y) {
+  y &lt;- y[is.finite(y)]; p &lt;- y[y &gt; 0]
+  if (!length(y)) return(c(N = 0, Mean = NA, SD = NA, CV_pct = NA, GeoMean = NA, Median = NA, Min = NA, Max = NA))
+  m &lt;- mean(y); s &lt;- if (length(y) &gt; 1) stats::sd(y) else NA
+  c(N = length(y), Mean = m, SD = s, CV_pct = if (is.finite(s) &amp;&amp; m != 0) 100 * s / m else NA,
+    GeoMean = if (length(p)) exp(mean(log(p))) else NA, Median = stats::median(y), Min = min(y), Max = max(y))
+}
+eda_by &lt;- function(df, y, groups, id) {
+  key &lt;- if (length(groups)) interaction(df[groups], drop = TRUE, sep = " | ") else factor(rep("All", nrow(df)))
+  res &lt;- lapply(split(seq_len(nrow(df)), key), function(ix)
+    c(N_subjects = length(unique(df[[id]][ix])), eda_stats_vec(df[[y]][ix])))
+  out &lt;- data.frame(Stratum = names(res), do.call(rbind, res), row.names = NULL, check.names = FALSE)
+  num &lt;- vapply(out, is.numeric, logical(1)); out[num] &lt;- lapply(out[num], function(v) signif(v, 4)); out
+}
+
+eda_descriptive &lt;- function(S, ob, rname, rdir, strata) {
+  sd_dir &lt;- file.path(rdir, "descriptive_statistics"); dir.create(sd_dir, showWarnings = FALSE, recursive = TRUE)
+  d &lt;- S$data; id &lt;- S$id
+  subj &lt;- d[!duplicated(d[[id]]), , drop = FALSE]
+  nps &lt;- table(ob$.id)
+  ov &lt;- c(sprintf("Response %s: %d observations in %d subjects (%d-%d per subject, median %g)",
+                  rname, nrow(ob), length(nps), min(nps), max(nps), stats::median(as.numeric(nps))),
+          sprintf("Time range of observations: %g - %g", min(ob$.t, na.rm = TRUE), max(ob$.t, na.rm = TRUE)),
+          sprintf("Values &lt;= 0: %d", sum(ob$.y &lt;= 0)))
+  blq &lt;- eda_find(names(ob), c("BLQ", "BQL", "CENS"))
+  if (nzchar(blq)) ov &lt;- c(ov, sprintf("BLQ flagged (%s = 1): %d", blq, sum(eda_num(ob[[blq]]) %in% 1)))
+  writeLines(ov, file.path(sd_dir, "overview.txt")); cat(paste0("   ", ov), sep = "\n")
+  tabs &lt;- list(All = eda_by(ob, ".y", character(0), ".id"))
+  for (s in strata) tabs[[s]] &lt;- eda_by(ob, ".y", s, ".id")
+  for (n in names(tabs)) {
+    f &lt;- file.path(sd_dir, sprintf("%s_summary_%s.csv", rname, if (n == "All") "overall" else paste0("by_", n)))
+    utils::write.csv(tabs[[n]], f, row.names = FALSE)
+    cat("\n  ", rname, if (n == "All") "- all data" else paste("- by", n), "\n"); print(tabs[[n]], row.names = FALSE)
+  }
+  # by (nominal) time
+  tcol &lt;- if (nzchar(S$ntime)) S$ntime else if (length(unique(ob$.t)) &lt;= 30L) S$time else ""
+  if (nzchar(tcol)) {
+    for (g in c("", strata)) {
+      tb &lt;- eda_by(ob, ".y", c(if (nzchar(g)) g, tcol), ".id")
+      utils::write.csv(tb, file.path(sd_dir, sprintf("%s_summary_by_%s%s.csv", rname, tcol, if (nzchar(g)) paste0("_and_", g) else "")), row.names = FALSE)
+    }
+    cat("   summaries by", tcol, "written (csv).\n")
+  } else cat("   no nominal time column and many distinct times -&gt; no summary by time.\n")
+  # covariates, one row per subject (subjects with this response)
+  sb &lt;- subj[subj[[id]] %in% unique(ob$.id), , drop = FALSE]
+  cv &lt;- list()
+  for (cc in S$cats$name) {
+    t1 &lt;- as.data.frame(table(Level = sb[[cc]], useNA = "ifany")); t1$Pct &lt;- round(100 * t1$Freq / sum(t1$Freq), 1)
+    cv[[length(cv) + 1L]] &lt;- data.frame(Covariate = cc, t1, check.names = FALSE)
+  }
+  if (length(cv)) utils::write.csv(do.call(rbind, cv), file.path(sd_dir, sprintf("%s_categorical_covariates_subjects.csv", rname)), row.names = FALSE)
+  if (length(S$conts)) {
+    ct &lt;- do.call(rbind, lapply(c("", strata), function(g) do.call(rbind, lapply(S$conts, function(cc) {
+      sb$.v &lt;- eda_num(sb[[cc]]); x &lt;- eda_by(sb, ".v", if (nzchar(g)) g else character(0), id)
+      data.frame(Covariate = cc, x, check.names = FALSE)
+    }))))
+    utils::write.csv(ct, file.path(sd_dir, sprintf("%s_continuous_covariates_subjects.csv", rname)), row.names = FALSE)
+    cat("   covariate summaries (one row per subject) written (csv).\n")
+  }
+  invisible(tabs)
+}
+
+eda_plots &lt;- function(S, ob, rname, rdir, by_id, strata, yscale = "Both") {
+  if (!requireNamespace("ggplot2", quietly = TRUE)) { cat("   ggplot2 is not installed -&gt; no plots. install.packages('ggplot2')\n"); return(invisible(NULL)) }
+  pl_dir &lt;- file.path(rdir, "plots"); dir.create(pl_dir, showWarnings = FALSE, recursive = TRUE)
+  gg &lt;- ggplot2::ggplot; A &lt;- ggplot2::aes; th &lt;- ggplot2::theme_bw(base_size = 11)
+  do_lin &lt;- yscale %in% c("Linear", "Both"); do_log &lt;- yscale %in% c("Log", "Both")
+  ob &lt;- ob[order(ob$.id, ob$.t), , drop = FALSE]
+  # records flagged below the limit of quantification (BLQ / CENS = 1) are left out of the plots, as in the NCA and the
+  # model preview: their value is the LLOQ (or 0), not a measured concentration
+  blq &lt;- eda_find(names(ob), c("BLQ", "BQL", "CENS"))
+  if (nzchar(blq)) { nb &lt;- sum(eda_num(ob[[blq]]) %in% 1)
+    if (nb) { ob &lt;- ob[!(eda_num(ob[[blq]]) %in% 1), , drop = FALSE]; cat(sprintf("   %d record(s) flagged %s = 1 (below the LLOQ) left out of the plots.\n", nb, blq)) } }
+  ob$.grp &lt;- ob$.id                       # lines: one per subject (vs time)
+  ob$.grp_tad &lt;- ob$.id                   # lines: one per subject AND dose (vs TAD)
+  xs &lt;- c(Time = ".t")
+  if (nzchar(S$tad)) {
+    ob$.tad &lt;- eda_num(ob[[S$tad]]); xs &lt;- c(xs, "Time after dose" = ".tad")
+    dn &lt;- ave(ob$.tad, ob$.id, FUN = function(z) cumsum(c(TRUE, diff(z) &lt; 0)))   # new dose when TAD drops
+    ob$.grp_tad &lt;- paste(ob$.id, dn)
+  }
+  if (nzchar(S$ntime)) ob$.nt &lt;- eda_num(ob[[S$ntime]])
+  pos &lt;- ob[ob$.y &gt; 0, , drop = FALSE]
+  if (do_log &amp;&amp; !nrow(pos)) { cat("   no value &gt; 0 -&gt; no log plots.\n"); do_log &lt;- FALSE }
+  base &lt;- function(dd, xv, xl, ttl) {
+    g &lt;- if (xv == ".tad") ".grp_tad" else ".grp"
+    p &lt;- gg(dd, A(.data[[xv]], .y, group = .data[[g]])) +
+      ggplot2::geom_line(alpha = 0.35, colour = "grey30") + ggplot2::geom_point(alpha = 0.4, size = 0.9, colour = "grey20") +
+      th + ggplot2::labs(title = ttl, x = xl, y = rname)
+    if (xv == ".tad" &amp;&amp; nzchar(S$ntime)) {   # median by nominal time (red)
+      p &lt;- p + ggplot2::stat_summary(ggplot2::aes(x = .nt, y = .y, group = 1), fun = stats::median, geom = "line",
+                                     colour = "red", linewidth = 1, inherit.aes = FALSE) +
+        ggplot2::labs(caption = paste("red line = median by", S$ntime))
+    }
+    p
+  }
+  save2 &lt;- function(p, file, w = 9, h = 6)
+    suppressMessages(suppressWarnings(ggplot2::ggsave(file.path(pl_dir, file), p, width = w, height = h, dpi = 130)))
+  # one plot in the chosen scale(s): returns the plots made
+  make &lt;- function(xv, xl, ttl, file, s = NULL) {
+    out &lt;- list(); w &lt;- 9; h &lt;- 6
+    if (!is.null(s)) { nf &lt;- nlevels(factor(ob[[s]])); w &lt;- min(18, 4 + 3 * ceiling(sqrt(nf))); h &lt;- min(14, 3 + 2.6 * ceiling(nf / ceiling(sqrt(nf)))) }
+    fac &lt;- if (!is.null(s)) ggplot2::facet_wrap(stats::as.formula(paste0("~`", s, "`")), scales = "free") else NULL
+    if (do_lin) { p &lt;- base(ob, xv, xl, ttl) + fac; save2(p, paste0(file, ".png"), w, h); out$lin &lt;- p }
+    if (do_log) { p &lt;- base(pos, xv, xl, paste(ttl, "(log)")) + fac + ggplot2::scale_y_log10(); save2(p, paste0(file, "_log.png"), w, h); out$log &lt;- p }
+    out
+  }
+  shown &lt;- list()
+  for (k in seq_along(xs)) {
+    xv &lt;- xs[[k]]; xl &lt;- names(xs)[k]; tag &lt;- if (xv == ".t") "time" else "TAD"
+    m &lt;- make(xv, xl, sprintf("%s vs %s - all subjects", rname, tolower(xl)), sprintf("%s_vs_%s", rname, tag))
+    if (xv == ".t") shown &lt;- c(shown, m)
+    for (s in strata) {
+      m &lt;- make(xv, xl, sprintf("%s vs %s - by %s", rname, tolower(xl), s), sprintf("%s_vs_%s_by_%s", rname, tag, s), s)
+      if (xv == ".t") shown &lt;- c(shown, m)
+    }
+  }
+  if (by_id) {   # individual profiles, 16 subjects per page
+    ids &lt;- unique(ob$.id); pages &lt;- split(ids, ceiling(seq_along(ids) / 16))
+    for (lg in c(FALSE, TRUE)[c(do_lin, do_log)]) {
+      dd &lt;- if (lg) pos else ob
+      grDevices::pdf(file.path(pl_dir, sprintf("%s_individual_by_ID%s.pdf", rname, if (lg) "_log" else "")), width = 11, height = 8.5)
+      for (pg in seq_along(pages)) {
+        sub &lt;- dd[dd$.id %in% pages[[pg]], , drop = FALSE]
+        if (!nrow(sub)) next
+        p &lt;- gg(sub, A(.t, .y)) + ggplot2::geom_line(colour = "steelblue") + ggplot2::geom_point(size = 1.1) +
+          ggplot2::facet_wrap(~.id, ncol = 4, scales = "free") + th +
+          ggplot2::labs(title = sprintf("%s - individual profiles by %s (page %d/%d)%s", rname, S$id, pg, length(pages), if (lg) " - log" else ""),
+                        x = "Time", y = rname)
+        if (lg) p &lt;- p + ggplot2::scale_y_log10()
+        suppressMessages(suppressWarnings(print(p)))
+      }
+      grDevices::dev.off()
+    }
+    cat("   individual profiles by", S$id, ":", length(ids), "subjects,", length(pages), "page(s) per PDF.\n")
+  }
+  for (p in shown) if (!is.null(p)) suppressMessages(suppressWarnings(print(p)))
+  cat("   plots written to", pl_dir, "\n")
+  invisible(NULL)
+}
+#&lt;&lt;&lt; QC piece S04
+</pre>
+<div class="pn"><span><a href="02_column_mapping.html">&larr; 02. Column mapping: the dataset columns the model uses</a></span><span><a href="04_nca.html">04. Non-compartmental analysis (NCA) &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

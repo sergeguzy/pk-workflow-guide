@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 24 Mixture model (sub-populations), EM algorithm in R - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.54</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch09.html">9. What the Model builder is</a>
+<a href="../guide/ch10.html">10. A tour of the interface</a>
+<a href="../guide/ch11.html">11. The seven steps of a model</a>
+<a href="../guide/ch12.html">12. Initial estimates: one method per type of data</a>
+<a href="../guide/ch13.html">13. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch14.html">14. Ordered categorical response</a>
+<a href="../guide/ch15.html">15. Count response, and the cumulative count</a>
+<a href="../guide/ch16.html">16. Time to the first event</a>
+<a href="../guide/ch17.html">17. Repeated time to event</a>
+<a href="../guide/ch18.html">18. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch19.html">19. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch20.html">20. Power residual error and BQL data</a>
+<a href="../guide/ch21.html">21. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch22.html">22. Action code: dobefore and doafter</a>
+<a href="../guide/ch23.html">23. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch24.html">24. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch25.html">25. Output tables</a>
+<a href="../guide/ch26.html">26. Closed form (cfMicro)</a>
+<a href="../guide/ch27.html">27. Continuous-time Markov process</a>
+<a href="../guide/ch28.html">28. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch29.html">29. Item response theory (IRT)</a>
+<a href="../guide/ch30.html">30. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch31.html">31. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch32.html">32. Automatic route: a categorical score</a>
+<a href="../guide/ch33.html">33. Automatic route: count data</a>
+<a href="../guide/ch34.html">34. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch35.html">35. Automatic route: time to event</a>
+<a href="../guide/ch36.html">36. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch37.html">37. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch38.html">38. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch39.html">39. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch40.html">40. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch41.html">41. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch42.html">42. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch43.html">43. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch44.html">44. More worked examples</a>
+<a href="../guide/ch45.html">45. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch46.html">46. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch47.html">47. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch49.html">49. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch50.html">50. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch51.html">51. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch52.html">52. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch53.html">53. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch54.html">54. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch55.html">55. Testing and regenerating the examples</a>
+<a href="../guide/ch56.html">56. How this guide is kept up to date</a>
+<a href="../guide/ch57.html">57. Troubleshooting and known limits</a>
+<a href="../guide/ch58.html">58. Words used in this guide</a>
+<a href="../guide/versions.html">59. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 24. Mixture model (sub-populations), EM algorithm in R</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Fits a PK model with several sub-populations.</td></tr><tr><th>Input</th><td>Dataset</td></tr><tr><th>Output</th><td>Estimates, probability of each sub-population for each subject</td></tr><tr><th>To check</th><td>The simulated example 66 against its true parameters</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="24_mixture_model.R" download>Download 24_mixture_model.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<pre>
+###############################################################################################
+#  QC STEP 24 - Mixture model (sub-populations), EM algorithm in R
+#
+#  Does:      Fits a PK model with several sub-populations.
+#  Input:     Dataset
+#  Output:    Estimates, probability of each sub-population for each subject
+#  Check:     The simulated example 66 against its true parameters
+#
+#  Source:    07_mixture/pk_mixture_em.R (copied word for word; do not edit here)
+#
+#  Functions: .lse, .lse_rows, mix_prepare, .mix_estep, .mix_obj, mix_fit, mix_se,
+#             mix_table, mix_report, mix_individual, mix_plots, mix_pml, mix_vpc_sim,
+#             mix_vpc_sum, mix_vpc_draw, mix_vpc
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+###############################################################################
+#  pk_mixture_em.R  -  POPULATION MIXTURE model for PK, fitted in pure R (no NLME engine needed)
+#
+#  What it does: the subjects come from K sub-populations (e.g. poor / extensive metabolisers). Each sub-population
+#  has its own typical value of some parameters (e.g. CL); the other typical values, the between-subject variability
+#  (omega) and the residual error are shared. This is NONMEM's $MIX (subject-level mixture). RsNLME has no mixture for
+#  general models, hence this code.
+#
+#  Algorithm: Monte-Carlo EM with importance sampling (the family of NONMEM IMP / Phoenix QRPEM; for the mixture:
+#  Wang, Schumitzky &amp; D'Argenio 2007).
+#    E-step  for each subject i and sub-population k: importance samples of the individual parameters
+#            -&gt; L_ik = p(y_i | sub-population k) and the posterior moments of the parameters;
+#            tau_ik = p_k L_ik / sum_k p_k L_ik = probability that subject i belongs to sub-population k.
+#    M-step  closed form: p_k = mean_i tau_ik; typical values = weighted posterior means; omega = weighted posterior
+#            variances; residual error (additive + proportional) = small 2-parameter optimisation.
+#  Individual parameters: P_i = exp(mu_k + eta_i), eta_i ~ N(0, diag(omega)).
+#  Objective: -2LL = -2 sum_i log sum_k p_k L_ik (importance sampling estimate; final value with more samples).
+#  Standard errors: numerical Hessian of the importance-sampling log-likelihood at the estimates.
+#
+#  Use:  source("07_mixture/pk_mixture_em.R")
+#        fit &lt;- mix_fit(data, model = "1cmt_oral", mix = "CL", K = 2)
+#        mix_report(fit); mix_plots(fit, "out_folder")
+#  data: one row per dose (AMT) or observation (DV), columns ID, TIME, AMT, DV (other names: argument cols).
+###############################################################################
+
+# ---- structural models: vectorised over the samples (P = matrix, one row per sample, named columns) ----------
+# return a matrix samples x observation times
+MIX_MODELS &lt;- list(
+  "1cmt_oral" = list(par = c("CL", "V", "KA"), f = function(P, t, doses) {
+    CL &lt;- P[, "CL"]; V &lt;- P[, "V"]; KA &lt;- P[, "KA"]; k &lt;- CL / V; out &lt;- matrix(0, nrow(P), length(t))
+    for (j in seq_len(nrow(doses))) { dt &lt;- t - doses$TIME[j]; on &lt;- dt &gt; 0; if (!any(on)) next
+      a &lt;- doses$AMT[j] * KA / (V * (KA - k)); dk &lt;- abs(KA - k) &lt; 1e-8 * KA
+      e1 &lt;- exp(-outer(k, dt[on])); e2 &lt;- exp(-outer(KA, dt[on]))
+      add &lt;- a * (e1 - e2)
+      if (any(dk)) add[dk, ] &lt;- (doses$AMT[j] / V[dk] * KA[dk]) * outer(rep(1, sum(dk)), dt[on]) * e1[dk, , drop = FALSE]
+      out[, on] &lt;- out[, on] + add }
+    out }),
+  "1cmt_iv" = list(par = c("CL", "V"), f = function(P, t, doses) {
+    k &lt;- P[, "CL"] / P[, "V"]; out &lt;- matrix(0, nrow(P), length(t))
+    for (j in seq_len(nrow(doses))) { dt &lt;- t - doses$TIME[j]; on &lt;- dt &gt;= 0; if (!any(on)) next
+      out[, on] &lt;- out[, on] + (doses$AMT[j] / P[, "V"]) * exp(-outer(k, dt[on])) }
+    out }),
+  "2cmt_oral" = list(par = c("CL", "V", "Q", "V2", "KA"), f = function(P, t, doses) {
+    CL &lt;- P[, "CL"]; V &lt;- P[, "V"]; Q &lt;- P[, "Q"]; V2 &lt;- P[, "V2"]; KA &lt;- P[, "KA"]
+    k10 &lt;- CL / V; k12 &lt;- Q / V; k21 &lt;- Q / V2; s &lt;- k10 + k12 + k21; r &lt;- sqrt(pmax(s^2 - 4 * k10 * k21, 0))
+    al &lt;- (s + r) / 2; be &lt;- (s - r) / 2; out &lt;- matrix(0, nrow(P), length(t))
+    A &lt;- KA / V * (k21 - al) / ((KA - al) * (be - al)); B &lt;- KA / V * (k21 - be) / ((KA - be) * (al - be))
+    for (j in seq_len(nrow(doses))) { dt &lt;- t - doses$TIME[j]; on &lt;- dt &gt; 0; if (!any(on)) next
+      e &lt;- function(x) exp(-outer(x, dt[on]))
+      out[, on] &lt;- out[, on] + doses$AMT[j] * (A * e(al) + B * e(be) - (A + B) * e(KA)) }
+    out })
+)
+
+# ---- small helpers (base R only) ---------------------------------------------------------------------------
+.lse &lt;- function(x) { m &lt;- max(x); if (!is.finite(m)) return(m); m + log(sum(exp(x - m))) }
+.lse_rows &lt;- function(X) { m &lt;- apply(X, 1, max); m + log(rowSums(exp(X - m))) }
+
+mix_prepare &lt;- function(data, cols = list(id = "ID", time = "TIME", amt = "AMT", dv = "DV", mdv = "MDV")) {
+  g &lt;- function(n) if (!is.null(cols[[n]]) &amp;&amp; cols[[n]] %in% names(data)) suppressWarnings(as.numeric(as.character(data[[cols[[n]]]]))) else NULL
+  id &lt;- data[[cols$id]]; t &lt;- g("time"); a &lt;- g("amt"); y &lt;- g("dv"); mdv &lt;- g("mdv")
+  if (is.null(a)) a &lt;- rep(NA, nrow(data)); if (is.null(mdv)) mdv &lt;- ifelse(is.na(y), 1, 0)
+  ids &lt;- unique(id)
+  lapply(ids, function(s) { k &lt;- id == s
+    dz &lt;- data.frame(TIME = t[k &amp; !is.na(a) &amp; a &gt; 0], AMT = a[k &amp; !is.na(a) &amp; a &gt; 0])
+    ob &lt;- k &amp; mdv == 0 &amp; !is.na(y)
+    list(id = s, doses = dz, t = t[ob], y = y[ob]) }) }
+
+# ---- one E-step: importance sampling for every subject x sub-population -----------------------------------
+# th: list(p, mu (K x d), w (d), sig = c(add, prop)); prop: list per (i,k) of proposal mean m and Cholesky L
+.mix_estep &lt;- function(S, th, prop, Z, model, keep = TRUE, df = 5) {
+  K &lt;- length(th$p); d &lt;- ncol(th$mu); N &lt;- length(S); fm &lt;- MIX_MODELS[[model]]$f; pn &lt;- colnames(th$mu)
+  logL &lt;- matrix(NA_real_, N, K); mom &lt;- vector("list", N)
+  for (i in seq_len(N)) { s &lt;- S[[i]]; mom[[i]] &lt;- vector("list", K)
+    for (k in seq_len(K)) { pr &lt;- prop[[i]][[k]]; z &lt;- Z[[i]]
+      # multivariate t proposal (heavy tails keep the weights bounded): phi = m + L z * sqrt(df / chi2)
+      phi &lt;- sweep(z$x %*% t(pr$L), 1, sqrt(df / z$c), `*`); phi &lt;- sweep(phi, 2, pr$m, `+`); colnames(phi) &lt;- pn
+      ldq &lt;- -0.5 * (df + d) * log1p(rowSums(((phi - rep(pr$m, each = nrow(phi))) %*% t(solve(pr$L)))^2) / df) - sum(log(diag(pr$L)))
+      ldp &lt;- -0.5 * colSums((t(phi) - th$mu[k, ])^2 / th$w) - 0.5 * sum(log(th$w))
+      P &lt;- exp(phi); colnames(P) &lt;- pn; f &lt;- fm(P, s$t, s$doses)
+      v &lt;- th$sig[1]^2 + (th$sig[2] * f)^2; ll &lt;- -0.5 * rowSums(log(v) + (rep(s$y, each = nrow(f)) - f)^2 / v)
+      lw &lt;- ll + ldp - ldq; lw[!is.finite(lw)] &lt;- -Inf
+      # constants left out above: -n/2 log(2 pi) (data), -d/2 log(2 pi) (prior), the normalising constant of the t density
+      logL[i, k] &lt;- .lse(lw) - log(length(lw)) - 0.5 * length(s$y) * log(2 * pi) - 0.5 * d * log(2 * pi) -
+                    (lgamma((df + d) / 2) - lgamma(df / 2) - 0.5 * d * log(df * pi))
+      W &lt;- exp(lw - .lse(lw)); m1 &lt;- colSums(phi * W); C &lt;- crossprod(phi * sqrt(W)) - tcrossprod(m1)
+      mom[[i]][[k]] &lt;- list(m = m1, m2 = colSums(phi^2 * W), C = C, ess = 1 / sum(W^2),
+                            W = if (keep) W else NULL, f = if (keep) f else NULL, phi = if (keep) phi else NULL) } }
+  list(logL = logL, mom = mom) }
+
+.mix_obj &lt;- function(logL, p) { X &lt;- sweep(logL, 2, log(p), `+`); -2 * sum(.lse_rows(X)) }
+
+# ---- the fit ---------------------------------------------------------------------------------------------
+# mix: the parameters whose typical value differs between the sub-populations; K: number of sub-populations
+# init: list(tv = c(CL=, V=, KA=), omega = c(...), sig = c(add, prop), p = ..., mu_mix = matrix K x length(mix) on the natural scale)
+# error: "comb", "prop" or "add"
+mix_fit &lt;- function(data, model = "1cmt_oral", mix = "CL", K = 2, init = NULL, error = "comb", cols = NULL,
+                    n_is = 300, n_final = 3000, max_iter = 300, tol = 1e-4, seed = 1, verbose = TRUE) {
+  S &lt;- if (is.list(data) &amp;&amp; !is.data.frame(data)) data else if (is.null(cols)) mix_prepare(data) else mix_prepare(data, cols)
+  pn &lt;- MIX_MODELS[[model]]$par; d &lt;- length(pn); N &lt;- length(S)
+  if (!all(mix %in% pn)) stop("mix must be among ", paste(pn, collapse = ", "))
+  set.seed(seed)
+  mkZ &lt;- function(M) lapply(seq_len(N), function(i) list(x = matrix(stats::rnorm(M * d), M, d), c = stats::rchisq(M, 5)))
+  Z &lt;- mkZ(n_is)
+  # starting values: from init, else a naive guess from the data (K = 1 fit first when K &gt; 1)
+  if (is.null(init$tv)) init$tv &lt;- stats::setNames(rep(1, d), pn)
+  th &lt;- list(p = if (!is.null(init$p)) init$p else rep(1 / K, K),
+             mu = matrix(log(init$tv[pn]), K, d, byrow = TRUE, dimnames = list(NULL, pn)),
+             w = if (!is.null(init$omega)) init$omega[pn] else stats::setNames(rep(0.2, d), pn),
+             sig = if (!is.null(init$sig)) init$sig else c(0.1, 0.2))
+  if (error == "prop") th$sig[1] &lt;- 0; if (error == "add") th$sig[2] &lt;- 0
+  if (K &gt; 1 &amp;&amp; is.null(init$mu_mix)) {      # automatic: fit K = 1 (or init$fit1, a fit with one population), then spread the mixed parameters over the posterior quantiles
+    f1 &lt;- init$fit1
+    if (is.null(f1)) { if (verbose) cat("Starting values for K =", K, ": a fit with one population first\n")
+      f1 &lt;- mix_fit(S, model, mix = mix, K = 1, init = init[setdiff(names(init), "fit1")], error = error, n_is = n_is, n_final = n_is, max_iter = 60, tol = 1e-3, seed = seed, verbose = FALSE) }
+    th$mu[] &lt;- rep(f1$theta$mu[1, ], each = K); th$w &lt;- f1$theta$w; th$sig &lt;- f1$theta$sig
+    eb &lt;- do.call(rbind, lapply(f1$estep$mom, function(m) m[[1]]$m))
+    for (j in mix) th$mu[, j] &lt;- stats::quantile(eb[, j], (seq_len(K) - 0.5) / K)
+    th$w[mix] &lt;- th$w[mix] / 2
+  } else if (K &gt; 1) th$mu[, mix] &lt;- log(init$mu_mix)
+  # proposals: start at the typical values with the omega variance (widened)
+  prop &lt;- lapply(seq_len(N), function(i) lapply(seq_len(K), function(k) list(m = th$mu[k, ], L = diag(sqrt(th$w * 2), d))))
+  hist &lt;- data.frame(); last &lt;- NULL
+  for (it in seq_len(max_iter)) {
+    E &lt;- .mix_estep(S, th, prop, Z, model)
+    ofv &lt;- .mix_obj(E$logL, th$p)
+    X &lt;- sweep(E$logL, 2, log(th$p), `+`); tau &lt;- exp(X - .lse_rows(X))
+    # ---- M-step
+    old &lt;- unlist(th[c("p", "mu", "w", "sig")])
+    th$p &lt;- colMeans(tau)
+    Em &lt;- function(k, what) do.call(rbind, lapply(E$mom, function(m) m[[k]][[what]]))
+    for (j in pn) {
+      if (j %in% mix) for (k in seq_len(K)) th$mu[k, j] &lt;- sum(tau[, k] * Em(k, "m")[, j]) / sum(tau[, k])
+      else th$mu[, j] &lt;- sum(vapply(seq_len(K), function(k) sum(tau[, k] * Em(k, "m")[, j]), 0)) / N }
+    th$w &lt;- stats::setNames(vapply(pn, function(j) sum(vapply(seq_len(K), function(k)
+      sum(tau[, k] * (Em(k, "m2")[, j] - 2 * th$mu[k, j] * Em(k, "m")[, j] + th$mu[k, j]^2)), 0)) / N, 0), pn)
+    th$w &lt;- pmax(th$w, 1e-6)
+    # residual error: weighted expected log-likelihood over the importance samples. One long vector of
+    # (weight, observation, prediction) over all subjects, sub-populations and the samples that carry weight
+    # (W &gt; 1e-5: the others change nothing) -&gt; the objective is vectorised
+    RW &lt;- RY &lt;- RF &lt;- vector("list", N * K); q &lt;- 0L
+    for (i in seq_len(N)) for (k in seq_len(K)) { if (tau[i, k] &lt; 1e-8) next; m &lt;- E$mom[[i]][[k]]; keep &lt;- m$W &gt; 1e-5; if (!any(keep)) next
+      q &lt;- q + 1L; f &lt;- m$f[keep, , drop = FALSE]
+      RW[[q]] &lt;- rep(tau[i, k] * m$W[keep], times = ncol(f)); RY[[q]] &lt;- rep(S[[i]]$y, each = nrow(f)); RF[[q]] &lt;- as.vector(f) }
+    RW &lt;- unlist(RW); RY &lt;- unlist(RY); RF &lt;- unlist(RF)
+    nsig &lt;- function(ls) { a &lt;- if (error == "prop") 0 else exp(ls[1]); b &lt;- if (error == "add") 0 else exp(ls[length(ls)])
+      v &lt;- a^2 + (b * RF)^2; sum(RW * (log(v) + (RY - RF)^2 / v)) }
+    ls0 &lt;- switch(error, comb = log(pmax(th$sig, 1e-4)), prop = log(th$sig[2]), add = log(th$sig[1]))
+    o &lt;- stats::optim(ls0, nsig, method = if (length(ls0) &gt; 1) "Nelder-Mead" else "BFGS", control = list(reltol = 1e-10))
+    th$sig &lt;- switch(error, comb = exp(o$par), prop = c(0, exp(o$par)), add = c(exp(o$par), 0))
+    # proposals of the next iteration: the posterior mean and covariance (adaptive importance sampling)
+    # widened x1.5 (heavier sampling of the tails), never narrower than 2 % of omega (10 % when the samples of
+    # the subject collapsed: effective sample size &lt; 20, e.g. a bimodal posterior) -&gt; no collapse, no drift
+    for (i in seq_len(N)) for (k in seq_len(K)) { m &lt;- E$mom[[i]][[k]]
+      C &lt;- 1.5 * m$C; fl &lt;- (if (m$ess &lt; 20) 0.10 else 0.02) * th$w
+      C &lt;- C + diag(pmax(fl - diag(C), 0) + 1e-8, d)
+      L &lt;- tryCatch(t(chol(C)), error = function(e) diag(sqrt(pmax(diag(C), 1e-6)), d))
+      prop[[i]][[k]] &lt;- list(m = m$m, L = L) }
+    new &lt;- unlist(th[c("p", "mu", "w", "sig")]); rel &lt;- max(abs(new - old) / pmax(abs(old), 1e-2))
+    hist &lt;- rbind(hist, data.frame(iter = it, ofv = ofv, change = rel, t(new)))
+    if (verbose &amp;&amp; (it &lt;= 3 || it %% 5 == 0 || rel &lt; tol)) { cat(sprintf("iter %3d  -2LL %10.3f  max rel. change %.2e  p = %s\n", it, ofv, rel, paste(round(th$p, 3), collapse = " / "))); utils::flush.console() }
+    if (it &gt; 10 &amp;&amp; rel &lt; tol) break
+  }
+  # sub-populations ordered by size (1 = the largest), as the labels are arbitrary
+  if (K &gt; 1) { o &lt;- order(th$p, decreasing = TRUE); th$p &lt;- th$p[o]; th$mu &lt;- th$mu[o, , drop = FALSE]; prop &lt;- lapply(prop, function(x) x[o]) }
+  # final: -2LL with more samples (proposals = the last posteriors), tau, individual estimates
+  Zf &lt;- mkZ(n_final); Ef &lt;- .mix_estep(S, th, prop, Zf, model)
+  ofv &lt;- .mix_obj(Ef$logL, th$p); X &lt;- sweep(Ef$logL, 2, log(th$p), `+`); tau &lt;- exp(X - .lse_rows(X))
+  fit &lt;- list(theta = th, ofv = ofv, tau = tau, ids = vapply(S, function(s) as.character(s$id), ""), subjects = S, model = model,
+              mix = mix, K = K, error = error, estep = Ef, prop = prop, history = hist, iterations = it, converged = rel &lt; tol,
+              n_par = (K - 1) + length(mix) * K + (d - length(mix)) + d + (error == "comb") + 1)
+  fit$se &lt;- tryCatch(mix_se(fit), error = function(e) { if (verbose) cat("standard errors not computed:", conditionMessage(e), "\n"); NULL })
+  if (verbose) cat(sprintf("done: %d iterations, final -2LL %.3f (%d importance samples per subject and sub-population)\n", it, ofv, n_final))
+  fit }
+
+# ---- standard errors: numerical Hessian of the importance-sampling log-likelihood (samples and proposals fixed) ----
+mix_se &lt;- function(fit) {
+  th &lt;- fit$theta; K &lt;- fit$K; pn &lt;- colnames(th$mu); mix &lt;- fit$mix; E &lt;- fit$estep; S &lt;- fit$subjects; N &lt;- length(S); d &lt;- length(pn); df &lt;- 5
+  pack &lt;- function(th) c(if (K &gt; 1) log(th$p[-1] / th$p[1]), as.vector(th$mu[, mix]), th$mu[1, setdiff(pn, mix)], log(th$w),
+                         if (fit$error != "prop") log(th$sig[1]), if (fit$error != "add") log(th$sig[2]))
+  unpack &lt;- function(x) { t2 &lt;- th; i &lt;- 0; nx &lt;- function(n) { v &lt;- x[i + seq_len(n)]; i &lt;&lt;- i + n; v }
+    if (K &gt; 1) { e &lt;- c(0, nx(K - 1)); t2$p &lt;- exp(e) / sum(exp(e)) }
+    t2$mu[, mix] &lt;- matrix(nx(K * length(mix)), K); fx &lt;- setdiff(pn, mix); if (length(fx)) t2$mu[, fx] &lt;- matrix(nx(length(fx)), K, length(fx), byrow = TRUE)
+    t2$w[] &lt;- exp(nx(d)); if (fit$error != "prop") t2$sig[1] &lt;- exp(nx(1)); if (fit$error != "add") t2$sig[2] &lt;- exp(nx(1)); t2 }
+  # the samples, the proposal density and the predictions do not depend on the parameters: only the prior and the error
+  # only the samples that carry weight at the estimates (they keep it nearby); the others would add ~0 to every sum
+  cache &lt;- lapply(seq_len(N), function(i) lapply(seq_len(K), function(k) { m &lt;- E$mom[[i]][[k]]; pr &lt;- fit$prop[[i]][[k]]
+    ldq &lt;- -0.5 * (df + d) * log1p(rowSums(((m$phi - rep(pr$m, each = nrow(m$phi))) %*% t(solve(pr$L)))^2) / df) - sum(log(diag(pr$L)))
+    keep &lt;- m$W &gt; 1e-8 * max(m$W)
+    list(phi = m$phi[keep, , drop = FALSE], f = m$f[keep, , drop = FALSE], ldq = ldq[keep] + log(sum(keep)) - log(length(keep))) }))
+  ll &lt;- function(x) { t2 &lt;- unpack(x); tot &lt;- 0
+    for (i in seq_len(N)) { lk &lt;- numeric(K)
+      for (k in seq_len(K)) { cc &lt;- cache[[i]][[k]]
+        ldp &lt;- -0.5 * colSums((t(cc$phi) - t2$mu[k, ])^2 / t2$w) - 0.5 * sum(log(t2$w))
+        v &lt;- t2$sig[1]^2 + (t2$sig[2] * cc$f)^2; l &lt;- -0.5 * rowSums(log(v) + (rep(S[[i]]$y, each = nrow(cc$f)) - cc$f)^2 / v)
+        lk[k] &lt;- log(t2$p[k]) + .lse(l + ldp - cc$ldq) }
+      tot &lt;- tot + .lse(lk) }
+    tot }
+  x0 &lt;- pack(th); H &lt;- if (requireNamespace("numDeriv", quietly = TRUE)) numDeriv::hessian(ll, x0) else {
+    h &lt;- 1e-3; n &lt;- length(x0); H &lt;- matrix(0, n, n)
+    for (a in 1:n) for (b in a:n) { ea &lt;- eb &lt;- rep(0, n); ea[a] &lt;- h; eb[b] &lt;- h
+      H[a, b] &lt;- H[b, a] &lt;- (ll(x0 + ea + eb) - ll(x0 + ea - eb) - ll(x0 - ea + eb) + ll(x0 - ea - eb)) / (4 * h^2) }; H }
+  V &lt;- solve(-H)
+  # natural scale by the delta method (numerical Jacobian of the reported quantities)
+  rep_fun &lt;- function(x) { t2 &lt;- unpack(x); c(t2$p, exp(as.vector(t2$mu[, mix])), exp(t2$mu[1, setdiff(pn, mix)]), t2$w,
+                                              if (fit$error != "prop") t2$sig[1], if (fit$error != "add") t2$sig[2]) }
+  J &lt;- if (requireNamespace("numDeriv", quietly = TRUE)) numDeriv::jacobian(rep_fun, x0) else
+    sapply(seq_along(x0), function(a) { e &lt;- rep(0, length(x0)); e[a] &lt;- 1e-6; (rep_fun(x0 + e) - rep_fun(x0 - e)) / 2e-6 })
+  sqrt(pmax(diag(J %*% V %*% t(J)), 0)) }
+
+# ---- report ------------------------------------------------------------------------------------------------
+mix_table &lt;- function(fit, truth = NULL) {
+  th &lt;- fit$theta; K &lt;- fit$K; pn &lt;- colnames(th$mu); mix &lt;- fit$mix
+  nm &lt;- c(paste0("p", seq_len(K)), if (K &gt; 1) as.vector(outer(seq_len(K), mix, function(k, j) paste0(j, " (pop ", k, ")"))) else mix, setdiff(pn, mix),
+          paste0("omega^2 ", pn), if (fit$error != "prop") "additive SD", if (fit$error != "add") "proportional SD")
+  est &lt;- c(th$p, exp(as.vector(th$mu[, mix])), exp(th$mu[1, setdiff(pn, mix)]), th$w, if (fit$error != "prop") th$sig[1], if (fit$error != "add") th$sig[2])
+  tb &lt;- data.frame(parameter = nm, estimate = signif(est, 4), stringsAsFactors = FALSE)
+  if (!is.null(fit$se)) { tb$SE &lt;- signif(fit$se, 3); tb$RSE_pct &lt;- signif(100 * fit$se / abs(est), 3) }
+  if (!is.null(truth)) tb$true &lt;- truth[seq_len(nrow(tb))]
+  tb }
+mix_report &lt;- function(fit, truth = NULL) {
+  cat(sprintf("\nPopulation mixture: model %s, K = %d sub-populations, mixed parameter(s): %s\n", fit$model, fit$K, paste(fit$mix, collapse = ", ")))
+  cat(sprintf("-2LL %.3f   parameters %d   AIC %.2f   BIC %.2f   (%d iterations%s)\n", fit$ofv, fit$n_par, fit$ofv + 2 * fit$n_par,
+              fit$ofv + log(length(fit$subjects)) * fit$n_par, fit$iterations, if (fit$converged) "" else ", NOT converged"))
+  print(mix_table(fit, truth), row.names = FALSE)
+  if (fit$K &gt; 1) { cl &lt;- max.col(fit$tau); cat("\nSubjects assigned to each sub-population (highest probability):", paste(tabulate(cl, fit$K), collapse = " / "),
+    "\nSubjects with an uncertain assignment (highest probability &lt; 0.9):", sum(apply(fit$tau, 1, max) &lt; 0.9), "\n") }
+  invisible(fit) }
+
+# individual results: probabilities, assigned sub-population, individual parameters (posterior mean, mixture-averaged)
+mix_individual &lt;- function(fit) {
+  pn &lt;- colnames(fit$theta$mu); K &lt;- fit$K
+  ip &lt;- t(vapply(seq_along(fit$subjects), function(i) { m &lt;- vapply(seq_len(K), function(k) fit$estep$mom[[i]][[k]]$m, numeric(length(pn)))
+    exp(as.vector(m %*% fit$tau[i, ])) }, numeric(length(pn)))); colnames(ip) &lt;- pn
+  data.frame(ID = fit$ids, setNames(as.data.frame(signif(fit$tau, 4)), paste0("prob_pop", seq_len(K))), pop = max.col(fit$tau), signif(ip, 4)) }
+
+mix_plots &lt;- function(fit, out_dir, true_pop = NULL) {
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE); ind &lt;- mix_individual(fit); fm &lt;- MIX_MODELS[[fit$model]]$f
+  grDevices::png(file.path(out_dir, "mixture_probabilities.png"), 1400, 900, res = 150); op &lt;- graphics::par(mfrow = c(1, 2))
+  graphics::hist(ind[[paste0("prob_pop", fit$K)]], breaks = 20, main = paste("Probability of sub-population", fit$K), xlab = "posterior probability", col = "grey80")
+  j &lt;- fit$mix[1]; col &lt;- if (!is.null(true_pop)) c("steelblue", "firebrick", "darkgreen")[true_pop] else c("steelblue", "firebrick", "darkgreen")[ind$pop]
+  graphics::plot(ind[[j]], ind[[paste0("prob_pop", fit$K)]], log = "x", pch = 19, col = col, xlab = paste("individual", j), ylab = paste("probability of sub-population", fit$K),
+                 main = if (!is.null(true_pop)) "colour = true sub-population" else "colour = assigned sub-population")
+  graphics::par(op); grDevices::dev.off()
+  # observed vs individual prediction (posterior mean over the sub-populations and the samples)
+  ob &lt;- do.call(rbind, lapply(seq_along(fit$subjects), function(i) { s &lt;- fit$subjects[[i]]
+    ip &lt;- Reduce(`+`, lapply(seq_len(fit$K), function(k) fit$tau[i, k] * colSums(fit$estep$mom[[i]][[k]]$f * fit$estep$mom[[i]][[k]]$W)))
+    data.frame(ID = s$id, TIME = s$t, DV = s$y, IPRED = ip, pop = ind$pop[i]) }))
+  grDevices::png(file.path(out_dir, "mixture_gof.png"), 1400, 700, res = 150); op &lt;- graphics::par(mfrow = c(1, 2))
+  graphics::plot(ob$IPRED, ob$DV, pch = 19, cex = 0.5, col = c("steelblue", "firebrick", "darkgreen")[ob$pop], xlab = "IPRED", ylab = "DV", main = "Observed vs individual prediction"); graphics::abline(0, 1)
+  graphics::plot(ob$TIME, (ob$DV - ob$IPRED) / pmax(ob$IPRED, 1e-6), pch = 19, cex = 0.5, col = c("steelblue", "firebrick", "darkgreen")[ob$pop], xlab = "time", ylab = "(DV - IPRED) / IPRED", main = "Relative individual residuals"); graphics::abline(h = 0)
+  graphics::par(op); grDevices::dev.off()
+  utils::write.csv(ind, file.path(out_dir, "mixture_individual.csv"), row.names = FALSE)
+  utils::write.csv(ob, file.path(out_dir, "mixture_predictions.csv"), row.names = FALSE)
+  invisible(ind) }
+
+# ---- VPC: simulated by the RsNLME engine (a VPC is pure simulation, no mixture estimation needed) ----------------
+# The sub-population of a virtual subject is drawn INSIDE the model: an extra random effect nPop ~ N(0, 1) and
+# thresholds qnorm(p1), qnorm(p1 + p2): P(nPop &gt; qnorm(p1)) = 1 - p1. Every replicate draws it again (as the etas).
+# Mixed parameter: tvX * exp(dX2 * (nPop &gt; q1) + dX3 * (nPop &gt; q2)), dXk = log(X_k / X_(k-1)).
+MIX_PML_NAMES &lt;- c(CL = "Cl", V = "V", KA = "Ka", Q = "Cl2", V2 = "V2")
+mix_pml &lt;- function(th, model, mix, error) {
+  pn &lt;- colnames(th$mu); K &lt;- length(th$p); nm &lt;- MIX_PML_NAMES[pn]; f &lt;- function(x) format(signif(x, 7), scientific = FALSE, drop0trailing = TRUE)
+  q &lt;- if (K &gt; 1) stats::qnorm(cumsum(th$p)[-K]) else numeric(0)
+  st &lt;- vapply(pn, function(j) { tv &lt;- paste0("tv", nm[[j]])
+    sh &lt;- if (j %in% mix &amp;&amp; K &gt; 1) paste0(" * exp(", paste(sprintf("d%s%d * (nPop &gt; %s)", nm[[j]], 2:K, f(q)), collapse = " + "), ")") else ""
+    sprintf("  stparm(%s = %s%s * exp(n%s))", nm[[j]], tv, sh, nm[[j]]) }, "")
+  fx &lt;- unlist(lapply(pn, function(j) c(sprintf("  fixef(tv%s = c(, %s, ))", nm[[j]], f(exp(th$mu[1, j]))),
+    if (j %in% mix &amp;&amp; K &gt; 1) sprintf("  fixef(d%s%d = c(, %s, ))", nm[[j]], 2:K, f(diff(th$mu[, j]))))))
+  struct &lt;- switch(model,
+    "1cmt_oral" = c("  dosepoint(Aa)", "  C = A1 / V", "  cfMicro(A1, Cl / V, first = (Aa = Ka))"),
+    "1cmt_iv"   = c("  dosepoint(A1)", "  C = A1 / V", "  cfMicro(A1, Cl / V)"),
+    "2cmt_oral" = c("  dosepoint(Aa)", "  C = A1 / V", "  cfMicro(A1, Cl / V, Cl2 / V, Cl2 / V2, first = (Aa = Ka))"))
+  a &lt;- th$sig[1]; b &lt;- th$sig[2]
+  err &lt;- switch(error,
+    comb = c(sprintf("  error(CEps = %s)", f(max(a, 1e-6))), "  observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev / sigma())^2))",
+             sprintf("  fixef(CMultStdev = c(, %s, ))", f(b))),
+    prop = c(sprintf("  error(CEps = %s)", f(b)), "  observe(CObs = C * (1 + CEps))"),
+    add  = c(sprintf("  error(CEps = %s)", f(a)), "  observe(CObs = C + CEps)"))
+  rn &lt;- paste0("n", nm); w &lt;- th$w[pn]; if (K &gt; 1) { rn &lt;- c(rn, "nPop"); w &lt;- c(w, 1) }
+  c("mixture_vpc() {", struct, err[!grepl("^  fixef", err)], st, fx, err[grepl("^  fixef", err)],
+    sprintf("  ranef(diag(%s) = c(%s))", paste(rn, collapse = ", "), paste(f(w), collapse = ", ")), "}") }
+
+# simulate the design of the data nrep times with the RsNLME engine; returns data.frame(repl, id, time, obs, sim)
+mix_vpc_sim &lt;- function(th, model, mix, error, S, wd, nrep = 200, seed = 1234) {
+  dir.create(wd, showWarnings = FALSE, recursive = TRUE)
+  D &lt;- do.call(rbind, lapply(S, function(s) rbind(
+    if (nrow(s$doses)) data.frame(ID = s$id, TIME = s$doses$TIME, AMT = s$doses$AMT, DV = NA),
+    if (length(s$t)) data.frame(ID = s$id, TIME = s$t, AMT = NA, DV = s$y))))
+  D &lt;- D[order(D$ID, D$TIME, is.na(D$AMT)), ]; utils::write.csv(D, file.path(wd, "design.csv"), row.names = FALSE, quote = FALSE, na = ".")
+  dp &lt;- if (model == "1cmt_iv") "A1" else "Aa"
+  L &lt;- c("##DATA design.csv", "", sprintf("##MAP id=ID time=TIME %s=AMT CObs=DV", dp), "", "##MODEL", mix_pml(th, model, mix, error), "",
+         "##TABLES", 'simtbl(file="vpc_sim.csv", obs(CObs), CObs)', "",
+         "##ESTARGS", "sort=FALSE method=FOCE-ELS numIterations=0 stdErr=None", "",
+         "##SIMARGS", sprintf("numReplicates=%d seed=%d sort=FALSE", as.integer(nrep), as.integer(seed)), "")
+  mf &lt;- file.path(wd, "mixture_vpc.mmdl"); writeLines(L, mf); hj &lt;- file.path(wd, "host.json")
+  writeLines(c("{", '  "profile_name": "local",', '  "hostname": "localhost",', sprintf('  "os": "%s",', if (.Platform$OS.type == "windows") "Windows" else "Linux"),
+               '  "parallel_mode": "None",', '  "cores_number": "1"', "}"), hj)
+  owd &lt;- setwd(wd); on.exit(setwd(owd), add = TRUE)
+  utils::capture.output(suppressMessages(try(Certara.RsNLME::run_metamodel(mf, nlme_hostPath = normalizePath(hj, winslash = "/")), silent = TRUE)))
+  setwd(owd)
+  f &lt;- list.files(wd, "^vpc_sim\\.csv$", recursive = TRUE, full.names = TRUE)[1]
+  if (is.na(f) || file.size(f) &lt; 100) { ef &lt;- list.files(wd, "^err[0-9]*\\.txt$|compilelog\\.txt$", recursive = TRUE, full.names = TRUE)
+    msg &lt;- unique(unlist(lapply(ef, readLines, warn = FALSE))); stop(paste(c("the simulation gave no table:", utils::head(msg[nzchar(msg)], 4)), collapse = "\n"), call. = FALSE) }
+  X &lt;- utils::read.csv(f, check.names = FALSE); nm &lt;- names(X)
+  idc &lt;- rev(grep("^id[0-9]", nm, value = TRUE)); idc &lt;- idc[vapply(idc, function(c0) length(unique(X[[c0]])) &gt; 1, TRUE)][1]; if (is.na(idc)) idc &lt;- grep("^id", nm, value = TRUE)[1]
+  data.frame(repl = X[[1]], id = X[[idc]], time = as.numeric(X$time), obs = as.numeric(X$obs_CObs), sim = as.numeric(X$CObs)) }
+
+# percentiles 5 / 50 / 95 per time bin: observed, and the 95 % interval of each simulated percentile over the replicates
+mix_vpc_sum &lt;- function(X, lo = 0.05, hi = 0.95) {
+  ob &lt;- X[X$repl == X$repl[1], ]; tt &lt;- sort(unique(signif(ob$time, 6)))
+  br &lt;- if (length(tt) &lt;= 25) NULL else unique(stats::quantile(ob$time, seq(0, 1, 0.1)))
+  bin &lt;- function(t) if (is.null(br)) match(signif(t, 6), tt) else findInterval(t, br, all.inside = TRUE)
+  X$b &lt;- bin(X$time); ob$b &lt;- bin(ob$time); bt &lt;- sort(unique(ob$b))
+  pr &lt;- c(lo, 0.5, hi); qf &lt;- function(y) stats::quantile(y, pr, na.rm = TRUE, names = FALSE)
+  out &lt;- do.call(rbind, lapply(bt, function(b) { o &lt;- ob[ob$b == b, ]; s &lt;- X[X$b == b, ]
+    ps &lt;- do.call(rbind, lapply(split(s$sim, s$repl), qf))
+    ci &lt;- apply(ps, 2, stats::quantile, c(0.025, 0.5, 0.975), na.rm = TRUE, names = FALSE)
+    data.frame(bin = b, time = stats::median(o$time), n_obs = nrow(o), percentile = c("5th", "50th", "95th"), observed = qf(o$obs),
+               sim_low = ci[1, ], sim_median = ci[2, ], sim_high = ci[3, ]) }))
+  out$outside &lt;- out$observed &lt; out$sim_low | out$observed &gt; out$sim_high
+  out }
+
+mix_vpc_draw &lt;- function(V, X, main, logy = FALSE) {
+  ob &lt;- X[X$repl == X$repl[1], ]; y &lt;- c(V$observed, V$sim_low, V$sim_high, if (!logy) ob$obs); y &lt;- y[is.finite(y) &amp; (!logy | y &gt; 0)]
+  yl &lt;- range(y); if (logy) yl[1] &lt;- max(yl[1], yl[2] * 1e-3)        # log scale: percentiles &lt;= 0 (additive error) at the bottom
+  cl &lt;- function(v) if (logy) pmax(v, yl[1]) else v
+  graphics::plot(NA, xlim = range(ob$time), ylim = yl, log = if (logy) "y" else "", xlab = "time", ylab = if (logy) "concentration (log scale)" else "concentration", main = main)
+  for (p in c("5th", "50th", "95th")) { v &lt;- V[V$percentile == p, ]; v &lt;- v[order(v$time), ]
+    graphics::polygon(c(v$time, rev(v$time)), cl(c(v$sim_low, rev(v$sim_high))), border = NA,
+                      col = grDevices::adjustcolor(if (p == "50th") "firebrick" else "steelblue", 0.25)) }
+  k &lt;- !logy | ob$obs &gt; 0; graphics::points(ob$time[k], ob$obs[k], pch = 19, cex = 0.35, col = grDevices::adjustcolor("grey30", 0.5))
+  for (p in c("5th", "50th", "95th")) { v &lt;- V[V$percentile == p, ]; v &lt;- v[order(v$time), ]
+    graphics::lines(v$time, cl(v$observed), lwd = 2, lty = if (p == "50th") 1 else 2, col = if (p == "50th") "firebrick4" else "navy")
+    graphics::points(v$time[v$outside], cl(v$observed[v$outside]), pch = 1, cex = 1.8, lwd = 2, col = "orange") }
+  if (!logy) graphics::legend("topright", c("observed median", "observed 5th / 95th", "simulated: 95 % interval", "observed outside"), cex = 0.7, bg = "white",
+                   lty = c(1, 2, NA, NA), lwd = c(2, 2, NA, 2), pch = c(NA, NA, 15, 1), pt.cex = c(1, 1, 2, 1.5),
+                   col = c("firebrick4", "navy", grDevices::adjustcolor("steelblue", 0.4), "orange")) }
+
+# fit: the mixture fit (theta, model, mix, K, error); f1: optional fit with ONE population (theta) for the comparison
+mix_vpc &lt;- function(fit, S, out_dir, f1 = NULL, nrep = 200, seed = 1234) {
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE); t0 &lt;- Sys.time()
+  runs &lt;- list(list(lab = sprintf("Mixture (%d sub-populations)", fit$K), th = fit$theta, mix = fit$mix, dir = "vpc_mixture"))
+  if (!is.null(f1$theta)) runs[[2]] &lt;- list(lab = "One population", th = f1$theta, mix = character(0), dir = "vpc_one_population")
+  res &lt;- lapply(runs, function(r) { cat(sprintf("Simulating %s: %d replicates of the %d subjects (RsNLME) ...\n", r$lab, nrep, length(S))); utils::flush.console()
+    X &lt;- mix_vpc_sim(r$th, fit$model, r$mix, fit$error, S, file.path(out_dir, r$dir), nrep, seed)
+    V &lt;- mix_vpc_sum(X); cat(sprintf("  observed percentiles outside the 95 %% interval of the simulated ones: %d of %d\n", sum(V$outside), nrow(V)))
+    list(lab = r$lab, X = X, V = cbind(model = r$lab, V)) })
+  tab &lt;- do.call(rbind, lapply(res, `[[`, "V")); utils::write.csv(tab, file.path(out_dir, "mixture_vpc.csv"), row.names = FALSE)
+  draw_all &lt;- function() { op &lt;- graphics::par(mfrow = c(length(res), 2), mar = c(4.5, 4.5, 3, 1)); on.exit(graphics::par(op))
+    for (r in res) for (lg in c(FALSE, TRUE)) mix_vpc_draw(r$V[, -1], r$X, sprintf("%s: %d of %d percentiles outside%s", r$lab, sum(r$V$outside), nrow(r$V), if (lg) " (log)" else ""), lg) }
+  grDevices::png(file.path(out_dir, "mixture_vpc.png"), 1600, 650 * length(res), res = 140); draw_all(); grDevices::dev.off()
+  grDevices::pdf(file.path(out_dir, "mixture_vpc.pdf"), 12, 5 * length(res)); draw_all(); grDevices::dev.off()
+  cat(sprintf("VPC done in %.1f min: mixture_vpc.png / .pdf / .csv in %s\n", as.numeric(difftime(Sys.time(), t0, units = "mins")), out_dir))
+  invisible(tab) }
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="23_categorical_data_analysis.html">&larr; 23. Ordered categorical data: exploratory analysis</a></span><span><a href="25_bioequivalence_and_sampling_design.html">25. Bioequivalence and optimal sampling times &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>
