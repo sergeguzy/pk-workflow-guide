@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 28 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,7 +77,7 @@
 <h1>Step 28. Data tools: from raw files to the dataset of the model</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
 <table><tr><th>Does</th><td>Filter, transformations, properties and units, append, join, merge, BQL rules, stack, pivot, split, codes, ranks, crossproduct, descriptive statistics, tables, ratios and differences (tab 11). Each saved recipe also writes its own R script with these functions. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>One or more data files (csv, txt, Excel, SAS)</td></tr><tr><th>Output</th><td>The prepared datasets (csv) and the R script of the recipe</td></tr><tr><th>To check</th><td>Run the R script of the recipe and compare its csv with the one of the app</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
-<p><a href="28_data_tools.R" download>Download 28_data_tools.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<p><a href="28_data_tools.R" download>Download 28_data_tools.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction checks: <a href="reproduce/checks/28_data_management.R" download>28_data_management.R</a>, <a href="reproduce/checks/28_data_tools.R" download>28_data_tools.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
 #  QC STEP 28 - Data tools: from raw files to the dataset of the model
@@ -97,8 +97,10 @@
 #             dt_write, dt_eval, dt_match, dt_filter, dt_transform, dt_unit_parse,
 #             dt_unit_factor, dt_props, dt_append, dt_keys, dt_join, dt_merge, dt_bql,
 #             dt_stack, dt_pivot, dt_split, dt_enumerate, dt_rank, dt_cross, dt_desc1,
-#             dt_stats, dt_table, dt_ratios, dt_step_call, dt_run, %||%, dt_script,
-#             dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
+#             dt_stats, dt_table, dt_ratios, dt_dupl, dt_gmin, dt_gndist,
+#             dt_parse_datetime, dt_datetime, dt_nlmeds, dt_fill_vec, dt_fill, dt_derive,
+#             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
+#             %||%, dt_script, dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #&gt;&gt;&gt; QC whole file
@@ -111,6 +113,9 @@
 #     append      rows of several datasets one under the other (columns matched by name)
 #     join        the columns of a second dataset added on matching keys (inner, left, outer)
 #     merge       chosen columns of two datasets on keys; optional carry-along of values within each key
+#   Data management (raw files -&gt; the dataset of the model): nlmeds (doses + observations -&gt; NONMEM / RsNLME dataset with EVID, MDV,
+#   CMT, TAFD, TAD), checks (a report of the problems), exclude (flag with a reason, or remove), distinct (duplicates), datetime
+#   (dates and clock times -&gt; elapsed time), fill (carry covariates in a subject), derive (BMI, BSA, CrCL, eGFR ...), recode, bin
 #   The recipe is saved (json), can be run again on new files, and writes an R script that does the same
 #   (the functions below, word for word, then one call per step): what QC checks.
 # Functions dt_*: no Shiny needed (dt_ui / dt_server at the end are the app tab).
@@ -439,12 +444,189 @@ dt_ratios &lt;- function(d, x, id, factor, ref, keys = character(0)) {
   out$Difference &lt;- out$Test - out$Reference; out$Ratio &lt;- ifelse(out$Reference == 0, NA, out$Test / out$Reference); out$`Percent of reference` &lt;- 100 * out$Ratio
   rownames(out) &lt;- NULL; out }
 
+# ---- DATA MANAGEMENT (raw files -&gt; the dataset of the model). All vectorised (millions of rows).
+# duplicated rows on columns cols (the first one is not a duplicate): sorts on the columns and compares each row with the previous
+#   one (no text key: fast on millions of rows); missing values equal each other
+dt_dupl &lt;- function(d, cols = names(d)) { n &lt;- nrow(d); if (n &lt; 2L) return(rep(FALSE, n)); X &lt;- lapply(cols, function(k) d[[k]])
+  o &lt;- do.call(order, c(unname(X), list(method = "radix", na.last = TRUE))); same &lt;- rep(TRUE, n - 1L)
+  for (x in X) { a &lt;- x[o][-1]; b &lt;- x[o][-n]; e &lt;- a == b; e[is.na(e)] &lt;- FALSE; same &lt;- same &amp; (e | (is.na(a) &amp; is.na(b))) }
+  r &lt;- rep(FALSE, n); r[o[-1][same]] &lt;- TRUE; r }
+# per-row minimum of v in its group g (missing values left out; NA if none) and number of distinct values per group: sorts, no loop
+dt_gmin &lt;- function(v, g) { v[is.na(v)] &lt;- Inf; o &lt;- order(g, v, method = "radix"); f &lt;- o[!duplicated(g[o])]; m &lt;- v[f][match(g, g[f])]; m[!is.finite(m)] &lt;- NA; m }
+dt_gndist &lt;- function(x, g) { n &lt;- length(x); if (!n) return(integer(0)); o &lt;- order(g, x, method = "radix", na.last = TRUE); go &lt;- g[o]; xo &lt;- x[o]
+  nw &lt;- c(TRUE, go[-1] != go[-n] | xo[-1] != xo[-n] | xor(is.na(xo[-1]), is.na(xo[-n]))); nw[is.na(nw)] &lt;- FALSE; nw[1] &lt;- TRUE; k &lt;- nw &amp; !is.na(xo); tabulate(go[k], max(g)) }
+# DATES AND CLOCK TIMES -&gt; elapsed time. date (and an optional separate clock time) columns; formats found by themselves
+# (2024-01-31, 31/01/2024, 01/31/2024, 31JAN2024, 2024-01-31T08:30, with or without seconds; "day first" when ambiguous)
+DT_DT_FMT &lt;- c("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d", "%Y/%m/%d %H:%M:%S", "%Y/%m/%d %H:%M", "%Y/%m/%d",
+               "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%m/%d/%Y", "%d-%m-%Y %H:%M", "%d-%m-%Y",
+               "%d%b%Y:%H:%M:%S", "%d%b%Y %H:%M:%S", "%d%b%Y %H:%M", "%d%b%Y", "%d-%b-%Y %H:%M", "%d-%b-%Y", "%d.%m.%Y %H:%M", "%d.%m.%Y")
+dt_parse_datetime &lt;- function(x, day_first = TRUE) {
+  s &lt;- trimws(as.character(x)); s[s %in% c("", ".", "NA")] &lt;- NA; u &lt;- unique(s[!is.na(s)]); if (!length(u)) return(rep(NA_real_, length(s)))
+  p &lt;- rep(NA_real_, length(u)); xl &lt;- grepl("^[0-9]+(\\.[0-9]+)?$", u)            # numbers: Excel day numbers (days since 1899-12-30), also mixed with text dates
+  p[xl] &lt;- as.numeric(as.POSIXct("1899-12-30", tz = "UTC")) + as.numeric(u[xl]) * 86400
+  fm &lt;- if (day_first) DT_DT_FMT else DT_DT_FMT[c(1:8, 12:14, 9:11, 15:24)]
+  old &lt;- Sys.getlocale("LC_TIME"); on.exit(Sys.setlocale("LC_TIME", old)); suppressWarnings(Sys.setlocale("LC_TIME", "C"))   # JAN, FEB ... in English
+  for (f in fm) { k &lt;- is.na(p); if (!any(k)) break
+    rx &lt;- paste0("^", gsub("%Y", "[0-9]{4}", gsub("%[mdHMS]", "[0-9]{1,2}", gsub("%b", "[A-Za-z]{3}", gsub(".", "\\.", f, fixed = TRUE)))), "$")   # the whole value must match (R ignores the end)
+    q &lt;- as.numeric(as.POSIXct(u[k], format = f, tz = "UTC")); ok &lt;- !is.na(q) &amp; grepl(rx, u[k])
+    p[which(k)[ok]] &lt;- q[ok] }
+  p[match(s, u)] }
+dt_datetime &lt;- function(d, date, time = "", new = "ELAPSED", by = character(0), origin = "first", unit = "h", day_first = TRUE, ref = "") {
+  if (!date %in% names(d)) stop("no column ", date, call. = FALSE); if (nzchar(time) &amp;&amp; !time %in% names(d)) stop("no column ", time, call. = FALSE)
+  s &lt;- as.character(d[[date]]); if (nzchar(time)) { tt &lt;- trimws(as.character(d[[time]])); tt[is.na(tt) | tt %in% c(".", "")] &lt;- "00:00"
+    s &lt;- ifelse(is.na(s) | s %in% c("", "."), NA, paste(sub("[ T].*$", "", s), tt)) }
+  p &lt;- dt_parse_datetime(s, day_first); bad &lt;- !is.na(s) &amp; !(s %in% c("", ".")) &amp; is.na(p)
+  if (any(bad)) stop(sprintf("%d value(s) not read as a date / time, e.g. '%s'", sum(bad), s[which(bad)[1]]), call. = FALSE)
+  f &lt;- c(h = 3600, min = 60, d = 86400, s = 1)[[unit]]
+  o &lt;- if (origin == "first") { g &lt;- dt_grp(d, by); m &lt;- tapply(p, g, function(v) if (all(is.na(v))) NA else min(v, na.rm = TRUE)); as.numeric(m[g]) }
+       else if (origin == "fixed") { r &lt;- dt_parse_datetime(ref, day_first); if (is.na(r)) stop("the reference date / time is not read: ", ref, call. = FALSE); r }
+       else 0
+  d[[new]] &lt;- if (origin == "none") format(as.POSIXct(p, origin = "1970-01-01", tz = "UTC"), "%Y-%m-%d %H:%M:%S") else (p - o) / f
+  dt_keep_units(d, d, if (origin != "none") stats::setNames(c(h = "h", min = "min", d = "d", s = "s")[[unit]], new)) }
+
+# ---- BUILD THE DATASET OF THE MODEL from a dose dataset and an observation dataset (same subject and time scale)
+#   layout "nonmem": ID TIME AMT DV EVID MDV CMT (+ ADDL II RATE ...); "rsnlme": one column per dosepoint (its amounts) and one per
+#   response (its values), MDV. dose_by / obs_by: a column naming the dosepoint / response of each row (several routes, analytes);
+#   otherwise dose_name / obs_name. NONMEM CMT: the value if it is a number, else cmt_map ("ORAL=1; IV=2; PARENT=2; METAB=3").
+#   TAFD = time after the first dose, TAD = time after the last dose (ADDL / II counted). At the same time: the dose first (ties = "dose").
+#   Other columns are kept (dose rows from the dose dataset, observation rows from the other); fill = columns carried to the
+#   rows where they are missing in each subject (last value, then next: covariates on the dose rows).
+dt_nlmeds &lt;- function(dose, obs, id = "ID", time = "TIME", amt = "AMT", dv = "DV", layout = "nonmem", dose_by = "", obs_by = "",
+                      dose_name = "1", obs_name = "2", cmt_map = "", addl = "", ii = "", ties = "dose", fill = character(0), tafd = TRUE, tad = TRUE) {
+  for (k in c(id, time, amt, if (nzchar(dose_by)) dose_by, if (nzchar(addl)) addl, if (nzchar(ii)) ii)) if (!k %in% names(dose)) stop("the dose dataset has no column ", k, call. = FALSE)
+  for (k in c(id, time, dv, if (nzchar(obs_by)) obs_by)) if (!k %in% names(obs)) stop("the observation dataset has no column ", k, call. = FALSE)
+  nd &lt;- nrow(dose); no &lt;- nrow(obs)
+  lab_d &lt;- if (nzchar(dose_by)) as.character(dose[[dose_by]]) else rep(dose_name, nd); lab_o &lt;- if (nzchar(obs_by)) as.character(obs[[obs_by]]) else rep(obs_name, no)
+  ID &lt;- c(as.character(dose[[id]]), as.character(obs[[id]])); TM &lt;- c(dt_num(dose[[time]]), dt_num(obs[[time]])); EV &lt;- rep(1:0, c(nd, no))
+  if (anyNA(TM)) stop(sprintf("%d row(s) without a time", sum(is.na(TM))), call. = FALSE)
+  idn &lt;- if (dt_is_num(ID)) dt_num(ID) else ID
+  o &lt;- order(match(idn, sort(unique(idn))), TM, if (ties == "dose") -EV else EV, c(seq_len(nd), seq_len(no)), method = "radix")
+  out &lt;- data.frame(ID = idn[o], TIME = TM[o], stringsAsFactors = FALSE)
+  A &lt;- c(dt_num(dose[[amt]]), rep(NA_real_, no))[o]; Y &lt;- c(rep(NA_real_, nd), dt_num(obs[[dv]]))[o]; E &lt;- EV[o]; L &lt;- c(lab_d, lab_o)[o]
+  g &lt;- match(out$ID, out$ID); st &lt;- seq_along(g); st &lt;- st[g]                 # first row of each subject (sorted)
+  if (tafd || tad) { dtm &lt;- ifelse(E == 1L, out$TIME, NA)
+    fd &lt;- dt_gmin(dtm, g); if (tafd) out$TAFD &lt;- out$TIME - fd
+    if (tad) { j &lt;- ifelse(E == 1L, seq_along(E), 0L); j &lt;- cummax(j); j[j &lt; st] &lt;- NA         # last dose row of the subject at or before the row
+      tl &lt;- out$TIME[j]; r &lt;- out$TIME - tl
+      if (nzchar(addl) &amp;&amp; nzchar(ii)) { AD &lt;- c(dt_num(dose[[addl]]), rep(NA, no))[o][j]; II &lt;- c(dt_num(dose[[ii]]), rep(NA, no))[o][j]
+        k &lt;- !is.na(r) &amp; !is.na(II) &amp; II &gt; 0 &amp; !is.na(AD) &amp; AD &gt; 0; n &lt;- pmin(floor(r[k] / II[k] + 1e-9), AD[k]); r[k] &lt;- r[k] - n * II[k] }
+      out$TAD &lt;- r } }
+  if (layout == "nonmem") {
+    cm &lt;- if (nzchar(cmt_map)) { p &lt;- trimws(strsplit(cmt_map, "[;,]")[[1]]); p &lt;- p[nzchar(p)]; kv &lt;- do.call(rbind, strsplit(p, "="))
+      stats::setNames(trimws(kv[, 2]), trimws(kv[, 1])) } else character(0)
+    cmt &lt;- ifelse(L %in% names(cm), cm[L], L); if (!dt_is_num(cmt)) stop(sprintf("CMT must be a number: give the CMT of %s (e.g. %s=1)", paste(unique(cmt[is.na(dt_num(cmt))]), collapse = ", "), unique(cmt[is.na(dt_num(cmt))])[1]), call. = FALSE)
+    out$AMT &lt;- A; out$DV &lt;- Y; out$EVID &lt;- E; out$MDV &lt;- as.integer(E == 1L | is.na(Y)); out$CMT &lt;- dt_num(cmt)
+  } else {
+    for (k in unique(lab_d)) { v &lt;- rep(NA_real_, length(E)); w &lt;- E == 1L &amp; L == k; v[w] &lt;- A[w]; out[[k]] &lt;- v }
+    for (k in unique(lab_o)) { if (k %in% names(out)) stop(sprintf("the response name %s is also a dosepoint", k), call. = FALSE)
+      v &lt;- rep(NA_real_, length(E)); w &lt;- E == 0L &amp; L == k; v[w] &lt;- Y[w]; out[[k]] &lt;- v }
+    out$MDV &lt;- as.integer(E == 1L | is.na(Y)) }
+  if (nzchar(addl)) out$ADDL &lt;- c(dt_num(dose[[addl]]), rep(NA_real_, no))[o]; if (nzchar(ii)) out$II &lt;- c(dt_num(dose[[ii]]), rep(NA_real_, no))[o]
+  used &lt;- c(id, time, amt, dv, dose_by, obs_by, addl, ii)
+  for (k in setdiff(union(names(dose), names(obs)), c(used, names(out)))) {
+    a &lt;- if (k %in% names(dose)) dose[[k]] else rep(NA, nd); b &lt;- if (k %in% names(obs)) obs[[k]] else rep(NA, no)
+    v &lt;- if (is.numeric(a) &amp;&amp; is.numeric(b) || is.numeric(a) &amp;&amp; all(is.na(b)) || all(is.na(a)) &amp;&amp; is.numeric(b)) c(dt_num(a), dt_num(b)) else c(as.character(a), as.character(b))
+    out[[k]] &lt;- v[o] }
+  for (k in intersect(fill, names(out))) out[[k]] &lt;- dt_fill_vec(out[[k]], g, "locf_nocb")
+  rownames(out) &lt;- NULL
+  u &lt;- c(dt_units(dose), dt_units(obs)); u &lt;- u[!duplicated(names(u))]
+  if (!is.na(u[time])) u[c("TIME", if (tafd) "TAFD", if (tad) "TAD")] &lt;- u[time]
+  if (layout == "nonmem") { if (!is.na(u[amt])) u["AMT"] &lt;- u[amt]; if (!is.na(u[dv])) u["DV"] &lt;- u[dv] }
+  dt_set_units(out, u) }
+
+# ---- CARRY VALUES within a subject (rows already in time order): last value forward (locf), next value back (nocb), both, or
+#   the baseline (the first value) on every row
+dt_fill_vec &lt;- function(x, g, how) { n &lt;- length(x); if (!n) return(x); st &lt;- match(g, g)
+  fw &lt;- function(x) { j &lt;- ifelse(is.na(x), 0L, seq_len(n)); j &lt;- cummax(j); j[j &lt; st] &lt;- NA; x[j] }
+  if (how == "baseline") { k &lt;- !is.na(x); f &lt;- match(g, g[k]); return(x[which(k)[f]]) }
+  if (how == "locf") return(fw(x)); r &lt;- rev(seq_len(n)); en &lt;- n + 1L - match(rev(g), rev(g))   # last row of each subject
+  bw &lt;- function(x) { xr &lt;- x[r]; gr &lt;- g[r]; s2 &lt;- match(gr, gr); j &lt;- ifelse(is.na(xr), 0L, seq_len(n)); j &lt;- cummax(j); j[j &lt; s2] &lt;- NA; xr[j][r] }
+  if (how == "nocb") return(bw(x)); y &lt;- fw(x); y[is.na(y)] &lt;- bw(x)[is.na(y)]; y }
+dt_fill &lt;- function(d, cols, by = character(0), how = "locf_nocb", time = "") {
+  if (!length(cols)) stop("choose the columns to fill", call. = FALSE); miss &lt;- setdiff(c(cols, by, if (nzchar(time)) time), names(d)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+  o &lt;- if (nzchar(time)) order(dt_grp(d, by), dt_num(d[[time]]), seq_len(nrow(d)), method = "radix") else seq_len(nrow(d))
+  g &lt;- dt_grp(d, by)[o]; for (k in cols) { v &lt;- d[[k]][o]; v[v %in% c("", ".")] &lt;- NA; d[[k]][o] &lt;- dt_fill_vec(v, g, how) }; d }
+
+# ---- DERIVED COVARIATES: BMI, BSA (Mosteller, DuBois), creatinine clearance (Cockcroft-Gault), eGFR (CKD-EPI 2021, without race)
+#   WT kg, HT cm; SCR in mg/dL (or umol/L: scr_unit); female = the value of the SEX column that means female
+dt_derive &lt;- function(d, what, wt = "WT", ht = "HT", age = "AGE", sex = "SEX", scr = "SCR", female = "F", scr_unit = "mg/dL", new = "") {
+  need &lt;- switch(what, BMI = c(wt, ht), BSA = c(wt, ht), BSA_DUBOIS = c(wt, ht), CRCL = c(wt, age, sex, scr), EGFR = c(age, sex, scr), IBW = c(ht, sex), stop("unknown: ", what, call. = FALSE))
+  lab &lt;- c(stats::setNames("weight", wt), stats::setNames("height", ht), stats::setNames("age", age), stats::setNames("sex", sex), stats::setNames("serum creatinine", scr))
+  miss &lt;- need[!nzchar(need) | !need %in% names(d)]; if (length(miss)) stop(sprintf("%s needs a column for: %s (%s)", what, paste(unique(lab[match(need, names(lab))][!nzchar(need) | !need %in% names(d)]), collapse = ", "),
+    paste(sprintf("%s: %s", unname(lab[match(need, names(lab))]), ifelse(nzchar(need), ifelse(need %in% names(d), need, paste(need, "not found")), "none chosen")), collapse = "; ")), call. = FALSE)
+  W &lt;- if (wt %in% names(d)) dt_num(d[[wt]]); H &lt;- if (ht %in% names(d)) dt_num(d[[ht]]); A &lt;- if (age %in% names(d)) dt_num(d[[age]])
+  Fm &lt;- if (sex %in% names(d)) toupper(trimws(as.character(d[[sex]]))) == toupper(female); S &lt;- if (scr %in% names(d)) dt_num(d[[scr]]) / (if (scr_unit == "umol/L") 88.42 else 1)
+  v &lt;- switch(what, BMI = W / (H / 100)^2, BSA = sqrt(H * W / 3600), BSA_DUBOIS = 0.007184 * W^0.425 * H^0.725,
+              CRCL = (140 - A) * W / (72 * S) * ifelse(Fm, 0.85, 1),
+              EGFR = { k &lt;- ifelse(Fm, 0.7, 0.9); a &lt;- ifelse(Fm, -0.241, -0.302); 142 * pmin(S / k, 1)^a * pmax(S / k, 1)^-1.2 * 0.9938^A * ifelse(Fm, 1.012, 1) },
+              IBW = ifelse(Fm, 45.5, 50) + 2.3 * (H / 2.54 - 60))
+  nm &lt;- if (nzchar(new)) new else what; d[[nm]] &lt;- v
+  dt_keep_units(d, d, stats::setNames(c(BMI = "kg/m2", BSA = "m2", BSA_DUBOIS = "m2", CRCL = "mL/min", EGFR = "mL/min/1.73m2", IBW = "kg")[[what]], nm)) }
+
+# ---- RECODE through a lookup table (from -&gt; to), or CUT a number into classes
+dt_recode &lt;- function(d, col, from, to, new = "", other = "keep", num = TRUE) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); if (length(from) != length(to)) stop("the lookup table needs as many 'to' as 'from'", call. = FALSE)
+  x &lt;- trimws(as.character(d[[col]])); m &lt;- match(x, trimws(as.character(from))); v &lt;- as.character(to)[m]
+  if (other == "keep") v[is.na(m)] &lt;- x[is.na(m)] else if (other != "missing") v[is.na(m) &amp; !is.na(x)] &lt;- other
+  nm &lt;- if (nzchar(new)) new else col; d[[nm]] &lt;- if (num &amp;&amp; dt_is_num(v)) dt_num(v) else v; d }
+dt_bin &lt;- function(d, col, breaks, labels = character(0), new = "", right = FALSE) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); b &lt;- sort(unique(c(-Inf, dt_num(breaks), Inf))); if (anyNA(b)) stop("the limits must be numbers", call. = FALSE)
+  if (length(labels) &amp;&amp; length(labels) != length(b) - 1L) stop(sprintf("%d limits give %d classes: give %d labels (or none)", length(b) - 2L, length(b) - 1L, length(b) - 1L), call. = FALSE)
+  k &lt;- findInterval(dt_num(d[[col]]), b, left.open = right, rightmost.closed = FALSE)
+  nm &lt;- if (nzchar(new)) new else paste0(col, "_CLASS"); d[[nm]] &lt;- if (length(labels)) { l &lt;- as.character(labels)[k]; if (dt_is_num(l)) dt_num(l) else l } else k; d }
+
+# ---- EXCLUSIONS with a reason: the rows that match are flagged (kept) or removed; reasons add up ("; ")
+dt_exclude &lt;- function(d, cond, reason, action = "flag", flag = "EXCL", rcol = "EXCL_REASON") {
+  if (!nzchar(trimws(reason))) stop("give the reason of the exclusion", call. = FALSE)
+  w &lt;- dt_eval(d, cond, "condition"); w &lt;- !is.na(w) &amp; as.logical(w)
+  if (action == "remove") { r &lt;- d[!w, , drop = FALSE]; rownames(r) &lt;- NULL; return(dt_keep_units(r, d)) }
+  f &lt;- if (flag %in% names(d)) dt_num(d[[flag]]) else rep(0, nrow(d)); f[is.na(f)] &lt;- 0; f[w] &lt;- 1; d[[flag]] &lt;- f
+  r &lt;- if (rcol %in% names(d)) as.character(d[[rcol]]) else rep(NA_character_, nrow(d)); r[w] &lt;- ifelse(is.na(r[w]) | !nzchar(r[w]), reason, paste(r[w], reason, sep = "; ")); d[[rcol]] &lt;- r; d }
+# ---- REMOVE DUPLICATES: rows equal on the chosen columns (all columns: blank); the first is kept
+dt_distinct &lt;- function(d, cols = character(0)) { k &lt;- if (length(cols)) cols else names(d); miss &lt;- setdiff(k, names(d)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+  r &lt;- d[!dt_dupl(d, k), , drop = FALSE]; rownames(r) &lt;- NULL; dt_keep_units(r, d) }
+
+# ---- DATA CHECKS: one row per finding (CHECK, LEVEL, ID, ROW, COLUMN, VALUE, MESSAGE); at most `most` rows per check
+#   ranges: allowed values, as text "WT 40 150; AGE 18 90" (column, lowest, highest)
+dt_checks &lt;- function(d, id = "", time = "", dv = "", evid = "", amt = "", ranges = "", most = 200L) {
+  lo &lt;- list(); for (p in trimws(strsplit(ranges %||% "", ";")[[1]])) { if (!nzchar(p)) next; w &lt;- strsplit(p, "[[:space:]]+")[[1]]
+    if (length(w) != 3L || anyNA(suppressWarnings(as.numeric(w[2:3])))) stop("a range is: column lowest highest (e.g. WT 40 150), not: ", p, call. = FALSE)
+    if (!w[1] %in% names(d)) stop("no column ", w[1], call. = FALSE); lo[[w[1]]] &lt;- as.numeric(w[2:3]) }
+  R &lt;- list(); n &lt;- nrow(d); add &lt;- function(check, level, rows, col, msg) { if (!length(rows)) return(); tot &lt;- length(rows); rows &lt;- utils::head(rows, most)
+    R[[length(R) + 1L]] &lt;&lt;- data.frame(CHECK = check, LEVEL = level, ID = if (nzchar(id)) as.character(d[[id]][rows]) else NA, ROW = rows, COLUMN = col,
+      VALUE = if (nzchar(col) &amp;&amp; col %in% names(d)) as.character(d[[col]][rows]) else NA, MESSAGE = if (tot &gt; most) sprintf("%s (%d rows; the first %d shown)", msg, tot, most) else msg, stringsAsFactors = FALSE) }
+  for (k in c(id, time, dv, evid, amt)) if (nzchar(k) &amp;&amp; !k %in% names(d)) stop("no column ", k, call. = FALSE)
+  g &lt;- if (nzchar(id)) dt_grp(d, id) else rep(1L, n)
+  dup &lt;- which(dt_dupl(d)); add("duplicate row", "warning", dup, "", "the same as an earlier row (all columns)")
+  txt_na &lt;- function(x) if (is.numeric(x)) is.na(x) else is.na(x) | trimws(as.character(x)) %in% c("", ".")       # numbers: no text test (fast)
+  for (k in intersect(c(id, time), names(d))) { m &lt;- which(txt_na(d[[k]])); if (length(m) &amp;&amp; length(m) &lt; n) add("missing value", "error", m, k, "no value in a key column") }
+  if (nzchar(time)) { t &lt;- dt_num(d[[time]])
+    if (!is.numeric(d[[time]])) add("time not a number", "error", which(is.na(t) &amp; !txt_na(d[[time]])), time, "the time is not a number")
+    add("negative time", "warning", which(!is.na(t) &amp; t &lt; 0), time, "time below 0 (before the first dose?)")
+    if (n &gt; 1L) { b &lt;- which(g[-1] == g[-n] &amp; !is.na(t[-1]) &amp; !is.na(t[-n]) &amp; t[-1] &lt; t[-n]) + 1L; add("time order", "error", b, time, "time decreases within the subject: sort by subject and time") }
+    if (nzchar(id) &amp;&amp; n &gt; 1L) { back &lt;- which(c(FALSE, g[-1] != g[-n]) &amp; duplicated(g)); add("subject split", "warning", back, id, "this subject appears again after other subjects") } }
+  if (nzchar(dv)) { y &lt;- dt_num(d[[dv]]); txt &lt;- if (is.numeric(d[[dv]])) integer(0) else which(is.na(y) &amp; !txt_na(d[[dv]]))
+    add("response not a number", "warning", txt, dv, "text in the response (BQL? use the BQL tool)"); add("negative response", "warning", which(!is.na(y) &amp; y &lt; 0), dv, "a response below 0") }
+  ev &lt;- if (nzchar(evid)) dt_num(d[[evid]]) else if (nzchar(amt)) ifelse(!is.na(dt_num(d[[amt]])) &amp; dt_num(d[[amt]]) &gt; 0, 1, 0) else NULL
+  if (!is.null(ev) &amp;&amp; nzchar(id)) { nd &lt;- tabulate(g[ev %in% c(1, 4)], max(g)); ny &lt;- if (nzchar(dv)) tabulate(g[ev %in% 0 &amp; !is.na(dt_num(d[[dv]]))], max(g)) else NULL
+    f &lt;- !duplicated(g); add("no dose", "error", which(f &amp; nd[g] == 0), id, "a subject without any dose")
+    if (!is.null(ny)) add("no observation", "warning", which(f &amp; ny[g] == 0), id, "a subject without any observation")
+    if (nzchar(time)) { t &lt;- dt_num(d[[time]]); fd &lt;- dt_gmin(ifelse(ev %in% c(1, 4), t, NA), g)
+      add("observation before the first dose", "info", which(ev %in% 0 &amp; !is.na(t) &amp; !is.na(fd) &amp; t &lt; fd), time, "an observation before the first dose (pre-dose sample?)") } }
+  for (k in names(lo)) if (k %in% names(d)) { v &lt;- dt_num(d[[k]]); r &lt;- lo[[k]]; add("out of range", "warning", which(!is.na(v) &amp; (v &lt; r[1] | v &gt; r[2])), k, sprintf("outside %g - %g", r[1], r[2])) }
+  if (nzchar(id)) for (k in setdiff(names(d), c(id, time, dv, evid, amt))) { x &lt;- d[[k]]; if (!length(x)) next
+    nu &lt;- dt_gndist(x, g); if (all(nu &lt;= 1)) next
+    if (mean(nu &gt; 1) &lt; 0.2) add("value changes in a subject", "info", which(!duplicated(g) &amp; nu[g] &gt; 1), k, "a covariate with several values in this subject (time-varying, or an error?)") }
+  if (!length(R)) return(data.frame(CHECK = "no problem found", LEVEL = "info", ID = NA, ROW = NA, COLUMN = "", VALUE = NA, MESSAGE = sprintf("%d rows checked", n), stringsAsFactors = FALSE))
+  r &lt;- do.call(rbind, R); r[order(match(r$LEVEL, c("error", "warning", "info")), r$ROW), , drop = FALSE] -&gt; r; rownames(r) &lt;- NULL; r }
+
 # ---- RECIPE: sources (name -&gt; file) + steps; dt_run gives every dataset and a log line per step
 DT_STEP_FUN &lt;- c(filter = "dt_filter", transform = "dt_transform", props = "dt_props", append = "dt_append", join = "dt_join", merge = "dt_merge", bql = "dt_bql",
                  stack = "dt_stack", pivot = "dt_pivot", split = "dt_split", enumerate = "dt_enumerate", rank = "dt_rank", cross = "dt_cross", stats = "dt_stats",
-                 table = "dt_table", ratios = "dt_ratios")
+                 table = "dt_table", ratios = "dt_ratios", datetime = "dt_datetime", nlmeds = "dt_nlmeds", fill = "dt_fill", derive = "dt_derive", recode = "dt_recode",
+                 bin = "dt_bin", exclude = "dt_exclude", distinct = "dt_distinct", checks = "dt_checks")
 dt_step_call &lt;- function(st, D) { a &lt;- st$args
-  switch(st$op, append = dt_append(D[st$inputs], source = a$source %||% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]),
+  switch(st$op, append = dt_append(D[st$inputs], source = a$source %||% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
          join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %||% "left", a$cols_b %||% character(0)),
          merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %||% character(0), a$cols_b %||% character(0), isTRUE(a$carry)),
          do.call(DT_STEP_FUN[[st$op]], c(list(D[[st$inputs[1]]]), a))) }
@@ -471,7 +653,8 @@ dt_script &lt;- function(recipe, core_file, out_dir = ".") {
   q &lt;- function(x) if (is.data.frame(x)) sprintf("data.frame(%s, stringsAsFactors = FALSE)", paste(sprintf("%s = %s", names(x), vapply(x, function(v) q(unname(v)), "")), collapse = ", "))
                    else paste(deparse(x, width.cutoff = 500L, control = c("keepNA", "niceNames")), collapse = " ")
   st &lt;- unlist(lapply(recipe$steps, function(s) {
-    call &lt;- switch(s$op, cross = sprintf("dt_cross(%s, %s)", s$inputs[1], s$inputs[2]), append = sprintf("dt_append(list(%s), source = %s)", paste(sprintf("%s = %s", s$inputs, s$inputs), collapse = ", "), q(s$args$source %||% "")),
+    call &lt;- switch(s$op, cross = sprintf("dt_cross(%s, %s)", s$inputs[1], s$inputs[2]),
+      nlmeds = sprintf("dt_nlmeds(%s, %s%s)", s$inputs[1], s$inputs[2], paste0(vapply(names(s$args), function(k) sprintf(", %s = %s", k, q(s$args[[k]])), ""), collapse = "")), append = sprintf("dt_append(list(%s), source = %s)", paste(sprintf("%s = %s", s$inputs, s$inputs), collapse = ", "), q(s$args$source %||% "")),
       join = sprintf("dt_join(%s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$how %||% "left"), q(s$args$cols_b %||% character(0))),
       merge = sprintf("dt_merge(%s, %s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$cols_a %||% character(0)), q(s$args$cols_b %||% character(0)), q(isTRUE(s$args$carry))),
       sprintf("%s(%s%s)", DT_STEP_FUN[[s$op]], s$inputs[1], paste0(vapply(names(s$args), function(k) sprintf(", %s = %s", k, q(s$args[[k]])), ""), collapse = "")))
@@ -510,6 +693,14 @@ DT_OPS_LAB &lt;- c("Filter: keep / remove rows, replace values" = "filter", "Tra
                 "Enumerate: a number code for each text value" = "enumerate", "Rank: rank of a value within groups" = "rank",
                 "Crossproduct: every row of one dataset with every row of another" = "cross", "Descriptive statistics (N, mean, SD, CV, geometric, percentiles, CI ...)" = "stats",
                 "Table: a summary table for a report (mean (SD), median [range], n (%) ...)" = "table", "Ratios and differences: test vs reference per subject" = "ratios")
+DT_OPS_LAB &lt;- list("Phoenix data tools" = DT_OPS_LAB, "Data management: raw files -&gt; the dataset of the model (most used first)" = c(
+  "Build the dataset of the model: doses + observations -&gt; NONMEM / RsNLME (EVID, MDV, CMT, TAFD, TAD)" = "nlmeds",
+  "Data checks: duplicates, missing keys, time order, no dose, out of range ... (a report)" = "checks",
+  "Exclusions: flag the rows with a reason (or remove them)" = "exclude", "Remove duplicates" = "distinct",
+  "Dates and clock times -&gt; elapsed time (h, min, days)" = "datetime", "Covariates: carry the values in a subject (last / next / baseline)" = "fill",
+  "Derived covariates: BMI, BSA, creatinine clearance, eGFR, ideal weight" = "derive", "Recode: values through a lookup table (e.g. M = 0, F = 1)" = "recode",
+  "Classes: cut a number into classes (e.g. weight &lt; 50, 50-80, &gt;= 80)" = "bin"))
+
 dt_row &lt;- function(...) div(class = "d-flex gap-2 align-items-end flex-wrap", lapply(list(...), function(x) div(style = "flex: 1 1 150px; min-width: 0;", x)))
 dt_note &lt;- function(...) div(class = "small text-muted mb-2", ...)
 dt_ui &lt;- function(id) { ns &lt;- NS(id)
@@ -599,7 +790,26 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
       bql = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), stack = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), pivot = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))),
       split = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), enumerate = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), rank = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))),
       stats = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), table = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))), ratios = tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui"))),
-      cross = tagList(dt_row(dsel("in1", "First dataset", n[1]), dsel("in2", "Second dataset", utils::tail(n, 1))), dt_note("Every row of the first with every row of the second (e.g. subjects x sampling times)."))) })
+      cross = tagList(dt_row(dsel("in1", "First dataset", n[1]), dsel("in2", "Second dataset", utils::tail(n, 1))), dt_note("Every row of the first with every row of the second (e.g. subjects x sampling times).")),
+      nlmeds = tagList(dt_row(dsel("in1", "Doses", n[1]), dsel("in2", "Observations", utils::tail(n, 1))), uiOutput(ns("n_ui"))),
+      tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui")))) })
+  output$n_ui &lt;- renderUI({ a &lt;- cols_of(input$in1); b &lt;- cols_of(input$in2); k &lt;- intersect(a, b); fz &lt;- function(x, ch) intersect(x, ch)[1]
+    pk &lt;- function(id, lab, ch, sel = NULL, none = FALSE, multiple = FALSE) selectInput(ns(id), lab, if (none) c("(none)" = "", ch) else ch, sel %||% (if (none) "" else NULL), multiple = multiple, width = "100%")
+    tagList(dt_row(pk("n_id", "Subject (in both)", k, fz(c("ID", "SUBJ", "USUBJID", "Subject"), k)), pk("n_time", "Time (in both, same scale)", k, fz(c("TIME", "Time", "TAFD", "ELAPSED"), k))),
+      dt_row(pk("n_amt", "Dose amount", a, fz(c("AMT", "DOSE", "Amount"), a)), pk("n_dv", "Observed value", b, fz(c("DV", "CONC", "Conc", "CObs", "VALUE"), b))),
+      radioButtons(ns("n_layout"), "Layout", c("NONMEM: ID TIME AMT DV EVID MDV CMT" = "nonmem", "RsNLME: one column per dosepoint and per response" = "rsnlme"), "nonmem"),
+      dt_row(pk("n_dby", "Route / dosepoint column (several)", a, none = TRUE), textInput(ns("n_dname"), "or one dosepoint for all", "1")),
+      dt_row(pk("n_oby", "Analyte / response column (several)", b, none = TRUE), textInput(ns("n_oname"), "or one response for all", "2")),
+      conditionalPanel("input.n_layout == 'nonmem'", ns = ns, textInput(ns("n_map"), "CMT of each route / analyte (text values), e.g. ORAL=1; IV=2; PARENT=2; METAB=3", "", width = "100%")),
+      dt_row(pk("n_addl", "ADDL (additional doses)", a, fz(c("ADDL"), a) %||% "", none = TRUE), pk("n_ii", "II (dosing interval)", a, fz(c("II"), a) %||% "", none = TRUE)),
+      radioButtons(ns("n_ties"), "A dose and a sample at the same time", c("Dose first" = "dose", "Sample first (trough)" = "obs"), "dose", inline = TRUE),
+      pk("n_fill", "Covariates to carry to every row of the subject (last value, then next)", setdiff(union(a, b), k), multiple = TRUE),
+      dt_row(checkboxInput(ns("n_tafd"), "TAFD (time after the first dose)", TRUE), checkboxInput(ns("n_tad"), "TAD (time after the last dose)", TRUE)),
+      dt_note("NONMEM: CMT = the number of the route / analyte (a text value needs its CMT above). RsNLME: the names are the columns (e.g. Aa, A1 / CObs).")) })
+  observeEvent(input$n_layout, { r &lt;- identical(input$n_layout, "rsnlme")
+    if (r &amp;&amp; identical(input$n_dname, "1")) updateTextInput(session, "n_dname", value = "Aa"); if (r &amp;&amp; identical(input$n_oname, "2")) updateTextInput(session, "n_oname", value = "CObs")
+    if (!r &amp;&amp; identical(input$n_dname, "Aa")) updateTextInput(session, "n_dname", value = "1"); if (!r &amp;&amp; identical(input$n_oname, "CObs")) updateTextInput(session, "n_oname", value = "2") })
+
   output$g_ui &lt;- renderUI({ cl &lt;- cols_of(input$in1); op &lt;- input$op; idc &lt;- intersect(c("ID", "Subject", "SUBJ", "USUBJID"), cl)[1]; tc &lt;- intersect(c("TIME", "Time", "TAFD", "NTIME", "TAD"), cl)[1]
     pick &lt;- function(id, lab, sel = NULL, multiple = FALSE, ch = cl) selectInput(ns(id), lab, ch, sel, multiple = multiple, width = "100%")
     switch(op,
@@ -628,10 +838,44 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
                numericInput(ns("tb_dig"), "Significant digits", 3, min = 1, max = 8))),
       ratios = tagList(dt_row(pick("ra_x", "Value", intersect(c("AUC", "AUClast", "AUCINF", "Cmax", "CMAX"), cl)[1]), pick("ra_id", "Subject", idc)),
         dt_row(pick("ra_f", "Treatment column", intersect(c("TRT", "FORM", "Treatment", "PERIOD"), cl)[1]), textInput(ns("ra_ref"), "Reference value of it", "")),
-        pick("ra_keys", "Also matched on (optional)", NULL, TRUE)), NULL) })
+        pick("ra_keys", "Also matched on (optional)", NULL, TRUE)),
+      checks = tagList(dt_row(pick("ck_id", "Subject", idc %||% "", ch = c("(none)" = "", cl)), pick("ck_time", "Time", tc %||% "", ch = c("(none)" = "", cl)), pick("ck_dv", "Observed value", intersect(c("DV", "CONC", "CObs"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
+        dt_row(pick("ck_evid", "EVID", intersect("EVID", cl)[1] %||% "", ch = c("(none)" = "", cl)), pick("ck_amt", "or the dose amount", intersect(c("AMT", "DOSE"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
+        textInput(ns("ck_ranges"), "Allowed values (optional): column lowest highest; ... e.g. WT 30 200; AGE 18 90", "", width = "100%"),
+        numericInput(ns("ck_most"), "At most this many rows per kind of problem", 200, min = 1),
+        dt_note("The result is a dataset: one row per problem (errors first), with the row number in the dataset checked. Use it with Exclusions or Filter.")),
+      exclude = tagList(textAreaInput(ns("ex_cond"), "Rows to exclude: a condition (R), e.g.  DV &lt; 0    or    ID %in% c(12, 15) &amp; TIME &gt; 48", "", rows = 2, width = "100%"),
+        textInput(ns("ex_reason"), "Reason (kept with each row, e.g. 'vomited within 2 h')", "", width = "100%"),
+        radioButtons(ns("ex_act"), NULL, c("Flag them (kept, the model can skip them)" = "flag", "Remove them" = "remove"), "flag", inline = TRUE),
+        dt_row(textInput(ns("ex_flag"), "Flag column", "EXCL"), textInput(ns("ex_rcol"), "Reason column", "EXCL_REASON")),
+        dt_note("Several exclusion steps add their reasons. The list of the excluded rows: Filter EXCL = 1.")),
+      distinct = tagList(pick("ds_cols", "Rows are duplicates when these columns are equal (blank = all columns)", NULL, TRUE), dt_note("The first row is kept.")),
+      datetime = tagList(dt_row(pick("dtm_date", "Date (or date and time)", intersect(c("DATE", "DATETIME", "DTM", "ADTM", "SAMPDATE", "DOSEDATE"), cl)[1]), pick("dtm_clock", "Clock time (if separate)", intersect(c("TIME", "CLOCK", "HOUR"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
+        radioButtons(ns("dtm_origin"), "Result", c("Time from the first value of each subject" = "first", "Time from a fixed date and time" = "fixed", "The date and time as text (yyyy-mm-dd hh:mm:ss)" = "none"), "first"),
+        dt_row(pick("dtm_by", "Subject", idc, multiple = TRUE), textInput(ns("dtm_ref"), "Fixed date and time", "", placeholder = "2024-01-31 08:00"), selectInput(ns("dtm_unit"), "Unit", c("hours" = "h", "minutes" = "min", "days" = "d"))),
+        dt_row(textInput(ns("dtm_new"), "New column", "ELAPSED"), checkboxInput(ns("dtm_day"), "01/02/2024 = 1 February (day first)", TRUE)),
+        dt_note("Read by themselves: 2024-01-31 08:30, 31/01/2024, 31JAN2024:08:30:00, Excel day numbers ... Time from the first dose: make the dataset of the model (it computes TAFD and TAD).")),
+      fill = tagList(pick("fl_cols", "Columns to fill", NULL, TRUE), dt_row(pick("fl_by", "Within each", idc, TRUE), pick("fl_time", "In the order of", tc %||% "", ch = c("(row order)" = "", cl))),
+        selectInput(ns("fl_how"), "How", c("Last value, then the next one for the first rows" = "locf_nocb", "Last value forward only (LOCF)" = "locf", "Next value back only (NOCB)" = "nocb", "The first value (baseline) on every row" = "baseline"), width = "100%")),
+      derive = { o &lt;- function(x) intersect(x, cl)[1] %||% ""; tagList(
+        selectInput(ns("dv_what"), "Covariate", c("BMI = WT / (HT/100)^2" = "BMI", "BSA (Mosteller) = sqrt(HT x WT / 3600)" = "BSA", "BSA (DuBois)" = "BSA_DUBOIS",
+                                                  "Creatinine clearance (Cockcroft-Gault, mL/min)" = "CRCL", "eGFR (CKD-EPI 2021, mL/min/1.73m2)" = "EGFR", "Ideal body weight (Devine)" = "IBW"), width = "100%"),
+        dt_row(pick("dv_wt", "Weight (kg)", o(c("WT", "WEIGHT", "BW")), ch = c("(none)" = "", cl)), pick("dv_ht", "Height (cm)", o(c("HT", "HEIGHT")), ch = c("(none)" = "", cl)), pick("dv_age", "Age (y)", o(c("AGE")), ch = c("(none)" = "", cl))),
+        dt_row(pick("dv_sex", "Sex", o(c("SEX", "GENDER")), ch = c("(none)" = "", cl)), textInput(ns("dv_fem"), "Value meaning female", "F"), pick("dv_scr", "Serum creatinine", o(c("SCR", "CREAT", "SCREAT")), ch = c("(none)" = "", cl)),
+               selectInput(ns("dv_scru"), "Its unit", c("mg/dL", "umol/L"))),
+        textInput(ns("dv_new"), "New column (blank = BMI, BSA, CRCL ...)", "")) },
+      recode = tagList(dt_row(pick("rc_col", "Column", intersect(c("SEX", "RACE", "FORM", "TRT"), cl)[1]), textInput(ns("rc_new"), "New column (blank = replace it)", "")),
+        textAreaInput(ns("rc_map"), "Lookup table: one 'from = to' per line", "", rows = 4, width = "100%", placeholder = "M = 0\nF = 1"),
+        dt_row(selectInput(ns("rc_other"), "Values not in the table", c("kept as they are" = "keep", "missing" = "missing", "this value:" = "value")), textInput(ns("rc_oval"), "value", ""))),
+      bin = tagList(dt_row(pick("bn_col", "Column", intersect(c("WT", "AGE", "CRCL", "EGFR", "BMI"), cl)[1]), textInput(ns("bn_new"), "New column (blank = &lt;column&gt;_CLASS)", "")),
+        dt_row(textInput(ns("bn_br"), "Limits, e.g. 50, 80", ""), textInput(ns("bn_lab"), "Labels (optional), e.g. &lt;50, 50-80, &gt;=80", "")),
+        radioButtons(ns("bn_right"), "A value equal to a limit goes", c("to the class above (50 -&gt; 50-80)" = "FALSE", "to the class below (50 -&gt; &lt;50)" = "TRUE"), "FALSE", inline = TRUE),
+        dt_note("Without labels, the classes are numbered 1, 2, 3 ...")), NULL) })
+
   observeEvent(list(input$op, input$in1, input$in2, input$ins), { n &lt;- length(rv$recipe$steps) + 1L
     updateTextInput(session, "out", value = paste0(c(filter = "filtered", transform = "transformed", props = "props", append = "appended", join = "joined", merge = "merged", bql = "bql",
-      stack = "stacked", pivot = "pivoted", split = "part", enumerate = "coded", rank = "ranked", cross = "crossed", stats = "stats", table = "table", ratios = "ratios")[[input$op %||% "filter"]], n)) })
+      stack = "stacked", pivot = "pivoted", split = "part", enumerate = "coded", rank = "ranked", cross = "crossed", stats = "stats", table = "table", ratios = "ratios",
+      nlmeds = "model_data", checks = "checks", exclude = "excl", distinct = "distinct", datetime = "timed", fill = "filled", derive = "derived", recode = "recoded", bin = "classes")[[input$op %||% "filter"]], n)) })
   # filter rules
   output$f_rule_ui &lt;- renderUI({ cl &lt;- cols_of(input$in1); tagList(
     dt_row(selectInput(ns("r_act"), "Action", c("Remove the rows" = "exclude", "Keep only the rows" = "include", "Replace the value" = "replace")),
@@ -706,7 +950,28 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
       cross = list(inputs = c(input$in1, input$in2), args = list()),
       stats = list(inputs = input$in1, args = list(vars = nz(input$st_vars), by = nz(input$st_by), stats = nz(input$st_stats), level = input$st_level %||% 0.95)),
       table = list(inputs = input$in1, args = list(vars = nz(input$tb_vars), by = nz(input$tb_by), format = input$tb_fmt, digits = input$tb_dig %||% 3)),
-      ratios = list(inputs = input$in1, args = list(x = input$ra_x, id = input$ra_id, factor = input$ra_f, ref = trimws(input$ra_ref %||% ""), keys = nz(input$ra_keys))))
+      ratios = list(inputs = input$in1, args = list(x = input$ra_x, id = input$ra_id, factor = input$ra_f, ref = trimws(input$ra_ref %||% ""), keys = nz(input$ra_keys))),
+      nlmeds = list(inputs = c(input$in1, input$in2), args = list(id = input$n_id, time = input$n_time, amt = input$n_amt, dv = input$n_dv, layout = input$n_layout %||% "nonmem",
+        dose_by = input$n_dby %||% "", obs_by = input$n_oby %||% "", dose_name = trimws(input$n_dname %||% "1"), obs_name = trimws(input$n_oname %||% "2"),
+        cmt_map = if (identical(input$n_layout, "rsnlme")) "" else trimws(input$n_map %||% ""), addl = input$n_addl %||% "", ii = input$n_ii %||% "", ties = input$n_ties %||% "dose",
+        fill = nz(input$n_fill), tafd = isTRUE(input$n_tafd), tad = isTRUE(input$n_tad))),
+      checks = list(inputs = input$in1, args = list(id = input$ck_id %||% "", time = input$ck_time %||% "", dv = input$ck_dv %||% "", evid = input$ck_evid %||% "", amt = input$ck_amt %||% "",
+        ranges = trimws(input$ck_ranges %||% ""), most = as.integer(input$ck_most %||% 200))),
+      exclude = list(inputs = input$in1, args = list(cond = input$ex_cond %||% "", reason = trimws(input$ex_reason %||% ""), action = input$ex_act %||% "flag",
+        flag = trimws(input$ex_flag %||% "EXCL"), rcol = trimws(input$ex_rcol %||% "EXCL_REASON"))),
+      distinct = list(inputs = input$in1, args = list(cols = nz(input$ds_cols))),
+      datetime = list(inputs = input$in1, args = list(date = input$dtm_date, time = input$dtm_clock %||% "", new = trimws(input$dtm_new %||% "ELAPSED"), by = nz(input$dtm_by),
+        origin = input$dtm_origin %||% "first", unit = input$dtm_unit %||% "h", day_first = isTRUE(input$dtm_day), ref = trimws(input$dtm_ref %||% ""))),
+      fill = list(inputs = input$in1, args = list(cols = nz(input$fl_cols), by = nz(input$fl_by), how = input$fl_how %||% "locf_nocb", time = input$fl_time %||% "")),
+      derive = list(inputs = input$in1, args = list(what = input$dv_what, wt = input$dv_wt %||% "", ht = input$dv_ht %||% "", age = input$dv_age %||% "", sex = input$dv_sex %||% "",
+        scr = input$dv_scr %||% "", female = trimws(input$dv_fem %||% "F"), scr_unit = input$dv_scru %||% "mg/dL", new = trimws(input$dv_new %||% ""))),
+      recode = { l &lt;- trimws(strsplit(input$rc_map %||% "", "\n")[[1]]); l &lt;- l[nzchar(l)]; if (!length(l) || !all(grepl("=", l, fixed = TRUE))) stop("the lookup table: one 'from = to' per line", call. = FALSE)
+        list(inputs = input$in1, args = list(col = input$rc_col, from = trimws(sub("=.*$", "", l)), to = trimws(sub("^[^=]*=", "", l)), new = trimws(input$rc_new %||% ""),
+          other = if (identical(input$rc_other, "value")) trimws(input$rc_oval %||% "") else input$rc_other %||% "keep")) },
+      bin = { br &lt;- trimws(strsplit(input$bn_br %||% "", "[,;[:space:]]+")[[1]]); br &lt;- br[nzchar(br)]; if (!length(br)) stop("give the limits of the classes", call. = FALSE)
+        lb &lt;- trimws(strsplit(input$bn_lab %||% "", ",")[[1]]); lb &lt;- lb[nzchar(lb)]
+        list(inputs = input$in1, args = list(col = input$bn_col, breaks = br, labels = lb, new = trimws(input$bn_new %||% ""), right = identical(input$bn_right, "TRUE"))) })
+
     c(list(op = op, out = out, note = trimws(input$note %||% "")), st) }
   try_step &lt;- function() tryCatch({ st &lt;- form_step(); list(st = st, d = dt_step_call(st, res()$data)) }, error = function(e) conditionMessage(e))
   observeEvent(input$preview, { r &lt;- try_step(); if (is.character(r)) { showNotification(r, type = "error", duration = 8); return() }
@@ -729,7 +994,12 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
       pivot = sprintf("one row per %s, one column per %s", paste(a$id_cols, collapse = "+"), a$names_from), split = paste("by", paste(a$by, collapse = ", ")),
       enumerate = paste(a$new, "= code of", a$col), rank = paste(a$new, "= rank of", a$col, if (length(a$by)) paste("within", paste(a$by, collapse = "+")) else ""),
       cross = paste(st$inputs, collapse = " x "), stats = paste(paste(a$vars, collapse = ", "), if (length(a$by)) paste("per", paste(a$by, collapse = "+")) else ""),
-      table = paste(a$format, "of", paste(a$vars, collapse = ", ")), ratios = sprintf("%s: each %s vs %s", a$x, a$factor, a$ref))
+      table = paste(a$format, "of", paste(a$vars, collapse = ", ")), ratios = sprintf("%s: each %s vs %s", a$x, a$factor, a$ref),
+      nlmeds = sprintf("%s layout, doses %s + observations %s", toupper(a$layout), st$inputs[1], st$inputs[2]), checks = "data checks",
+      exclude = sprintf("%s rows where %s (%s)", if (identical(a$action, "remove")) "remove" else "flag", a$cond, a$reason), distinct = paste("remove duplicates", if (length(a$cols)) paste("on", paste(a$cols, collapse = ", ")) else ""),
+      datetime = sprintf("%s from %s%s", a$new, a$date, if (nzchar(a$time %||% "")) paste(" +", a$time) else ""), fill = sprintf("%s: %s", paste(a$cols, collapse = ", "), a$how),
+      derive = paste(a$new %||% "", a$what), recode = sprintf("%s: %d values recoded", a$col, length(a$from)), bin = sprintf("%s in classes at %s", a$col, paste(a$breaks, collapse = ", ")))
+
     sprintf("%s = %s(%s): %s", st$out, st$op, paste(st$inputs, collapse = ", "), det) }
   output$steps &lt;- renderUI({ S &lt;- rv$recipe$steps; if (!length(S)) return(dt_note("No step yet."))
     btn &lt;- function(i, act, ic, ti) tags$a(href = "#", title = ti, class = "ms-1", onclick = sprintf("Shiny.setInputValue('%s', {i: %d, a: '%s'}, {priority: 'event'}); return false;", ns("st_act"), i, act), icon(ic))
@@ -746,7 +1016,8 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
   shown &lt;- reactive({ v &lt;- input$view; if (identical(v, ".preview")) rv$preview else res()$data[[v %||% ""]] })
   output$view_head &lt;- renderUI({ d &lt;- shown(); if (is.null(d)) return(dt_note("Add a file (panel 1)."))
     div(class = "small mb-2", sprintf("%d rows, %d columns", nrow(d), ncol(d)), if (identical(input$view, ".preview")) tags$b(class = "text-warning", " - preview: click 'Add the step' to keep it")) })
-  output$tbl &lt;- DT::renderDT({ d &lt;- shown(); req(d); u &lt;- dt_units(d); for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] &lt;- signif(d[[k]], 6)   # shown rounded, kept in full names(d) &lt;- ifelse(names(d) %in% names(u), sprintf("%s (%s)", names(d), u[names(d)]), names(d))
+  output$tbl &lt;- DT::renderDT({ d &lt;- shown(); req(d); u &lt;- dt_units(d); for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] &lt;- signif(d[[k]], 6)   # shown rounded, kept in full
+    names(d) &lt;- ifelse(names(d) %in% names(u), sprintf("%s (%s)", names(d), u[names(d)]), names(d))
     DT::datatable(d, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
   output$cols &lt;- DT::renderDT({ d &lt;- shown(); req(d); u &lt;- dt_units(d)
     x &lt;- data.frame(Column = names(d), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),

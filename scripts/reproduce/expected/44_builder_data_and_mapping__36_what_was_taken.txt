@@ -1,0 +1,17 @@
+V
+Ka
+Cl
+kS1S0
+kS0S1
+SlopeS0S1
+kS1S2
+SlopeS1S2
+kS2S1
+BetaS2S1
+CMultStdev
+CEps
+omega V
+omega Ka
+omega Cl
+omega kS0S1
+omega kS1S2

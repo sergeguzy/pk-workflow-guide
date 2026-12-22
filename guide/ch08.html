@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -150,8 +150,59 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Data management: from raw files to the dataset of the model.</strong> The second group of the menu “What to do” holds the tools that make the dataset of the model, listed with the most used first. A usual order is: the dates become hours, the duplicate records go, the covariates are derived and recoded, the doses and the samples become one dataset, the checks list what is left to fix, and the exclusions are flagged with their reason.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build the dataset of the model</td>
+<td>From a dataset of <strong>doses</strong> and a dataset of <strong>observations</strong> (same subject column, same time scale), one dataset sorted by subject and time. <strong>NONMEM layout:</strong> ID, TIME, AMT, DV, EVID (1 dose, 0 sample), MDV (1 for doses and missing values), CMT. <strong>RsNLME layout:</strong> one column per dosepoint (e.g. <code>Aa</code>) holding its amounts, one column per response (e.g. <code>CObs</code>) holding its values, and MDV. Several routes or analytes: a column names them (e.g. ROUTE, ANALYTE); for NONMEM, a text value gets its CMT number, e.g. <code>ORAL=1; IV=2; PARENT=2</code>. It adds <strong>TAFD</strong> (time after the first dose) and <strong>TAD</strong> (time after the last dose; ADDL and II are counted). A dose and a sample at the same time: the dose first, or the sample first (a trough). The covariates you choose are carried to every row of the subject.</td>
+</tr>
+<tr>
+<td>Data checks</td>
+<td>A report, as a dataset with one row per problem (errors first): duplicate rows, missing subject or time, time not a number, negative time, time going back within a subject, a subject appearing again after other subjects, text or negative values in the response, a subject without any dose or without any observation, samples before the first dose, values outside the limits you give (e.g. <code>WT 30 200; AGE 18 90</code>), and covariates that change within a subject. Each row gives the row number in the dataset checked.</td>
+</tr>
+<tr>
+<td>Exclusions</td>
+<td>The rows that match a condition (e.g. <code>DV &lt; 0</code>, or <code>ID %in% c(12, 15) &amp; TIME &gt; 48</code>) are <strong>flagged</strong> with a reason (columns EXCL = 1 and EXCL_REASON) and kept, or removed. Several exclusion steps add their reasons. The list of excluded rows for the report: Filter EXCL = 1.</td>
+</tr>
+<tr>
+<td>Remove duplicates</td>
+<td>Rows equal on all columns, or on the columns you choose (e.g. ID and TIME); the first is kept.</td>
+</tr>
+<tr>
+<td>Dates and clock times</td>
+<td>A date column (with the clock time in it, or in a second column) becomes the time in hours (or minutes, days) from the first record of each subject, or from a fixed date and time. Read by themselves: 2024-01-31 08:30, 31/01/2024, 31JAN2024:08:30:00 (SAS), Excel day numbers. When 01/02/2024 is ambiguous you say whether the day comes first. A value that cannot be read stops the step and is shown.</td>
+</tr>
+<tr>
+<td>Covariates: carry the values</td>
+<td>Within each subject, in time order: the last value forward (LOCF), the next value back (NOCB), both (last, then next for the first rows), or the first value (baseline) on every row.</td>
+</tr>
+<tr>
+<td>Derived covariates</td>
+<td>BMI; BSA (Mosteller or DuBois); creatinine clearance (Cockcroft-Gault, x 0.85 for women; creatinine in mg/dL or umol/L); eGFR (CKD-EPI 2021, without race); ideal body weight. Weight in kg, height in cm.</td>
+</tr>
+<tr>
+<td>Recode</td>
+<td>Values through a lookup table, one <code>from = to</code> per line (e.g. <code>M = 0</code>, <code>F = 1</code>); the other values kept, set missing, or given one value.</td>
+</tr>
+<tr>
+<td>Classes</td>
+<td>A number cut into classes at the limits you give (e.g. 50, 80 -&gt; 1, 2, 3, or your labels <code>&lt;50, 50-80, &gt;=80</code>).</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Your own condition or formula.</strong> It is R, on the column names (case sensitive). Some examples: <code>ifelse(SEX == "F", 1, 0)</code>, <code>log(DV)</code>, <code>by(DV, ID, max)</code> (the maximum of each subject, on all its rows), <code>TIME - first(TIME, ID)</code> (time after the first record), <code>by(AMT, ID, cumsum)</code> (cumulative dose), <code>lag(TIME, ID)</code> (the time of the previous row of the subject). Only calculation functions are allowed: a formula cannot read or write files.</p>
-<p><strong>Big datasets.</strong> Every step works on whole columns at once, and the files are read and written with the package data.table when it is installed. With 3 million rows (100,000 subjects), reading takes about 2 s, a join 0.1 s, a merge with carry along 1.5 s, the BQL rules 1 s and writing 0.1 s, using less than 1 GB of memory. The tab keeps the result of each step, so changing one step only redoes that step and the steps after it.</p>
+<p><strong>Big datasets.</strong> Every step works on whole columns at once, and the files are read and written with the package data.table when it is installed. With 3 million rows (100,000 subjects), reading takes about 2 s, a join 0.1 s, a merge with carry along 1.5 s, the BQL rules 1 s and writing 0.1 s, using less than 1 GB of memory. The data management tools are as fast: with 3.3 million rows (100,000 subjects, 3 doses and 30 samples each), dates to hours 1.3 s, the dataset of the model 2.5 s (NONMEM) or 1.5 s (RsNLME), the data checks 2.7 s, removing duplicates 0.9 s, carrying a covariate 1 s, a creatinine clearance 1 s. The tab keeps the result of each step, so changing one step only redoes that step and the steps after it.</p>
 <p><strong>QC.</strong> The R script of a recipe contains the functions of the app, word for word, then one line per step. Run it in R (Source) and compare its csv with the one of the app: they are the same. The functions themselves are QC script 28 of the online guide.</p>
 <div class="pn"><span><a href="ch07.html">&larr; 7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a></span><span><a href="ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development &rarr;</a></span></div>
 </main></div>

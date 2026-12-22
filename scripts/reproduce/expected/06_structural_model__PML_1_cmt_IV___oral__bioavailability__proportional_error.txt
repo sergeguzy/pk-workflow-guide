@@ -1,0 +1,21 @@
+test(){
+	# 1-compartment model, first-order (Cl) elimination - initial estimates from the NCA
+	# first-order absorption from Aa (Ka), bioavailability in the logit domain
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	C = A1 / V
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	error(CEps = 0.3)                     # proportional SD
+	observe(CObs = C + CEps * sqrt(0.000000000001 + C^2))   # proportional error (tiny constant avoids a zero variance)
+	bio = ilogit(logitbio)
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(logitbio = tvlogitbio)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvKa = c(, 1, ))
+	fixef(tvlogitbio = c(, 0.405465, ))
+	ranef(diag(nV, nCl, nKa) = c(0.20, 0.15, 0.10))
+}

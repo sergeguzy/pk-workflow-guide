@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 33 Model builder: from the drawing to the PML code - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,7 +77,7 @@
 <h1>Step 33. Model builder: from the drawing to the PML code</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
 <table><tr><th>Does</th><td>Finds the parameters, adds the covariate effects, checks the model and writes the PML (for the fit, and for the VPC of a Markov model); saves and reads the drawing in the .mdl; makes the drawing from a PML text.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>Model file (.mdl)</td></tr><tr><th>To check</th><td>The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
-<p><a href="33_builder_pml_code.R" download>Download 33_builder_pml_code.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<p><a href="33_builder_pml_code.R" download>Download 33_builder_pml_code.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/33_builder_pml_code.R" download>33_builder_pml_code.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
 #  QC STEP 33 - Model builder: from the drawing to the PML code

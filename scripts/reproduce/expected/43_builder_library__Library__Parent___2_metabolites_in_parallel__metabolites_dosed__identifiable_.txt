@@ -1,0 +1,53 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), M1 (volume VM1), M2 (volume VM2)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   A1 -> M1 : clearance
+	#   M1 -> elimination : clearance
+	#   A1 -> M2 : clearance
+	#   M2 -> elimination : clearance
+	# responses: CpObs = C, Cm1Obs = CM1, Cm2Obs = CM2
+	C = A1 / V
+	CM1 = M1 / VM1
+	CM2 = M2 / VM2
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Clo * C - Clf1 * C - Clf2 * C)
+	deriv(M1 = Clf1 * C - Clm1 * CM1)
+	deriv(M2 = Clf2 * C - Clm2 * CM2)
+	dosepoint(Aa)
+	dosepoint(M1)
+	dosepoint(M2)
+	error(CpEps = 0.1)                    # additive SD
+	observe(CpObs = C + CpEps * sqrt(1 + C^2 * (CpMultStdev/sigma())^2))    # additive + proportional error
+	error(Cm1Eps = 0.1)                    # additive SD
+	observe(Cm1Obs = CM1 + Cm1Eps * sqrt(1 + CM1^2 * (Cm1MultStdev/sigma())^2))    # additive + proportional error
+	error(Cm2Eps = 0.1)                    # additive SD
+	observe(Cm2Obs = CM2 + Cm2Eps * sqrt(1 + CM2^2 * (Cm2MultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(VM1 = tvVM1)
+	stparm(VM2 = tvVM2)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Clo = tvClo * exp(nClo))
+	stparm(Clf1 = tvClf1)
+	stparm(Clm1 = tvClm1 * exp(nClm1))
+	stparm(Clf2 = tvClf2)
+	stparm(Clm2 = tvClm2 * exp(nClm2))
+	stparm(CpMultStdev = tvCpMultStdev)
+	stparm(Cm1MultStdev = tvCm1MultStdev)
+	stparm(Cm2MultStdev = tvCm2MultStdev)
+	fixef(tvV = c(0, 50, ))
+	fixef(tvVM1 = c(0, 20, ))
+	fixef(tvVM2 = c(0, 30, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvClo = c(0, 1, ))
+	fixef(tvClf1 = c(0, 1, ))
+	fixef(tvClm1 = c(0, 1, ))
+	fixef(tvClf2 = c(0, 1, ))
+	fixef(tvClm2 = c(0, 1, ))
+	fixef(tvCpMultStdev = c(, 0.3, ))           # proportional SD of CpObs
+	fixef(tvCm1MultStdev = c(, 0.3, ))           # proportional SD of Cm1Obs
+	fixef(tvCm2MultStdev = c(, 0.3, ))           # proportional SD of Cm2Obs
+	ranef(diag(nV, nKa, nClo, nClm1, nClm2) = c(0.1, 0.1, 0.1, 0.1, 0.1))
+}

@@ -185,10 +185,10 @@ pkr_table <- function(fits, alpha = 0.05) {
   pkr_recompute(tab, fits, alpha)
 }
 
-# ---- the final model chosen by step 3: FINAL_MODEL*/README_FINAL.txt says "from the fit folder : <path>" (newest README wins)
+# ---- the final model chosen by step 3: FINAL_MODEL* or FINAL_COVARIATE_MODEL*/README_FINAL.txt says "from the fit folder : <path>" (newest README wins)
 pkr_step3_final <- function(root) {
   rd <- if (dir.exists(root)) list.files(root, "^README_FINAL\\.txt$", recursive = TRUE, full.names = TRUE) else character(0)
-  rd <- rd[grepl("^FINAL_MODEL", basename(dirname(rd)))]; if (!length(rd)) return(NA_character_)
+  rd <- rd[grepl("^FINAL_(MODEL|COVARIATE_MODEL)", basename(dirname(rd)))]; if (!length(rd)) return(NA_character_)   # FINAL_COVARIATE_MODEL too (after a covariate search)
   l <- readLines(rd[which.max(file.mtime(rd))], warn = FALSE); l <- grep("from the fit folder", l, value = TRUE)
   if (!length(l)) return(NA_character_)
   normalizePath(trimws(sub("^.*from the fit folder\\s*:\\s*", "", l[1])), winslash = "/", mustWork = FALSE) }

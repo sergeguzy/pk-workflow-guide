@@ -1,0 +1,9 @@
+CObs DV_vs_PRED
+CObs DV_vs_IPRED
+CObs DV_vs_PRED_log
+CObs DV_vs_IPRED_log
+CObs CWRES_vs_PRED
+CObs CWRES_vs_TIME
+CObs CWRES_vs_TAD
+CObs absIWRES_vs_IPRED
+CObs QQ_CWRES

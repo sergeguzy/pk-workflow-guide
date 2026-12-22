@@ -1,0 +1,6 @@
+"label"
+"2 compartments, linear + Michaelis-Menten elimination, double Weibull absorption (2 release sites, a lag time per site)"
+"1 compartment, linear elimination"
+"mixed, additive SD = 0.05 + proportional SD = 0.2"
+"method=FOCE-ELS ODE=DVERK"
+"Aa=Aa A1=A1 AaW2=Aa AaW3=Aa"

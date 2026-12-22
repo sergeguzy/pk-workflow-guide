@@ -1,0 +1,49 @@
+##Description: 24_split_absorption A_split_absorption - expected model of the Model builder (testing_shiny)
+
+##DATA data.csv
+
+##MAP  id=ID time=TIME Aa=Aa CObs=CObs AaS2=Aa
+
+##MODEL
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), AaS2 (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   AaS2 -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C
+	# dosecol AaS2 = Aa
+	C = A1 / V
+	F1 = ilogit(logitF1)
+	F2 = 1 - F1
+	Lag2 = Tlag1 + Tlag2
+	deriv(Aa = - Ka1 * Aa)
+	deriv(AaS2 = - Ka2 * AaS2)
+	deriv(A1 = Ka1 * Aa + Ka2 * AaS2 - Cl * C)
+	dosepoint(Aa, tlag = (Tlag1), bioavail = (F1))
+	dosepoint(AaS2, tlag = (Lag2), bioavail = (F2))
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Ka1 = tvKa1 * exp(nKa1))
+	stparm(Ka2 = tvKa2 * exp(nKa2))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Tlag1 = tvTlag1)
+	stparm(logitF1 = tvlogitF1)
+	stparm(Tlag2 = tvTlag2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa1 = c(0, 1, ))
+	fixef(tvKa2 = c(0, 0.2, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvTlag1 = c(0, 0.5, ))
+	fixef(tvlogitF1 = c(, 0, ))
+	fixef(tvTlag2 = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa1, nKa2, nCl) = c(0.1, 0.1, 0.1, 0.1))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000
+

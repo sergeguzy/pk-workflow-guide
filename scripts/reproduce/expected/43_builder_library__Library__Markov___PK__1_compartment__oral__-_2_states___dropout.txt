@@ -1,0 +1,50 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), S0 (amount), S1 (amount), Drop (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   S0 -> S1 : first-order rate
+	#   S0 -> Drop : first-order rate
+	#   S1 -> S0 : first-order rate
+	#   S1 -> Drop : first-order rate
+	# responses: CObs = C, State = continuous-time Markov process
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	deriv(S0 = - kS0S1 * S0 - kS0Drop * S0 + kS1S0 * S1)
+	deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1Drop * S1)
+	deriv(Drop = kS0Drop * S0 + kS1Drop * S1)
+	sequence {
+		S0 = (StateNow == 0)                  # initial value
+		S1 = (StateNow == 1)                  # initial value
+		Drop = (StateNow == 2)                  # initial value
+	}
+	dosepoint(Aa)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	# State: continuous-time MARKOV process - states S0 = 0, S1 = 1, Drop = 2 (the compartments hold the state probabilities, sum = 1)
+	#   absorbing (no way back, e.g. dropout): Drop
+	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   FIT version: the observed state is read from the data (StateNow = the same column as State)
+	covariate(StateNow)
+	LL(State, log((State == 0) * S0 + (State == 1) * S1 + (State == 2) * Drop),
+	   doafter = {S0 = (StateNow == 0); S1 = (StateNow == 1); Drop = (StateNow == 2)})
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(kS0S1 = tvkS0S1)
+	stparm(kS0Drop = tvkS0Drop)
+	stparm(kS1S0 = tvkS1S0)
+	stparm(kS1Drop = tvkS1Drop)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvkS0S1 = c(0, 0.1, ))
+	fixef(tvkS0Drop = c(0, 0.02, ))
+	fixef(tvkS1S0 = c(0, 0.1, ))
+	fixef(tvkS1Drop = c(0, 0.02, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

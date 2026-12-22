@@ -1,0 +1,38 @@
+test(){
+	# CObs: final 2-compartment model, linear + Michaelis-Menten elimination (individual post hoc parameters as covariates)
+	# MObs: linear formation from the CObs central compartment, linear elimination
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - (Cl * C + Vmax * C / (Km + C)) - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	bio = ilogit(logitbio)
+	fcovariate(V_ph)                # V post hoc of the CObs model
+	fcovariate(Cl_ph)                # Cl post hoc of the CObs model
+	fcovariate(Vmax_ph)                # Vmax post hoc of the CObs model
+	fcovariate(Km_ph)                # Km post hoc of the CObs model
+	fcovariate(Ka_ph)                # Ka post hoc of the CObs model
+	fcovariate(V2_ph)                # V2 post hoc of the CObs model
+	fcovariate(Cl2_ph)                # Cl2 post hoc of the CObs model
+	fcovariate(logitbio_ph)                # logitbio post hoc of the CObs model
+	V = V_ph
+	Cl = Cl_ph
+	Vmax = Vmax_ph
+	Km = Km_ph
+	Ka = Ka_ph
+	V2 = V2_ph
+	Cl2 = Cl2_ph
+	logitbio = logitbio_ph
+	# --- MObs ---
+	deriv(Am = (Cl * C + Vmax * C / (Km + C)) - Clm * Cm)
+	Cm = Am / Vm
+	error(MEps = 0.1)                 # proportional SD
+	observe(MObs = Cm + MEps * sqrt(0.0000001521 + Cm^2))   # proportional (tiny constant avoids a zero variance)
+	stparm(Vm = tvVm * exp(nVm))
+	stparm(Clm = tvClm * exp(nClm))
+	fixef(tvVm = c(0, 30, ))
+	fixef(tvClm = c(0, 3, ))
+	ranef(diag(nVm, nClm) = c(0.09, 0.04))
+}

@@ -1,0 +1,1 @@
+sort=FALSE method=QRPEM numIterations=50 ODE=MatrixExponent stdErr=None fastOptimization=TRUE iSample=300 impDist=Normal numBurnIn=0 MCPEM=FALSE runAllIterations=FALSE scramble=Owen numIterNonParametric=500

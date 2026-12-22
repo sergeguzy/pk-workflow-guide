@@ -1,0 +1,7 @@
+"term","role","column","required"
+"id","id (subject)","ID",TRUE
+"time","time","TIME",TRUE
+"A1","dose (amount)","A1",TRUE
+"Dur","covariate (duration of A1)","DUR",TRUE
+"CObs","observation","CObs",TRUE
+"MDV","missing DV flag (optional)","MDV",FALSE

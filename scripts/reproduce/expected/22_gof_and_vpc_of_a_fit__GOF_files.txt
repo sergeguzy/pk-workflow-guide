@@ -1,0 +1,11 @@
+GOF_all.pdf
+GOF_CObs_absIWRES_vs_IPRED.png
+GOF_CObs_CWRES_vs_PRED.png
+GOF_CObs_CWRES_vs_TAD.png
+GOF_CObs_CWRES_vs_TIME.png
+GOF_CObs_DV_vs_IPRED.png
+GOF_CObs_DV_vs_IPRED_log.png
+GOF_CObs_DV_vs_PRED.png
+GOF_CObs_DV_vs_PRED_log.png
+GOF_CObs_panel.png
+GOF_CObs_QQ_CWRES.png

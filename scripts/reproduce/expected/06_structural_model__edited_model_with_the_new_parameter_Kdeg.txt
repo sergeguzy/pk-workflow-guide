@@ -1,0 +1,26 @@
+##MODEL
+test(){
+	# 1-compartment model, first-order (Cl) elimination - initial estimates from the NCA
+	# first-order absorption from Aa (Ka)
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Kdeg * A1)
+	C = A1 / V
+	dosepoint(Aa)
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvKa = c(, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nCl, nKa) = c(0.1, 0.1, 0.1))
+	# --- parameters added for the edited code (step 3) ---
+	stparm(Kdeg = tvKdeg)
+	fixef(tvKdeg = c(0, 1, ))
+}
+
+##ESTARGS
+method=FOCE-ELS

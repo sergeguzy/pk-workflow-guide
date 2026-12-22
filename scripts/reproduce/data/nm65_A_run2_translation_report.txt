@@ -1,0 +1,7 @@
+6 message(s): 5 error(s) (feature missing on the other side), 0 to do by hand, 0 warning(s), 1 information
+E-RSNLME-01  Verbatim Fortran code (lines starting with "). RsNLME cannot run Fortran: rewrite this code in PML.  [line 10]  "  WRITE(*,*) 'hello'
+E-RSNLME-02  Bayesian estimation (METHOD=BAYES or NUTS). RsNLME has no MCMC Bayesian estimation.  [$ESTIMATION]
+E-RSNLME-03  Population mixture model ($MIX). RsNLME has no mixture for general models (only inside count likelihoods).  [$MIX]
+E-RSNLME-04  Priors ($PRIOR, $THETAP, $OMEGAP ...). RsNLME has no prior distributions on the parameters.  [$PRIOR]
+E-RSNLME-09  NONMEM-only internal variables (COMRES, COM(), ICALL other than simulation, MIXNUM, IREP ...).  NEWIND / IREP / MIXNUM
+I-01         Closed-form library model (ADVAN) written as differential equations: same model.  [ADVAN1 TRANS2]

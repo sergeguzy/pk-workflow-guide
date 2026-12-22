@@ -1,0 +1,47 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), AaW2 (amount)
+	# flows:
+	#   A1 -> elimination : clearance
+	#   Aa -> A1 : rate = Wh1 * Aa
+	#   AaW2 -> A1 : rate = Wh2 * AaW2
+	# responses: CObs = C
+	# dosecol AaW2 = Aa
+	C = A1 / V
+	WF1 = ilogit(logitF1)
+	WF2 = 1 - WF1
+	Wn1 = Ntr1 + 1
+	Wb1 = Wn1^0.543
+	Wa1 = (Wn1 / Ktr1) / exp(((6 + 1/Wb1) - 0.5)*log((6 + 1/Wb1)) - (6 + 1/Wb1) + 0.918938533204673 + 1/(12*(6 + 1/Wb1)) - 1/(360*(6 + 1/Wb1)^3) + 1/(1260*(6 + 1/Wb1)^5) - log((1 + 1/Wb1)*((1 + 1/Wb1)+1)*((1 + 1/Wb1)+2)*((1 + 1/Wb1)+3)*((1 + 1/Wb1)+4)))
+	Wh1 = (Wb1 / Wa1) * (max(tad_Aa, 1e-6) / Wa1)^(Wb1 - 1)
+	Wn2 = Ntr2 + 1
+	Wb2 = Wn2^0.543
+	Wa2 = (Wn2 / Ktr2) / exp(((6 + 1/Wb2) - 0.5)*log((6 + 1/Wb2)) - (6 + 1/Wb2) + 0.918938533204673 + 1/(12*(6 + 1/Wb2)) - 1/(360*(6 + 1/Wb2)^3) + 1/(1260*(6 + 1/Wb2)^5) - log((1 + 1/Wb2)*((1 + 1/Wb2)+1)*((1 + 1/Wb2)+2)*((1 + 1/Wb2)+3)*((1 + 1/Wb2)+4)))
+	Wh2 = (Wb2 / Wa2) * (max(tad_AaW2, 1e-6) / Wa2)^(Wb2 - 1)
+	deriv(tad_Aa = 1)                 # time since the last dose reached Aa
+	deriv(tad_AaW2 = 1)                 # time since the last dose reached AaW2
+	deriv(Aa = - (Wh1 * Aa))
+	deriv(A1 = - Cl * C + (Wh1 * Aa) + (Wh2 * AaW2))
+	deriv(AaW2 = - (Wh2 * AaW2))
+	dosepoint(Aa, bioavail = (WF1), doafter = {tad_Aa = 0})
+	dosepoint(AaW2, bioavail = (WF2), doafter = {tad_AaW2 = 0})
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(logitF1 = tvlogitF1)
+	stparm(Ntr1 = tvNtr1)
+	stparm(Ktr1 = tvKtr1 * exp(nKtr1))
+	stparm(Ntr2 = tvNtr2)
+	stparm(Ktr2 = tvKtr2 * exp(nKtr2))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvlogitF1 = c(, 0, ))
+	fixef(tvNtr1 = c(-0.9, 0, 49))
+	fixef(tvKtr1 = c(0, 1, ))
+	fixef(tvNtr2 = c(-0.9, 0, 49))
+	fixef(tvKtr2 = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nCl, nKtr1, nKtr2) = c(0.1, 0.1, 0.1, 0.1))
+}

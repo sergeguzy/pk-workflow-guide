@@ -1,0 +1,1 @@
+multi(SCORE, ilogit, a + b*C/(C + ec50) + d, a + b*C/(C + ec50))

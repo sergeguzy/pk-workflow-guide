@@ -1,0 +1,22 @@
+test(){
+	# 2-compartment model, first-order (Cl) elimination - initial estimates from the 1-compartment fit
+	deriv(A1 = - Cl * C - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1, duration = (Dur))
+	covariate(Dur)                       # IV infusion duration
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvV2 = c(, 10, ))
+	fixef(tvCl2 = c(, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nCl) = c(0.1, 0.1))
+}

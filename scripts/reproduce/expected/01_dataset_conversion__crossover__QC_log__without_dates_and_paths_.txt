@@ -1,0 +1,40 @@
+STEP 2 - NONMEM -> RsNLME DATASET QC LOG
+Records     : NONMEM 1040 -> RsNLME 1040
+
+DOSE POINTS:
+  CMT 1 -> Aa  (input: none)
+  CMT 2 -> A1  (input: none)
+
+RESPONSES:
+  CMT 2 -> CObs
+
+  MDV rule 'TIME <= 0': 0 observation(s) changed from MDV 0 to 1.
+  NONMEM columns kept: AMT, DV, EVID, MDV, CMT, SEQ.
+  [PASS] Number of subjects                               NONMEM = 40         RsNLME = 40
+  [PASS] Dose records CMT 1 -> Aa                         NONMEM = 40         RsNLME = 40
+  [PASS] Total amount CMT 1 -> Aa                         NONMEM = 4000       RsNLME = 4000
+  [PASS] Dose records CMT 2 -> A1                         NONMEM = 40         RsNLME = 40
+  [PASS] Total amount CMT 2 -> A1                         NONMEM = 2000       RsNLME = 2000
+  [PASS] Obs records CMT 2 -> CObs                        NONMEM = 960        RsNLME = 960
+  [PASS] Obs used in fit (MDV=0) -> CObs                  NONMEM = 960        RsNLME = 960
+
+Overall QC  : ALL CHECKS PASSED
+
+Answers (replay with nm_to_rsnlme(answers = readRDS('<..>_mapping.rds')$answers)):
+  1: 1
+  3: ID
+  4: TIME
+  5: EVID
+  6: CMT
+  7: AMT
+  8: DV
+  9: MDV
+  10: none
+  11: none
+  12: none
+  13: Aa
+  14: A1
+  15: CObs
+  16: 1
+  17: n
+  18: AMT,DV,EVID,MDV,CMT,SEQ

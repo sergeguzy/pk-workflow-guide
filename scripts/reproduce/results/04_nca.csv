@@ -1,0 +1,7 @@
+"check","item","status","max_rel_diff","note"
+"04_nca","hand: AUClast (linear up / log down)","PASS",0,""
+"04_nca","hand: lambda_z = 0.2 (exact log-linear decline)","PASS",0,""
+"04_nca","hand: AUCINF = AUClast + Clast / lambda_z","PASS",0,""
+"04_nca","hand: CL/F = dose / AUCINF","PASS",0,""
+"04_nca","hand: Cmax and Tmax","PASS",0,""
+"04_nca","NCA of every subject","PASS",0,""

@@ -1,0 +1,6 @@
+Select the metamodel (.mmdl) to run - type the full path
+Choice [1]:
+Number of cores to use [3]:
+File name of the R script (written next to the .mmdl) [pkpd_effect_cmt_emax_run_rsnlme.R]:
+
+Run it now with RsNLME (1 core(s))? [Y/n]:

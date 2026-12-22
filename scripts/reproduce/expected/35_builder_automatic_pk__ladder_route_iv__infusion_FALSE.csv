@@ -1,0 +1,4 @@
+"id","kind","ncmt","lag","abs","label"
+"1c","cmt","               1",FALSE,"first","1 compartment"
+"2c","cmt","               2",FALSE,"first","2 compartments"
+"3c","cmt","               3",FALSE,"first","3 compartments"

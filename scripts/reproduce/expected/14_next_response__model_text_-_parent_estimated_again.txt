@@ -1,0 +1,41 @@
+test(){
+	# CObs: final 2-compartment model, linear + Michaelis-Menten elimination (estimated together with the new response)
+	# MObs: linear formation from the CObs central compartment, linear elimination
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - (Cl * C + Vmax * C / (Km + C)) - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	bio = ilogit(logitbio)
+	error(CEps = 0.147865)                     # proportional SD
+	observe(CObs = C + CEps * sqrt(0.000000000001 + C^2))   # proportional error (tiny constant avoids a zero variance)
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(logitbio = tvlogitbio)
+	fixef(tvV = c(, 24.6869, ))
+	fixef(tvCl = c(, 1.41333, ))
+	fixef(tvVmax = c(, 11.8545, ))
+	fixef(tvKm = c(, 2.21202, ))
+	fixef(tvKa = c(, 1.04926, ))
+	fixef(tvV2 = c(, 39.7529, ))
+	fixef(tvCl2 = c(, 5.06638, ))
+	fixef(tvlogitbio = c(, 0.408527, ))
+	ranef(diag(nV, nCl, nKa) = c(0.131567, 0.212554, 0.158452))
+	# --- MObs ---
+	deriv(Am = (Cl * C + Vmax * C / (Km + C)) - Clm * Cm)
+	Cm = Am / Vm
+	error(MEps = 0.1)                 # proportional SD
+	observe(MObs = Cm + MEps * sqrt(0.0000001521 + Cm^2))   # proportional (tiny constant avoids a zero variance)
+	stparm(Vm = tvVm * exp(nVm))
+	stparm(Clm = tvClm * exp(nClm))
+	fixef(tvVm = c(0, 30, ))
+	fixef(tvClm = c(0, 3, ))
+	ranef(diag(nVm, nClm) = c(0.09, 0.04))
+}

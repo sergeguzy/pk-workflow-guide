@@ -1,0 +1,23 @@
+RESULTS OF THE STEP 3 SESSION
+Pirana: open a FINAL_MODEL folder, select the .mmdl and run it.
+
+LATEST RESULTS PER RESPONSE
+  CONC   (model m1, most recent fit)
+    fit                  : <FOLDER>/fitmodel_m1_01
+    GOF                  : <FOLDER>/GOF_fitmodel_m1_01
+    VPC                  : <FOLDER>/VPC_fitmodel_m1_01
+    parameter estimates  : <FOLDER>/final_parameter_estimates.csv
+
+------------------------------------------------------------------------------
+ALL RESULTS
+
+MODELS (model files, previews, fits, GOF, VPC, FINAL folders)
+  <FOLDER>
+    fitmodel_m1_01/                                         fit results (theta.csv, omega.csv, residuals.csv, Overall.csv, ...)
+    GOF_fitmodel_m1_01/                                     GOF plots
+    VPC_fitmodel_m1_01/                                     VPC plots + statistics
+    eda_log.txt                                             choices made in the EDA
+    final_parameter_estimates.csv                           final parameter estimates (SE, RSE%, CI / omegas, shrinkage)
+    m1.mdl                                                  PML model
+    m1.mmdl                                                 metamodel (run it with step 4 / Pirana)
+    preview_1cmt.png                                        preview of the initial estimates

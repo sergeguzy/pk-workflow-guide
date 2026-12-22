@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -92,6 +92,18 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.59</td>
+<td>2026-12-21 19:50</td>
+<td>2026-12-21 19:49</td>
+<td>Tab 11 Data tools: from raw files to the dataset of the model</td>
+</tr>
+<tr>
+<td>1.58</td>
+<td>2026-12-21 18:55</td>
+<td>2026-12-21 18:53</td>
+<td>Tab 11 Data tools: new group “Data management” (most used first): build the dataset of the model from doses + observations (NONMEM or RsNLME layout, EVID, MDV, CMT, TAFD, TAD with ADDL / II), data checks report, exclusions with a reason, remove duplicates, dates and clock times to hours, carry covariates in a subject, derived covariates (BMI, BSA, Cockcroft-Gault, CKD-EPI 2021, ideal weight), recode, classes. All fast on millions of rows; each step is in the saved recipe and its R script. / Online QC scripts: “Reproduce each step on example data” - 47 checks with simulated data, expected results and values worked out by hand; RUN_ALL_CHECKS.R gives PASS / FAIL for every item; the checks run at every build, and a FAIL stops the build. / Step 3 (console): Enter at the freeze questions means “none” (it was refused, and a full omega block was then always frozen). / Report (tab 5): the final covariate model of step 3 (FINAL_COVARIATE_MODEL) is now marked Final. / Data tools: Stack keeps numbers in full precision; the Rows view shows the unit of each column in its name. (chapters: Tab 11 Data tools: from raw files to the dataset of the model)</td>
+</tr>
 <tr>
 <td>1.57</td>
 <td>2026-12-21 18:33</td>

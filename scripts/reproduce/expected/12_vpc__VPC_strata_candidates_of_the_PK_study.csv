@@ -1,0 +1,4 @@
+"name","n","levels","within"
+"DOSE","               3","10, 100, 500",FALSE
+"ROUTE","               2","1, 2",FALSE
+"SEX","               2","0, 1",FALSE

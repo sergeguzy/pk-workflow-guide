@@ -1,0 +1,38 @@
+##Author: PK workflow app
+##Description: FINAL model drawn in the Model builder: run1.mdl (step 3) - cores: 1 (no parallelization; engine/Pirana: drawn_run1_nlme_host.json) - initial values = final estimates
+##Based on: drawn_run1.mdl
+
+##DATA run1_rsnlme.csv
+
+##MAP  id=ID time=TIME Aa=Aa CObs=CObs WT=WT MDV=MDV
+
+##MODEL
+run1() {
+	# translated from NONMEM by the PK workflow app (2026-12-17)
+	# $PROBLEM 1-compartment oral absorption, weight on CL (example 65)
+	# compartments: CMT 1 = Aa, CMT 2 = A1
+	S2 = V
+	K_EL = CL / V
+	deriv(Aa = -KA * Aa)
+	deriv(A1 = KA * Aa - K_EL * A1)
+	dosepoint(Aa)
+	F = A1 / S2
+	IPRED = F
+	error(CEps = 0.0224413)
+	observe(CObs = IPRED + CEps * sqrt(1 + IPRED^2 * (CMultStdev / sigma())^2))
+	stparm(CL = tvCL * (WT / 70) ^ tvCL_WT * exp(nCL))
+	stparm(V = tvV * exp(nV))
+	stparm(KA = tvKA * exp(nKA))
+	stparm(CMultStdev = tvCMultStdev)
+	covariate(WT)
+	fixef(tvCL = c(0, 3.24432,    ))
+	fixef(tvV = c(0, 63.1116,    ))
+	fixef(tvKA = c(0, 1.75075,   ))
+	fixef(tvCL_WT(freeze) = c(, 0.75, ))
+	fixef(tvCMultStdev = c(0, 0.405665,   ))
+	ranef(diag(nCL, nV, nKA) = c(0.0950290, 0.0202707, 0.0284417))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000 ODE=DVERK stdErr=Fisher-Score fastOptimization=TRUE isCentralDiffStdErr=TRUE stepSizeStdErr=0.01 numIntegratePtsAGQ=1
+

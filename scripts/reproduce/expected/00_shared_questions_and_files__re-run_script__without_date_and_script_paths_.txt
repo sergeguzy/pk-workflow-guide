@@ -1,0 +1,22 @@
+###############################################################################
+#  step3_rerun_all_answers.R
+#  Re-runs the whole STEP 3 session with ALL the answers below - NO questions.
+#  Run it: click Source, or select all (Ctrl+A) and click Run.
+#  Change an answer below to change that choice (one answer per question, in
+#  the order they were asked; "" = Enter / default). A file that does not
+#  exist (other laptop) is asked again; all the other answers are kept.
+#  Finished fits with the same model are reused, not re-run.
+###############################################################################
+
+answers <- c(
+  "",
+  "Theophylline",
+  "",
+  "Caffeine"
+)
+
+# the STEP 3 script (first one found)
+step3 <- step3[file.exists(step3)][1]
+if (is.na(step3)) stop("STEP 3 script not found: open step3_make_mmdl_from_mdl.R or run step1_INSTALL_mmdl_tools.bat")
+options(step3.answers = answers)
+source(step3)   # KEEP AS THE LAST LINE

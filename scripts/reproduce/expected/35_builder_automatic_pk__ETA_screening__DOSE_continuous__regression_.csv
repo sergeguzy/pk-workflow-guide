@@ -1,0 +1,6 @@
+"ETA","Parameter","Covariate","Type","Test","Statistic","p","Selected"
+"nkS1S2","kS1S2","DOSE","continuous","linear regression, H0: slope = 0","slope 8.95e-05 (t = 1.18)","          0.2397",FALSE
+"nV","V","DOSE","continuous","linear regression, H0: slope = 0","slope -7.56e-05 (t = -0.73)","          0.4658",FALSE
+"nkS0S1","kS0S1","DOSE","continuous","linear regression, H0: slope = 0","slope 8.27e-05 (t = 0.70)","          0.4844",FALSE
+"nCl","Cl","DOSE","continuous","linear regression, H0: slope = 0","slope -3.4e-05 (t = -0.36)","          0.7174",FALSE
+"nKa","Ka","DOSE","continuous","linear regression, H0: slope = 0","slope 2.94e-05 (t = 0.32)","          0.7519",FALSE

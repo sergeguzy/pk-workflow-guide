@@ -1,0 +1,25 @@
+run1() {
+	# translated from NONMEM by the PK workflow app (DATE)
+	# $PROBLEM 1-compartment oral absorption, weight on CL (example 65)
+	# compartments: CMT 1 = Aa, CMT 2 = A1
+	S2 = V
+	K_EL = CL / V
+	deriv(Aa = -KA * Aa)
+	deriv(A1 = KA * Aa - K_EL * A1)
+	dosepoint(Aa)
+	F = A1 / S2
+	IPRED = F
+	error(CEps = 0.0224413)
+	observe(CObs = IPRED + CEps * sqrt(1 + IPRED^2 * (CMultStdev / sigma())^2))
+	stparm(CL = tvCL * (WT / 70) ^ tvCL_WT * exp(nCL))
+	stparm(V = tvV * exp(nV))
+	stparm(KA = tvKA * exp(nKA))
+	stparm(CMultStdev = tvCMultStdev)
+	covariate(WT)
+	fixef(tvCL = c(0, 3.24432, ))
+	fixef(tvV = c(0, 63.1116, ))
+	fixef(tvKA = c(0, 1.75075, ))
+	fixef(tvCL_WT(freeze) = c(, 0.75, ))
+	fixef(tvCMultStdev = c(0, 0.405665, ))
+	ranef(diag(nCL, nV, nKA) = c(0.095029, 0.0202707, 0.0284417))
+}

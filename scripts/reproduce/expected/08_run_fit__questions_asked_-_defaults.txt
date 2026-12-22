@@ -1,0 +1,11 @@
+Choice [1]:
+Max number of iterations [1000]:
+Choice [1]:
+Fast optimization? [Y/n]:
+Choice [1]:
+Choice [1]:
+SE step size [0.01]:
+N AGQ (adaptive Gaussian quadrature points) [1]:
+Nonparametric step after the fit: number of iterations (0 = none, 500 = usual; the random-effect
+  distribution is then estimated without assuming it is normal - useful for subgroups or skewed etas) [0]:
+Change advanced options (ODE tolerances, PCWRES replicates, MAP-NP, ...)? [y/N]:

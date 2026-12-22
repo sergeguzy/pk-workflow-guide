@@ -1,0 +1,3 @@
+"CHECK","LEVEL","ID","ROW","COLUMN","VALUE","MESSAGE"
+"negative response","warning","102","               9","DV","-3","a response below 0"
+"observation before the first dose","info","101","               1","TIME","7.75","an observation before the first dose (pre-dose sample?)"

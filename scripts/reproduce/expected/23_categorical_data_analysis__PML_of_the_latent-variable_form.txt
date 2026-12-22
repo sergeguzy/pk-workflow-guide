@@ -1,0 +1,5 @@
+deriv(R = Kin*(1 - C/(C + ec50)) - kout*R)   # latent variable, production inhibited by the drug
+sequence { R = Kin/kout }                    # = 1: ft = 0 before the dose
+kout = Kin
+ft = DE*(1 - R)
+multi(SCORE, ilogit, a + ft + d, a + ft)

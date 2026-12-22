@@ -1,0 +1,24 @@
+Covariates to test (comma list) [WT, AGE, SEX]:
+Choice [1]:
+Choice [1]:
+Parameters to test for WT (comma list; '-' = none) [V, Cl, Ka]:
+Is WT a body weight (-> allometric initial estimates proposed)? [Y/n]:
+Is the dose given per kg of body weight (mg/kg)? [y/N]:
+  initial estimate of dVdWT [1]:
+Choice [1]:
+  initial estimate of dCldWT [0.75]:
+Choice [1]:
+  initial estimate of dKadWT [0]:
+Choice [1]:
+Choice [2]:
+Levels of SEX (comma list, as in the dataset) [0, 1]:
+Choice [1]:
+Parameters to test for SEX (comma list; '-' = none) [V, Cl, Ka]:
+  initial estimate of dVdSEX [0]:
+Choice [1]:
+  initial estimate of dCldSEX [0]:
+Choice [1]:
+  initial estimate of dKadSEX [0]:
+Choice [1]:
+Forward inclusion: significance level (p <) [0.05]:
+Backward elimination: significance level (p <) [0.01]:

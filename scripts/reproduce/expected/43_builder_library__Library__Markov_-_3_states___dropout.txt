@@ -1,0 +1,50 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: S0 (amount), S1 (amount), S2 (amount), Drop (amount)
+	# flows:
+	#   S0 -> S1 : first-order rate
+	#   S0 -> S2 : first-order rate
+	#   S0 -> Drop : first-order rate
+	#   S1 -> S0 : first-order rate
+	#   S1 -> S2 : first-order rate
+	#   S1 -> Drop : first-order rate
+	#   S2 -> S0 : first-order rate
+	#   S2 -> S1 : first-order rate
+	#   S2 -> Drop : first-order rate
+	# responses: State = continuous-time Markov process
+	deriv(S0 = - kS0S1 * S0 - kS0S2 * S0 - kS0Drop * S0 + kS1S0 * S1 + kS2S0 * S2)
+	deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1S2 * S1 - kS1Drop * S1 + kS2S1 * S2)
+	deriv(S2 = kS0S2 * S0 + kS1S2 * S1 - kS2S0 * S2 - kS2S1 * S2 - kS2Drop * S2)
+	deriv(Drop = kS0Drop * S0 + kS1Drop * S1 + kS2Drop * S2)
+	sequence {
+		S0 = (StateNow == 0)                  # initial value
+		S1 = (StateNow == 1)                  # initial value
+		S2 = (StateNow == 2)                  # initial value
+		Drop = (StateNow == 3)                  # initial value
+	}
+	# State: continuous-time MARKOV process - states S0 = 0, S1 = 1, S2 = 2, Drop = 3 (the compartments hold the state probabilities, sum = 1)
+	#   absorbing (no way back, e.g. dropout): Drop
+	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   FIT version: the observed state is read from the data (StateNow = the same column as State)
+	covariate(StateNow)
+	LL(State, log((State == 0) * S0 + (State == 1) * S1 + (State == 2) * S2 + (State == 3) * Drop),
+	   doafter = {S0 = (StateNow == 0); S1 = (StateNow == 1); S2 = (StateNow == 2); Drop = (StateNow == 3)})
+	stparm(kS0S1 = tvkS0S1)
+	stparm(kS0S2 = tvkS0S2)
+	stparm(kS0Drop = tvkS0Drop)
+	stparm(kS1S0 = tvkS1S0)
+	stparm(kS1S2 = tvkS1S2)
+	stparm(kS1Drop = tvkS1Drop)
+	stparm(kS2S0 = tvkS2S0)
+	stparm(kS2S1 = tvkS2S1)
+	stparm(kS2Drop = tvkS2Drop)
+	fixef(tvkS0S1 = c(0, 0.1, ))
+	fixef(tvkS0S2 = c(0, 0.1, ))
+	fixef(tvkS0Drop = c(0, 0.02, ))
+	fixef(tvkS1S0 = c(0, 0.1, ))
+	fixef(tvkS1S2 = c(0, 0.1, ))
+	fixef(tvkS1Drop = c(0, 0.02, ))
+	fixef(tvkS2S0 = c(0, 0.1, ))
+	fixef(tvkS2S1 = c(0, 0.1, ))
+	fixef(tvkS2Drop = c(0, 0.02, ))
+}

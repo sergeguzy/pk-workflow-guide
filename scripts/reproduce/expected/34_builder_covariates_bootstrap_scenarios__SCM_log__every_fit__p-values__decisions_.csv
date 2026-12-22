@@ -1,0 +1,10 @@
+"Direction","Step","Relation","OFV","dOFV","df","p_value","Selected"
+"forward","               1","V-WT","             975","              25","               1","       5.733e-07",TRUE
+"forward","               1","Cl-SEX","           997.5","             2.5","               1","          0.1138",FALSE
+"forward","               1","Cl-AGE","             995","               5","               1","         0.02535",FALSE
+"forward","               2","Cl-SEX","           972.5","             2.5","               1","          0.1138",FALSE
+"forward","               2","Cl-AGE","             970","               5","               1","         0.02535",TRUE
+"forward","               3","Cl-SEX","           967.5","             2.5","               1","          0.1138",FALSE
+"backward","               1","V-WT","             995","              25","               1","       5.733e-07",FALSE
+"backward","               1","Cl-AGE","             975","               5","               1","         0.02535",TRUE
+"backward","               2","V-WT","            1000","              25","               1","       5.733e-07",FALSE

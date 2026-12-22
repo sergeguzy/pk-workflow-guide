@@ -1,0 +1,8 @@
+"name","role","value","eta","lower","upper","freeze","omega"
+"V","volume","              10",TRUE,"               0",NA,FALSE,"             0.1"
+"Ka","ka","               1",TRUE,"               0",NA,FALSE,"             0.1"
+"Cl","cle","               1",TRUE,"               0",NA,FALSE,"             0.1"
+"h0","custom","             0.5",TRUE,"               0",NA,FALSE,"             0.1"
+"Emax","custom","               2",FALSE,"               0",NA,FALSE,"             0.1"
+"EC50","custom","               3",FALSE,"               0",NA,FALSE,"             0.1"
+"logitZ","custom","          -1.099",FALSE,NA,NA,FALSE,"             0.1"

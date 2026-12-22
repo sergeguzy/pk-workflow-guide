@@ -1,0 +1,11 @@
+"parameter","true"
+"p (sub-population 2)",0.3
+"CL sub-population 1",5
+"CL sub-population 2",1.5
+"V",30
+"KA",1.2
+"omega^2 CL",0.09
+"omega^2 V",0.04
+"omega^2 KA",0.16
+"additive SD",0.05
+"proportional SD",0.15

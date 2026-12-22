@@ -1,0 +1,3 @@
+"Stratum","Subjects","Dose","Times","Cmax","Tmax","lambda_z","AUC basis","CL","V","Ka","Tlag"
+"DOSE=50","              20","              50","nominal times (9)","            1.77","               2","          0.0538","first dose, AUCinf (23 % extrapolated)","            2.49","            46.2","            2.65","             0.5"
+"DOSE=100","              20","             100","nominal times (9)","            3.73","               2","          0.0577","first dose, AUCinf (20 % extrapolated)","             2.7","            46.7","            2.59","             0.5"

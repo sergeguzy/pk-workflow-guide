@@ -1,0 +1,13 @@
+TRUE VALUES - sim_2cmt_lin_mm_sex_wt_nonmem.csv
+Model: 2 compartments, IV bolus (CMT 2) or oral (CMT 1, Ka, F), elimination CL*C + Vmax*C/(Km+C)
+Units: AMT mg, TIME h, DV mg/L (-> CL, Q L/h; V, V2 L; Vmax mg/h; Km mg/L)
+  CL = 2 * (WT/70)^0.75 * exp(-0.35*SEX)   omega2 = 0.09
+  V  = 20 * (WT/70)^1 * exp(0.3*SEX)   omega2 = 0.0625
+  Ka = 1   omega2 = 0.16
+  Q (Cl2) = 5, V2 = 40, Vmax = 10, Km = 2, F = 0.6 (no IIV)
+  residual error: proportional, SD = 0.15
+Covariates: WT (kg), SEX (0 = male, 1 = female), AGE (years, NO effect)
+Design: 100 subjects, single dose; ROUTE 1 = IV bolus, 2 = oral; DOSE 10 / 100 / 500 mg (6 groups)
+  sampling (h): 0.083, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72
+  group sizes: ROUTE 1 DOSE 10: 17; ROUTE 1 DOSE 100: 17; ROUTE 1 DOSE 500: 17; ROUTE 2 DOSE 10: 17; ROUTE 2 DOSE 100: 16; ROUTE 2 DOSE 500: 16
+  WT: median 73.4 (range 50.6-109.7); females: 55

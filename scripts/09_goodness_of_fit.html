@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 09 Goodness-of-fit plots (GOF) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,7 +77,7 @@
 <h1>Step 09. Goodness-of-fit plots (GOF)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
 <table><tr><th>Does</th><td>Observed against predicted, weighted residuals against time and prediction, random effects against covariates.</td></tr><tr><th>Input</th><td>residuals.csv and Eta.csv of the fit folder</td></tr><tr><th>Output</th><td>GOF_*.png, GOF_all.pdf, ETA_vs_COV_*.png</td></tr><tr><th>To check</th><td>The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
-<p><a href="09_goodness_of_fit.R" download>Download 09_goodness_of_fit.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<p><a href="09_goodness_of_fit.R" download>Download 09_goodness_of_fit.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/09_goodness_of_fit.R" download>09_goodness_of_fit.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
 #  QC STEP 09 - Goodness-of-fit plots (GOF)
@@ -144,7 +144,7 @@ fm_gof &lt;- function(fit_dir, gof_dir) {
   invisible(allp)
 }
 #&lt;&lt;&lt; QC piece S13
-#&gt;&gt;&gt; QC piece S29: lines 5438-5513 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S29: lines 5440-5515 of step3_make_mmdl_from_mdl.R
 
 # GOF: plots saved, panel shown in the Plots pane AND opened in front
 fm_show_gof &lt;- function(m, label, all = FALSE) {

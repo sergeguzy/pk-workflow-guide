@@ -1,0 +1,1101 @@
+"check","item","status","max_rel_diff","note"
+"00_shared_questions_and_files","bridge: the app's answer is returned","PASS",0,NA
+"00_shared_questions_and_files","bridge: question and answer files removed","PASS",0,NA
+"00_shared_questions_and_files","ask: Enter = default, typed = typed","PASS",0,NA
+"00_shared_questions_and_files","ask_yn: Enter / n / invalid then y","PASS",0,NA
+"00_shared_questions_and_files","ask_choice: by number / Enter / by text","PASS",0,NA
+"00_shared_questions_and_files","ask_number: invalid, out of range, then 3; Enter = 4","PASS",0,NA
+"00_shared_questions_and_files","every typed answer used once","PASS",0,NA
+"00_shared_questions_and_files","answers returned","PASS",0,NA
+"00_shared_questions_and_files","recorded answers = answers typed","PASS",0,NA
+"00_shared_questions_and_files","recorded answers and questions","PASS",0,NA
+"00_shared_questions_and_files","replay: same answers, nothing asked","PASS",0,NA
+"00_shared_questions_and_files","changed question: asked live, record cut after it","PASS",0,NA
+"00_shared_questions_and_files","answers file = recorded answers","PASS",0,NA
+"00_shared_questions_and_files","typing b goes back","PASS",0,NA
+"00_shared_questions_and_files","%||%","PASS",0,NA
+"00_shared_questions_and_files","re-run script: answers = recorded answers","PASS",0,NA
+"00_shared_questions_and_files","re-run script (without date and script paths)","PASS",NA,NA
+"00_shared_questions_and_files","result folder made once, empty old one removed","PASS",0,NA
+"00_shared_questions_and_files","RESULTS_INDEX.txt (folder replaced by <FOLDER>)","PASS",NA,NA
+"00_shared_questions_and_files","index: response CONC found from the ##MAP of the fit's model","PASS",0,NA
+"01_dataset_conversion","dose points named as proposed (CMT 1 -> Aa, CMT 2 -> A1), response CObs","PASS",0,NA
+"01_dataset_conversion","same records as the stored RsNLME dataset","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column ID identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column TIME identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column A1 identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column Aa identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column CObs identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column MDV identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","stored RsNLME dataset: column SEQ identical","PASS",0,NA
+"01_dataset_conversion","hand: subjects","PASS",0,NA
+"01_dataset_conversion","hand: total amount CMT 1 = sum(Aa), CMT 2 = sum(A1)","PASS",0,NA
+"01_dataset_conversion","hand: observations (EVID = 0) = non-missing CObs + MDV-only rows","PASS",0,NA
+"01_dataset_conversion","crossover: RsNLME dataset written","PASS",0,NA
+"01_dataset_conversion","crossover: answers recorded (replay)","PASS",0,NA
+"01_dataset_conversion","crossover: QC log (without dates and paths)","PASS",NA,NA
+"01_dataset_conversion","QC log: all conversion checks passed","PASS",0,NA
+"01_dataset_conversion","infusion: dose point A1 given as a duration column","PASS",0,NA
+"01_dataset_conversion","infusion: same records as the stored RsNLME dataset","PASS",0,NA
+"01_dataset_conversion","infusion: stored dataset column ID identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","infusion: stored dataset column TIME identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","infusion: stored dataset column A1 identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","infusion: stored dataset column CObs identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","infusion: stored dataset column MDV identical (cells that differ)","PASS",0,NA
+"01_dataset_conversion","infusion: A1_Duration = DUR of the stored dataset on the dose records","PASS",0,NA
+"01_dataset_conversion","infusion: RsNLME dataset written","PASS",0,NA
+"02_column_mapping","ex.33 parse: dose A1 with duration = covariate Dur","PASS",0,NA
+"02_column_mapping","ex.33 parse_pml","PASS",0,NA
+"02_column_mapping","ex.33 dose_info","PASS",0,NA
+"02_column_mapping","ex.33 mapping = ##MAP of the expected model (id, time, A1, Dur, CObs)","PASS",0,NA
+"02_column_mapping","ex.33 mapping","PASS",0,NA
+"02_column_mapping","ex.26 parse: 2 dose points, 2 observations, 2 states + depot","PASS",0,NA
+"02_column_mapping","ex.26 parse_pml","PASS",0,NA
+"02_column_mapping","ex.26 mapping = ##MAP of the expected model","PASS",0,NA
+"02_column_mapping","ex.26 mapping","PASS",0,NA
+"02_column_mapping","ex.00 mapping = ##MAP of the expected model (id, time, Aa, CObs)","PASS",0,NA
+"02_column_mapping","ex.00 mapping","PASS",0,NA
+"02_column_mapping","ex.09 parse_pml","PASS",0,NA
+"02_column_mapping","ex.09 mapping = ##MAP of the expected model (Aa=AMT, CObs=CONC, AeObs=UAE, WT)","PASS",0,NA
+"02_column_mapping","ex.09 mapping","PASS",0,NA
+"02_column_mapping","every typed answer used once","PASS",0,NA
+"02_column_mapping","ex.09 table 1 = expected ##TABLES line","PASS",0,NA
+"02_column_mapping","ex.09 table 2 = expected ##TABLES line","PASS",0,NA
+"02_column_mapping","ex.09 table 3 = expected ##TABLES line","PASS",0,NA
+"02_column_mapping","ex.09 table 4 = expected ##TABLES line","PASS",0,NA
+"02_column_mapping","ex.09 table 5 = expected ##TABLES line","PASS",0,NA
+"02_column_mapping","ex.09 output tables","PASS",NA,NA
+"02_column_mapping","split_top_level keeps seq(...) whole","PASS",0,NA
+"02_column_mapping","ask_times: invalid entry asked again","PASS",0,NA
+"03_exploratory_data_analysis","every question answered","PASS",0,NA
+"03_exploratory_data_analysis","columns found: ID, TIME, CObs, MDV, dose point Aa","PASS",0,NA
+"03_exploratory_data_analysis","covariates found","PASS",0,NA
+"03_exploratory_data_analysis","hand: observations kept = MDV 0 with a value","PASS",0,NA
+"03_exploratory_data_analysis","summary overall","PASS",0,NA
+"03_exploratory_data_analysis","summary by DOSE","PASS",0,NA
+"03_exploratory_data_analysis","summary by TIME and DOSE","PASS",0,NA
+"03_exploratory_data_analysis","overview.txt","PASS",NA,NA
+"03_exploratory_data_analysis","continuous covariates (one row per subject)","PASS",0,NA
+"03_exploratory_data_analysis","hand: WT one value per subject - N, mean, median","PASS",1.51400454199934e-05,NA
+"03_exploratory_data_analysis","files written","PASS",0,NA
+"03_exploratory_data_analysis","hand: N, mean, SD, CV%, geo. mean, median, min, max (all data)","PASS",0,NA
+"03_exploratory_data_analysis","hand: overall table = hand values to 4 significant digits","PASS",0.000426585335544397,NA
+"03_exploratory_data_analysis","hand: TIME 1, DOSE 50 - N, N subjects, mean, SD, min, max","PASS",0.000101848602668691,NA
+"03_exploratory_data_analysis","eda_stats_vec: one value (SD missing) and no value","PASS",0,NA
+"03_exploratory_data_analysis","missing values: '', '.', NA, -99, -999, 'missing'","PASS",0,NA
+"03_exploratory_data_analysis","plot files","PASS",0,NA
+"04_nca","hand: AUClast (linear up / log down)","PASS",0,NA
+"04_nca","hand: lambda_z = 0.2 (exact log-linear decline)","PASS",0,NA
+"04_nca","hand: AUCINF = AUClast + Clast / lambda_z","PASS",0,NA
+"04_nca","hand: CL/F = dose / AUCINF","PASS",0,NA
+"04_nca","hand: Cmax and Tmax","PASS",0,NA
+"04_nca","NCA of every subject","PASS",0,NA
+"05_initial_estimates","fm_pred oral = closed form F D Ka/(V(Ka-k)) (e^-kt - e^-Ka t)","PASS",0,""
+"05_initial_estimates","fm_pred IV bolus = D/V e^-kt","PASS",0,""
+"05_initial_estimates","fm_pred IV infusion (2 h) = R/CL (1 - e^-kt), then decline","PASS",0,""
+"05_initial_estimates","AUC(0-inf) of the oral curve = F x dose / CL","PASS",0,""
+"05_initial_estimates","Tmax of the oral curve = ln(Ka/k) / (Ka - k)","PASS",6.33945579265583e-11,""
+"05_initial_estimates","fm_pred oral / bolus","PASS",0,""
+"05_initial_estimates","RK4, linear + MM with Vmax = 0 = closed form oral","PASS",3.41739387720748e-10,""
+"05_initial_estimates","RK4, Michaelis-Menten IV bolus: Km ln(C0/C) + (C0 - C) = Vmax t / V","PASS",4.01068067645838e-14,""
+"05_initial_estimates","fm_pred Michaelis-Menten","PASS",0,""
+"05_initial_estimates","fm_pred_abs 1 cmt first-order = closed form","PASS",6.31239163771366e-11,""
+"05_initial_estimates","fm_pred_abs lag time 0.4 = closed form shifted by 0.4","PASS",6.44632957078903e-11,""
+"05_initial_estimates","fm_pred_abs 2 cmt oral = matrix exponential","PASS",8.72380376012116e-11,""
+"05_initial_estimates","fm_pred_abs 2 transit compartments, 2 cmt = matrix exponential","PASS",3.80510670039689e-09,""
+"05_initial_estimates","fm_pred_abs transit statement Ntr = 1 = chain of 2 stages","PASS",3.80510670039689e-09,""
+"05_initial_estimates","fm_pred_abs Weibull (Ntr1 = 0: shape 1) = first-order with Ka = Ktr1","PASS",7.77286599696864e-07,""
+"05_initial_estimates","fm_pred_abs split 30 % / 70 % (Ka1 = 2, Ka2 = 0.3) = sum of 2 closed forms","PASS",9.47105597074494e-07,""
+"05_initial_estimates","fm_pred_iv 3 cmt bolus = matrix exponential","PASS",1.34622986367514e-11,""
+"05_initial_estimates","fm_pred_iv 3 cmt infusion 1.5 h = matrix exponential with input","PASS",0.00136309340237173,"known: ~0.1 % after the end of the infusion (the RK4 step that holds the end of the infusion; preview curve only)"
+"05_initial_estimates","fm_pred_abs / fm_pred_iv curves","PASS",0,""
+"05_initial_estimates","nca_ka_tmax: Ka recovered from Tmax (geometric mean), lambda_z","PASS",0,""
+"05_initial_estimates","MM regression, Km fixed at the true 5: CLbase = 2, Vmax = 100","PASS",0,""
+"05_initial_estimates","MM regression, Km estimated (start 12): Vmax = 100, Km = 5","PASS",1.97226602159262e-05,""
+"05_initial_estimates","MM regressions","PASS",0,""
+"05_initial_estimates","fm_fixefs: tvV, tvKa, tvCl, tvCMultStdev = 10, 1, 1, 0.3 (lower 0)","PASS",0,""
+"05_initial_estimates","fm_set_fixefs: the NCA values = fixefs of the expected model of example 18","PASS",0,""
+"05_initial_estimates","fm_fixefs after fm_set_fixefs","PASS",0,""
+"05_initial_estimates","slider settings","PASS",0,""
+"05_initial_estimates","PML -> R text","PASS",0,""
+"05_initial_estimates","PML -> R evaluated (x = -1, y = 1 -> 2; t = 1, D = 5 -> 2.4)","PASS",0,""
+"05_initial_estimates","fm_fast_sim: typical curve of the first dose group = closed form (dose 50)","PASS",2.29842644532789e-08,""
+"05_initial_estimates","fm_fast_sim: with tvV = 30, tvCl = 4 = closed form","PASS",2.40595926323136e-08,""
+"05_initial_estimates","fm_fast_sim groups and curve (every 25th point)","PASS",0,""
+"06_structural_model","PML 1 cmt oral","PASS",NA,NA
+"06_structural_model","1 cmt oral: same derivatives as the builder model (random amounts / parameters 1)","PASS",0,NA
+"06_structural_model","1 cmt oral: same derivatives as the builder model (random amounts / parameters 2)","PASS",0,NA
+"06_structural_model","1 cmt oral: same derivatives as the builder model (random amounts / parameters 3)","PASS",0,NA
+"06_structural_model","1 cmt oral: same dosepoint, observe, error, stparm names as the builder model","PASS",0,NA
+"06_structural_model","1 cmt oral: same typical curves as the builder model (3 dose groups)","PASS",0,NA
+"06_structural_model","PML 2 cmt IV infusion","PASS",NA,NA
+"06_structural_model","2 cmt infusion: same derivatives as the builder model (random 1)","PASS",0,NA
+"06_structural_model","2 cmt infusion: same derivatives as the builder model (random 2)","PASS",0,NA
+"06_structural_model","2 cmt infusion: same derivatives as the builder model (random 3)","PASS",0,NA
+"06_structural_model","2 cmt infusion: same dosepoint, covariate, observe, stparm names as the builder model","PASS",0,NA
+"06_structural_model","2 cmt infusion: same typical curves as the builder model","PASS",0,NA
+"06_structural_model","PML 1 cmt IV + oral, bioavailability, proportional error","PASS",NA,NA
+"06_structural_model","PML 2 cmt oral, lag time, additive error","PASS",NA,NA
+"06_structural_model","PML 3 cmt IV bolus, linear + Michaelis-Menten","PASS",NA,NA
+"06_structural_model","PML 1 cmt oral, 3 transit compartments, Michaelis-Menten","PASS",NA,NA
+"06_structural_model","PML 2 cmt oral, transit statement","PASS",NA,NA
+"06_structural_model","PML 1 cmt oral, triple Weibull with lag times","PASS",NA,NA
+"06_structural_model","PML 1 cmt oral + IV, split absorption over 2 sites, lags","PASS",NA,NA
+"06_structural_model","3 cmt linear + MM: dA1/dt = -Cl C - Vmax C/(Km + C) - Cl2 (C - C2) - Cl3 (C - C3)","PASS",0,NA
+"06_structural_model","3 transit compartments: Ktr = 3 / MTT, chain derivatives","PASS",0,NA
+"06_structural_model","Weibull: n = Ntr + 1, MTT = n / Ktr, shape b = n^0.543, scale a = MTT / Gamma(1 + 1/b)","PASS",0,NA
+"06_structural_model","PML Gamma(1 + 1/b) approximation (error < 1e-8)","PASS",1.40769961093322e-09,NA
+"06_structural_model","fractions: logits of F1 = 0.2, F2 = 0.5 and back (F3 = 0.3)","PASS",0,NA
+"06_structural_model","fractions: double = ilogit(logitF1), 1 - F1","PASS",0,NA
+"06_structural_model","cumulative lag times of the sites","PASS",0,NA
+"06_structural_model","MM fallback start: Km = mean conc.; mm: Vmax = 2 Cl Km; both: Vmax = Cl Km, Cl / 2","PASS",0,NA
+"06_structural_model","nested absorptions: first in first+lag, first in chain, chain in transit; not Weibull","PASS",0,NA
+"06_structural_model","additive SD start = max(min, 10th percentile) of positive values","PASS",0,NA
+"06_structural_model","labels","PASS",0,NA
+"06_structural_model","edited code: fixef and error values replaced by the estimates","PASS",0,NA
+"06_structural_model","edited code: omegas replaced","PASS",0,NA
+"06_structural_model","fm_code_names: Kdeg is new, nothing else","PASS",0,NA
+"06_structural_model","edited model with the new parameter Kdeg","PASS",NA,NA
+"06_structural_model","fm_complete_params: stparm and fixef of Kdeg added (no eta: name not known)","PASS",0,NA
+"07_parameter_settings","state: 4 fixefs, etas nV nKa nCl (0.1 each), diagonal","PASS",0,NA
+"07_parameter_settings","state: parameters and their eta","PASS",0,NA
+"07_parameter_settings","model: tvKa frozen at 1.5, no eta on Ka, full omega","PASS",NA,NA
+"07_parameter_settings","read back: tvKa frozen, 1.5, lower bound 0 kept; others free","PASS",0,NA
+"07_parameter_settings","read back: stparm(Ka = tvKa) without eta","PASS",0,NA
+"07_parameter_settings","read back: one block nV, nCl; covariance = 0.1 x sqrt(0.1 x 0.1) (hand)","PASS",0,NA
+"07_parameter_settings","console: same stparm lines as the settings applied directly","PASS",0,NA
+"07_parameter_settings","console: same omega matrix and block as the settings applied directly","PASS",0,NA
+"07_parameter_settings","console: Enter at the freeze question = the omega block is NOT frozen","PASS",0,NA
+"07_parameter_settings","model from the console answers","PASS",NA,NA
+"07_parameter_settings","console: tvKa frozen at its value in the code (1)","PASS",0,NA
+"07_parameter_settings","settings carried to the next model","PASS",0,NA
+"07_parameter_settings","carried: the next model gets a full omega block(nV, nCl), cov. 0.01","PASS",0,NA
+"07_parameter_settings","next model with the carried settings","PASS",NA,NA
+"07_parameter_settings","model from the app's answer","PASS",NA,NA
+"07_parameter_settings","app answer: stparm(V2 = tvV2 * exp(nV2)) added, tvCl2 frozen at 4.5","PASS",0,NA
+"07_parameter_settings","app answer: omega nV, nCl block (cov 0.02), nV2 diagonal 0.1 frozen","PASS",0,NA
+"07_parameter_settings","ranef text -> omega matrix (hand)","PASS",0,NA
+"07_parameter_settings","new variance 0.4 of nV: covariance x 2 (same correlation 0.1); frozen nKa left at 0.2","PASS",0,NA
+"07_parameter_settings","fm_set_omegas line","PASS",NA,NA
+"07_parameter_settings","eligible for a random effect: not the residual error parameters","PASS",0,NA
+"08_run_fit","estimation settings - defaults","PASS",NA,""
+"08_run_fit","questions asked - defaults","PASS",NA,""
+"08_run_fit","defaults = ##ESTARGS of the stored 1-compartment fit (original run)","PASS",0,""
+"08_run_fit","ODE DVERK = ##ESTARGS of the stored linear + MM fit (original run)","PASS",0,""
+"08_run_fit","estimation settings - QRPEM answers","PASS",NA,""
+"08_run_fit","QRPEM answers = line written by hand","PASS",0,""
+"08_run_fit","simulation settings - defaults = hand line","PASS",0,""
+"08_run_fit","cores - default answer","PASS",0,""
+"08_run_fit","cores - default = 1 core, no MPI","PASS",0,""
+"08_run_fit","host .json (4 cores, MPI)","PASS",NA,""
+"08_run_fit","host .json parses: cores_number 4, LOCAL_MPI","PASS",0,""
+"08_run_fit","run .bat (fit, 2 cores)","PASS",NA,""
+"08_run_fit","MPI detection gives TRUE or FALSE","PASS",0,""
+"08_run_fit","fm_read_fit - estimates","PASS",0,""
+"08_run_fit","fm_read_fit - all thetas","PASS",0,""
+"08_run_fit","fm_read_fit - omega","PASS",0,""
+"08_run_fit","fm_read_fit - -2LL, nParm, RetCode, AIC","PASS",0,""
+"08_run_fit","hand: V, Cl, Ka, Vmax, Km, V2, Cl2 = theta.csv","PASS",0,""
+"08_run_fit","hand: F = ilogit(tvlogitbio)","PASS",0,""
+"08_run_fit","hand: proportional SD = CEps","PASS",0,""
+"08_run_fit","hand: -2LL, nParm, RetCode, AIC = Overall.csv","PASS",0,""
+"08_run_fit","hand: omega diagonal = omega.csv","PASS",0,""
+"08_run_fit","hand: omega matrix is diagonal (no covariance)","PASS",0,""
+"08_run_fit","no theta.csv -> NULL (nothing read)","PASS",0,""
+"08_run_fit","hand: long name -> first 35 characters + _ + 4-character code","PASS",0,"a_very_long_model_name_with_many_wo_c331"
+"08_run_fit","short name kept as is","PASS",0,""
+"08_run_fit","ADDL / II / SS mapping","PASS",NA,""
+"08_run_fit","ADDL without II -> nothing mapped","PASS",0,""
+"08_run_fit",".fm_norm: trailing spaces, empty lines and '##DATA ../' removed","PASS",0,""
+"09_goodness_of_fit","GOF files written","PASS",NA,NA
+"09_goodness_of_fit","plots made","PASS",NA,NA
+"09_goodness_of_fit","DV vs PRED: x = PRED, y = DV of residuals.csv","PASS",0,NA
+"09_goodness_of_fit","DV vs IPRED: x = IPRED, y = DV","PASS",0,NA
+"09_goodness_of_fit","CWRES vs time: x = IVAR, y = CWRES","PASS",0,NA
+"09_goodness_of_fit","|IWRES| vs IPRED: y = abs(IWRES)","PASS",0,NA
+"09_goodness_of_fit","log plot: only DV, PRED, IPRED > 0 (log10 of PRED)","PASS",0,NA
+"09_goodness_of_fit","CWRES summary printed","PASS",NA,NA
+"09_goodness_of_fit","hand: printed CWRES mean, SD and number |CWRES| > 4","PASS",0,NA
+"09_goodness_of_fit","ETA vs covariate files","PASS",NA,NA
+"09_goodness_of_fit","covariates plotted (continuous | categorical)","PASS",NA,NA
+"09_goodness_of_fit","ETA vs continuous covariates - data","PASS",0,NA
+"09_goodness_of_fit","hand: nCl vs WT = Eta.csv nCl against the first WT of each subject","PASS",0,NA
+"09_goodness_of_fit","hand: nV vs SEX = Eta.csv nV against SEX of each subject","PASS",0,NA
+"10_results_and_model_comparison","FM_ALPHA (significance level of the LRT) = 0.001","PASS",0,NA
+"10_results_and_model_comparison","LRT 1 cmt -> 2 cmt","PASS",0,NA
+"10_results_and_model_comparison","LRT 2 cmt -> 2 cmt linear + MM","PASS",0,NA
+"10_results_and_model_comparison","hand: drop in -2LL 1 -> 2 cmt (Overall.csv)","PASS",0,NA
+"10_results_and_model_comparison","hand: df 1 -> 2 cmt = 10 - 8 parameters","PASS",0,NA
+"10_results_and_model_comparison","hand: p 1 -> 2 cmt = pchisq(drop, 2, upper tail)","PASS",0,NA
+"10_results_and_model_comparison","hand: drop 2 cmt -> linear + MM","PASS",0,NA
+"10_results_and_model_comparison","hand: df 2 cmt -> linear + MM = 12 - 10","PASS",0,NA
+"10_results_and_model_comparison","hand: log p 2 cmt -> linear + MM = log pchisq(511.4315, 2)","PASS",0,NA
+"10_results_and_model_comparison","worse / simpler model second: no test (p NA)","PASS",0,NA
+"10_results_and_model_comparison","hand: p of a small drop (3.0, df 1) = 0.0833","PASS",0,NA
+"10_results_and_model_comparison","nested: 1 cmt in 2 cmt, 2 cmt in 2 cmt lin+MM; NOT 1 cmt in 2 cmt lin+MM; NOT 2 cmt in 1 cmt","PASS",0,NA
+"10_results_and_model_comparison","reference of lin+MM = the 2-cmt fit (nested), not the 1-cmt start","PASS",0,NA
+"10_results_and_model_comparison","suggested model = 3 (2 cmt, linear + MM = the simulated truth)","PASS",0,NA
+"10_results_and_model_comparison","not significant -> the 2-cmt model stays the suggestion","PASS",0,NA
+"10_results_and_model_comparison","comparison table","PASS",NA,NA
+"10_results_and_model_comparison","report of the linear + MM fit","PASS",NA,NA
+"10_results_and_model_comparison","parameter table - final base model","PASS",0,NA
+"10_results_and_model_comparison","random effects - final base model","PASS",0,NA
+"10_results_and_model_comparison","parameter table = FINAL_MODEL of the original run (all numbers)","PASS",0,NA
+"10_results_and_model_comparison","parameter names = FINAL_MODEL of the original run","PASS",0,NA
+"10_results_and_model_comparison","random effects = FINAL_MODEL of the original run","PASS",0,NA
+"10_results_and_model_comparison","hand: CV% = 100 * sqrt(exp(omega) - 1)","PASS",0,NA
+"10_results_and_model_comparison","hand: bio = ilogit(tvlogitbio)","PASS",0,NA
+"10_results_and_model_comparison","parameter table - final covariate model","PASS",0,NA
+"10_results_and_model_comparison","covariate model table = FINAL_COVARIATE_MODEL of the original run","PASS",0,NA
+"10_results_and_model_comparison","no Secondary.csv -> no secondary parameters","PASS",0,NA
+"10_results_and_model_comparison","standard errors present -> no warning (fm_se_hint NULL)","PASS",0,NA
+"10_results_and_model_comparison","hand: Weibull shape b, scale a, MTT, T50","PASS",0,NA
+"11_covariate_search","hand: scm_p(38.329, 1) = pchisq upper tail","PASS",0,NA
+"11_covariate_search","hand: scm_p(5, 2) = exp(-5/2)","PASS",0,NA
+"11_covariate_search","worse -2LL -> p = 1; no df -> NA","PASS",0,NA
+"11_covariate_search","relation expressions","PASS",NA,NA
+"11_covariate_search","hand: power / exponential terms written as stated","PASS",0,NA
+"11_covariate_search","parameters that can carry a covariate (read from the fitted model): eta first, not logitbio","PASS",0,NA
+"11_covariate_search","questions of the covariate search","PASS",NA,NA
+"11_covariate_search","relations to test","PASS",0,NA
+"11_covariate_search","hand: centre = median of the subjects' weights","PASS",0,NA
+"11_covariate_search","allometric proposals: V-WT 1, Cl-WT 0.75, others 0","PASS",0,NA
+"11_covariate_search","significance levels: forward 0.05, backward 0.01","PASS",0,NA
+"11_covariate_search","scm_log - every step","PASS",0,NA
+"11_covariate_search","scm_log = original run: same rows, relations, decisions, fits","PASS",0,NA
+"11_covariate_search","scm_log = original run: -2LL, drop, df, p-value","PASS",0,NA
+"11_covariate_search","hand: forward step 1 V-WT: p = pchisq(-2LL base - -2LL with V-WT (Overall.csv files), 1)","PASS",0,NA
+"11_covariate_search","SCM result = simulated truth: WT and SEX on V and Cl, nothing on Ka","PASS",0,NA
+"11_covariate_search","final covariate effects","PASS",0,NA
+"11_covariate_search","final effects = scm_final_covariate_effects.csv of the original run (estimates)","PASS",0,NA
+"11_covariate_search","final effects = original run (relations, meaning in words)","PASS",0,NA
+"11_covariate_search","model text of all 24 steps = stored fitted_model.mmdl (covariate lines)","PASS",0,NA
+"11_covariate_search","model text of step f04_ClWT","PASS",NA,NA
+"11_covariate_search","step f04_ClWT = stored scm_f04_ClWT.mdl (covariate lines)","PASS",0,NA
+"12_vpc","categorical VPC statistics","PASS",0,NA
+"12_vpc","hand: observed fraction in level 2 (DOSE 50, time 8)","PASS",0,NA
+"12_vpc","hand: 5 / 50 / 95 % of the 50 simulated fractions (quantile type 7)","PASS",0,NA
+"12_vpc","fractions of the 3 levels add up to 1 in every cell","PASS",0,NA
+"12_vpc","number of observations per cell = 12 subjects","PASS",0,NA
+"12_vpc","count VPC statistics","PASS",0,NA
+"12_vpc","hand: observed mean count and fraction of zeros (DOSE 10, time 2)","PASS",0,NA
+"12_vpc","hand: 5 / 50 / 95 % of the simulated mean counts","PASS",0,NA
+"12_vpc","hand: 5 / 50 / 95 % of the simulated fractions of zeros","PASS",0,NA
+"12_vpc","VPC files written","PASS",NA,NA
+"12_vpc","hand: every engine row found, times back on the dataset clock","PASS",0,NA
+"12_vpc","hand: subject 3 matched to its own rows","PASS",0,NA
+"12_vpc","VPC strata candidates of the PK study","PASS",0,NA
+"12_vpc","strata candidates = DOSE, ROUTE, SEX (2..12 levels, one value per subject; not WT / AGE)","PASS",0,NA
+"12_vpc","VPC folder: VPC_<fit>_by_<strata> next to the fit","PASS",0,NA
+"12_vpc","multi() and LL with (Y == 0), (Y == 1) are categorical; the PK model is not","PASS",0,NA
+"12_vpc","count responses: count(N) and LL(M, lpois)","PASS",0,NA
+"12_vpc","model with the stratum SEX declared","PASS",NA,NA
+"12_vpc","covariate(SEX()) added and ##MAP ... SEX=SEX","PASS",0,NA
+"12_vpc","the declared categorical covariate is found again (term SEX, column SEX)","PASS",0,NA
+"13_final_model","final questions, in order","PASS",NA,NA
+"13_final_model","4 questions; answers left: none","PASS",0,NA
+"13_final_model","files of the final folder","PASS",NA,NA
+"13_final_model","parameter table = FINAL_MODEL of the original run","PASS",0,NA
+"13_final_model","hand: md5 of each copied csv = md5 of the fit's csv (tools::md5sum)","PASS",0,NA
+"13_final_model","csv results copied: the 7 that exist of the 8 listed (no posthoc.csv in this fit)","PASS",0,NA
+"13_final_model","GOF: png + pdf only; VPC: VPC*.png + vpc_*stats*.csv only","PASS",0,NA
+"13_final_model","README_FINAL.txt (without the path line)","PASS",NA,NA
+"13_final_model","README names the fit folder","PASS",0,NA
+"13_final_model","result keeps the parameter-table path","PASS",0,NA
+"14_next_response","post hoc parent parameters of a 2-cmt linear + MM oral model with F","PASS",0,"V Cl Vmax Km Ka V2 Cl2 logitbio"
+"14_next_response","1-cmt MM IV model: V, Vmax, Km only","PASS",0,""
+"14_next_response","model text - parent estimated again","PASS",NA,""
+"14_next_response","hand: tvV / tvVmax / tvlogitbio start at the final estimates (logit(F))","PASS",0,""
+"14_next_response","hand: metabolite formed by the parent elimination flux and eliminated linearly","PASS",0,"	deriv(Am = (Cl * C + Vmax * C / (Km + C)) - Clm * Cm)"
+"14_next_response","model text - parent post hoc as covariates","PASS",NA,""
+"14_next_response","post hoc: one fcovariate per parent parameter (8), no parent fixef","PASS",0,""
+"14_next_response","model text - parent frozen, saturable formation, MM metabolite, peripheral, combined error","PASS",NA,""
+"14_next_response","frozen: 8 parent fixef with (freeze)","PASS",0,""
+"14_next_response","hand: parent C = D/V exp(-k t)","PASS",2.51065835103681e-11,""
+"14_next_response","hand: metabolite with k = km: Cm = D k t exp(-k t) / Vm","PASS",2.61464703678561e-11,""
+"14_next_response","hand: metabolite Cm = D k / (Vm (km - k)) (exp(-k t) - exp(-km t))","PASS",1.62391365644772e-10,""
+"14_next_response","hand: oral parent = F D Ka / (V (Ka - k)) (exp(-k t) - exp(-Ka t))","PASS",5.89861355220755e-08,""
+"14_next_response","profile: oral, at 0, 1, 2, 4, 8, 24, 48 h","PASS",0,""
+"14_next_response","theta.csv read back: Vm, Clm, proportional SD","PASS",0,""
+"14_next_response","no theta.csv: starting values kept","PASS",0,""
+"15_likelihood_profile","fixed effects of the linear + MM model","PASS",0,NA
+"15_likelihood_profile","hand: 8 fixed effects, in model order","PASS",0,NA
+"15_likelihood_profile","hand: lower bound 0 only for tvVmax and tvKm; no upper bounds; none frozen","PASS",0,NA
+"15_likelihood_profile","fixed effects of the final covariate model","PASS",0,NA
+"15_likelihood_profile","covariate model: 8 + 4 covariate effects (dVdWT, dVdSEX, dCldSEX, dCldWT)","PASS",0,NA
+"15_likelihood_profile","hand: frozen parameter, bounds 0.5 and 100","PASS",0,NA
+"15_likelihood_profile","hand: a clean profile has 0 bumps","PASS",0,NA
+"15_likelihood_profile","hand: one point lower than its neighbour nearer the estimate (left) -> 1","PASS",0,NA
+"15_likelihood_profile","hand: a flat right side (rise <= 0.05) -> 2; non-finite points ignored","PASS",0,NA
+"15_likelihood_profile","hand: qchisq(0.95, 1) = 1.96^2 (the 3.84 of the profile CI)","PASS",0,NA
+"15_likelihood_profile","reference only (rule written by hand, not app code): interpolated upper limit on a 0.5 grid is within 0.03 of the exact 10 + 1.96","PASS",0.000439923092460881,NA
+"16_nonparametric","fit folder with / without nonParSupportResult.csv","PASS",0,NA
+"16_nonparametric","nonparametric summary","PASS",0,NA
+"16_nonparametric","files written","PASS",NA,NA
+"16_nonparametric","hand: nonparametric means = sum(p x)","PASS",0,NA
+"16_nonparametric","hand: nonparametric variances = sum(p (x - m)^2)","PASS",0,NA
+"16_nonparametric","hand: omega read from omega.csv (0.09, 0.04)","PASS",0,NA
+"16_nonparametric","independent: distance = Kolmogorov-Smirnov statistic of stats::ks.test","PASS",0,NA
+"16_nonparametric","hand: 5 % limit 1.36 / sqrt(100) = 0.136 printed","PASS",0,NA
+"16_nonparametric","nV: no warning; nCl: not normal and 2 groups","PASS",0,NA
+"16_nonparametric","hand: masses of the two nCl groups = 40 % / 60 % (the simulated groups)","PASS",0,NA
+"16_nonparametric","peaks near the group centres -0.5 / +0.35 (within 6 %)","PASS",0.021886032508456,NA
+"16_nonparametric","nV: one peak","PASS",0,NA
+"16_nonparametric","hand: smoothed density integrates to 1 (trapezoid rule; grid stops 3 kernel SD out: < 0.3 % lost)","PASS",0.000357384138289008,NA
+"16_nonparametric","hand: density at 3 grid points = sum(p dnorm(z, x, 0.5 * sqrt(omega)))","PASS",0,NA
+"17_simulation","regimens read from text","PASS",0,""
+"17_simulation","hand: amounts, intervals, doses, durations as typed","PASS",0,""
+"17_simulation","hand: labels","PASS",0,"100 every 24 x 7 | 50 every 12 x 14 | 200 every 24 x 3, infusion 1.5"
+"17_simulation","table input: duration 0 added","PASS",0,""
+"17_simulation","hand: one regimen alone: 6 significant digits, no scientific notation","PASS",0,""
+"17_simulation","labels of a 0.12345678 and a 1e6 regimen given together (current behaviour)","PASS",NA,""
+"17_simulation","error messages for wrong regimens","PASS",NA,""
+"17_simulation","every wrong input stops (6 of 6)","PASS",0,""
+"17_simulation","fit folder without .rds -> 'no fitted model (.rds)' (nothing simulated)","PASS",0,"no fitted model (.rds)"
+"18_sequential_fit",".mmdl sections in file order","PASS",0,NA
+"18_sequential_fit","responses: CObs and EObs, both continuous (observe)","PASS",0,NA
+"18_sequential_fit","model of stage 1 (PK)","PASS",NA,NA
+"18_sequential_fit","hand: PK stage keeps stparm V, Cl, CMultStdev and etas nV, nCl only","PASS",0,NA
+"18_sequential_fit","hand: PK stage drops E, Ce, ke0, E0, Emax, EC50, EEps, EObs","PASS",0,NA
+"18_sequential_fit","hand: PK stage keeps the dose point and the PK equations","PASS",0,NA
+"18_sequential_fit","model of stage 2 (PD, V and Cl fixed per subject)","PASS",NA,NA
+"18_sequential_fit","hand: PD stage: V, Cl as fcovariate; stparm ke0, E0, Emax, EC50; etas nke0, nE0, nEC50","PASS",0,NA
+"18_sequential_fit","hand: PD stage drops CObs, CEps, CMultStdev, tvV, tvCl","PASS",0,NA
+"18_sequential_fit","both stages at once = the model itself (nothing dropped)","PASS",0,NA
+"18_sequential_fit","label of the order","PASS",0,NA
+"18_sequential_fit","round trip: every section has the same non-empty lines","PASS",0,NA
+"18_sequential_fit","written .mmdl","PASS",NA,NA
+"18_sequential_fit","subject without post hoc values left out","PASS",0,NA
+"18_sequential_fit","Cl recognised as changing in time; V not","PASS",0,NA
+"18_sequential_fit","hand: V and Cl of every record = post hoc row of the subject at that time or before","PASS",0,NA
+"18_sequential_fit","dataset of stage 2 (first 12 rows)","PASS",0,NA
+"18_sequential_fit","mapping of the PD stage","PASS",NA,NA
+"18_sequential_fit","hand: mapping = id, time, A1, EObs + V=V, Cl=Cl (CObs not mapped)","PASS",0,NA
+"18_sequential_fit","PD stage keeps etas -> method unchanged; dataset written with the ipp columns","PASS",0,NA
+"19_nonmem_translation","run1 PML (nm2pml)","PASS",NA,NA
+"19_nonmem_translation","run1 translation report","PASS",NA,NA
+"19_nonmem_translation","run1 dosing map, dose compartments","PASS",0,NA
+"19_nonmem_translation","case 65: PML = A_run1.mdl (date aside)","PASS",0,NA
+"19_nonmem_translation","case 65: report = I-01 only, as A_run1 report","PASS",0,NA
+"19_nonmem_translation","case 65: estimation FOCE-ELS, Sandwich","PASS",0,NA
+"19_nonmem_translation","run1 RsNLME dataset","PASS",0,NA
+"19_nonmem_translation","case 65: RsNLME dataset = A_run1_rsnlme.csv","PASS",0,NA
+"19_nonmem_translation","hand: doses (EVID 1) = non-missing Aa","PASS",0,NA
+"19_nonmem_translation","hand: observations (EVID 0, MDV 0) = non-missing CObs","PASS",0,NA
+"19_nonmem_translation","run2 translation report (E codes)","PASS",NA,NA
+"19_nonmem_translation","case 65: run2 report = A_run2_translation_report.txt","PASS",0,NA
+"19_nonmem_translation","case 65: E codes 01 02 03 04 09","PASS",0,NA
+"19_nonmem_translation","run1 back to NONMEM (pml2nm)","PASS",NA,NA
+"19_nonmem_translation","case 65: control stream = A_run1_back.ctl (date aside)","PASS",0,NA
+"19_nonmem_translation","run1 NONMEM dataset (rs2nm)","PASS",0,NA
+"19_nonmem_translation","case 65: NONMEM dataset = A_run1_nonmem.csv","PASS",0,NA
+"19_nonmem_translation","run1 PML with the final estimates","PASS",NA,NA
+"19_nonmem_translation","case 67: final estimates -> control stream = A_run1_back.ctl of 67","PASS",0,NA
+"19_nonmem_translation","import route: run1.mdl = A_run1.mdl","PASS",0,NA
+"19_nonmem_translation","import route: run1_rsnlme.csv = A_run1_rsnlme.csv","PASS",0,NA
+"19_nonmem_translation","import route: report file","PASS",NA,NA
+"19_nonmem_translation","import route: estimation settings returned","PASS",0,NA
+"19_nonmem_translation","import route: mapping written","PASS",0,NA
+"19_nonmem_translation","export route: drawn_run1.ctl = A_run1_back.ctl of 67","PASS",0,NA
+"19_nonmem_translation","export route: NONMEM dataset = A_run1_nonmem.csv","PASS",0,NA
+"19_nonmem_translation","questions asked by the routes","PASS",NA,NA
+"20_main_workflow","one .mmdl written: <model>_fit.mmdl next to the .mdl","PASS",0,""
+"20_main_workflow","questions asked (all answered with Enter)","PASS",NA,""
+"20_main_workflow",".mmdl written (without the dated description line)","PASS",NA,""
+"20_main_workflow","MAP = the expected .mmdl of example 34 (Model builder) + MDV=MDV","PASS",0,"##MAP id=ID time=TIME A1=A1 CObs=CObs EObs=EObs MDV=MDV"
+"20_main_workflow","MODEL section = the .mdl unchanged","PASS",0,""
+"20_main_workflow","hand: ESTARGS = the default line of step 8","PASS",0,""
+"20_main_workflow","dataset next to the .mmdl: named without a path","PASS",0,""
+"20_main_workflow","cores file and run file = step 8 for 1 core, no MPI","PASS",0,""
+"20_main_workflow","Certara.RsNLME::read_mmdl parses the .mmdl (printed OK)","PASS",0,""
+"20_main_workflow","no folder left in the working folder by the validation","PASS",0,""
+"20_main_workflow","no .mdl, answer Pirana -> the route stops ('pirana')","PASS",0,""
+"20_main_workflow","EDA route calls exploration, NCA, first model, covariate search, next responses in this order","PASS",0,"eda_setup( 95 run_nca( 1012 run_first_model( 6873 run_scm( 6966 run_next_responses( 7042"
+"21_run_a_model_file","questions asked (path not shown)","PASS",NA,NA
+"21_run_a_model_file","default cores read from the .json = 3","PASS",0,NA
+"21_run_a_model_file","fit recognised (no ##SIMARGS); script written; not run","PASS",0,NA
+"21_run_a_model_file","generated script (date line out, folder replaced by <DIR>)","PASS",NA,NA
+"21_run_a_model_file","hand: script = template with every token replaced (all lines but the date)","PASS",0,NA
+"21_run_a_model_file","script is valid R (parse)","PASS",0,NA
+"21_run_a_model_file","cores file written by the generated script (2 cores) = step 8 host_json_lines(2, LOCAL_MPI)","PASS",0,NA
+"21_run_a_model_file","##SIMARGS -> Simulation; Pirana answer -> stops, nothing written","PASS",0,NA
+"22_gof_and_vpc_of_a_fit","fit folder = has residuals.csv (f01 folder has none: no)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","fit folders found two levels below the project folder: the 3 with residuals.csv","PASS",0,""
+"22_gof_and_vpc_of_a_fit","model name from the folder name; safe file names","PASS",0,""
+"22_gof_and_vpc_of_a_fit","cores: no .json -> 1","PASS",0,""
+"22_gof_and_vpc_of_a_fit","cores: from <model>_nlme_host.json next to the fit folder (12), at most the cores of this computer, 1 without MPI","PASS",0,""
+"22_gof_and_vpc_of_a_fit","GOF files","PASS",NA,""
+"22_gof_and_vpc_of_a_fit","GOF plots","PASS",NA,""
+"22_gof_and_vpc_of_a_fit","DV vs PRED plot data = residuals.csv (PRED, DV)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","CWRES vs time after dose plot data = residuals.csv (TAD, CWRES)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","hand: GOF summary line","PASS",0,"   CObs: 1500 observations, 9 plots; CWRES mean -0.02, SD 1.00, |CWRES|>4: 0"
+"22_gof_and_vpc_of_a_fit","VPC statistics (2 dose groups)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","VPC files","PASS",NA,""
+"22_gof_and_vpc_of_a_fit","2 strata, labelled 'DOSE = 100' / 'DOSE = 300'; bins at the 6 times","PASS",0,""
+"22_gof_and_vpc_of_a_fit","hand: observed median (DOSE 300, time 4; 31 values)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","hand: median of the 201 simulated medians","PASS",0,""
+"22_gof_and_vpc_of_a_fit","hand: 95 % band of the simulated medians (quantile, any type within 2 %)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","share of the observed percentiles inside their band is reported per percentile (3 values, 0..100)","PASS",0,""
+"22_gof_and_vpc_of_a_fit","simulated rows not a multiple of observed rows -> stops","PASS",0,""
+"22_gof_and_vpc_of_a_fit","categorical covariate of the final covariate model = SEX with the levels of the dataset","PASS",0,"SEX SEX 2 levels: 0, 1"
+"23_categorical_data_analysis","columns found (ce_guess_cols)","PASS",0,NA
+"23_categorical_data_analysis","strata table (ce_strata)","PASS",0,NA
+"23_categorical_data_analysis","logit table for export (ce_logit_data)","PASS",0,NA
+"23_categorical_data_analysis","hand: n, y(level>=1), y(level=2) at dose 50, 4 h","PASS",0,NA
+"23_categorical_data_analysis","hand: proportions p1 = y1/n, p2 = y2/n","PASS",0,NA
+"23_categorical_data_analysis","hand: empirical logits ln(p/(1-p))","PASS",0,NA
+"23_categorical_data_analysis","hand: corrected logits ln((y+0.5)/(n-y+0.5))","PASS",0,NA
+"23_categorical_data_analysis","hand: variance 1/(y+0.5) + 1/(n-y+0.5)","PASS",0,NA
+"23_categorical_data_analysis","hand: mean exposure of the stratum","PASS",0,NA
+"23_categorical_data_analysis","hand: placebo strata have exposure 0","PASS",0,NA
+"23_categorical_data_analysis","start, linear form","PASS",0,NA
+"23_categorical_data_analysis","start, Emax form","PASS",0,NA
+"23_categorical_data_analysis","parameter table (Emax)","PASS",0,NA
+"23_categorical_data_analysis","hand: linear start a, shift, b = weighted lm()","PASS",0,NA
+"23_categorical_data_analysis","true: the drug raises the levels (b > 0, true b = 4)","PASS",0,NA
+"23_categorical_data_analysis","PML multi() of the model (Emax)","PASS",NA,NA
+"23_categorical_data_analysis","PML of the latent-variable form","PASS",NA,NA
+"23_categorical_data_analysis","screen builds with its inputs","PASS",0,NA
+"24_mixture_model","hand: 1-cmt oral superposition (3 subjects x 7 times)","PASS",0,NA
+"24_mixture_model","hand: mixture -2LL","PASS",0,NA
+"24_mixture_model","hand: 80 subjects, observations = rows with MDV 0","PASS",0,NA
+"24_mixture_model","estimates, SE (mix_table)","PASS",0,NA
+"24_mixture_model","-2LL, iterations, parameters","PASS",0,NA
+"24_mixture_model","individual probabilities and parameters","PASS",0,NA
+"24_mixture_model","PML of the VPC model (mix_pml)","PASS",NA,NA
+"24_mixture_model","true: CL sub-population 1 = 5 (+-15 %)","PASS",0.0364000000000001,NA
+"24_mixture_model","true: CL sub-population 2 = 1.5 (+-15 %)","PASS",0.036,NA
+"24_mixture_model","true: V = 30, KA = 1.2 (+-15 %)","PASS",0.065,NA
+"24_mixture_model","true: p2 = slow fraction of these 80 (+-2 SE)","PASS",0.146962962962963,NA
+"24_mixture_model","true: omega^2 CL, V, KA (+-50 %)","PASS",0.418125,NA
+"24_mixture_model","true: additive and proportional SD (+-20 %)","PASS",0.086,NA
+"24_mixture_model","true: >= 90 % of subjects in their true sub-population","PASS",0,NA
+"25_bioequivalence_and_sampling_design","hand: 1-cmt oral, lag 0.5 h, 3 doses q24h","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: 1-cmt IV infusion 100 mg over 2 h","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: half-life = ln 2 / (CL / V)","PASS",0,""
+"25_bioequivalence_and_sampling_design","2-cmt oral profile (pkd_conc)","PASS",0,""
+"25_bioequivalence_and_sampling_design","BE test table","PASS",0,""
+"25_bioequivalence_and_sampling_design","NCA per subject and period","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 73: GMR and 90 % CI = A_be_test.csv (4 digits)","PASS",0,""
+"25_bioequivalence_and_sampling_design","tost contrast AUClast","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: t.test 90 % CI of AUClast (GMR, low, high)","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: contrast = ANOVA of the BE test, AUClast","PASS",0,""
+"25_bioequivalence_and_sampling_design","tost contrast Cmax","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: t.test 90 % CI of Cmax (GMR, low, high)","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand: contrast = ANOVA of the BE test, Cmax","PASS",0,""
+"25_bioequivalence_and_sampling_design","power by simulation, rich NCA (seed 2024)","PASS",0,""
+"25_bioequivalence_and_sampling_design","model-based power, sparse","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 73: power AUC, Cmax, both (rich) = A_power.csv","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 73: power both (sparse NCA) = A_power.csv","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 73: model-based power AUC, Cmax = A_power.csv","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 73: assurance (ratio SD 0.05) = A_power.csv","PASS",0,""
+"25_bioequivalence_and_sampling_design","analytic TOST power (CV 20 %, GMR 0.95)","PASS",0,""
+"25_bioequivalence_and_sampling_design","hand Monte Carlo of the TOST: analytic power (+-6 %)","PASS",0.0440238031659354,"approximation: about 2 points low at 12 subjects"
+"25_bioequivalence_and_sampling_design","RSE of the optimal design (example 74)","PASS",0,""
+"25_bioequivalence_and_sampling_design","example 74: RSE optimal and proposed = A_rse.csv (1 decimal)","PASS",0,""
+"26_report","27 fits found, in the order of the run","PASS",0,NA
+"26_report","hand: -2LL, AIC, BIC, nParm, RetCode of the linear + MM fit = Overall.csv","PASS",0,NA
+"26_report","hand: omega variances and shrinkage = omega.csv","PASS",0,NA
+"26_report","thetas of the linear + MM fit (Estimate, SE, RSE)","PASS",0,NA
+"26_report","name, mapping and data of the fit read from its .mmdl","PASS",0,NA
+"26_report","covariate effects in words: dVdWT -> WT on V, dCldSEX -> SEX on Cl ...","PASS",0,NA
+"26_report","effect label with a level: dCldRACE2 -> 'RACE (=2) on Cl'","PASS",0,NA
+"26_report","model development table (without the date)","PASS",0,NA
+"26_report","included = the 3 structural fits (covariate-search fits have their own table)","PASS",0,NA
+"26_report","references: run 2 <- run 1, run 3 <- run 2 (nested)","PASS",0,NA
+"26_report","hand: dOFV 1 -> 2 and 2 -> 3 from Overall.csv","PASS",0,NA
+"26_report","hand: df = extra parameters (2, 2)","PASS",0,NA
+"26_report","hand: p = pchisq(-dOFV, df, upper tail) (run 2: below the smallest double -> 0)","PASS",0,NA
+"26_report","roles: last included = Final (no covariates -> no Base)","PASS",0,NA
+"26_report","README_FINAL.txt in FINAL_COVARIATE_MODEL/ names the final fit","PASS",0,NA
+"26_report","README_FINAL.txt in FINAL_MODEL*/ -> that fit Final and included; the linear + MM fit -> Base","PASS",0,NA
+"26_report","model development table with the step-3 final model","PASS",0,NA
+"26_report","one scm_log.csv found","PASS",0,NA
+"26_report","SCM audit: checks","PASS",0,NA
+"26_report","SCM audit: rows with a finding","PASS",0,NA
+"26_report","audit: -2LL of all 24 rows traced to their fit folders; p-values = pchisq; chain unbroken; decisions follow 0.05 / 0.01","PASS",0,NA
+"26_report","hand: the 2 rows with dOFV = 0 (Ka-WT, forward 4 and 5) are flagged 'look'","PASS",0,NA
+"26_report","hand: kept relations = forward selected minus backward removed","PASS",0,NA
+"27_submission_package","hand: stem of rsnlme_dataset.csv = 'rsnlmeda'; '2024 data.csv' -> 'a2024dat'","PASS",0,""
+"27_submission_package","hand: XPORT names: upper case, 8 characters, start with a letter, unique","PASS",0,""
+"27_submission_package","hand: map pairs of a ## MAP block over 2 lines, labels in brackets removed","PASS",0,""
+"27_submission_package","column information of a mixed column","PASS",0,""
+"27_submission_package","files of the package","PASS",NA,""
+"27_submission_package","check-report.csv","PASS",0,""
+"27_submission_package","check-report: both models pass (same model code, same records, XPORT identical)","PASS",0,""
+"27_submission_package","independent: XPORT read with haven = source csv (names = first 8 characters upper case, every value)","PASS",0,""
+"27_submission_package","hand: model code of rsnlme_dataset_2cmt_lin_mm in the package = the run (31 lines)","PASS",0,""
+"27_submission_package","hand: rsnlme_dataset_2cmt_lin_mm: ## DATA rsnlmeda.csv, ## Author consultant, same lines otherwise","PASS",0,""
+"27_submission_package","hand: model code of scm_f04_ClWT in the package = the run (38 lines)","PASS",0,""
+"27_submission_package","hand: scm_f04_ClWT: ## DATA rsnlmeda.csv, ## Author consultant, same lines otherwise","PASS",0,""
+"27_submission_package","package model file of the final model","PASS",NA,""
+"27_submission_package","driver program","PASS",NA,""
+"27_submission_package","hand: records read by the final model: doses Aa / A1, observations CObs, covariates MDV, SEX, WT","PASS",0,"covariate MDV, covariate SEX, covariate WT, dose A1, dose Aa, observation CObs"
+"27_submission_package","hand: number of observation records = rows with PK in the csv; doses = rows with A1 / Aa > 0","PASS",0,""
+"27_submission_package","hand: MD5 of the source dataset (tools::md5sum) is the one written in the data definition","PASS",0,""
+"27_submission_package","psub_md5 = tools::md5sum; no file -> ''","PASS",0,""
+"28_data_management","hand: hours between 2024-01-31 08:30, 31/01/2024 10:30, 31JAN2024:12:30:00, 2024-02-01 00:00","PASS",0,NA
+"28_data_management","hand: Excel day 45322 = 2024-01-31","PASS",0,NA
+"28_data_management","hand: 02/03/2024 day first = 2 March, month first = 3 February","PASS",0,NA
+"28_data_management","hand: hours from the first record of each subject","PASS",0,NA
+"28_data_management","hand: sorted by subject and time, the dose before the sample at 24 h (TIME)","PASS",0,NA
+"28_data_management","hand: EVID","PASS",0,NA
+"28_data_management","hand: MDV (doses and the missing value)","PASS",0,NA
+"28_data_management","hand: CMT from ORAL=1; IV=2; P=2","PASS",0,NA
+"28_data_management","hand: TAFD","PASS",0,NA
+"28_data_management","hand: TAD (missing before the first dose)","PASS",0,NA
+"28_data_management","hand: WT carried to the samples","PASS",0,NA
+"28_data_management","hand: TAD with ADDL 3 / II 12 at 5, 30, 50 h = 5, 6, 14","PASS",0,NA
+"28_data_management","hand: RsNLME columns ORAL, IV, CObs and no AMT / EVID / CMT","PASS",0,NA
+"28_data_management","hand: RsNLME amounts of subject 1 in ORAL","PASS",0,NA
+"28_data_management","NONMEM dataset of the small example","PASS",0,NA
+"28_data_management","RsNLME dataset of the small example","PASS",0,NA
+"28_data_management","hand: carry WT, last then next, in time order","PASS",0,NA
+"28_data_management","hand: carry WT, last value only (row 2 = first time stays missing)","PASS",0,NA
+"28_data_management","hand: BMI 70 kg 175 cm","PASS",0,NA
+"28_data_management","hand: BSA Mosteller and DuBois","PASS",0,NA
+"28_data_management","hand: Cockcroft-Gault (140 - 40) x 70 / (72 x SCR), x 0.85 for the woman","PASS",0,NA
+"28_data_management","hand: Cockcroft-Gault with SCR 88.42 umol/L = 1 mg/dL","PASS",0,NA
+"28_data_management","hand: CKD-EPI 2021 (man SCR 1, woman SCR 0.6, 40 y)","PASS",0,NA
+"28_data_management","hand: ideal body weight 175 cm","PASS",0,NA
+"28_data_management","hand: recode M = 0, F = 1, the others missing","PASS",0,NA
+"28_data_management","hand: classes at 50, 80 (45, 50, 70, 100 -> 1, 2, 2, 3)","PASS",0,NA
+"28_data_management","hand: EXCL flags","PASS",0,NA
+"28_data_management","hand: the reasons add up","PASS",0,NA
+"28_data_management","hand: duplicates on ID and T, the first kept","PASS",0,NA
+"28_data_management","hand: each planted problem found at its row (9 problems)","PASS",0,NA
+"28_data_management","data checks of the planted problems","PASS",0,NA
+"28_data_management","hand: 3 doses (the duplicated record removed) + 7 samples","PASS",0,NA
+"28_data_management","hand: sample times of 101 in h from 2024-01-31 00:00","PASS",0,NA
+"28_data_management","hand: TAD of the 101 sample at 10:00 on day 2 = 2 h","PASS",0,NA
+"28_data_management","hand: CrCL of 102 on its dose row = (140 - 55) x 62 / (72 x 0.8) x 0.85","PASS",0,NA
+"28_data_management","hand: the negative value flagged with its reason","PASS",0,NA
+"28_data_management","recipe dataset nm3","PASS",0,NA
+"28_data_management","recipe dataset rs","PASS",0,NA
+"28_data_management","recipe dataset chk","PASS",0,NA
+"28_data_management","recipe log","PASS",NA,NA
+"28_data_management","the recipe's R script (fresh R process) writes the file","PASS",0,NA
+"28_data_management","script csv = app csv (byte for byte)","PASS",0,NA
+"28_data_management","json round trip: same datasets","PASS",0,NA
+"28_data_tools","hand: ng/mL -> ug/L = 1","PASS",0,NA
+"28_data_tools","hand: ng/mL -> mg/L = 0.001","PASS",0,NA
+"28_data_tools","hand: nmol/L -> ng/mL, MW 300 = 0.3","PASS",0,NA
+"28_data_tools","hand: h -> min = 60; mg/L*h -> ng*h/mL = 1000","PASS",0,NA
+"28_data_tools","log of the recipe (dt_run)","PASS",NA,NA
+"28_data_tools","dataset c3","PASS",0,NA
+"28_data_tools","dataset c4","PASS",0,NA
+"28_data_tools","dataset c5","PASS",0,NA
+"28_data_tools","dataset c7","PASS",0,NA
+"28_data_tools","dataset wide","PASS",0,NA
+"28_data_tools","dataset long","PASS",0,NA
+"28_data_tools","dataset stw","PASS",0,NA
+"28_data_tools","dataset tab","PASS",0,NA
+"28_data_tools","dataset rat","PASS",0,NA
+"28_data_tools","dataset final","PASS",0,NA
+"28_data_tools","units of the final dataset","PASS",0,NA
+"28_data_tools","hand: filter left out subject 6","PASS",0,NA
+"28_data_tools","hand: BQL at time 0 (before Tmax) -> 0","PASS",0,NA
+"28_data_tools","hand: 46.42 < LLOQ 50 after Tmax (2 R 24 h) -> LLOQ/2","PASS",0,NA
+"28_data_tools","hand: '<0.5' after Tmax (2 T 24 h) -> LLOQ/2","PASS",0,NA
+"28_data_tools","hand: quantified value unchanged (1 R 4 h)","PASS",0,NA
+"28_data_tools","hand: MET nmol/L x 0.3 = ng/mL (1 R 4 h)","PASS",0,NA
+"28_data_tools","hand: units after conversion","PASS",0,NA
+"28_data_tools","hand: change from baseline PD (1 R 4 h) = 66.4 - 51.5","PASS",0,NA
+"28_data_tools","hand: join WT of subject 3 on all its rows","PASS",0,NA
+"28_data_tools","hand: merge outer (+ 2 dose rows of subject 6), AMT carried to every row","PASS",0,NA
+"28_data_tools","hand: DN = CONC / AMT (1 T 2 h)","PASS",0,NA
+"28_data_tools","hand: geometric mean and mean of WT, women","PASS",0,NA
+"28_data_tools","hand: 95 % CI of the mean (t), GeoCV%","PASS",0,NA
+"28_data_tools","hand: ratio T / R (1, 4 h) = 1593 / 1651","PASS",0,NA
+"28_data_tools","hand: stack(pivot(x)) gives back every concentration","PASS",0,NA
+"28_data_tools","R script of the recipe (paths and date masked)","PASS",NA,NA
+"28_data_tools","script in a fresh R process: ran and wrote qc28_final.csv","PASS",0,NA
+"28_data_tools","script csv = app csv (byte for byte)","PASS",0,NA
+"28_data_tools","script units csv = app units csv","PASS",0,NA
+"28_data_tools","json round trip: same final dataset","PASS",0,NA
+"30_builder_model_description","06 power 0.7 fixed, BQL flag","PASS",NA,""
+"30_builder_model_description","06 power 0.7 fixed, BQL flag = testing_shiny A_pow_fixed_flag.mdl","PASS",0,"06_power_error_bql/A_pow_fixed_flag.mdl, 21 lines"
+"30_builder_model_description","06 power estimated, BQL flag","PASS",NA,""
+"30_builder_model_description","06 power estimated, BQL flag = testing_shiny B_pow_est_flag.mdl","PASS",0,"06_power_error_bql/B_pow_est_flag.mdl, 23 lines"
+"30_builder_model_description","06 power estimated, LLOQ 0.05","PASS",NA,""
+"30_builder_model_description","06 power estimated, LLOQ 0.05 = testing_shiny C_pow_est_lloq.mdl","PASS",0,"06_power_error_bql/C_pow_est_lloq.mdl, 23 lines"
+"30_builder_model_description","06 options stored (pow, powest, bql)","PASS",0,""
+"30_builder_model_description","hand: BQL flag response = CObs (A), none with an LLOQ (C)","PASS",0,""
+"30_builder_model_description","hand: name of the power exponent","PASS",0,""
+"30_builder_model_description","08 action code (dose counter, urine reset)","PASS",NA,""
+"30_builder_model_description","08 action code (dose counter, urine reset) = testing_shiny A_urine_counter.mdl","PASS",0,"08_dobefore_doafter/A_urine_counter.mdl, 33 lines"
+"30_builder_model_description","08 action code table","PASS",0,""
+"30_builder_model_description","hand: action variables = nDose (Ae is a compartment)","PASS",0,""
+"30_builder_model_description","hand: statements cleaned to 'a = 1; b = 2'","PASS",0,""
+"30_builder_model_description","hand: left / right sides of 'x = y + 1; z = 2'","PASS",0,""
+"30_builder_model_description","09 PML with a declared covariate","PASS",NA,""
+"30_builder_model_description","09 PML with a declared covariate = testing_shiny A_tables.mdl","PASS",0,"09_output_tables/A_tables.mdl, 34 lines"
+"30_builder_model_description","09 ##TABLES lines","PASS",NA,""
+"30_builder_model_description","09 ##TABLES = testing_shiny A_tables.mmdl","PASS",0,"5 table lines"
+"30_builder_model_description","hand: list '0, 12;24  36' -> 4 items","PASS",0,""
+"30_builder_model_description","10 closed form 1 compartment","PASS",NA,""
+"30_builder_model_description","10 closed form 1 compartment = testing_shiny A_1cmt_cfMicro.mdl","PASS",0,"10_closed_form/A_1cmt_cfMicro.mdl, 22 lines"
+"30_builder_model_description","10 closed form 2 compartments","PASS",NA,""
+"30_builder_model_description","10 closed form 2 compartments = testing_shiny B_2cmt_cfMicro.mdl","PASS",0,"10_closed_form/B_2cmt_cfMicro.mdl, 27 lines"
+"30_builder_model_description","10 closed form analysis","PASS",0,""
+"30_builder_model_description","hand: option closed stored = yes, refused for Michaelis-Menten","PASS",0,""
+"30_builder_model_description","71 procedure block (meals)","PASS",NA,""
+"30_builder_model_description","71 procedure block (meals) = testing_shiny A_meals.mdl","PASS",0,"71_procedure_meals/A_meals.mdl, 36 lines"
+"30_builder_model_description","hand: names set by the procedure = Aa, Gb, nMeal; variable = nMeal","PASS",0,""
+"30_builder_model_description","hand: x == 1 / y <= 2 are not assignments","PASS",0,""
+"31_builder_categorical_irt_count","hand: levels of CAT in the data = 0, 1, 2","PASS",0,""
+"31_builder_categorical_irt_count","01 categorical multi()","PASS",NA,""
+"31_builder_categorical_irt_count","01 categorical multi() = testing_shiny A_multi.mdl","PASS",0,"01_categorical_3levels/A_multi.mdl, 35 lines"
+"31_builder_categorical_irt_count","01 categorical LL()","PASS",NA,""
+"31_builder_categorical_irt_count","01 categorical LL() = testing_shiny B_LL.mdl","PASS",0,"01_categorical_3levels/B_LL.mdl, 41 lines"
+"31_builder_categorical_irt_count","01 parameters of the categorical model","PASS",0,""
+"31_builder_categorical_irt_count","hand: 2 cumulative logits: a + effect + d, a + effect","PASS",0,""
+"31_builder_categorical_irt_count","01 cumulative logits","PASS",0,""
+"31_builder_categorical_irt_count","02 count Poisson count()","PASS",NA,""
+"31_builder_categorical_irt_count","02 count Poisson count() = testing_shiny A_count_poisson.mdl","PASS",0,"02_count/A_count_poisson.mdl, 33 lines"
+"31_builder_categorical_irt_count","02 count Poisson LL()","PASS",NA,""
+"31_builder_categorical_irt_count","02 count Poisson LL() = testing_shiny B_LL_poisson.mdl","PASS",0,"02_count/B_LL_poisson.mdl, 36 lines"
+"31_builder_categorical_irt_count","02 count negative binomial","PASS",NA,""
+"31_builder_categorical_irt_count","02 count negative binomial = testing_shiny C_count_negbin.mdl","PASS",0,"02_count/C_count_negbin.mdl, 36 lines"
+"31_builder_categorical_irt_count","02b cumulative count (noreset)","PASS",NA,""
+"31_builder_categorical_irt_count","02b cumulative count (noreset) = testing_shiny A_count_noreset.mdl","PASS",0,"02b_count_cumulative/A_count_noreset.mdl, 33 lines"
+"31_builder_categorical_irt_count","hand: hazard = h0 * exp(-k * t) * C / (C + EC50)","PASS",0,"h0 * exp(-k * t) * C / (C + EC50)"
+"31_builder_categorical_irt_count","05 joint PK + categorical + count + event","PASS",NA,""
+"31_builder_categorical_irt_count","05 joint PK + categorical + count + event = testing_shiny A_joint.mdl","PASS",0,"05_joint_pk_cat_count_tte/A_joint.mdl, 56 lines"
+"31_builder_categorical_irt_count","13 IRT 3 items","PASS",NA,""
+"31_builder_categorical_irt_count","13 IRT 3 items = testing_shiny A_irt.mdl","PASS",0,"13_irt_3items/A_irt.mdl, 45 lines"
+"31_builder_categorical_irt_count","13 IRT check (errors, warnings)","PASS",0,""
+"31_builder_categorical_irt_count","13b IRT 2 items + PK, drug slows the progression","PASS",NA,""
+"31_builder_categorical_irt_count","13b IRT 2 items + PK, drug slows the progression = testing_shiny A_irt_pk_drug.mdl","PASS",0,"13b_irt_demo_pk_drug/A_irt_pk_drug.mdl, 56 lines"
+"31_builder_categorical_irt_count","14 graded event (event + severity)","PASS",NA,""
+"31_builder_categorical_irt_count","14 graded event (event + severity) = testing_shiny A_graded_event.mdl","PASS",0,"14_tte_severity/A_graded_event.mdl, 33 lines"
+"31_builder_categorical_irt_count","45 categorical Emax (raises the score)","PASS",NA,""
+"31_builder_categorical_irt_count","45 categorical Emax (raises the score) = testing_shiny A_expected.mdl","PASS",0,"45_auto_cat_pk_emax/A_expected.mdl, 35 lines"
+"31_builder_categorical_irt_count","46 categorical driven by DOSE (inhibition)","PASS",NA,""
+"31_builder_categorical_irt_count","46 categorical driven by DOSE (inhibition) = testing_shiny A_expected.mdl","PASS",0,"46_auto_cat_dose_inhibition/A_expected.mdl, 28 lines"
+"31_builder_categorical_irt_count","47 categorical sigmoid Emax, levels 1 2 3","PASS",NA,""
+"31_builder_categorical_irt_count","47 categorical sigmoid Emax, levels 1 2 3 = testing_shiny A_expected.mdl","PASS",0,"47_auto_cat_pk_hill/A_expected.mdl, 35 lines"
+"31_builder_categorical_irt_count","hand: level map 1, 2, 3 -> 0, 1, 2","PASS",0,""
+"31_builder_categorical_irt_count","hand: recode 3, 1, NA, 2 -> 2, 0, NA, 1","PASS",0,""
+"31_builder_categorical_irt_count","48 count Poisson, time factor","PASS",NA,""
+"31_builder_categorical_irt_count","48 count Poisson, time factor = testing_shiny A_expected.mdl","PASS",0,"48_auto_count_pk_poisson/A_expected.mdl, 33 lines"
+"31_builder_categorical_irt_count","49 count negative binomial, DOSE","PASS",NA,""
+"31_builder_categorical_irt_count","49 count negative binomial, DOSE = testing_shiny A_expected.mdl","PASS",0,"49_auto_count_dose_nb/A_expected.mdl, 26 lines"
+"31_builder_categorical_irt_count","50 count zero-inflated Poisson","PASS",NA,""
+"31_builder_categorical_irt_count","50 count zero-inflated Poisson = testing_shiny A_expected.mdl","PASS",0,"50_auto_count_pk_zip/A_expected.mdl, 35 lines"
+"31_builder_categorical_irt_count","50 parameters of the zero-inflated model","PASS",0,""
+"32_builder_time_to_event_and_markov","03 first event, event()","PASS",NA,""
+"32_builder_time_to_event_and_markov","03 first event, event() = testing_shiny A_event.mdl","PASS",0,"03_tte_first_event/A_event.mdl, 34 lines"
+"32_builder_time_to_event_and_markov","03 first event, LL()","PASS",NA,""
+"32_builder_time_to_event_and_markov","03 first event, LL() = testing_shiny B_LL.mdl","PASS",0,"03_tte_first_event/B_LL.mdl, 39 lines"
+"32_builder_time_to_event_and_markov","hand: h0 = events / follow-up (3 significant digits)","PASS",0,"crude rate 0.0019269"
+"32_builder_time_to_event_and_markov","hand: first event at 5 of (0 0 1 0) at t (1 3 5 7); censored at 7 if none","PASS",0,""
+"32_builder_time_to_event_and_markov","04 repeated events, exp(-kt * t)","PASS",NA,""
+"32_builder_time_to_event_and_markov","04 repeated events, exp(-kt * t) = testing_shiny A_rtte_event.mdl","PASS",0,"04_repeated_tte/A_rtte_event.mdl, 36 lines"
+"32_builder_time_to_event_and_markov","11 Markov 2 states","PASS",NA,""
+"32_builder_time_to_event_and_markov","11 Markov 2 states = testing_shiny A_fit.mdl","PASS",0,"11_markov_2states/A_fit.mdl, 24 lines"
+"32_builder_time_to_event_and_markov","11 Markov 2 states (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","11 Markov 2 states (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"11_markov_2states/A_fit_SIMULATION.pml, 28 lines"
+"32_builder_time_to_event_and_markov","11 initial rates and transition counts","PASS",0,""
+"32_builder_time_to_event_and_markov","hand: 2-state initial rates (closed-form matrix logarithm)","PASS",0,"p = 0.5394, q = 0.2792, interval 1"
+"32_builder_time_to_event_and_markov","hand: transition counts 0->0, 1->0, 0->1, 1->1","PASS",0,""
+"32_builder_time_to_event_and_markov","11b Markov + dropout (absorbing)","PASS",NA,""
+"32_builder_time_to_event_and_markov","11b Markov + dropout (absorbing) = testing_shiny A_fit.mdl","PASS",0,"11b_markov_dropout/A_fit.mdl, 33 lines"
+"32_builder_time_to_event_and_markov","11b Markov + dropout (absorbing) (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","11b Markov + dropout (absorbing) (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"11b_markov_dropout/A_fit_SIMULATION.pml, 37 lines"
+"32_builder_time_to_event_and_markov","11c Markov 4 states, 12 transitions","PASS",NA,""
+"32_builder_time_to_event_and_markov","11c Markov 4 states, 12 transitions = testing_shiny A_fit.mdl","PASS",0,"11c_markov_4states/A_fit.mdl, 58 lines"
+"32_builder_time_to_event_and_markov","11c Markov 4 states, 12 transitions (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","11c Markov 4 states, 12 transitions (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"11c_markov_4states/A_fit_SIMULATION.pml, 63 lines"
+"32_builder_time_to_event_and_markov","12 Markov + PK, drug effect, random effect","PASS",NA,""
+"32_builder_time_to_event_and_markov","12 Markov + PK, drug effect, random effect = testing_shiny A_fit.mdl","PASS",0,"12_markov_pk_drug_eta/A_fit.mdl, 54 lines"
+"32_builder_time_to_event_and_markov","12 Markov + PK, drug effect, random effect (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","12 Markov + PK, drug effect, random effect (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"12_markov_pk_drug_eta/A_fit_SIMULATION.pml, 58 lines"
+"32_builder_time_to_event_and_markov","37 Markov rate replaced by an expression","PASS",NA,""
+"32_builder_time_to_event_and_markov","37 Markov rate replaced by an expression = testing_shiny A_fit.mdl","PASS",0,"37_markov_replace_rate/A_fit.mdl, 55 lines"
+"32_builder_time_to_event_and_markov","37 Markov rate replaced by an expression (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","37 Markov rate replaced by an expression (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"37_markov_replace_rate/A_fit_SIMULATION.pml, 59 lines"
+"32_builder_time_to_event_and_markov","38 Markov process drawn first (Well, Ill, Drop)","PASS",NA,""
+"32_builder_time_to_event_and_markov","38 Markov process drawn first (Well, Ill, Drop) = testing_shiny A_fit.mdl","PASS",0,"38_markov_drawn_first/A_fit.mdl, 33 lines"
+"32_builder_time_to_event_and_markov","38 Markov process drawn first (Well, Ill, Drop) (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","38 Markov process drawn first (Well, Ill, Drop) (simulation) = testing_shiny A_fit_SIMULATION.pml","PASS",0,"38_markov_drawn_first/A_fit_SIMULATION.pml, 37 lines"
+"32_builder_time_to_event_and_markov","38 Markov check (errors, warnings)","PASS",0,""
+"32_builder_time_to_event_and_markov","36 PK-driven Markov severity (Q3W)","PASS",NA,""
+"32_builder_time_to_event_and_markov","36 PK-driven Markov severity (Q3W) = testing_shiny A_ctmc_q3w.mdl","PASS",0,"36_ctmc_pk_severity_q3w/A_ctmc_q3w.mdl, 55 lines"
+"32_builder_time_to_event_and_markov","36 PK-driven Markov severity (Q3W) (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","36 PK-driven Markov severity (Q3W) (simulation) = testing_shiny A_ctmc_q3w_SIMULATION.pml","PASS",0,"36_ctmc_pk_severity_q3w/A_ctmc_q3w_SIMULATION.pml, 59 lines"
+"32_builder_time_to_event_and_markov","36 initial rates from the data","PASS",0,""
+"32_builder_time_to_event_and_markov","51 Markov 4 states, 7 transitions","PASS",NA,""
+"32_builder_time_to_event_and_markov","51 Markov 4 states, 7 transitions = testing_shiny A_expected.mdl","PASS",0,"51_auto_markov_4states/A_expected.mdl, 43 lines"
+"32_builder_time_to_event_and_markov","51 Markov 4 states, 7 transitions (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","51 Markov 4 states, 7 transitions (simulation) = testing_shiny A_expected_SIMULATION.pml","PASS",0,"51_auto_markov_4states/A_expected_SIMULATION.pml, 48 lines"
+"32_builder_time_to_event_and_markov","52 Markov + PK, Emax on 0->1","PASS",NA,""
+"32_builder_time_to_event_and_markov","52 Markov + PK, Emax on 0->1 = testing_shiny A_expected.mdl","PASS",0,"52_auto_markov_pk_drug/A_expected.mdl, 52 lines"
+"32_builder_time_to_event_and_markov","52 Markov + PK, Emax on 0->1 (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","52 Markov + PK, Emax on 0->1 (simulation) = testing_shiny A_expected_SIMULATION.pml","PASS",0,"52_auto_markov_pk_drug/A_expected_SIMULATION.pml, 56 lines"
+"32_builder_time_to_event_and_markov","53 Markov driven by DOSE","PASS",NA,""
+"32_builder_time_to_event_and_markov","53 Markov driven by DOSE = testing_shiny A_expected.mdl","PASS",0,"53_auto_markov_dose/A_expected.mdl, 39 lines"
+"32_builder_time_to_event_and_markov","53 Markov driven by DOSE (simulation)","PASS",NA,""
+"32_builder_time_to_event_and_markov","53 Markov driven by DOSE (simulation) = testing_shiny A_expected_SIMULATION.pml","PASS",0,"53_auto_markov_dose/A_expected_SIMULATION.pml, 43 lines"
+"32_builder_time_to_event_and_markov","54 TTE Weibull, inhibition by DOSE","PASS",NA,""
+"32_builder_time_to_event_and_markov","54 TTE Weibull, inhibition by DOSE = testing_shiny A_expected.mdl","PASS",0,"54_auto_tte_dose_weibull/A_expected.mdl, 25 lines"
+"32_builder_time_to_event_and_markov","55 TTE + PK, first event","PASS",NA,""
+"32_builder_time_to_event_and_markov","55 TTE + PK, first event = testing_shiny A_expected.mdl","PASS",0,"55_auto_tte_pk_first_event/A_expected.mdl, 32 lines"
+"32_builder_time_to_event_and_markov","56 repeated TTE + PK, random effect on h0","PASS",NA,""
+"32_builder_time_to_event_and_markov","56 repeated TTE + PK, random effect on h0 = testing_shiny A_expected.mdl","PASS",0,"56_auto_rtte_pk/A_expected.mdl, 34 lines"
+"32_builder_time_to_event_and_markov","hand: VPC proportion in state 1 at t = 1: observed 0.5, simulated median 0.5 (1 and 0)","PASS",0,""
+"32_builder_time_to_event_and_markov","hand: observed transitions 0->0 = 1, 0->1 = 1","PASS",0,""
+"32_builder_time_to_event_and_markov","hand: subject 1 dropped out at t = 1 -> a visit at t = 2 in state 2 is added","PASS",0,""
+"33_builder_pml_code","00 1 compartment + covariates","PASS",NA,""
+"33_builder_pml_code","00 1 compartment + covariates = testing_shiny A_1cmt_oral.mdl","PASS",0,"00_tutorial_pk/A_1cmt_oral.mdl, 23 lines"
+"33_builder_pml_code","00 2 compartments + lag + covariates","PASS",NA,""
+"33_builder_pml_code","00 2 compartments + lag + covariates = testing_shiny B_2cmt_tlag.mdl","PASS",0,"00_tutorial_pk/B_2cmt_tlag.mdl, 32 lines"
+"33_builder_pml_code","00 final: WT and SEX on Cl","PASS",NA,""
+"33_builder_pml_code","00 final: WT and SEX on Cl = testing_shiny C_final_WT_SEX_on_Cl.mdl","PASS",0,"00_tutorial_pk/C_final_WT_SEX_on_Cl.mdl, 36 lines"
+"33_builder_pml_code","hand: centre of WT = median of one row per subject","PASS",0,""
+"33_builder_pml_code","00 parameters of the final model","PASS",0,""
+"33_builder_pml_code","00 checks of the final model","PASS",0,""
+"33_builder_pml_code","15 library 1 compartment oral","PASS",NA,""
+"33_builder_pml_code","15 library 1 compartment oral = testing_shiny A_1cmt_oral.mdl","PASS",0,"15_bootstrap/A_1cmt_oral.mdl, 23 lines"
+"33_builder_pml_code","16 base model with 4 covariates","PASS",NA,""
+"33_builder_pml_code","16 base model with 4 covariates = testing_shiny A_base.mdl","PASS",0,"16_cov_scenarios/A_base.mdl, 23 lines"
+"33_builder_pml_code","16 scenario S2: WT on Cl and V, CRCL on Cl","PASS",NA,""
+"33_builder_pml_code","16 scenario S2: WT on Cl and V, CRCL on Cl = testing_shiny B_S2_WT_CRCL.mdl","PASS",0,"16_cov_scenarios/B_S2_WT_CRCL.mdl, 28 lines"
+"33_builder_pml_code","17 initial condition A1 = CPRE * V","PASS",NA,""
+"33_builder_pml_code","17 initial condition A1 = CPRE * V = testing_shiny A_init_CPRE.mdl","PASS",0,"17_initial_condition/A_init_CPRE.mdl, 23 lines"
+"33_builder_pml_code","18 1 compartment with the NCA values","PASS",NA,""
+"33_builder_pml_code","18 1 compartment with the NCA values = testing_shiny A_1cmt_oral_from_NCA.mdl","PASS",0,"18_nca_offer/A_1cmt_oral_from_NCA.mdl, 23 lines"
+"33_builder_pml_code","18 2 compartments with the NCA values","PASS",NA,""
+"33_builder_pml_code","18 2 compartments with the NCA values = testing_shiny B_2cmt_oral_from_NCA.mdl","PASS",0,"18_nca_offer/B_2cmt_oral_from_NCA.mdl, 30 lines"
+"33_builder_pml_code","19 SCM result: CRCL on Cl, WT on V and Cl","PASS",NA,""
+"33_builder_pml_code","19 SCM result: CRCL on Cl, WT on V and Cl = testing_shiny B_scm_result.mdl","PASS",0,"19_scm_sign/B_scm_result.mdl, 28 lines"
+"33_builder_pml_code","25 linear + Michaelis-Menten, IV + oral","PASS",NA,""
+"33_builder_pml_code","25 linear + Michaelis-Menten, IV + oral = testing_shiny A_lin_mm.mdl","PASS",0,"25_linear_mm_iv_oral/A_lin_mm.mdl, 39 lines"
+"33_builder_pml_code","25 + WT and SEX on Cl and V","PASS",NA,""
+"33_builder_pml_code","25 + WT and SEX on Cl and V = testing_shiny B_lin_mm_WT_SEX.mdl","PASS",0,"25_linear_mm_iv_oral/B_lin_mm_WT_SEX.mdl, 45 lines"
+"33_builder_pml_code","29 parent + metabolite + covariates","PASS",NA,""
+"33_builder_pml_code","29 parent + metabolite + covariates = testing_shiny A_parent_met_covs.mdl","PASS",0,"29_occasions_iov/A_parent_met_covs.mdl, 38 lines"
+"33_builder_pml_code","29 + inter-occasion variability on Clo","PASS",NA,""
+"33_builder_pml_code","29 + inter-occasion variability on Clo = testing_shiny B_WT_SEX_IOV.mdl","PASS",0,"29_occasions_iov/B_WT_SEX_IOV.mdl, 44 lines"
+"33_builder_pml_code","69 values, omega and residual errors set","PASS",NA,""
+"33_builder_pml_code","69 values, omega and residual errors set = testing_shiny A_1cmt_oral_nonparametric.mdl","PASS",0,"69_nonparametric_two_clearances/A_1cmt_oral_nonparametric.mdl, 23 lines"
+"33_builder_pml_code","70 secondary parameters suggested (dose 100)","PASS",NA,""
+"33_builder_pml_code","70 secondary parameters suggested (dose 100) = testing_shiny A_1cmt_oral_secondary.mdl","PASS",0,"70_secondary_and_simulation/A_1cmt_oral_secondary.mdl, 27 lines"
+"33_builder_pml_code","70 secondary parameters","PASS",0,""
+"33_builder_pml_code","hand: values read from the PML: tvV 40, tvKa 1.5, tvCl 4","PASS",0,""
+"33_builder_pml_code","write .mdl -> read -> same PML (tutorial final model)","PASS",0,""
+"33_builder_pml_code","JSON -> model -> same PML (parent + metabolite + IOV, case 29)","PASS",0,""
+"33_builder_pml_code","drawing from the text of 15_bootstrap A_1cmt_oral.mdl = same model","PASS",0,""
+"33_builder_pml_code","drawing from the text of 18_nca_offer B_2cmt_oral_from_NCA.mdl = same model","PASS",0,""
+"33_builder_pml_code","drawing from the text of 17_initial_condition A_init_CPRE.mdl = same model","PASS",0,""
+"33_builder_pml_code","hand: a changed equation is NOT the same model","PASS",0,""
+"33_builder_pml_code","mg_check of 2 broken models","PASS",0,""
+"33_builder_pml_code","hand: both broken models have errors, the library model none","PASS",0,""
+"34_builder_covariates_bootstrap_scenarios","SCM log (every fit, p-values, decisions)","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: p-values = pchisq(drop of -2LL, 1 df): 25 -> 5.733e-07, 5 -> 0.02535, 2.5 -> 0.1138","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: forward step 1 includes V-WT, step 2 Cl-AGE, step 3 nothing (Cl-SEX p 0.11 > 0.05)","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: backward removes Cl-AGE (p 0.025 > 0.01), keeps V-WT; final -2LL 975, base 1000","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: model V-WT + Cl-AGE: power relations centred on 70 and 40, the covariates declared and mapped","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","SCM: model with V-WT and Cl-AGE","PASS",NA,NA
+"34_builder_covariates_bootstrap_scenarios","SCM: model with V-WT and Cl-SEX (categorical)","PASS",NA,NA
+"34_builder_covariates_bootstrap_scenarios","scenarios table","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: scenarios sorted by AIC (WT + AGE 984, WT 987, base 1010, SEX 1009.5) with dOFV, df, p of the LRT vs base","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: best AIC and best BIC = 'WT on V + AGE on Cl' (BIC 970 + 7 log(100) = 1002.2 < 975 + 6 log(100) = 1002.6)","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: the SEX scenario model contains SEX; the WT scenario has the power form (WT/70)^dVdWT","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: profile settings passed unchanged (cores 3, nse 4, npts 9, level 0.9, 2 parameters)","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: simulation settings passed unchanged (regimen, dose point, 200 subjects, IIV, end 96 h, window 1 - 10, seed 123)","PASS",0,NA
+"35_builder_automatic_pk","ladder route iv, infusion FALSE","PASS",0,""
+"35_builder_automatic_pk","ladder route oral, infusion FALSE","PASS",0,""
+"35_builder_automatic_pk","ladder route oral, infusion TRUE","PASS",0,""
+"35_builder_automatic_pk","ladder route ivoral, infusion FALSE","PASS",0,""
+"35_builder_automatic_pk","hand: rows of the ladder: IV 3, oral 12 (6 + 6 absorption), oral infusion 6, IV + oral 6","PASS",0,""
+"35_builder_automatic_pk","covariates proposed (tutorial data)","PASS",0,""
+"35_builder_automatic_pk","hand: WT continuous, centre = median of the subjects (4 digits)","PASS",0,""
+"35_builder_automatic_pk","hand: SEX categorical, reference = most frequent; DOSE flagged as design","PASS",0,"ARM is text: not a numeric covariate"
+"35_builder_automatic_pk","ETA screening, DOSE categorical (one-way ANOVA)","PASS",0,""
+"35_builder_automatic_pk","ETA screening, DOSE continuous (regression)","PASS",0,""
+"35_builder_automatic_pk","hand: ANOVA p-values of the 5 ETAs vs DOSE (4 digits)","PASS",0,"4 DOSE levels"
+"35_builder_automatic_pk","hand: regression p-values of the 5 ETAs vs DOSE (4 digits)","PASS",0,""
+"35_builder_automatic_pk","hand: 2 dose groups: ANOVA p = t-test p (equal variances)","PASS",0,""
+"35_builder_automatic_pk","hand: the stratum that follows the dose = DOSE (case 36 data)","PASS",0,""
+"35_builder_automatic_pk","hand: DOSE (= the doses) preferred to a code of the same groups","PASS",0,""
+"35_builder_automatic_pk","hand: 1 -> 2 compartments: V2 = V = 20, Cl2 = Cl = 3, Ka 1.2, omega(V) 0.2","PASS",0,""
+"35_builder_automatic_pk","hand: 2 -> 3 compartments: V3 = mean(V, V2) = 20, Cl3 = mean(Cl, Cl2) = 3","PASS",0,""
+"35_builder_automatic_pk","initial values as estimates (mg_est_of)","PASS",0,""
+"35_builder_automatic_pk","absorption variant tr1","PASS",NA,""
+"35_builder_automatic_pk","absorption variant tr2","PASS",NA,""
+"35_builder_automatic_pk","absorption variant transit","PASS",NA,""
+"35_builder_automatic_pk","absorption variant weib1","PASS",NA,""
+"35_builder_automatic_pk","absorption variant weib2","PASS",NA,""
+"35_builder_automatic_pk","absorption variant weib3","PASS",NA,""
+"35_builder_automatic_pk","hand: Ktr = stages / Tlag: 1 / 0.5 = 2; transit Ntr 2: 3 / 0.6 = 5","PASS",0,""
+"35_builder_automatic_pk","hand: triple Weibull starts: Ktr 1.5, 0.3, 0.06; Ntr 0; fractions 1/3, 1/3, 1/3","PASS",0,""
+"35_builder_automatic_pk","hand: an unknown absorption model is refused","PASS",0,""
+"35_builder_automatic_pk","hand: PML Gamma(1 + 1/b) = gamma(1 + 1/b) for b 0.5 ... 6 (error < 1e-8)","PASS",1.69357360803207e-09,""
+"36_builder_quick_nca_and_pd_models","hand: lambda_z = 0.2 (exact log-linear decline)","PASS",0,""
+"36_builder_quick_nca_and_pd_models","hand: CL = dose / AUCinf (3 significant digits)","PASS",0,"AUCinf 49.9001"
+"36_builder_quick_nca_and_pd_models","truth: CL = 2, V = 10 of the profile (within 1 %)","PASS",0,""
+"36_builder_quick_nca_and_pd_models","39 IV bolus, 3 doses: NCA table","PASS",0,""
+"36_builder_quick_nca_and_pd_models","39 steps.txt: CL about 2","PASS",0.0249999999999999,""
+"36_builder_quick_nca_and_pd_models","41 oral, actual times: NCA table","PASS",0,""
+"36_builder_quick_nca_and_pd_models","41 steps.txt: 'binned: 6 bins', Tlag about 0.5","PASS",0,""
+"36_builder_quick_nca_and_pd_models","42 oral, 7 daily doses: NCA table","PASS",0,""
+"36_builder_quick_nca_and_pd_models","42 steps.txt: first dose, AUCinf 23 % and 20 % extrapolated","PASS",0,""
+"36_builder_quick_nca_and_pd_models","44 IV + oral crossover: NCA table","PASS",0,""
+"36_builder_quick_nca_and_pd_models","44 IV + oral crossover: starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","44 steps.txt: CL(IV) 2.99, CL/F(oral) 4.94","PASS",0,""
+"36_builder_quick_nca_and_pd_models","44 steps.txt: F = 0.61 (= 2.99 / 4.94)","PASS",0.00819672131147542,""
+"36_builder_quick_nca_and_pd_models","55 TTE study: NCA starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","55 steps.txt: quick NCA Cl 1.92, V 20.7","PASS",0,""
+"36_builder_quick_nca_and_pd_models","56 repeated TTE study: NCA starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","56 steps.txt: NCA Cl 2.02, V 21","PASS",0,""
+"36_builder_quick_nca_and_pd_models","57 indirect response study: NCA starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","57 steps.txt: quick NCA Cl 4.55, V 47.3","PASS",0,""
+"36_builder_quick_nca_and_pd_models","58 effect compartment study: NCA starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","58 steps.txt: NCA Cl 1.95, V 21.1","PASS",0,""
+"36_builder_quick_nca_and_pd_models","59 2-compartment IV study: NCA starting values","PASS",0,""
+"36_builder_quick_nca_and_pd_models","59 steps.txt: quick NCA Cl 3.4, V 91.7","PASS",0,""
+"36_builder_quick_nca_and_pd_models","hand: average PK = the NCA values Cl, V, Ka","PASS",0,""
+"36_builder_quick_nca_and_pd_models","55 model with the average PK starting values","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","30 indirect response 1 (inhibition of Kin)","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","30 indirect response 1 (inhibition of Kin) = testing_shiny A_pk_idr1.mdl","PASS",0,"30_pkpd_indirect_response/A_pk_idr1.mdl, 41 lines"
+"36_builder_quick_nca_and_pd_models","31 logistic growth + kill","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","31 logistic growth + kill = testing_shiny A_pk_logistic_kill.mdl","PASS",0,"31_pkpd_logistic_kill/A_pk_logistic_kill.mdl, 41 lines"
+"36_builder_quick_nca_and_pd_models","34 effect compartment + Emax","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","34 effect compartment + Emax = testing_shiny A_pk_ecomp_emax.mdl","PASS",0,"34_pkpd_effect_compartment/A_pk_ecomp_emax.mdl, 32 lines"
+"36_builder_quick_nca_and_pd_models","57 indirect response 1, true values","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","57 indirect response 1, true values = testing_shiny A_expected.mdl","PASS",0,"57_auto_pkpd_indirect/A_expected.mdl, 41 lines"
+"36_builder_quick_nca_and_pd_models","58 effect compartment Emax, true values","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","58 effect compartment Emax, true values = testing_shiny A_expected.mdl","PASS",0,"58_auto_pkpd_effect_cmt/A_expected.mdl, 32 lines"
+"36_builder_quick_nca_and_pd_models","59 sigmoid inhibition, 2 compartments, true values","PASS",NA,""
+"36_builder_quick_nca_and_pd_models","59 sigmoid inhibition, 2 compartments, true values = testing_shiny A_expected.mdl","PASS",0,"59_auto_pkpd_2cmt_sigmoid/A_expected.mdl, 36 lines"
+"36_builder_quick_nca_and_pd_models","hand: indirect response 1: Kin = R0 * Kout, R(0) = R0, Imax = ilogit(logitImax)","PASS",0,""
+"36_builder_quick_nca_and_pd_models","hand: a name already used is refused (Emax added twice)","PASS",0,""
+"37_builder_automatic_categorical","the route stops at the NLME fit (stub), after steps 1 and 2","PASS",0,NA
+"37_builder_automatic_categorical","logit fit: starting values and estimates","PASS",0,NA
+"37_builder_automatic_categorical","starting values: a 0, b 1, ec50 = median DOSE of the scored records, shifts d, e 1","PASS",0,NA
+"37_builder_automatic_categorical","logit fit = documented values of example 46 (a 0.60, b 2.56, ec50 66.7, d 0.91, e 1.20; 2 - 3 digits)","PASS",0.0023076923076923,NA
+"37_builder_automatic_categorical","hand: the clock state Tclock (deriv = 1) is added (no compartment), as steps.txt says","PASS",0,NA
+"37_builder_automatic_categorical","model handed to NLME","PASS",NA,NA
+"37_builder_automatic_categorical","its equations = those of A_expected.mdl of example 46 (only the values differ)","PASS",0,NA
+"37_builder_automatic_categorical","its initial values = the logit fit (4 digits)","PASS",0,NA
+"37_builder_automatic_categorical","method Laplacian (random effect on a); the score column mapped","PASS",0,NA
+"37_builder_automatic_categorical","hand: levels 0 - 3 already coded 0 - 3 (CATEGORY_MAP)","PASS",0,NA
+"38_builder_automatic_count","step 1 = documented: variance / mean 2.79, zeros 29.7 % observed, 18.4 % Poisson","PASS",0,""
+"38_builder_automatic_count","the 4 distributions are tried (Poisson, NB, ZIP, ZINB), each stopped at the NLME stub","PASS",0,"auto_nb auto_pois auto_zinb auto_zip"
+"38_builder_automatic_count","hand: pooled rates per DOSE x midpoint (36 points) = RATE_FIT/empirical_rates.csv","PASS",0,""
+"38_builder_automatic_count","rate fit: starting values and estimates","PASS",0,""
+"38_builder_automatic_count","rate fit = documented values of example 49 (h0 0.523, Imax 0.734, IC50 35.4)","PASS",0.000544959128065335,""
+"38_builder_automatic_count","starting values: h0 = median pooled rate, Imax 0.5, IC50 = median dose > 0 of the points","PASS",0,""
+"38_builder_automatic_count","hand: own Poisson-deviance fit (with the pull to the start) of the pooled rates = the route's rate fit (3 digits)","PASS",9.15868298325433e-05,""
+"38_builder_automatic_count","negative binomial model handed to NLME","PASS",NA,""
+"38_builder_automatic_count","its equations = those of A_expected.mdl of example 49 (only the values differ)","PASS",0,""
+"38_builder_automatic_count","Poisson model handed to NLME","PASS",NA,""
+"39_builder_automatic_markov","2 states: states S0 = 0, S1 = 1; everybody starts in S1; stops at the NLME stub","PASS",0,""
+"39_builder_automatic_markov","2 states: fitted rates","PASS",0,""
+"39_builder_automatic_markov","hand: 2 states, closed-form maximum likelihood k01, k10 = the route's fit (3 digits)","PASS",0.00016765332608177,"own: 1.125, 0.5822"
+"39_builder_automatic_markov","2 states: model handed to NLME","PASS",NA,""
+"39_builder_automatic_markov","its initial rates = the fitted rates (4 digits)","PASS",0,""
+"39_builder_automatic_markov","dropout: S2 absorbing (nobody leaves it), everybody starts in S0","PASS",0,""
+"39_builder_automatic_markov","dropout: fitted rates","PASS",0,""
+"39_builder_automatic_markov","hand: rates estimated = 0->1, 0->2, 1->0, 1->2 (none out of the absorbing state)","PASS",0,""
+"39_builder_automatic_markov","hand: 3 states, maximum likelihood with expm(Q dt) = the route's fit (3 digits)","PASS",7.92376017665996e-05,"own: 0.2111, 0.03543, 0.06954, 0.006259"
+"39_builder_automatic_markov","dropout: model handed to NLME","PASS",NA,""
+"40_builder_automatic_time_to_event","step 1 = documented (250 subjects, 241 events, median follow-up 33.5)","PASS",0,"Event EVENT (column EVENT): 250 subjects, 241 events (at most one per subject), median follow-up 33.47; crude event rate = events / follow-up = 0.0232 per unit of time."
+"40_builder_automatic_time_to_event","hand: the same from the data (subjects, events, median follow-up)","PASS",0,""
+"40_builder_automatic_time_to_event","hand: crude rate = events / total follow-up = 0.0232 (documented 0.023)","PASS",0,""
+"40_builder_automatic_time_to_event","Kaplan-Meier search: start, searched, estimate","PASS",0,""
+"40_builder_automatic_time_to_event","starting values: h0 = crude rate, Imax 0.5, IC50 = median exposure 75","PASS",0,""
+"40_builder_automatic_time_to_event","hand: median dose of the treated subjects (DOSE > 0) = 75","PASS",0,""
+"40_builder_automatic_time_to_event","distance to the Kaplan-Meier at the start = documented 0.101","PASS",0,""
+"40_builder_automatic_time_to_event","constant hazard: the search improves (final < start) but finds NO good region (> 0.08)","PASS",0,""
+"40_builder_automatic_time_to_event","distance at the end of the search","PASS",0,""
+"40_builder_automatic_time_to_event","hand: hazard = h0 * (1 - Imax * DOSE / (DOSE + IC50)); no random effect (one event per subject: Naive-Pooled)","PASS",0,""
+"40_builder_automatic_time_to_event","model handed to NLME","PASS",NA,""
+"41_builder_automatic_pkpd","average PK and PD search: start, searched, estimate","PASS",0,""
+"41_builder_automatic_pkpd","quick NCA = documented (Cl 1.95, V 21.1)","PASS",0,""
+"41_builder_automatic_pkpd","average PK = documented (V 19.5, Cl 2.16)","PASS",0.00185185185185185,""
+"41_builder_automatic_pkpd","PD starting values = documented (E0 16.4, EC50 0.70, Emax 24.1, ke0 0.17)","PASS",0.0176470588235293,""
+"41_builder_automatic_pkpd","PD search = documented (E0 11.7, Emax 44.4, EC50 1.88, ke0 0.48)","PASS",0.00437499999999998,""
+"41_builder_automatic_pkpd","r2 0.71 -> 0.99 and GOOD REGION (documented)","PASS",0,""
+"41_builder_automatic_pkpd","hand: ke0 start = ln 2 / delay (delay 4 from the log line of the maximum effect)","PASS",0,""
+"41_builder_automatic_pkpd","hand: maximum mean EObs 40.43 at time 4 in DOSE 100 (stratum x time means of the data)","PASS",0,""
+"41_builder_automatic_pkpd","hand: Emax start = the maximum effect seen minus E0 (40.43 - 16.37 = 24.1)","PASS",0,""
+"41_builder_automatic_pkpd","the route stops at the NLME stub after its second try (2 models)","PASS",0,""
+"41_builder_automatic_pkpd","model handed to NLME","PASS",NA,""
+"41_builder_automatic_pkpd","its equations = those of A_expected.mdl of example 58 (values and error SDs left aside)","PASS",0,"<>"
+"41_builder_automatic_pkpd","hand: PK parameters V, Cl taken from posthoc.csv, CObs dropped, the PD response kept","PASS",0,""
+"41_builder_automatic_pkpd","hand: per-subject values (subject 1: V 18, Cl 1.5; subject 2: V 25, Cl 2.5)","PASS",0,""
+"41_builder_automatic_pkpd","hand: dataset gets columns V, Cl per subject; subject 3 (no post hoc) dropped","PASS",0,""
+"41_builder_automatic_pkpd","hand: a PK fit that already has every response is refused","PASS",0,""
+"41_builder_automatic_pkpd","hand: a fit folder without posthoc.csv is refused","PASS",0,""
+"42_builder_diagram","layout pk1_oral","PASS",0,""
+"42_builder_diagram","layout pk2_iv","PASS",0,""
+"42_builder_diagram","layout pk3_oral_lag","PASS",0,""
+"42_builder_diagram","layout ivoral_2cmt","PASS",0,""
+"42_builder_diagram","layout parent_2met_series","PASS",0,""
+"42_builder_diagram","layout markov_3_drop_pk","PASS",0,""
+"42_builder_diagram","layout markov_expo_ce","PASS",0,""
+"42_builder_diagram","layout urine_action_code","PASS",0,""
+"42_builder_diagram","hand: 1 compartment oral: Aa (30, 55), A1 (240, 55)","PASS",0,""
+"42_builder_diagram","hand: 2 compartments IV: A1 (30, 205), A2 above it (30, 55)","PASS",0,""
+"42_builder_diagram","hand: a position given by the user is kept (A1 at 500, 300), the others move not","PASS",0,""
+"42_builder_diagram","svg pk1_oral: valid, every compartment name shown, a box per compartment","PASS",0,"2 compartments, 2 mg-node marks, 3811 characters"
+"42_builder_diagram","svg size and marks pk1_oral","PASS",0,""
+"42_builder_diagram","svg pk2_iv: valid, every compartment name shown, a box per compartment","PASS",0,"2 compartments, 2 mg-node marks, 3855 characters"
+"42_builder_diagram","svg size and marks pk2_iv","PASS",0,""
+"42_builder_diagram","svg pk3_oral_lag: valid, every compartment name shown, a box per compartment","PASS",0,"4 compartments, 4 mg-node marks, 5145 characters"
+"42_builder_diagram","svg size and marks pk3_oral_lag","PASS",0,""
+"42_builder_diagram","svg ivoral_2cmt: valid, every compartment name shown, a box per compartment","PASS",0,"3 compartments, 3 mg-node marks, 4969 characters"
+"42_builder_diagram","svg size and marks ivoral_2cmt","PASS",0,""
+"42_builder_diagram","svg parent_2met_series: valid, every compartment name shown, a box per compartment","PASS",0,"4 compartments, 4 mg-node marks, 6387 characters"
+"42_builder_diagram","svg size and marks parent_2met_series","PASS",0,""
+"42_builder_diagram","svg markov_3_drop_pk: valid, every compartment name shown, a box per compartment","PASS",0,"6 compartments, 6 mg-node marks, 8160 characters"
+"42_builder_diagram","svg size and marks markov_3_drop_pk","PASS",0,""
+"42_builder_diagram","svg markov_expo_ce: valid, every compartment name shown, a box per compartment","PASS",0,"5 compartments, 5 mg-node marks, 6702 characters"
+"42_builder_diagram","svg size and marks markov_expo_ce","PASS",0,""
+"42_builder_diagram","svg urine_action_code: valid, every compartment name shown, a box per compartment","PASS",0,"3 compartments, 3 mg-node marks, 4587 characters"
+"42_builder_diagram","svg size and marks urine_action_code","PASS",0,""
+"42_builder_diagram","svg of the 1-compartment oral model","PASS",NA,""
+"42_builder_diagram","hand: an empty model shows a message, no picture","PASS",0,""
+"43_builder_library","Library: PK - 1 compartment, IV bolus","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, IV infusion","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, oral","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, oral with lag time","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, zero-order absorption (estimated duration D1)","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, ONE oral dose split: fraction Fr first-order + rest zero-order (constant rate, duration D1)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV bolus","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, oral","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, oral with lag time","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV infusion","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV bolus","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV infusion","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, oral","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, oral with lag time","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, IV bolus + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, IV infusion + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, IV bolus + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, IV infusion + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV bolus + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV infusion + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV bolus + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, IV infusion + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV bolus + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV infusion + oral (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV bolus + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - 3 compartments, IV infusion + oral with lag time (bioavailability F)","PASS",NA,""
+"43_builder_library","Library: PK - oral, transit statement (Ntr, Ktr estimated)","PASS",NA,""
+"43_builder_library","Library: PK - oral, 1 transit compartment + absorption","PASS",NA,""
+"43_builder_library","Library: PK - oral, 2 transit compartments + absorption","PASS",NA,""
+"43_builder_library","Library: PK - oral, Weibull absorption (Ntr, Ktr)","PASS",NA,""
+"43_builder_library","Library: PK - oral, double Weibull absorption (same dose, 2 sites)","PASS",NA,""
+"43_builder_library","Library: PK - oral, triple Weibull absorption (same dose, 3 sites)","PASS",NA,""
+"43_builder_library","Library: PK - 1 compartment, oral, Michaelis-Menten","PASS",NA,""
+"43_builder_library","Library: PK - 2 compartments, oral, linear + Michaelis-Menten","PASS",NA,""
+"43_builder_library","Library: PK - oral, 3 transit compartments","PASS",NA,""
+"43_builder_library","Library: PK - oral split over 2 absorption sites (fractions, lags)","PASS",NA,""
+"43_builder_library","Library: PK - oral Weibull release (dose clock, multiple doses)","PASS",NA,""
+"43_builder_library","Library: PK + urine - IV infusion, renal clearance to urine","PASS",NA,""
+"43_builder_library","Library: Parent + metabolite (oral; metabolite volume NOT identifiable)","PASS",NA,""
+"43_builder_library","Library: Parent + metabolite (metabolite also dosed: identifiable)","PASS",NA,""
+"43_builder_library","Library: Parent + metabolite with first-pass formation","PASS",NA,""
+"43_builder_library","Library: Parent + 2 metabolites in parallel (not dosed)","PASS",NA,""
+"43_builder_library","Library: Parent + 2 metabolites in parallel (metabolites dosed: identifiable)","PASS",NA,""
+"43_builder_library","Library: Parent + 2 metabolites in series (not dosed)","PASS",NA,""
+"43_builder_library","Library: Parent + 2 metabolites in series (metabolites dosed: identifiable)","PASS",NA,""
+"43_builder_library","Library: Markov - 2 states","PASS",NA,""
+"43_builder_library","Library: Markov - 2 states + dropout","PASS",NA,""
+"43_builder_library","Library: Markov - 3 states","PASS",NA,""
+"43_builder_library","Library: Markov - 3 states + dropout","PASS",NA,""
+"43_builder_library","Library: Markov + PK (1 compartment, oral) - 2 states","PASS",NA,""
+"43_builder_library","Library: Markov + PK (1 compartment, oral) - 2 states + dropout","PASS",NA,""
+"43_builder_library","Library: Markov + PK (1 compartment, oral) - 3 states","PASS",NA,""
+"43_builder_library","Library: Markov + PK (1 compartment, oral) - 3 states + dropout","PASS",NA,""
+"43_builder_library","no error in the 54 Library models (mg_check)","PASS",0,""
+"43_builder_library","number of Library models (PK and parent-metabolite, Markov)","PASS",0,""
+"43_builder_library","20 transit statement = testing_shiny A_transit.mdl","PASS",0,"20_transit_absorption/A_transit.mdl, 28 lines"
+"43_builder_library","21 transit statement (multiple dose) = testing_shiny A_transit_md.mdl","PASS",0,"21_transit_multiple_dose/A_transit_md.mdl, 28 lines"
+"43_builder_library","22 double Weibull = testing_shiny A_double_weibull.mdl","PASS",0,"22_double_weibull/A_double_weibull.mdl, 47 lines"
+"43_builder_library","23 triple Weibull = testing_shiny A_triple_weibull.mdl","PASS",0,"23_triple_weibull/A_triple_weibull.mdl, 63 lines"
+"43_builder_library","24 split over 2 absorption sites = testing_shiny A_split_absorption.mdl","PASS",0,"24_split_absorption/A_split_absorption.mdl, 38 lines"
+"43_builder_library","26 parent + metabolite = testing_shiny A_parent_metabolite.mdl","PASS",0,"26_parent_metabolite/A_parent_metabolite.mdl, 38 lines"
+"43_builder_library","27 parent + 2 metabolites in parallel = testing_shiny A_parent_2met_parallel.mdl","PASS",0,"27_parent_2met_parallel/A_parent_2met_parallel.mdl, 53 lines"
+"43_builder_library","28 parent + 2 metabolites in series = testing_shiny A_parent_2met_series.mdl","PASS",0,"28_parent_2met_series/A_parent_2met_series.mdl, 53 lines"
+"43_builder_library","32 zero-order absorption = testing_shiny A_zero_order.mdl","PASS",0,"32_zero_order_absorption/A_zero_order.mdl, 21 lines"
+"43_builder_library","33 2 compartments IV infusion = testing_shiny A_iv_infusion.mdl","PASS",0,"33_iv_infusion/A_iv_infusion.mdl, 27 lines"
+"43_builder_library","35 Weibull release (dose clock) = testing_shiny A_weibull_release.mdl","PASS",0,"35_weibull_release_md/A_weibull_release.mdl, 27 lines"
+"43_builder_library","75 one oral dose split first + zero order = testing_shiny A_split_fo_zo.mdl","PASS",0,"75_split_first_zero_order/A_split_fo_zo.mdl, 30 lines"
+"43_builder_library","39 2 compartments IV bolus (true values) = testing_shiny A_selected.mdl","PASS",0,"39_auto_iv_bolus_doses/A_selected.mdl, 26 lines"
+"43_builder_library","40 2 compartments IV infusion (true values) = testing_shiny A_selected.mdl","PASS",0,"40_auto_iv_infusion/A_selected.mdl, 27 lines"
+"43_builder_library","41 1 compartment oral + lag (true values) = testing_shiny A_selected.mdl","PASS",0,"41_auto_oral_actual_times/A_selected.mdl, 25 lines"
+"43_builder_library","42 2 compartments oral (true values) = testing_shiny A_selected.mdl","PASS",0,"42_auto_oral_multiple_dose/A_selected.mdl, 30 lines"
+"43_builder_library","43 oral infusion (true values) = testing_shiny A_selected.mdl","PASS",0,"43_auto_oral_infusion/A_selected.mdl, 24 lines"
+"43_builder_library","44 IV + oral, lag, bioavailability (true values) = testing_shiny A_selected.mdl","PASS",0,"44_auto_iv_oral_crossover/A_selected.mdl, 36 lines"
+"43_builder_library","72 2 compartments oral (TAFD data) = testing_shiny A_selected.mdl","PASS",0,"72_tafd_negative_times/A_selected.mdl, 30 lines"
+"43_builder_library","Markov + exposure, source conc","PASS",NA,""
+"43_builder_library","Markov + exposure, source ce","PASS",NA,""
+"43_builder_library","Markov + exposure, source auc","PASS",NA,""
+"43_builder_library","Markov + exposure, source col","PASS",NA,""
+"43_builder_library","Markov + exposure, source none","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor emax","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor imax","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor expo","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor lin","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor emaxh","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor imaxh","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor loglin","PASS",NA,""
+"43_builder_library","Markov + exposure, 3 states, drug factor inv","PASS",NA,""
+"43_builder_library","hand: kS0S1 = kS0S1_0 * (1 + Emax * C / (EC50 + C))","PASS",0,""
+"43_builder_library","hand: EC50 starts at the typical exposure 2, dropout rates 0.02","PASS",0,""
+"43_builder_library","hand: effect compartment deriv(Ce = (ke0 * (C - Ce))), ke0 starts at 0.3","PASS",0,""
+"43_builder_library","hand: not shared -> one EC50 per transition (EC50S0S1, EC50S1S2 = 5)","PASS",0,""
+"43_builder_library","hand: linear on a data column: kS0S1_0 * (1 + Slope * AUC), Slope = 0.5 / 100","PASS",0,""
+"43_builder_library","hand: cumulative AUC: deriv(AUCcum = (C))","PASS",0,""
+"43_builder_library","hand: a bad exposure (x0 = 0) and an unknown transition are refused","PASS",0,""
+"43_builder_library","Markov + exposure: box positions (PK above, states below)","PASS",0,""
+"43_builder_library","hand: 2 states at x = 30 and 390 on one line, Drop below in the middle (x 210)","PASS",0,""
+"44_builder_data_and_mapping","the library folder is the temporary one (not the user's PK_workflow)","PASS",0,""
+"44_builder_data_and_mapping","69 mapping proposed (ID TIME AMT DV MDV)","PASS",0,""
+"44_builder_data_and_mapping","69 mapping = ##MAP of A_1cmt_oral_nonparametric.mmdl","PASS",0,"id=ID time=TIME Aa=AMT CObs=DV MDV=MDV"
+"44_builder_data_and_mapping","07 mapping proposed (reset column)","PASS",0,""
+"44_builder_data_and_mapping","07 mapping = ##MAP of A_reset.mmdl, RESET column found","PASS",0,""
+"44_builder_data_and_mapping","24 mapping proposed (2 sites, one dose column)","PASS",0,""
+"44_builder_data_and_mapping","24 mapping = ##MAP of A_split_absorption.mmdl (AaS2 reads the column Aa)","PASS",0,""
+"44_builder_data_and_mapping","hand: ADDL without II is a problem, with II none","PASS",0,""
+"44_builder_data_and_mapping","hand: A_reset.mmdl: dataset data.csv next to it, map id ID time TIME Aa AMT CObs CONC, RESET from ##COLDEF","PASS",0,""
+"44_builder_data_and_mapping","hand: absolute ##DATA path, mapping over 2 lines, cores 4 from the description","PASS",0,""
+"44_builder_data_and_mapping","69 .mmdl with the IV model put in","PASS",NA,""
+"44_builder_data_and_mapping","hand: Aa gone from ##MAP, A1 = AMT added, the new model in ##MODEL","PASS",0,""
+"44_builder_data_and_mapping","NONMEM -> RsNLME: columns and rows","PASS",0,""
+"44_builder_data_and_mapping","doses AMT_CMT1 = column Aa of the RsNLME file (same subjects, times, amounts)","PASS",0,""
+"44_builder_data_and_mapping","concentrations DV_DVID1 or DV_CMT2 = column CObs of the RsNLME file","PASS",0,""
+"44_builder_data_and_mapping","hand: toy NONMEM file -> AMT_CMT1 (100, NA, NA), DV_CMT2 (NA, 5, 3), MDV (1, 0, 0), WT kept","PASS",0,"NA written -1"
+"44_builder_data_and_mapping","hand: a file already in RsNLME format is left as it is (NULL)","PASS",0,""
+"44_builder_data_and_mapping","36 parameters after taking the estimates","PASS",0,""
+"44_builder_data_and_mapping","36 what was taken","PASS",NA,""
+"44_builder_data_and_mapping","theta.csv estimates = the values of the model (every typical value)","PASS",0,"10 values"
+"44_builder_data_and_mapping","omega.csv diagonal = the omegas of V, Ka, Cl, kS0S1, kS1S2","PASS",0,""
+"44_builder_data_and_mapping","residual SDs: CEps 0.0736, CMultStdev 0.147","PASS",0,""
+"44_builder_data_and_mapping","hand: slug 'PK - 2 cmt, oral (v2)' -> PK_2_cmt_oral_v2; unique name 'm' among m, m2 -> m3","PASS",0,""
+"44_builder_data_and_mapping","hand: WT continuous, centre = median of one value per subject (71.65); 6 whole numbers -> categorical; SEX ref 1; OCC occasion","PASS",0,""
+"44_builder_data_and_mapping","hand: inputs of the joint model: dose Aa; responses CObs, CAT, COUNT, EVENT","PASS",0,""
+"44_builder_data_and_mapping","hand: covariates read in a PML: covariate(WT, SEX()) fcovariate(DOSE)","PASS",0,""
+"44_builder_data_and_mapping","strata candidates and proposed strata (tutorial data)","PASS",0,""
+"44_builder_data_and_mapping","hand: proposed strata = ARM and DOSE (one value per subject, 2 - 12 values)","PASS",0,""
+"44_builder_data_and_mapping","hand: transit statement on Aa: MTT = (Ntr + 1) / Ktr, Ntr 3, Ktr 2","PASS",0,""
+"44_builder_data_and_mapping","PML with a transit statement","PASS",NA,""
+"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"246468 characters"
+"45_builder_screen","hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)","PASS",0,""
+"45_builder_screen","no control id used twice","PASS",0,""
+"45_builder_screen","every control id of the screen (sorted)","PASS",NA,""
+"45_builder_screen","number of controls","PASS",0,""
+"45_builder_screen","hand: another module name gives the same controls with its own prefix (other-...)","PASS",0,""
+"45_builder_screen","hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact","PASS",0,""
+"46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in","PASS",0,""
+"46_builder_actions","hand: the server is a module (moduleServer) - started only by the app, never here","PASS",0,""
+"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"410 inputs, 290 on the static screen, 120 created by the server; missing: "
+"46_builder_actions","inputs read by the server (sorted)","PASS",NA,""
+"46_builder_actions","hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)","PASS",0,""
+"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"86 placeholders; not filled: "
+"46_builder_actions","outputs filled by the server (sorted)","PASS",NA,""

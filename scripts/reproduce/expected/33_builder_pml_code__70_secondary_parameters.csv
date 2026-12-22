@@ -1,0 +1,6 @@
+"name","expr"
+"Ke","tvCl / tvV"
+"Thalf","log(2) / (tvCl / tvV)"
+"AUC_100","100 / (tvCl)"
+"Tmax","(log(tvKa / (tvCl / tvV)) / (tvKa - (tvCl / tvV)))"
+"Cmax_100","100 / tvV * tvKa / (tvKa - (tvCl / tvV)) * (exp(-(tvCl / tvV) * (log(tvKa / (tvCl / tvV)) / (tvKa - (tvCl / tvV)))) - exp(-tvKa * (log(tvKa / (tvCl / tvV)) / (tvKa - (tvCl / tvV)))))"

@@ -1,0 +1,75 @@
+test(){
+	# 1-compartment model, first-order (Cl) elimination - initial estimates from the NCA
+	# absorption: triple Weibull absorption (3 release sites, a lag time per site) - the oral dose is split over 3 release sites (Aa, AaW2, AaW3),
+	# released straight into the central compartment with a Weibull hazard (no Ka).
+	# Parameters as in a transit chain: n = Ntr + 1, Ktr (MTT = n / Ktr);
+	# classical Weibull: shape b = n^0.543, scale a = MTT / Gamma(1 + 1/b)
+	# multiple doses: tad_i = time since the last dose reached site i (reset by its dose point, after its lag);
+	# the hazard uses tad_i, so the release restarts with every dose
+	# lag times: site 1 starts at Lag1 = Tlag1, site 2 at Lag2 = Tlag1 + Tlag2 (always after site 1)
+	#            site 3 at Lag3 = Lag2 + Tlag3 (always after site 2)
+	Lag1 = Tlag1
+	Lag2 = Lag1 + Tlag2
+	Lag3 = Lag2 + Tlag3
+	deriv(tad1 = 1)                       # time since the last dose reached site 1
+	n1 = Ntr1 + 1
+	b1 = n1^0.543                     # Weibull 1 shape
+	a1 = (n1 / Ktr1) / exp(((6 + 1/b1) - 0.5)*log((6 + 1/b1)) - (6 + 1/b1) + 0.918938533204673 + 1/(12*(6 + 1/b1)) - 1/(360*(6 + 1/b1)^3) + 1/(1260*(6 + 1/b1)^5) - log((1 + 1/b1)*((1 + 1/b1)+1)*((1 + 1/b1)+2)*((1 + 1/b1)+3)*((1 + 1/b1)+4)))   # Weibull 1 scale
+	h1 = (b1 / a1) * (max(tad1, 1e-6) / a1)^(b1 - 1)
+	deriv(Aa = - h1 * Aa)
+	deriv(tad2 = 1)                       # time since the last dose reached site 2
+	n2 = Ntr2 + 1
+	b2 = n2^0.543                     # Weibull 2 shape
+	a2 = (n2 / Ktr2) / exp(((6 + 1/b2) - 0.5)*log((6 + 1/b2)) - (6 + 1/b2) + 0.918938533204673 + 1/(12*(6 + 1/b2)) - 1/(360*(6 + 1/b2)^3) + 1/(1260*(6 + 1/b2)^5) - log((1 + 1/b2)*((1 + 1/b2)+1)*((1 + 1/b2)+2)*((1 + 1/b2)+3)*((1 + 1/b2)+4)))   # Weibull 2 scale
+	h2 = (b2 / a2) * (max(tad2, 1e-6) / a2)^(b2 - 1)
+	deriv(AaW2 = - h2 * AaW2)
+	deriv(tad3 = 1)                       # time since the last dose reached site 3
+	n3 = Ntr3 + 1
+	b3 = n3^0.543                     # Weibull 3 shape
+	a3 = (n3 / Ktr3) / exp(((6 + 1/b3) - 0.5)*log((6 + 1/b3)) - (6 + 1/b3) + 0.918938533204673 + 1/(12*(6 + 1/b3)) - 1/(360*(6 + 1/b3)^3) + 1/(1260*(6 + 1/b3)^5) - log((1 + 1/b3)*((1 + 1/b3)+1)*((1 + 1/b3)+2)*((1 + 1/b3)+3)*((1 + 1/b3)+4)))   # Weibull 3 scale
+	h3 = (b3 / a3) * (max(tad3, 1e-6) / a3)^(b3 - 1)
+	deriv(AaW3 = - h3 * AaW3)
+	# fractions of the dose: 2 cumulative logits CL1 <= CL2 (dlogitF2 >= 0)
+	#   -> F1, F2, F3 >= 0 and F1 + F2 + F3 = 1
+	CL1 = logitF1                         # logit(F1)
+	CL2 = logitF1 + dlogitF2              # logit(F1 + F2)
+	F1 = ilogit(CL1)
+	F2 = ilogit(CL2) - ilogit(CL1)
+	F3 = 1 - ilogit(CL2)
+	deriv(A1 = h1 * Aa + h2 * AaW2 + h3 * AaW3 - Cl * C)
+	C = A1 / V
+	dosepoint(Aa, tlag = (Lag1), bioavail = (F1), doafter = {tad1 = 0})
+	dosepoint(AaW2, tlag = (Lag2), bioavail = (F2), doafter = {tad2 = 0})
+	dosepoint(AaW3, tlag = (Lag3), bioavail = (F3), doafter = {tad3 = 0})
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ntr1 = tvNtr1)
+	stparm(Ktr1 = tvKtr1 * exp(nKtr1))
+	stparm(Ntr2 = tvNtr2)
+	stparm(Ktr2 = tvKtr2 * exp(nKtr2))
+	stparm(Ntr3 = tvNtr3)
+	stparm(Ktr3 = tvKtr3 * exp(nKtr3))
+	stparm(Tlag1 = tvTlag1)
+	stparm(Tlag2 = tvTlag2)
+	stparm(Tlag3 = tvTlag3)
+	stparm(logitF1 = tvlogitF1)
+	stparm(dlogitF2 = tvdlogitF2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvNtr1 = c(-0.9, 1, 49))       # Weibull 1: n - 1 (shape b = (Ntr + 1)^0.543)
+	fixef(tvKtr1 = c(0, 2, ))
+	fixef(tvNtr2 = c(-0.9, 2, 49))       # Weibull 2: n - 1 (shape b = (Ntr + 1)^0.543)
+	fixef(tvKtr2 = c(0, 0.5, ))
+	fixef(tvNtr3 = c(-0.9, 3, 49))       # Weibull 3: n - 1 (shape b = (Ntr + 1)^0.543)
+	fixef(tvKtr3 = c(0, 0.2, ))
+	fixef(tvTlag1 = c(0, 0.2, ))      # lag time of site 1
+	fixef(tvTlag2 = c(0, 0.5, ))      # extra lag of site 2 after site 1 (>= 0)
+	fixef(tvTlag3 = c(0, 1, ))      # extra lag of site 3 after site 2 (>= 0)
+	fixef(tvlogitF1 = c(, -0.5, ))      # logit(F1)
+	fixef(tvdlogitF2 = c(0, 1, ))     # logit(F1 + F2) - logit(F1) >= 0
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nCl, nKtr1, nKtr2, nKtr3) = c(0.20, 0.15, 0.10, 0.10, 0.10))
+}

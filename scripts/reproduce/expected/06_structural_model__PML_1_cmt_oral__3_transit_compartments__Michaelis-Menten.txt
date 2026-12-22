@@ -1,0 +1,27 @@
+test(){
+	# 1-compartment model, Michaelis-Menten (Vmax, Km) elimination - initial estimates from the NCA
+	# absorption: dose into Aa -> 3 transit compartments (Ktr = 3 / MTT) -> Aabs -> first-order (Ka)
+	deriv(Aa = - Ktr * Aa)
+	deriv(Atr2 = Ktr * (Aa - Atr2))
+	deriv(Atr3 = Ktr * (Atr2 - Atr3))
+	deriv(Aabs = Ktr * Atr3 - Ka * Aabs)
+	Ktr = 3 / MTT
+	deriv(A1 = Ka * Aabs - Vmax * C / (Km + C))
+	C = A1 / V
+	dosepoint(Aa)
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Vmax = tvVmax * exp(nVmax))
+	stparm(Km = tvKm)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(MTT = tvMTT * exp(nMTT))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvVmax = c(0, 20, ))
+	fixef(tvKm = c(0, 2, ))
+	fixef(tvKa = c(, 1, ))
+	fixef(tvMTT = c(0, 1.5, ))
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nVmax, nKa, nMTT) = c(0.2, 0.1, 0.1, 0.1))
+}

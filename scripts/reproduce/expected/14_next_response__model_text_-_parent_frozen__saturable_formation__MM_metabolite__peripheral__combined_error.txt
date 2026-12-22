@@ -1,0 +1,54 @@
+test(){
+	# CObs: final 2-compartment model, linear + Michaelis-Menten elimination (parameters frozen at the final estimates)
+	# MObs: saturable formation from the CObs central compartment, mm elimination, peripheral compartment (linear)
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - (Cl * C + Vmax * C / (Km + C)) - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	bio = ilogit(logitbio)
+	error(CEps = 0.147865)                     # proportional SD
+	observe(CObs = C + CEps * sqrt(0.000000000001 + C^2))   # proportional error (tiny constant avoids a zero variance)
+	stparm(V = tvV)
+	stparm(Cl = tvCl)
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(Ka = tvKa)
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(logitbio = tvlogitbio)
+	fixef(tvV(freeze) = c(, 24.6869, ))   # frozen at the final CObs estimate
+	fixef(tvCl(freeze) = c(, 1.41333, ))   # frozen at the final CObs estimate
+	fixef(tvVmax(freeze) = c(, 11.8545, ))   # frozen at the final CObs estimate
+	fixef(tvKm(freeze) = c(, 2.21202, ))   # frozen at the final CObs estimate
+	fixef(tvKa(freeze) = c(, 1.04926, ))   # frozen at the final CObs estimate
+	fixef(tvV2(freeze) = c(, 39.7529, ))   # frozen at the final CObs estimate
+	fixef(tvCl2(freeze) = c(, 5.06638, ))   # frozen at the final CObs estimate
+	fixef(tvlogitbio(freeze) = c(, 0.408527, ))   # frozen at the final CObs estimate
+	# --- MObs ---
+	deriv(Am = Vmaxf * C / (Kmf + C) - Vmaxm * Cm / (Kmm + Cm) - Clm2 * (Cm - Cm2))
+	deriv(Am2 = Clm2 * (Cm - Cm2))
+	Cm = Am / Vm
+	Cm2 = Am2 / Vm2
+	error(MEps = 0.1)                 # proportional SD
+	observe(MObs = Cm + MEps * sqrt((MAdd/sigma())^2 + Cm^2))   # combined: SD = sqrt(MAdd^2 + (MEps*Cm)^2)
+	stparm(Vm = tvVm * exp(nVm))
+	stparm(Vmaxm = tvVmaxm * exp(nVmaxm))
+	stparm(Kmm = tvKmm)
+	stparm(Vmaxf = tvVmaxf)
+	stparm(Kmf = tvKmf)
+	stparm(Vm2 = tvVm2)
+	stparm(Clm2 = tvClm2)
+	stparm(MAdd = tvMAdd)
+	fixef(tvVm = c(0, 30, ))
+	fixef(tvVmaxm = c(0, 5, ))
+	fixef(tvKmm = c(0, 1, ))
+	fixef(tvVmaxf = c(0, 4, ))
+	fixef(tvKmf = c(0, 2, ))
+	fixef(tvVm2 = c(0, 50, ))
+	fixef(tvClm2 = c(0, 1, ))
+	fixef(tvMAdd = c(0, 0.01, ))   # additive SD, estimated
+	ranef(diag(nVm, nVmaxm) = c(0.09, 0.10))
+}

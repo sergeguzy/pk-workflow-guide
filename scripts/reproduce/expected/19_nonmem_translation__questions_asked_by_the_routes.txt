@@ -1,0 +1,7 @@
+Do you have a NONMEM control stream (.ctl / .mod) you want to translate into RsNLME?
+Select the NONMEM control stream (.ctl / .mod)
+Do you want to translate the NONMEM dataset into an RsNLME dataset (one column per dose point and per observation)?
+Use the dataset of $DATA: data.csv?
+Do you want to translate the final model (.mdl) into a NONMEM control stream?
+Use the model of drawn_run1.mmdl?
+Do you want to translate the RsNLME dataset into a NONMEM dataset (CMT, EVID, MDV matching the control stream)?

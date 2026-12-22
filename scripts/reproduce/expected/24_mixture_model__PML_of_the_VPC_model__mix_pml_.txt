@@ -1,0 +1,16 @@
+mixture_vpc() {
+  dosepoint(Aa)
+  C = A1 / V
+  cfMicro(A1, Cl / V, first = (Aa = Ka))
+  error(CEps = 0.05429743)
+  observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev / sigma())^2))
+  stparm(Cl = tvCl * exp(dCl2 * (nPop > 0.2869979)) * exp(nCl))
+  stparm(V = tvV * exp(nV))
+  stparm(Ka = tvKa * exp(nKa))
+  fixef(tvCl = c(, 5.182467, ))
+  fixef(dCl2 = c(, -1.204335, ))
+  fixef(tvV = c(, 28.04625, ))
+  fixef(tvKa = c(, 1.262059, ))
+  fixef(CMultStdev = c(, 0.1459615, ))
+  ranef(diag(nCl, nV, nKa, nPop) = c(0.08491358, 0.04147324, 0.2269132, 1))
+}

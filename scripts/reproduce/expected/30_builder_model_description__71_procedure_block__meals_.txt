@@ -1,0 +1,36 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), Gb (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   A1 -> Gb : first-order rate
+	# responses: CObs = C
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Kb * A1)
+	deriv(Gb = Kb * A1)
+	real(nMeal)                  # variables set by the procedure blocks
+	# procedure meals (runs from time 0 for each subject; sleep() waits)
+	sequence {
+		sleep(4)
+		while (t < 10000) {
+		  Aa = Aa + Gb
+		  Gb = 0
+		  nMeal = nMeal + 1
+		  sleep(12)
+		}
+	}
+	dosepoint(Aa)
+	error(CEps = 0.3)
+	observe(CObs = C * (1 + CEps))          # proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Kb = tvKb * exp(nKb))
+	fixef(tvV = c(0, 30, ))
+	fixef(tvKa = c(0, 1.5, ))
+	fixef(tvCl = c(0, 3, ))
+	fixef(tvKb = c(0, 0.3, ))
+	ranef(diag(nV, nKa, nCl, nKb) = c(0.1, 0.1, 0.1, 0.1))
+}

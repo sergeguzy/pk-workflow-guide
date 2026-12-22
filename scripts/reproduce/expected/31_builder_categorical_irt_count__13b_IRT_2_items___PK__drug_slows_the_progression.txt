@@ -1,0 +1,56 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, item1 = categorical (driver D), item2 = categorical (driver D)
+	C = A1 / V
+	D = Dint + Dslope * t * (1 - C / (C + DEC50))
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	# item1: ordered categorical, 4 levels coded 0 ... 3 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3); no residual error
+	#   logit P(item1 = 3) = a_item1 + b_item1 * D
+	#   logit P(item1 >= 2) = a_item1 + b_item1 * D + d_item1
+	#   logit P(item1 >= 1) = a_item1 + b_item1 * D + d_item1 + e_item1
+	multi(item1, ilogit, a_item1 + b_item1 * D + d_item1 + e_item1, a_item1 + b_item1 * D + d_item1, a_item1 + b_item1 * D)
+	# item2: ordered categorical, 4 levels coded 0 ... 3 (data 0 -> 0, 1 -> 1, 2 -> 2, 3 -> 3); no residual error
+	#   logit P(item2 = 3) = a_item2 + b_item2 * D
+	#   logit P(item2 >= 2) = a_item2 + b_item2 * D + d_item2
+	#   logit P(item2 >= 1) = a_item2 + b_item2 * D + d_item2 + e_item2
+	multi(item2, ilogit, a_item2 + b_item2 * D + d_item2 + e_item2, a_item2 + b_item2 * D + d_item2, a_item2 + b_item2 * D)
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Dint = tvDint + nDint)
+	stparm(Dslope = tvDslope * exp(nDslope))
+	stparm(DEC50 = tvDEC50 * exp(nDEC50))
+	stparm(a_item1 = tva_item1)
+	stparm(b_item1 = tvb_item1)
+	stparm(d_item1 = tvd_item1)
+	stparm(e_item1 = tve_item1)
+	stparm(a_item2 = tva_item2)
+	stparm(b_item2 = tvb_item2)
+	stparm(d_item2 = tvd_item2)
+	stparm(e_item2 = tve_item2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvDint(freeze) = c(, 0, ))
+	fixef(tvDslope(freeze) = c(0, 0.1, ))
+	fixef(tvDEC50 = c(0, 206, ))
+	fixef(tva_item1 = c(, 0, ))
+	fixef(tvb_item1 = c(, 1, ))
+	fixef(tvd_item1 = c(0.0001, 0.2, ))
+	fixef(tve_item1 = c(0.0001, 0.2, ))
+	fixef(tva_item2 = c(, 0, ))
+	fixef(tvb_item2 = c(, 1, ))
+	fixef(tvd_item2 = c(0.0001, 0.2, ))
+	fixef(tve_item2 = c(0.0001, 0.2, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl, nDint, nDslope, nDEC50) = c(0.1, 0.1, 0.1, 0.3, 0.3, 0.3))
+}

@@ -1,0 +1,48 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: S0 (amount), S1 (amount), S2 (amount), S3 (amount)
+	# flows:
+	#   S0 -> S1 : first-order rate
+	#   S0 -> S2 : first-order rate
+	#   S1 -> S0 : first-order rate
+	#   S1 -> S2 : first-order rate
+	#   S2 -> S1 : first-order rate
+	#   S2 -> S3 : first-order rate
+	#   S3 -> S2 : first-order rate
+	# responses: STATE = continuous-time Markov process
+	# SIMULATION version of the model (Markov: the states are drawn, not read from the data)
+	deriv(S0 = - kS0S1 * S0 - kS0S2 * S0 + kS1S0 * S1)
+	deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1S2 * S1 + kS2S1 * S2)
+	deriv(S2 = kS0S2 * S0 + kS1S2 * S1 - kS2S1 * S2 - kS2S3 * S2 + kS3S2 * S3)
+	deriv(S3 = kS2S3 * S2 - kS3S2 * S3)
+	sequence {
+		S0 = (STATENow == 0)                  # initial value
+		S1 = (STATENow == 1)                  # initial value
+		S2 = (STATENow == 2)                  # initial value
+		S3 = (STATENow == 3)                  # initial value
+	}
+	# STATE: continuous-time MARKOV process - states S0 = 0, S1 = 1, S2 = 2, S3 = 3 (the compartments hold the state probabilities, sum = 1)
+	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   SIMULATION version: the state is DRAWN from the probabilities (u = unif()) and the reset uses the drawn state
+	covariate(STATENow)                  # the first observed state only (start of each subject); the later states are drawn
+	real(u_STATE, s_STATE)
+	LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2 + (STATE == 3) * S3),
+	   simulate = {u_STATE = unif()
+	               STATE = 1 * (u_STATE >= S0) * (u_STATE < (S0 + S1)) + 2 * (u_STATE >= (S0 + S1)) * (u_STATE < (S0 + S1 + S2)) + 3 * (u_STATE >= (S0 + S1 + S2))
+	               s_STATE = STATE},
+	   doafter = {S0 = (s_STATE == 0); S1 = (s_STATE == 1); S2 = (s_STATE == 2); S3 = (s_STATE == 3)})
+	stparm(kS0S1 = tvkS0S1)
+	stparm(kS0S2 = tvkS0S2)
+	stparm(kS1S0 = tvkS1S0)
+	stparm(kS1S2 = tvkS1S2)
+	stparm(kS2S1 = tvkS2S1)
+	stparm(kS2S3 = tvkS2S3)
+	stparm(kS3S2 = tvkS3S2)
+	fixef(tvkS0S1 = c(0, 0.2, ))
+	fixef(tvkS0S2 = c(0, 0.03, ))
+	fixef(tvkS1S0 = c(0, 0.3, ))
+	fixef(tvkS1S2 = c(0, 0.15, ))
+	fixef(tvkS2S1 = c(0, 0.25, ))
+	fixef(tvkS2S3 = c(0, 0.1, ))
+	fixef(tvkS3S2 = c(0, 0.2, ))
+}

@@ -1,0 +1,31 @@
+test(){
+	# 3-compartment model, first-order (Cl) + Michaelis-Menten (Vmax, Km) elimination - initial estimates from the 2-compartment fit
+	deriv(A1 = - Cl * C - Vmax * C / (Km + C) - Cl2 * (C - C2) - Cl3 * (C - C3))
+	deriv(A2 = Cl2 * (C - C2))
+	deriv(A3 = Cl3 * (C - C3))
+	C = A1 / V
+	C2 = A2 / V2
+	C3 = A3 / V3
+	dosepoint(A1)
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(V3 = tvV3)
+	stparm(Cl3 = tvCl3)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvVmax = c(0, 20, ))
+	fixef(tvKm = c(0, 2, ))
+	fixef(tvV2 = c(, 10, ))
+	fixef(tvCl2 = c(, 1, ))
+	fixef(tvV3 = c(, 50, ))
+	fixef(tvCl3 = c(, 0.5, ))
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nCl) = c(0.20, 0.15))
+}

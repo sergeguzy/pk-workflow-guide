@@ -1,0 +1,6 @@
+regimen '100, 24': write amount, interval, number of doses[, infusion duration]
+regimen '100, abc, 7': write amount, interval, number of doses[, infusion duration]
+amount, interval and number of doses must be > 0
+amount, interval and number of doses must be > 0
+no regimen given
+amount, interval and number of doses must be > 0

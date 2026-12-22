@@ -1,0 +1,53 @@
+# rsnlmeda-run.r - rerun the models of this package
+#
+# A reviewer runs this file to repeat the sponsor's fits from the files in this package.
+# It reads the analysis dataset from the XPORT file, writes it as a .csv next to the model
+# files (the Certara NLME engine reads .csv), fits every model with Certara.RsNLME, and
+# writes a listing of each new fit next to the sponsor's listing, so the two can be compared.
+#
+# In R:
+#     Sys.setenv(RERUN_EXECUTE = "1")        # without this line nothing is fitted
+#     source("<this folder>/rsnlmeda-run.r")
+#
+# Needs: Certara.RsNLME and a licensed Certara NLME engine (Sys.getenv("INSTALLDIR")).
+
+here <- tryCatch(dirname(sys.frame(1)$ofile), error = function(e) getwd())
+if (is.null(here) || !nzchar(here)) here <- getwd()
+datasets <- normalizePath(file.path(here, "..", "datasets"), winslash = "/", mustWork = FALSE)
+models <- c("rsnlme_dataset_2cmt_lin_mm", "scm_f04_ClWT")
+xpt <- file.path(datasets, "rsnlmeda.xpt")
+
+read_xpt_any <- function(f) {
+  if (requireNamespace("haven", quietly = TRUE)) as.data.frame(haven::read_xpt(f)) else foreign::read.xport(f)
+}
+d <- read_xpt_any(xpt)
+for (v in names(d)) { if (is.factor(d[[v]])) d[[v]] <- as.character(d[[v]])
+                      if (is.character(d[[v]])) d[[v]] <- trimws(d[[v]]); attributes(d[[v]]) <- NULL }
+
+out <- Sys.getenv("RERUN_OUTDIR", file.path(here, "..", "rerun", format(Sys.time(), "%Y%m%d_%H%M%S")))
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
+write.csv(d, file.path(out, "rsnlmeda.csv"), row.names = FALSE, na = "")
+cat(sprintf("dataset: %d records, %d columns -> %s\n", nrow(d), ncol(d), out))
+
+if (!nzchar(Sys.getenv("RERUN_EXECUTE"))) {
+  cat("RERUN_EXECUTE is not set: the dataset was written, no model was fitted.\n")
+} else {
+  which_models <- Sys.getenv("RERUN_MODELS")
+  if (nzchar(which_models)) models <- intersect(models, trimws(strsplit(which_models, "[ ,;]+")[[1]]))
+  for (m in models) {
+    file.copy(file.path(here, paste0(m, "-mmdl.txt")), file.path(out, paste0(m, ".mmdl")), overwrite = TRUE)
+    cat("\n--- fitting ", m, " ---\n", sep = "")
+    fit <- Certara.RsNLME::run_metamodel(file.path(out, paste0(m, ".mmdl")), directoryToRun = file.path(out, m))
+    ov <- read.csv(file.path(out, m, "Overall.csv"), check.names = FALSE)
+    th <- read.csv(file.path(out, m, "theta.csv"), check.names = FALSE)
+    txt <- c(sprintf("RERUN OF %s  (%s)", m, format(Sys.time(), "%Y-%m-%d %H:%M")), strrep("=", 60), "",
+             sprintf("-2 log likelihood : %s", format(ov$`-2LL`)), sprintf("AIC               : %s", format(ov$AIC)),
+             sprintf("Parameters        : %s", format(ov$nParm)), sprintf("Return code       : %s", format(ov$RetCode)),
+             "", "FIXED EFFECTS", strrep("-", 60),
+             sprintf("%-20s %14s %14s", th$Parameter, format(th$Estimate), format(th$Stderr)),
+             "", sprintf("Compare with %s-listing.txt in this folder.", m))
+    writeLines(txt, file.path(out, paste0(m, "-rerun-listing.txt")))
+    cat("-2LL ", format(ov$`-2LL`), " (the sponsor's value is in ", m, "-listing.txt)\n", sep = "")
+  }
+  cat("\nRerun finished. Output folder: ", out, "\n", sep = "")
+}

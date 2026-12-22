@@ -1,0 +1,23 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Tclock (amount)
+	# flows:
+	#   (input) -> Tclock : rate = 1
+	# responses: EVENT = time to event (driver DOSE)
+	deriv(Tclock = (1))
+	sequence {
+		Tclock = 0                  # initial value
+	}
+	covariate(DOSE)
+	# EVENT: TIME-TO-EVENT response. Hazard = events per unit of time; survival = exp(- cumulative hazard)
+	#   EVENT = 1 event at that time, 0 no event since the previous record (censored), 2 at least one event since
+	#   the previous record (interval censored), -n exactly n events since the previous record (count likelihood)
+	hazard = h0 * (1 - Imax * DOSE / (DOSE + IC50))
+	event(EVENT, hazard)
+	stparm(h0 = tvh0)
+	stparm(Imax = tvImax)
+	stparm(IC50 = tvIC50)
+	fixef(tvh0 = c(0, 0.02896, ))
+	fixef(tvImax = c(0, 0.6395, 1))
+	fixef(tvIC50 = c(0, 54.44, ))
+}

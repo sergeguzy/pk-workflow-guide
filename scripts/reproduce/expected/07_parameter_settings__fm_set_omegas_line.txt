@@ -1,0 +1,1 @@
+	ranef(block(nV, nCl) = c(0.4, 0.02, 0.1), diag(nKa)(freeze) = c(0.2))

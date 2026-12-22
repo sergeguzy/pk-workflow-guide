@@ -1,0 +1,41 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), R (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   (input) -> R : rate = Kin * (1 - Imax * C / (IC50 + C))
+	#   R -> elimination : rate = Kout * R
+	# responses: CObs = C, RObs = R
+	C = A1 / V
+	Imax = ilogit(logitImax)
+	Kin = R0 * Kout
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	deriv(R = (Kin * (1 - Imax * C / (IC50 + C))) - (Kout * R))
+	sequence {
+		R = R0                  # initial value
+	}
+	dosepoint(Aa)
+	error(CEps = 0.01)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	error(REps = 4)
+	observe(RObs = R + REps)                # additive error
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(IC50 = tvIC50 * exp(nIC50))
+	stparm(Kout = tvKout * exp(nKout))
+	stparm(logitImax = tvlogitImax)
+	stparm(R0 = tvR0 * exp(nR0))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 50, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 5, ))
+	fixef(tvIC50 = c(0, 3, ))
+	fixef(tvKout = c(0, 0.1, ))
+	fixef(tvlogitImax = c(, 1.386, ))
+	fixef(tvR0 = c(0, 100, ))
+	fixef(tvCMultStdev = c(, 0.1, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl, nIC50, nKout, nR0) = c(0.1, 0.1, 0.1, 0.1, 0.1, 0.1))
+}

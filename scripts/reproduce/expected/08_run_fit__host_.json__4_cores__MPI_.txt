@@ -1,0 +1,7 @@
+{
+  "profile_name": "local",
+  "hostname": "localhost",
+  "os": "Windows",
+  "parallel_mode": "LOCAL_MPI",
+  "cores_number": "4"
+}

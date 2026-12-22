@@ -1,0 +1,40 @@
+##Author: consultant
+##Description: 2-compartment model, linear elimination (step 3; first estimates from the NCA of DOSE = 10, ROUTE = 1, SEX = 0, A1)
+##Based on: rsnlme_dataset_2cmt.mdl
+
+##DATA rsnlme_dataset.csv
+
+##MAP  id=ID time=TIME Aa=Aa A1=A1 CObs=PK MDV=MDV
+
+##MODEL
+test(){
+	# 2-compartment model, first-order (Cl) elimination - initial estimates from the 1-compartment fit
+	# first-order absorption from Aa (Ka), bioavailability in the logit domain
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	error(CEps = 0.433287)                     # proportional SD
+	observe(CObs = C + CEps * sqrt(0.0000001521 + C^2))   # proportional error (tiny constant avoids a zero variance)
+	bio = ilogit(logitbio)
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(logitbio = tvlogitbio)
+	fixef(tvV = c(, 41.7385, ))
+	fixef(tvCl = c(, 3.49405, ))
+	fixef(tvKa = c(, 2.64087, ))
+	fixef(tvV2 = c(, 41.7385, ))
+	fixef(tvCl2 = c(, 3.49405, ))
+	fixef(tvlogitbio = c(, -0.236892, ))
+	ranef(diag(nV, nCl, nKa) = c(0.0483656, 0.0413845, 0.2370480))
+}
+
+##ESTARGS
+sort=FALSE method=FOCE-ELS numIterations=1000 ODE=MatrixExponent stdErr=Fisher-Score fastOptimization=TRUE isCentralDiffStdErr=TRUE stepSizeStdErr=0.01 numIntegratePtsAGQ=1
+

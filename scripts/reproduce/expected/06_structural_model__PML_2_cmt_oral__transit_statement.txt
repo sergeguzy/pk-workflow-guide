@@ -1,0 +1,29 @@
+test(){
+	# 2-compartment model, first-order (Cl) elimination - initial estimates from the 1-compartment fit
+	# absorption: transit statement, dose into Aa -> Ntr + 1 stages (Ktr = (Ntr + 1) / MTT) -> Aa -> first-order (Ka)
+	transit(Aa, MTT, Ntr, max = 50, out = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(Aa)
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))   # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(MTT = tvMTT * exp(nMTT))
+	stparm(Ntr = tvNtr)
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvKa = c(, 1, ))
+	fixef(tvMTT = c(0, 1.5, ))
+	fixef(tvNtr = c(0, 3, 49))
+	fixef(tvV2 = c(, 10, ))
+	fixef(tvCl2 = c(, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))      # proportional SD
+	ranef(diag(nV, nCl, nKa, nMTT) = c(0.20, 0.15, 0.10, 0.10))
+}

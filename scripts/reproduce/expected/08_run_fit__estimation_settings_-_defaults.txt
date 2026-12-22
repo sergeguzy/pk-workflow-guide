@@ -1,0 +1,1 @@
+sort=FALSE method=FOCE-ELS numIterations=1000 ODE=MatrixExponent stdErr=Fisher-Score fastOptimization=TRUE isCentralDiffStdErr=TRUE stepSizeStdErr=0.01 numIntegratePtsAGQ=1

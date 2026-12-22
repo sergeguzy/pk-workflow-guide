@@ -16,7 +16,7 @@
 #             fm_set_omegas
 ###############################################################################################
 
-#>>> QC piece S19: lines 3531-3731 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S19: lines 3531-3733 of step3_make_mmdl_from_mdl.R
 # ============================================================================================
 # PARAMETER SETTINGS (before a fit): freeze fixed effects, random effects on/off per parameter,
 # the whole omega matrix (initial variances AND covariances) as diagonal / full / blocks, each
@@ -204,7 +204,7 @@ fm_ps_console <- function(stt) {
   cat("\nParameters and their random effect:\n"); print(stt$par, row.names = FALSE)
   cat("\nOmega (initial values):\n"); print(signif(stt$Om, 4))
   sp <- function(x) { x <- trimws(strsplit(x, ",")[[1]]); x[nzchar(x)] }
-  fz <- sp(ask("Fixed effects to FREEZE (names, comma separated; Enter = none)", paste(stt$fix$name[stt$fix$freeze], collapse = ",")))
+  fz <- sp(ask("Fixed effects to FREEZE (names, comma separated; Enter = none)", paste(stt$fix$name[stt$fix$freeze], collapse = ","), allow_blank = TRUE))
   fx <- stt$fix; fx$freeze <- fx$name %in% fz; fx$set <- FALSE; fx$set[fx$freeze] <- TRUE
   on <- sp(ask("Parameters WITH a random effect (names, comma separated)", paste(stt$par$name[nzchar(stt$par$eta)], collapse = ",")))
   eta <- stats::setNames(stt$par$name %in% on, stt$par$name)
@@ -214,12 +214,14 @@ fm_ps_console <- function(stt) {
   blk <- NULL
   if (struct == "blocks") { g <- trimws(strsplit(ask("Blocks: etas of each block, blocks separated by ';' (e.g. nV,nCl; nKtr1,nKtr2)", ""), ";")[[1]])
     blk <- unlist(lapply(seq_along(g), function(i) stats::setNames(rep(i, length(sp(g[i]))), sp(g[i])))) }
-  fe <- sp(ask(if (struct == "diag") "Variances to FREEZE (eta names; Enter = none)" else "Etas whose variance / block to FREEZE (eta names; Enter = none)", ""))
+  fe <- sp(ask(if (struct == "diag") "Variances to FREEZE (eta names; Enter = none)" else "Etas whose variance / block to FREEZE (eta names; Enter = none)", "", allow_blank = TRUE))
+  en <- unique(c(as.character(stt$etas), stt$par$eta[nzchar(stt$par$eta)], rownames(stt$Om))); bad <- setdiff(fe, en)        # only real eta names (typing "none" froze the block)
+  if (length(bad)) cat("  -> not an eta, ignored:", paste(bad, collapse = ", "), "\n"); fe <- intersect(fe, en)
   fb <- if (struct == "full" && length(fe)) "1" else if (struct == "blocks" && length(fe)) as.character(unique(blk[intersect(fe, names(blk))])) else character(0)
   list(fix = fx, eta = eta, struct = struct, blk = blk, frz_eta = fe, frz_blk = fb, om = NULL)
 }
 #<<< QC piece S19
-#>>> QC piece S21: lines 4621-4662 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S21: lines 4623-4664 of step3_make_mmdl_from_mdl.R
 
 # the omega matrix of the between-subject etas from the text inside ranef(...): diag(nA, nB) = c(..), block(nA, nB) =
 # c(lower triangle row by row), nA = value; (freeze) kept as a value; same(...) / occasion etas are left out (0 in the curve)

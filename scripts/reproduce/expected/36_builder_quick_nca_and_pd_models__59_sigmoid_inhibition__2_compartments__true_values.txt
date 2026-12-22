@@ -1,0 +1,36 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V), A2 (volume V2)
+	# flows:
+	#   A1 -> A2 : distribution, both ways
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, EObs = E
+	C = A1 / V
+	C2 = A2 / V2
+	Imax = ilogit(logitImax)
+	E = E0 * (1 - Imax * C^Gam / (IC50^Gam + C^Gam))
+	deriv(A1 = - Cl2 * (C - C2) - Cl * C)
+	deriv(A2 = Cl2 * (C - C2))
+	dosepoint(A1)
+	error(CEps = 0.1)
+	observe(CObs = C * (1 + CEps))          # proportional error
+	error(EEps = 3)
+	observe(EObs = E + EEps)                # additive error
+	stparm(V = tvV * exp(nV))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(logitImax = tvlogitImax)
+	stparm(E0 = tvE0 * exp(nE0))
+	stparm(Gam = tvGam)
+	stparm(IC50 = tvIC50 * exp(nIC50))
+	fixef(tvV = c(0, 10, ))
+	fixef(tvV2 = c(0, 30, ))
+	fixef(tvCl2 = c(0, 2, ))
+	fixef(tvCl = c(0, 3, ))
+	fixef(tvlogitImax = c(, 2.197, ))
+	fixef(tvE0 = c(0, 80, ))
+	fixef(tvGam = c(0.1, 2.5, 10))
+	fixef(tvIC50 = c(0, 2, ))
+	ranef(diag(nV, nCl, nE0, nIC50) = c(0.1, 0.1, 0.1, 0.1))
+}

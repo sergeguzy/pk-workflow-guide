@@ -1,0 +1,14 @@
+final_parameter_estimates.csv
+final_random_effects.csv
+fit_results/Eta.csv
+fit_results/omega.csv
+fit_results/omega_stderr.csv
+fit_results/Overall.csv
+fit_results/residuals.csv
+fit_results/theta.csv
+fit_results/thetaCorrelation.csv
+GOF/DV_vs_PRED.png
+GOF/GOF_all.pdf
+README_FINAL.txt
+VPC/VPC_CObs.png
+VPC/vpc_stats_CObs.csv

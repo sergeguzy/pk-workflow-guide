@@ -1,0 +1,6 @@
+WT
+AGE
+|
+DOSE
+ROUTE
+SEX

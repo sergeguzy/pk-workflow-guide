@@ -1,0 +1,8 @@
+"check","item","status","max_rel_diff","note"
+"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"246468 characters"
+"45_builder_screen","hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)","PASS",0,""
+"45_builder_screen","no control id used twice","PASS",0,""
+"45_builder_screen","every control id of the screen (sorted)","PASS",NA,""
+"45_builder_screen","number of controls","PASS",0,""
+"45_builder_screen","hand: another module name gives the same controls with its own prefix (other-...)","PASS",0,""
+"45_builder_screen","hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact","PASS",0,""

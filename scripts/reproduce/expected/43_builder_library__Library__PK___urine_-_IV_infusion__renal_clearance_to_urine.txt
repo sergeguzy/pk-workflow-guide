@@ -1,0 +1,28 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V), Aurine (amount)
+	# flows:
+	#   A1 -> Aurine : clearance
+	#   A1 -> elimination : clearance
+	# responses: CpObs = C, UrObs = Aurine
+	C = A1 / V
+	deriv(A1 = - Clr * C - Clnr * C)
+	deriv(Aurine = Clr * C)
+	dosepoint(A1, duration = (Dur))
+	covariate(Dur)                      # infusion duration
+	error(CpEps = 0.1)                    # additive SD
+	observe(CpObs = C + CpEps * sqrt(1 + C^2 * (CpMultStdev/sigma())^2))    # additive + proportional error
+	error(UrEps = 0.1)                    # additive SD
+	observe(UrObs = Aurine + UrEps * sqrt(1 + Aurine^2 * (UrMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Clr = tvClr)
+	stparm(Clnr = tvClnr * exp(nClnr))
+	stparm(CpMultStdev = tvCpMultStdev)
+	stparm(UrMultStdev = tvUrMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvClr = c(0, 1, ))
+	fixef(tvClnr = c(0, 1, ))
+	fixef(tvCpMultStdev = c(, 0.3, ))           # proportional SD of CpObs
+	fixef(tvUrMultStdev = c(, 0.3, ))           # proportional SD of UrObs
+	ranef(diag(nV, nClnr) = c(0.1, 0.1))
+}

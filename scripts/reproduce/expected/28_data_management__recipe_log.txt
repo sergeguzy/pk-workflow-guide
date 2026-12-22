@@ -1,0 +1,17 @@
+dosing: read dosing.csv (4 rows, 5 columns)
+pk: read pk.csv (7 rows, 5 columns)
+demog: read demog.csv (2 rows, 6 columns)
+doses1 = distinct(dosing): 3 rows, 5 columns
+doses2 = datetime(doses1): 3 rows, 6 columns
+pk2 = datetime(pk): 7 rows, 6 columns
+pk3 = filter(pk2): 7 rows, 6 columns
+dem2 = derive(demog): 2 rows, 7 columns
+dem3 = derive(dem2): 2 rows, 8 columns
+dem4 = recode(dem3): 2 rows, 9 columns
+dem5 = bin(dem4): 2 rows, 10 columns
+pk4 = join(pk3, dem5): 7 rows, 15 columns
+nm = nlmeds(doses2, pk4): 10 rows, 22 columns
+chk = checks(nm): 2 rows, 7 columns
+nm2 = exclude(nm): 10 rows, 24 columns
+nm3 = fill(nm2): 10 rows, 24 columns
+rs = nlmeds(doses2, pk4): 10 rows, 22 columns

@@ -1,0 +1,36 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	# responses: CObs = C, EVENT = time to event (driver C)
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	dosepoint(Aa)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	# EVENT: TIME-TO-EVENT response. Hazard = events per unit of time; survival = exp(- cumulative hazard)
+	#   EVENT = 1 event at that time, 0 no event since the previous record (censored), 2 at least one event since
+	#   the previous record (interval censored), -n exactly n events since the previous record (count likelihood)
+	hazard = h0 * (exp(-kt * t)) * (1 + Emax * C / (C + EC50))
+	event(EVENT, hazard)
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(h0 = tvh0)
+	stparm(kt = tvkt)
+	stparm(Emax = tvEmax)
+	stparm(EC50 = tvEC50)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvh0 = c(0, 0.00543, ))
+	fixef(tvkt = c(, 0.0015, ))
+	fixef(tvEmax = c(0, 1, ))
+	fixef(tvEC50 = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

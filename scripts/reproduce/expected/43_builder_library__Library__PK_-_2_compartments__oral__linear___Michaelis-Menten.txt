@@ -1,0 +1,35 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), A2 (volume V2)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> A2 : distribution, both ways
+	#   A1 -> elimination : clearance
+	#   A1 -> elimination : Michaelis-Menten
+	# responses: CObs = C
+	C = A1 / V
+	C2 = A2 / V2
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl2 * (C - C2) - Cl * C - Vmax * C / (Km + C))
+	deriv(A2 = Cl2 * (C - C2))
+	dosepoint(Aa)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(V2 = tvV2)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl2 = tvCl2)
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvV2 = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl2 = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvVmax = c(0, 10, ))
+	fixef(tvKm = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

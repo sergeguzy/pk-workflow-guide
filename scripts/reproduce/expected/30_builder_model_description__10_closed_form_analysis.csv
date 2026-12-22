@@ -1,0 +1,8 @@
+"name","value"
+"ok2","TRUE"
+"central","A1"
+"periph","A2"
+"depot","Aa"
+"line","cfMicro(A1, Cl / V, Cl2 / V, Cl2 / V2, first = (Aa = Ka))        # closed form: 2 compartments, first-order absorption"
+"ok_mm","FALSE"
+"why_mm","closed form: needs ONE central compartment with a volume, dosed (or absorbed from a depot), with a clearance or rate elimination"

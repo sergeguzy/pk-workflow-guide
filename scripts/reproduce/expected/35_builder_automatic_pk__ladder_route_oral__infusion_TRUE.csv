@@ -1,0 +1,7 @@
+"id","kind","ncmt","lag","abs","label"
+"1c","cmt","               1",FALSE,"first","1 compartment"
+"1c_tlag","cmt","               1",TRUE,"lag","1 compartment + lag time"
+"2c","cmt","               2",FALSE,"first","2 compartments"
+"2c_tlag","cmt","               2",TRUE,"lag","2 compartments + lag time"
+"3c","cmt","               3",FALSE,"first","3 compartments"
+"3c_tlag","cmt","               3",TRUE,"lag","3 compartments + lag time"

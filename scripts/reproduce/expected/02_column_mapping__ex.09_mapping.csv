@@ -1,0 +1,7 @@
+"term","role","column","required"
+"id","id (subject)","ID",TRUE
+"time","time","TIME",TRUE
+"Aa","dose (amount)","AMT",TRUE
+"WT","covariate","WT",TRUE
+"CObs","observation","CONC",TRUE
+"AeObs","observation","UAE",TRUE

@@ -1,0 +1,5 @@
+Parameter estimates with standard errors (SE, RSE%, 95% CI, omegas, shrinkage)? [Y/n]:
+Likelihood profile of the fixed effects? (each one fixed at 13 values around its estimate, the others refitted:
+  95% confidence intervals from the -2LL, compared with the SE-based ones; one fit per value -> takes a while) [y/N]:
+Simulate new dosing regimens with this model (what if: other doses or intervals)? [y/N]:
+VPC of this model? [Y/n]:

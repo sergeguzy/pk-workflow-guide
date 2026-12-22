@@ -1,0 +1,22 @@
+
+ RetCode      -2LL       AIC       BIC nParm nObs nSub
+       1 -4136.797 -4112.797 -4049.039    12 1500  100
+
+Fixed effects (theta) and residual error:
+      Parameter Estimate RSE_pct
+            tvV  24.6900    4.32
+           tvCl   1.4130   12.10
+         tvVmax  11.8500   12.20
+           tvKm   2.2120   11.40
+           tvKa   1.0490    7.30
+           tvV2  39.7500    1.68
+          tvCl2   5.0660    2.48
+     tvlogitbio   0.4085   12.10
+           CEps   0.1479    2.45
+ bio (= ilogit)   0.6007      NA
+
+Random effects (omega; CV% = 100*sqrt(exp(omega)-1)):
+ Eta  Omega CV_pct Shrinkage_pct
+  nV 0.1316   37.5          6.18
+ nCl 0.2126   48.7          4.42
+ nKa 0.1585   41.4         38.00

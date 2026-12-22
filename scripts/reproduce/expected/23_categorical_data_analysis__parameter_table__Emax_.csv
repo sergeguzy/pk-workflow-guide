@@ -1,0 +1,5 @@
+"Parameter","Start","Meaning"
+"a","          -1.648","baseline logit of P(level = 2) (no drug)"
+"b","           5.077","drug effect: largest shift of the logits"
+"ec50","           9.334","concentration giving half of b"
+"d","           1.126","shift > 0 added for P(level ≥ 1)"

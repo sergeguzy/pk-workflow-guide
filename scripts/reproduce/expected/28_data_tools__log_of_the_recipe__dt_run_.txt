@@ -1,0 +1,17 @@
+conc: read dt_conc.csv (96 rows, 6 columns)
+dose: read dt_dose.csv (12 rows, 4 columns)
+demog: read dt_demog.csv (6 rows, 4 columns)
+c1 = filter(conc): 80 rows, 6 columns
+c2 = transform(c1): 80 rows, 7 columns
+c3 = bql(c2): 80 rows, 7 columns
+c4 = props(c3): 80 rows, 7 columns
+c5 = transform(c4): 80 rows, 8 columns
+c6 = join(c5, demog): 80 rows, 11 columns
+c7 = merge(c6, dose): 82 rows, 12 columns
+c8 = transform(c7): 82 rows, 13 columns
+wide = pivot(c8): 12 rows, 10 columns
+long = stack(wide): 96 rows, 4 columns
+stw = stats(demog): 4 rows, 11 columns
+tab = table(demog): 3 rows, 4 columns
+rat = ratios(c8): 41 rows, 8 columns
+final = props(c8): 82 rows, 12 columns

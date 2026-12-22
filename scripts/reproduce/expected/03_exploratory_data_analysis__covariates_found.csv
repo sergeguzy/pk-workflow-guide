@@ -1,0 +1,6 @@
+"kind","name","levels"
+"categorical","SEX","0, 1"
+"categorical","DOSE","50, 100, 200"
+"categorical","ARM","100mg, 200mg, 50mg"
+"continuous","WT",""
+"continuous","AGE",""

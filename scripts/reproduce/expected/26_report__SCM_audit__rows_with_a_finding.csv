@@ -1,0 +1,3 @@
+"Direction","Step","Relation","OFV","dOFV","df","p_value","Selected","Fit","Finding"
+"forward","               4","Ka-WT","       -4253.167","               0","               1","               1",FALSE,"fitmodel_scm_f04_KaWT_01","the -2LL did not move at all"
+"forward","               5","Ka-WT","       -4275.853","               0","               1","          0.9857",FALSE,"fitmodel_scm_f05_KaWT_01","the -2LL did not move at all"

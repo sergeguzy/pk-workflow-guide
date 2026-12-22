@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 19 Translation NONMEM to RsNLME and back - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.57</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,7 +77,7 @@
 <h1>Step 19. Translation NONMEM to RsNLME and back</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
 <table><tr><th>Does</th><td>Translates a control stream into PML and a model into a control stream, with a report of what could not be translated.</td></tr><tr><th>Input</th><td>NONMEM control stream and dataset, or .mdl and dataset</td></tr><tr><th>Output</th><td>.mdl or .ctl, dataset, _translation_report.txt</td></tr><tr><th>To check</th><td>Every E, U and W line of the translation report</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
-<p><a href="19_nonmem_translation.R" download>Download 19_nonmem_translation.R</a> &middot; <a href="index.html">All the scripts</a></p>
+<p><a href="19_nonmem_translation.R" download>Download 19_nonmem_translation.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/19_nonmem_translation.R" download>19_nonmem_translation.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
 #  QC STEP 19 - Translation NONMEM to RsNLME and back
@@ -103,7 +103,7 @@
 #             nm_export_route
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S38: lines 7574-8895 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S38: lines 7576-8897 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NONMEM &lt;-&gt; RsNLME translator (start: a NONMEM control stream -&gt; .mdl + dataset;

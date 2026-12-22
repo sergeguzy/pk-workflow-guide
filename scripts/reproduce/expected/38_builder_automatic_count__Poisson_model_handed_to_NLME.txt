@@ -1,0 +1,23 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Tclock (amount)
+	# flows:
+	#   (input) -> Tclock : rate = 1
+	# responses: COUNT = count (driver DOSE)
+	deriv(Tclock = (1))
+	sequence {
+		Tclock = 0                  # initial value
+	}
+	covariate(DOSE)
+	# COUNT: COUNT response, Poisson. Hazard = events per unit of time; expected count of an interval = integral of the hazard
+	#   since the previous count observation (restarted at 0 after each count observation)
+	hazard = h0 * (1 - Imax * DOSE / (DOSE + IC50))
+	count(COUNT, hazard)
+	stparm(h0 = tvh0 * exp(nh0))
+	stparm(Imax = tvImax)
+	stparm(IC50 = tvIC50)
+	fixef(tvh0 = c(0, 0.523, ))
+	fixef(tvImax = c(0, 0.7336, 1))
+	fixef(tvIC50 = c(0, 35.39, ))
+	ranef(diag(nh0) = c(0.2))
+}

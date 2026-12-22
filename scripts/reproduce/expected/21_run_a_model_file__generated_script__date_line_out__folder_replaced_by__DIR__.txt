@@ -1,0 +1,120 @@
+###############################################################################
+#  pkpd_effect_cmt_emax_run_rsnlme.R
+#  Runs  pkpd_effect_cmt_emax.mmdl  (Fitting)  with Certara.RsNLME on 1 core(s).
+#
+#  Re-run any time: click Source, or select all (Ctrl+A) and click Run.
+#  No questions are asked. Results go to a NEW folder  fitmodel_pkpd_effect_cmt_emax_NN
+#  next to the .mmdl; a short summary is printed and saved there
+#  (run_summary.txt). To change the cores, edit n_cores below.
+###############################################################################
+
+## ---- settings (edit here if needed) -----------------------------------------
+mmdl_file <- "pkpd_effect_cmt_emax.mmdl"     # the .mmdl, in the same folder as this script
+n_cores   <- 1                # 1 = no parallelization; > 1 uses MPI
+## ------------------------------------------------------------------------------
+
+if (!requireNamespace("Certara.RsNLME", quietly = TRUE))
+  stop("The R package Certara.RsNLME is not installed on this computer.")
+
+# folder of this script: works with Source, select all + Run, and Rscript;
+# falls back to the folder where the script was generated
+run_dir <- local({
+  p <- tryCatch(normalizePath(sys.frame(1)$ofile, winslash = "/"), error = function(e) "")
+  if (!nzchar(p)) {
+    a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+    if (length(a)) p <- normalizePath(sub("^--file=", "", a[1]), winslash = "/")
+  }
+  if (!nzchar(p) && requireNamespace("rstudioapi", quietly = TRUE) &&
+      isTRUE(tryCatch(rstudioapi::isAvailable(), error = function(e) FALSE)))
+    p <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) "")
+  d <- if (nzchar(p)) dirname(p) else ""
+  for (cand in c(d, getwd(), "<DIR>"))
+    if (nzchar(cand) && file.exists(file.path(cand, mmdl_file))) return(normalizePath(cand, winslash = "/"))
+  stop("Cannot find ", mmdl_file, " - keep this script in the same folder as the .mmdl.")
+})
+mmdl_path <- file.path(run_dir, mmdl_file)
+stem      <- tools::file_path_sans_ext(mmdl_file)
+
+# host (cores): same json format Pirana uses; read by run_metamodel()
+host_file <- file.path(run_dir, paste0(stem, "_nlme_host.json"))
+writeLines(c("{", '  "profile_name": "local",', '  "hostname": "localhost",',
+             sprintf('  "os": "%s",', if (.Platform$OS.type == "windows") "Windows" else "Linux"),
+             sprintf('  "parallel_mode": "%s",', if (n_cores > 1) "LOCAL_MPI" else "None"),
+             sprintf('  "cores_number": "%d"', as.integer(n_cores)), "}"), host_file)
+
+cat("\nRunning ", mmdl_file, " (Fitting) with ", n_cores, " core(s) ...\n", sep = "")
+cat("Folder : ", run_dir, "\n\n", sep = "")
+t0  <- Sys.time()
+res <- Certara.RsNLME::run_metamodel(mmdlfile = mmdl_path, nlme_hostPath = host_file)
+elapsed <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 2)
+
+# results folder = most recent fitmodel_<stem>_NN
+dirs <- list.dirs(run_dir, recursive = FALSE)
+dirs <- dirs[grepl(paste0("^fitmodel_", stem, "_[0-9]+$"), basename(dirs))]
+out_dir <- if (length(dirs)) dirs[which.max(file.info(dirs)$mtime)] else NA_character_
+
+summary_lines <- capture.output({
+  cat("RUN SUMMARY -", mmdl_file, "(Fitting)\n")
+  cat("Date    :", format(Sys.time(), "%Y-%m-%d %H:%M"), "  run time:", elapsed, "min\n")
+  cat("Cores   :", n_cores, "\n")
+  cat("Results :", out_dir, "\n\n")
+  if (is.na(out_dir)) {
+    cat("No results folder found - check the messages above.\n")
+  } else if ("Fitting" == "Fitting") {
+    lg <- file.path(out_dir, "nlme7engine.log")
+    if (file.exists(lg)) {
+      l <- readLines(lg, warn = FALSE)
+      cat("Convergence:", if (any(grepl("Convergence achieved", l))) "ACHIEVED" else "NOT reported - check out.txt", "\n")
+      rc <- grep("return code", l, value = TRUE, ignore.case = TRUE)
+      if (length(rc)) cat(trimws(tail(rc, 1)), "\n")
+    }
+    f <- file.path(out_dir, "Overall.csv")
+    if (file.exists(f)) {
+      ov <- read.csv(f, check.names = FALSE)
+      keep <- intersect(c("RetCode", "-2LL", "AIC", "BIC", "nParm", "nObs", "nSub", "EpsShrinkage"), names(ov))
+      cat("\nObjective function:\n"); print(ov[, keep, drop = FALSE], row.names = FALSE)
+    }
+    f <- file.path(out_dir, "theta.csv")
+    if (file.exists(f)) {
+      th <- read.csv(f, check.names = FALSE)
+      keep <- intersect(c("Parameter", "Estimate", "Stderr", "CV%", "2.5%CI", "97.5%CI"), names(th))
+      cat("\nFixed effects (theta):\n"); print(th[, keep, drop = FALSE], row.names = FALSE)
+    }
+    f <- file.path(out_dir, "omega.csv")
+    if (file.exists(f)) {
+      # omega.csv = blocks 'Omega' (matrix), 'Correlation' (matrix), 'Shrinkage' (one row)
+      om   <- read.csv(f, check.names = FALSE, colClasses = "character")
+      etas <- setdiff(names(om), c("Scenario", "Label"))
+      i0   <- which(om$Label == "Omega")[1]
+      if (length(etas) && !is.na(i0)) {
+        blk <- om[seq(i0 + 1, length.out = length(etas)), , drop = FALSE]
+        blk <- blk[blk$Label %in% etas, , drop = FALSE]
+        v   <- vapply(seq_len(nrow(blk)), function(i)
+                 suppressWarnings(as.numeric(blk[i, blk$Label[i]]))[1], numeric(1))
+        tab <- data.frame(Eta = blk$Label, Variance = signif(v, 4),
+                          CV_percent_if_exp = signif(100 * sqrt(exp(v) - 1), 3))
+        sh  <- om[om$Label == "Shrinkage", , drop = FALSE]
+        if (nrow(sh)) tab$Shrinkage_percent <- signif(100 * suppressWarnings(
+          as.numeric(unlist(sh[1, tab$Eta]))), 3)
+        cat("\nRandom effects (omega diagonal; CV% assumes exponential IIV):\n")
+        print(tab, row.names = FALSE)
+      }
+    }
+  } else {
+    st <- list.files(out_dir, pattern = "^simtable|^simtbl", ignore.case = TRUE)
+    tb <- regmatches(readLines(mmdl_path, warn = FALSE), regexpr('file *= *"[^"]+"', readLines(mmdl_path, warn = FALSE)))
+    st <- unique(c(st, gsub('^file *= *"|"$', "", tb)))
+    st <- st[file.exists(file.path(out_dir, st))]
+    if (!length(st)) cat("No simulation table found in the results folder.\n")
+    for (s in st) {
+      x <- read.csv(file.path(out_dir, s), check.names = FALSE)
+      cat("Simulation table:", s, " (", nrow(x), " rows x ", ncol(x), " columns)\n", sep = "")
+      print(utils::head(x, 5), row.names = FALSE); cat("\n")
+    }
+  }
+})
+cat("\n", paste(summary_lines, collapse = "\n"), "\n", sep = "")
+if (!is.na(out_dir)) {
+  writeLines(summary_lines, file.path(out_dir, "run_summary.txt"))
+  cat("\nSummary saved: ", file.path(out_dir, "run_summary.txt"), "\n", sep = "")
+}

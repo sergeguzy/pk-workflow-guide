@@ -1,0 +1,21 @@
+﻿$PROBLEM features with no RsNLME equivalent
+$INPUT ID TIME AMT DV MDV
+$DATA x.csv
+$SUBROUTINES ADVAN1 TRANS2
+$MIX
+ NSPOP = 2
+ P(1) = THETA(3)
+ P(2) = 1 - THETA(3)
+$PK
+"  WRITE(*,*) 'hello'
+ CL = THETA(1)*EXP(ETA(1))
+ IF (MIXNUM.EQ.2) CL = THETA(4)*EXP(ETA(1))
+ V = THETA(2)
+ S1 = V
+$ERROR
+ Y = F + EPS(1)
+$THETA (0,1) (0,10) (0,0.5,1) (0,3)
+$OMEGA 0.1
+$SIGMA 1
+$PRIOR NWPRI
+$EST METHOD=BAYES NBURN=1000

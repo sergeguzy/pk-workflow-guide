@@ -1,0 +1,5 @@
+"Relation","Parameter","Estimate","Status","Meaning"
+"V-WT","dVdWT","            1.32","estimated","V ~ (WT/73.4)^1.32 : x0.684 at WT = 55, x1.34 at 91.8"
+"V-SEX","dVdSEX","          0.3792","estimated","V for SEX = 1: x1.46 vs SEX = 0"
+"Cl-SEX","dCldSEX","         -0.4781","estimated","Cl for SEX = 1: x0.62 vs SEX = 0"
+"Cl-WT","dCldWT","           1.053","estimated","Cl ~ (WT/73.4)^1.05 : x0.739 at WT = 55, x1.26 at 91.8"

@@ -1,0 +1,38 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), M1 (volume VM1)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   A1 -> M1 : clearance
+	#   M1 -> elimination : clearance
+	# responses: CpObs = C, CmObs = CM1
+	C = A1 / V
+	CM1 = M1 / VM1
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Clo * C - Clf * C)
+	deriv(M1 = Clf * C - Clm * CM1)
+	dosepoint(Aa)
+	dosepoint(M1)
+	error(CpEps = 0.1)                    # additive SD
+	observe(CpObs = C + CpEps * sqrt(1 + C^2 * (CpMultStdev/sigma())^2))    # additive + proportional error
+	error(CmEps = 0.1)                    # additive SD
+	observe(CmObs = CM1 + CmEps * sqrt(1 + CM1^2 * (CmMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(VM1 = tvVM1)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Clo = tvClo * exp(nClo))
+	stparm(Clf = tvClf)
+	stparm(Clm = tvClm * exp(nClm))
+	stparm(CpMultStdev = tvCpMultStdev)
+	stparm(CmMultStdev = tvCmMultStdev)
+	fixef(tvV = c(0, 50, ))
+	fixef(tvVM1 = c(0, 20, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvClo = c(0, 1, ))
+	fixef(tvClf = c(0, 1, ))
+	fixef(tvClm = c(0, 1, ))
+	fixef(tvCpMultStdev = c(, 0.3, ))           # proportional SD of CpObs
+	fixef(tvCmMultStdev = c(, 0.3, ))           # proportional SD of CmObs
+	ranef(diag(nV, nKa, nClo, nClm) = c(0.1, 0.1, 0.1, 0.1))
+}

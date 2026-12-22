@@ -1,0 +1,17 @@
+@echo off
+REM =====================================================================
+REM  Runs model_fit.mmdl  (fit)  with 2 core(s).
+REM  Same engine call as Pirana (Certara.RsNLME::run_metamodel).
+REM  Results go to a new sub-folder  fitmodel_<name>_NN  next to this file.
+REM  To change the cores: edit cores_number in the .json file.
+REM =====================================================================
+cd /d "%~dp0"
+set "RSCRIPT="
+for /d %%D in ("%ProgramFiles%\R\R-*") do if exist "%%D\bin\x64\Rscript.exe" set "RSCRIPT=%%D\bin\x64\Rscript.exe"
+if not defined RSCRIPT for /d %%D in ("%LOCALAPPDATA%\Programs\R\R-*") do if exist "%%D\bin\x64\Rscript.exe" set "RSCRIPT=%%D\bin\x64\Rscript.exe"
+if not defined RSCRIPT for /f "delims=" %%P in ('where Rscript.exe 2^>nul') do set "RSCRIPT=%%P"
+if not defined RSCRIPT ( echo Could not find R. & pause & exit /b 1 )
+"%RSCRIPT%" -e "invisible(Certara.RsNLME::run_metamodel(mmdlfile = 'model_fit.mmdl', nlme_hostPath = normalizePath('model_fit_nlme_host.json', winslash = '/')))"
+echo.
+echo Finished. Results are in the newest fitmodel_* folder.
+pause

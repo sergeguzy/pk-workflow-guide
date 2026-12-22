@@ -1,0 +1,596 @@
+# ============================================================================
+# Data preparation: recipe qc28, written by the PK workflow app (tab 11 Data tools) on <date>
+# Run it with R (Source): it reads the files, does the same steps as the app, and writes the result.
+# The functions are those of the app, word for word (data_tools.R). To check: compare the result with the one of the app.
+# ============================================================================
+
+dt_num <- function(x) if (is.numeric(x)) as.numeric(x) else suppressWarnings(as.numeric(as.character(x)))
+dt_is_num <- function(x) { if (is.numeric(x) || is.logical(x) && all(is.na(x))) return(is.numeric(x)); v <- unique(as.character(x)); v <- v[!is.na(v)]; v <- v[nzchar(trimws(v))]; length(v) > 0 && !anyNA(dt_num(v)) }   # Inf, -Inf, NaN count as numbers
+dt_units <- function(d) { u <- attr(d, "units"); if (is.null(u)) u <- character(0); u[intersect(names(u), names(d))] }
+dt_set_units <- function(d, u) { u <- u[!is.na(u) & nzchar(u)]; attr(d, "units") <- u[intersect(names(u), names(d))]; d }
+dt_grp <- function(d, by) { if (!length(by)) return(rep(1L, nrow(d))); x <- if (length(by) == 1L) d[[by]] else do.call(paste, c(unname(as.list(d[by])), sep = "\r")); match(x, unique(x)) }
+dt_keep_units <- function(new, old, extra = character(0)) dt_set_units(new, c(dt_units(old), extra))
+# read a dataset: csv / txt (comma, semicolon or tab), xlsx (readxl), sas7bdat / xpt (haven); "." and "" = missing
+dt_read <- function(path, sheet = 1) {
+  if (!file.exists(path)) stop("no file ", path, call. = FALSE); ext <- tolower(tools::file_ext(path))
+  d <- if (ext %in% c("xlsx", "xls")) { if (!requireNamespace("readxl", quietly = TRUE)) stop("reading Excel needs the package readxl", call. = FALSE)
+         as.data.frame(readxl::read_excel(path, sheet = sheet), check.names = FALSE) }
+    else if (ext %in% c("sas7bdat", "xpt")) { if (!requireNamespace("haven", quietly = TRUE)) stop("reading SAS files needs the package haven", call. = FALSE)
+         as.data.frame(if (ext == "xpt") haven::read_xpt(path) else haven::read_sas(path), check.names = FALSE) }
+    else if (requireNamespace("data.table", quietly = TRUE)) as.data.frame(data.table::fread(path, na.strings = c(".", "", "NA"), check.names = FALSE, showProgress = FALSE, colClasses = "character"), check.names = FALSE)   # fast (millions of rows)
+    else { l1 <- readLines(path, n = 1L, warn = FALSE); sep <- if (grepl("\t", l1)) "\t" else if (lengths(regmatches(l1, gregexpr(";", l1))) > lengths(regmatches(l1, gregexpr(",", l1)))) ";" else ","
+         utils::read.table(path, header = TRUE, sep = sep, quote = "\"", na.strings = c(".", "", "NA"), check.names = FALSE, stringsAsFactors = FALSE,
+                           comment.char = "", strip.white = TRUE, fill = TRUE) }
+  for (k in names(d)) { x <- d[[k]]; if (inherits(x, c("POSIXt", "Date"))) d[[k]] <- format(x)
+    else if (is.character(x) && dt_is_num(x)) d[[k]] <- dt_num(x) else if (is.factor(x)) d[[k]] <- as.character(x) }
+  rownames(d) <- NULL; d }
+dt_write <- function(d, path) { u <- dt_units(d)
+  if (requireNamespace("data.table", quietly = TRUE)) data.table::fwrite(d, path, na = ".", quote = "auto") else utils::write.csv(d, path, row.names = FALSE, na = ".")
+  if (length(u)) utils::write.csv(data.frame(column = names(u), unit = unname(u)), sub("\\.csv$", "_units.csv", path), row.names = FALSE); invisible(path) }
+
+# ---- your own condition or formula: an R expression on the columns, with a limited set of functions (no file or system access)
+DT_FUNS <- c("+", "-", "*", "/", "^", "%%", "%/%", "(", "==", "!=", "<", "<=", ">", ">=", "&", "|", "!", "&&", "||", "ifelse", "abs", "exp", "log", "log10", "log2",
+             "sqrt", "round", "signif", "floor", "ceiling", "trunc", "sign", "min", "max", "pmin", "pmax", "mean", "median", "sum", "sd", "var", "is.na", "nchar",
+             "substr", "toupper", "tolower", "trimws", "grepl", "sub", "gsub", "paste", "paste0", "as.numeric", "as.character", "cumsum", "c", "seq_along",
+             "first", "last", "lag", "by", "per", "%in%", "any", "all", "length", "rev", "TRUE", "FALSE", "NA", "pi", "Inf", "T", "F")
+dt_eval <- function(d, expr, what = "formula") {
+  e <- tryCatch(parse(text = expr), error = function(x) stop(sprintf("the %s is not valid: %s", what, conditionMessage(x)), call. = FALSE))
+  if (length(e) != 1L) stop(sprintf("the %s must be one expression", what), call. = FALSE)
+  bad <- setdiff(all.names(e[[1]]), c(names(d), DT_FUNS)); if (length(bad)) stop(sprintf("unknown in the %s: %s (columns are case sensitive; names with spaces in `back quotes`)", what, paste(bad, collapse = ", ")), call. = FALSE)
+  env <- list2env(as.list(d), parent = baseenv()); n <- nrow(d)
+  # per-subject helpers: by(x, ID, max) = the max of x in each value of ID (missing values left out), on every row of it;
+  # first / last / lag of x in the same group
+  env$by <- function(x, g, f) stats::ave(x, g, FUN = function(v) { k <- !is.na(v); r <- if (any(k)) f(v[k]) else NA; if (length(r) == length(v[k])) { o <- v; o[k] <- r; o } else rep(r[1], length(v)) }); env$per <- env$by
+  env$first <- function(x, g = rep(1L, length(x))) x[match(g, g)]
+  env$last <- function(x, g = rep(1L, length(x))) { n <- length(g); x[n + 1L - match(g, rev(g))] }
+  env$lag <- function(x, g = rep(1L, length(x))) { n <- length(x); r <- c(NA, x[-n]); if (n) r[c(TRUE, g[-1] != g[-n])] <- NA; r }
+  r <- eval(e[[1]], env); if (length(r) == 1L) r <- rep(r, n)
+  if (length(r) != n) stop(sprintf("the %s gives %d values for %d rows", what, length(r), n), call. = FALSE); r }
+
+# ---- FILTER. rules = data.frame(action, col, op, value, repl): applied in order
+#   action "exclude" (remove the rows that match), "include" (keep only them), "replace" (the matching cells take repl)
+#   col: a column, or "(any)" = any column; op = != < <= > >= contains "is missing" "is not missing"
+#   tol: tolerance of = for numbers; case: text compared with the case
+DT_OPS <- c("=", "!=", "<", "<=", ">", ">=", "contains", "is missing", "is not missing")
+dt_match <- function(x, op, value, tol = 0, case = FALSE) {
+  miss <- if (is.character(x)) is.na(x) | !nzchar(trimws(x)) else is.na(x)
+  if (op == "is missing") return(miss); if (op == "is not missing") return(!miss)
+  vn <- dt_num(value)
+  if (is.finite(vn) && dt_is_num(x) && op != "contains") { xn <- dt_num(x)
+    r <- switch(op, "=" = abs(xn - vn) <= tol, "!=" = abs(xn - vn) > tol, "<" = xn < vn, "<=" = xn <= vn + tol, ">" = xn > vn, ">=" = xn >= vn - tol)
+  } else { xs <- as.character(x); v <- as.character(value); if (!case) { xs <- tolower(xs); v <- tolower(v) }
+    r <- switch(op, "=" = xs == v, "!=" = xs != v, contains = grepl(v, xs, fixed = TRUE), "<" = xs < v, "<=" = xs <= v, ">" = xs > v, ">=" = xs >= v) }
+  r & !miss | (op == "!=" & miss) }
+dt_filter <- function(d, rules = NULL, custom = "", custom_action = "include", tol = 1e-9, case = FALSE) {
+  if (is.list(rules) && !is.data.frame(rules)) rules <- as.data.frame(rules, stringsAsFactors = FALSE)
+  n0 <- nrow(d); keep <- rep(TRUE, n0); out <- d
+  if (nzchar(trimws(custom %||% ""))) { r <- dt_eval(d, custom, "condition"); r <- !is.na(r) & as.logical(r)
+    keep <- keep & (if (custom_action == "include") r else !r) }
+  if (!is.null(rules) && nrow(rules)) for (i in seq_len(nrow(rules))) { R <- rules[i, ]
+    cols <- if (R$col == "(any)") names(d) else R$col; if (!all(cols %in% names(d))) stop("no column ", R$col, call. = FALSE)
+    M <- vapply(cols, function(k) dt_match(out[[k]], R$op, R$value, tol, case), logical(n0)); if (n0 == 1L) M <- matrix(M, nrow = 1L)
+    if (R$action == "replace") { for (j in seq_along(cols)) { w <- which(M[, j]); if (!length(w)) next; k <- cols[j]
+        rv <- R$repl; if (dt_is_num(out[[k]]) && (is.finite(dt_num(rv)) || rv %in% c("", "."))) { out[[k]] <- dt_num(out[[k]]); out[[k]][w] <- if (rv %in% c("", ".")) NA else dt_num(rv) }
+        else { out[[k]] <- as.character(out[[k]]); out[[k]][w] <- rv; if (dt_is_num(out[[k]])) out[[k]] <- dt_num(out[[k]]) } } }   # BQL -> 0: the column becomes numbers
+    else { hit <- rowSums(M) > 0; keep <- keep & (if (R$action == "include") hit else !hit) } }
+  out <- out[keep, , drop = FALSE]; rownames(out) <- NULL; dt_keep_units(out, d) }
+
+# ---- TRANSFORM: one new column
+#   type "arith": op one of DT_ARITH on columns x (and y) or the number n; "fun": DT_FUNS1 of x;
+#   "baseline": change / pctchange / ratio of x from its baseline in each group (by = columns), the baseline = the value at
+#     time == t0 (start "fixed") or at the first time of the group (start "min"); duplicates: the first one
+#   "custom": expr = your formula (e.g. ifelse(SEX == "F", 1, 0), by(DV, ID, max), by(AMT, ID, cumsum), DV / first(DV, ID))
+DT_ARITH <- c("x + y", "x - y", "x * y", "x / y", "x ^ y", "(x - y) / y", "(x + y) / y * 100", "x + n", "x - n", "x * n", "x / n", "x ^ n", "1 / x")
+DT_FUNS1 <- c("ln(x)" = "ln", "log10(x)" = "log10", "e^x" = "exp", "sqrt(x)" = "sqrt", "abs(x)" = "abs", "round(x, n)" = "round", "signif(x, n)" = "signif")
+dt_transform <- function(d, type, new, x = "", y = "", n = 0, op = "x - y", fun = "ln", base = "change", by = character(0), time = "", start = "min", t0 = 0,
+                         expr = "", where = "end", unit = "") {
+  if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", new)) stop("the new column needs a simple name (letters, digits, _ or .), e.g. LNDV", call. = FALSE)
+  need <- function(k) if (!k %in% names(d)) stop("no column ", k, call. = FALSE) else dt_num(d[[k]])
+  v <- switch(type,
+    arith = { X <- need(x); Y <- if (grepl("y", op)) need(y) else NULL; n <- as.numeric(n)
+      switch(op, "x + y" = X + Y, "x - y" = X - Y, "x * y" = X * Y, "x / y" = X / Y, "x ^ y" = X^Y, "(x - y) / y" = (X - Y) / Y, "(x + y) / y * 100" = (X + Y) / Y * 100,
+             "x + n" = X + n, "x - n" = X - n, "x * n" = X * n, "x / n" = X / n, "x ^ n" = X^n, "1 / x" = 1 / X, stop("unknown operation ", op, call. = FALSE)) },
+    fun = { X <- need(x); switch(fun, ln = log(X), log10 = log10(X), exp = exp(X), sqrt = sqrt(X), abs = abs(X), round = round(X, as.numeric(n)), signif = signif(X, as.numeric(n)),
+                                 stop("unknown function ", fun, call. = FALSE)) },
+    baseline = { X <- need(x); g <- dt_grp(d, by); TT <- need(time)
+      ok <- is.finite(X) & (if (start == "fixed") is.finite(TT) & abs(TT - as.numeric(t0)) < 1e-9 else is.finite(TT)); idx <- which(ok)
+      if (start != "fixed") idx <- idx[order(g[idx], TT[idx], idx, method = "radix")]
+      fi <- idx[!duplicated(g[idx])]; b <- X[fi][match(g, g[fi])]
+      switch(base, change = X - b, pctchange = ifelse(b == 0, NA, (X - b) / b * 100), ratio = ifelse(b == 0, NA, X / b), stop("unknown baseline option ", base, call. = FALSE)) },
+    custom = dt_eval(d, expr),
+    stop("unknown transformation ", type, call. = FALSE))
+  out <- d; out[[new]] <- v
+  if (where == "after" && x %in% names(d) && new != x) { o <- setdiff(names(out), new); i <- match(x, o); out <- out[, append(o, new, after = i), drop = FALSE] }
+  dt_keep_units(out, d, if (nzchar(unit)) stats::setNames(unit, new)) }
+
+# ---- UNITS: g, mol, IU (mass / amount), L (volume), s min h day week month year (time), with the prefixes f p n u m c d k;
+#   products with * or ., one or more /, powers ^2. "convert" multiplies the values; mol <-> g needs the molecular weight mw (g/mol)
+DT_PFX <- c(f = 1e-15, p = 1e-12, n = 1e-9, u = 1e-6, "\u00b5" = 1e-6, m = 1e-3, c = 1e-2, d = 1e-1, k = 1e3)
+DT_BASE <- list(g = c("mass", 1), mol = c("amount", 1), IU = c("IU", 1), L = c("volume", 1), l = c("volume", 1), s = c("time", 1), sec = c("time", 1),
+                min = c("time", 60), h = c("time", 3600), hr = c("time", 3600), hour = c("time", 3600), day = c("time", 86400), d = c("time", 86400),
+                week = c("time", 604800), wk = c("time", 604800), month = c("time", 2629800), year = c("time", 31557600), yr = c("time", 31557600))
+dt_unit_parse <- function(u) {
+  u <- gsub("\\s+", "", u); if (!nzchar(u)) return(NULL); parts <- strsplit(u, "/", fixed = TRUE)[[1]]; f <- 1; dims <- c(mass = 0, amount = 0, IU = 0, volume = 0, time = 0)
+  for (j in seq_along(parts)) for (t in strsplit(parts[j], "[*.]")[[1]]) { if (!nzchar(t)) next
+    pw <- 1; if (grepl("\\^", t)) { pw <- as.numeric(sub(".*\\^", "", t)); t <- sub("\\^.*", "", t) }
+    if (!is.null(DT_BASE[[t]])) { b <- DT_BASE[[t]]; p <- 1 } else { p <- DT_PFX[substr(t, 1, 1)]; b <- DT_BASE[[substring(t, 2)]]; if (is.na(p) || is.null(b)) return(NULL) }
+    s <- if (j == 1L) pw else -pw; f <- f * unname(p * as.numeric(b[2]))^s; dims[b[1]] <- dims[b[1]] + s }
+  list(f = f, dims = dims) }
+dt_unit_factor <- function(from, to, mw = NA) {
+  a <- dt_unit_parse(from); b <- dt_unit_parse(to); if (is.null(a) || is.null(b)) stop(sprintf("cannot convert %s to %s (unknown unit: use 'label only')", from, to), call. = FALSE)
+  if (identical(a$dims, b$dims)) return(a$f / b$f)
+  # mol <-> g: x mol = x * mw g
+  k <- a$dims[["amount"]] - b$dims[["amount"]]; dd <- a$dims; dd[["amount"]] <- b$dims[["amount"]]; dd[["mass"]] <- dd[["mass"]] + k
+  if (k != 0 && identical(dd, b$dims)) { if (!is.finite(mw) || mw <= 0) stop("converting between moles and grams needs the molecular weight", call. = FALSE); return(a$f / b$f * mw^k) }
+  stop(sprintf("%s and %s are not the same kind of unit", from, to), call. = FALSE) }
+
+# ---- PROPERTIES. cols = data.frame(col, new, type, unit, action): one row per changed column (blank = unchanged);
+#   type "num" / "text"; action "label" (the unit name only) or "convert" (the values are converted); drop, order (the first
+#   columns, in this order), sort (columns; desc = descending)
+dt_props <- function(d, cols = NULL, drop = character(0), order = character(0), sort = character(0), desc = FALSE, mw = NA) {
+  out <- d; u <- dt_units(d); ren <- character(0); if (is.list(cols) && !is.data.frame(cols)) cols <- as.data.frame(cols, stringsAsFactors = FALSE)
+  if (!is.null(cols) && nrow(cols)) for (i in seq_len(nrow(cols))) { R <- cols[i, ]; k <- R$col; if (!k %in% names(out)) stop("no column ", k, call. = FALSE)
+    if (identical(R$type, "num")) out[[k]] <- dt_num(out[[k]]) else if (identical(R$type, "text")) out[[k]] <- ifelse(is.na(out[[k]]), NA, as.character(out[[k]]))
+    if (nzchar(R$unit %||% "")) { if (identical(R$action, "convert")) { if (!nzchar(u[k] %||% "") || is.na(u[k])) stop(k, " has no unit yet: give it one first ('label only')", call. = FALSE)
+        out[[k]] <- dt_num(out[[k]]) * dt_unit_factor(u[[k]], R$unit, mw) }
+      u[k] <- R$unit }
+    if (nzchar(R$new %||% "") && R$new != k) { if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", R$new)) stop("not a simple name: ", R$new, call. = FALSE)
+      if (R$new %in% names(out)) stop(R$new, " is already a column", call. = FALSE)
+      names(out)[names(out) == k] <- R$new; ren[k] <- R$new; if (k %in% names(u)) names(u)[names(u) == k] <- R$new } }
+  nn <- function(x) { x <- as.character(x); i <- x %in% names(ren); x[i] <- ren[x[i]]; x }   # drop / order / sort may use the names before the renaming
+  drop <- nn(drop); order <- nn(order); sort <- nn(sort)
+  if (length(drop)) out <- out[, setdiff(names(out), drop), drop = FALSE]
+  if (length(order)) out <- out[, c(intersect(order, names(out)), setdiff(names(out), order)), drop = FALSE]
+  if (length(sort)) { miss <- setdiff(sort, names(out)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+    key <- lapply(sort, function(k) { x <- out[[k]]; if (dt_is_num(x)) dt_num(x) else as.character(x) })
+    o <- do.call(base::order, c(key, list(decreasing = isTRUE(desc), method = "radix"))); out <- out[o, , drop = FALSE] }
+  rownames(out) <- NULL; dt_set_units(out, u) }
+
+# ---- APPEND: the rows of several datasets one under the other; columns matched by name (a column missing in one = empty);
+#   source = name of a column holding the name of the dataset each row comes from ("" = none)
+dt_append <- function(ds, source = "") {
+  if (length(ds) < 2L) stop("choose at least 2 datasets", call. = FALSE); nm <- names(ds) %||% paste0("d", seq_along(ds))
+  cols <- unique(unlist(lapply(ds, names))); u <- unlist(unname(lapply(ds, dt_units))); u <- u[!duplicated(names(u))]
+  parts <- lapply(seq_along(ds), function(i) { x <- ds[[i]]; for (k in setdiff(cols, names(x))) x[[k]] <- rep(NA, nrow(x)); x <- x[, cols, drop = FALSE]
+    if (nzchar(source)) x[[source]] <- rep(nm[i], nrow(x)); x })
+  for (k in cols) { num <- all(vapply(parts, function(x) all(is.na(x[[k]])) || dt_is_num(x[[k]]), TRUE))
+    for (i in seq_along(parts)) parts[[i]][[k]] <- if (num) dt_num(parts[[i]][[k]]) else ifelse(is.na(parts[[i]][[k]]), NA, as.character(parts[[i]][[k]])) }
+  out <- do.call(rbind, parts); rownames(out) <- NULL; dt_set_units(out, u) }
+
+
+# ---- fast keys: the key columns of a and b as one comparable vector each (numbers compared as numbers, else as text)
+dt_keys <- function(a, b, key_a, key_b) {
+  one <- function(x, y) { if (dt_is_num(x) && dt_is_num(y)) list(dt_num(x), dt_num(y)) else list(as.character(x), as.character(y)) }
+  if (length(key_a) == 1L) return(one(a[[key_a]], b[[key_b]]))
+  cx <- 0; cy <- 0; nax <- FALSE; nay <- FALSE               # several keys: one whole number per combination (no text, fast)
+  for (i in seq_along(key_a)) { z <- one(a[[key_a[i]]], b[[key_b[i]]]); u <- unique(c(z[[1]], z[[2]])); K <- length(u) + 1
+    vx <- cx * K + match(z[[1]], u); vy <- cy * K + match(z[[2]], u); w <- unique(c(vx, vy)); cx <- match(vx, w); cy <- match(vy, w); nax <- nax | is.na(z[[1]]); nay <- nay | is.na(z[[2]]) }
+  cx[nax] <- NA; cy[nay] <- NA; list(cx, cy) }   # a missing key matches nothing
+# ---- JOIN: the columns of b added to a where the keys match. key_a / key_b: the key columns of each (same order);
+#   how "inner" (both), "left" (every row of a), "outer" (every row of both). The rows of a keep their order.
+#   cols_b: the columns of b to add ("" = all); a name already in a gets the suffix _2.
+#   Fast on millions of rows: hashed key lookup (match), whole columns at once, no copy of a when each row matches once.
+dt_join <- function(a, b, key_a, key_b = key_a, how = "left", cols_b = character(0)) {
+  if (!length(key_a) || length(key_a) != length(key_b)) stop("give the same number of key columns for both datasets", call. = FALSE)
+  if (!all(key_a %in% names(a))) stop("no column ", setdiff(key_a, names(a))[1], " in the first dataset", call. = FALSE)
+  if (!all(key_b %in% names(b))) stop("no column ", setdiff(key_b, names(b))[1], " in the second dataset", call. = FALSE)
+  keep <- if (length(cols_b)) setdiff(cols_b, key_b) else setdiff(names(b), key_b)
+  nn <- keep; clash <- nn %in% names(a); nn[clash] <- paste0(nn[clash], "_2")
+  ub <- dt_units(b)[keep]; names(ub) <- nn[match(names(ub), keep)]
+  K <- dt_keys(a, b, key_a, key_b); ka <- K[[1]]; kb <- K[[2]]
+  if (!anyDuplicated(kb[!is.na(kb)])) {                      # usual case: one row of b per key -> one lookup
+    jb <- match(ka, kb, incomparables = NA); ia <- if (how == "inner") which(!is.na(jb)) else seq_len(nrow(a)); jb <- jb[ia]
+  } else {                                                   # several rows of b per key: every pair
+    u <- unique(kb[!is.na(kb)]); Lb <- split(seq_along(kb), factor(match(kb, u), levels = seq_along(u))); hl <- Lb[match(ka, u)]
+    if (how != "inner") hl[lengths(hl) == 0L] <- list(NA_integer_)
+    ia <- rep(seq_len(nrow(a)), lengths(hl)); jb <- unlist(hl, use.names = FALSE) }
+  out <- if (length(ia) == nrow(a) && identical(ia, seq_len(nrow(a)))) a else a[ia, , drop = FALSE]
+  for (i in seq_along(keep)) out[[nn[i]]] <- b[[keep[i]]][jb]
+  if (how == "outer") { rest <- setdiff(seq_len(nrow(b)), jb); if (length(rest)) {
+      x <- as.data.frame(stats::setNames(lapply(names(out), function(k) { if (k %in% nn) b[[keep[match(k, nn)]]][rest] else if (k %in% key_a) b[[key_b[match(k, key_a)]]][rest] else rep(NA, length(rest)) }), names(out)),
+                         stringsAsFactors = FALSE, check.names = FALSE)
+      for (k in key_a) if (dt_is_num(out[[k]]) != dt_is_num(x[[k]])) { out[[k]] <- as.character(out[[k]]); x[[k]] <- as.character(x[[k]]) }
+      out <- if (requireNamespace("data.table", quietly = TRUE)) as.data.frame(data.table::rbindlist(list(out, x)), check.names = FALSE) else rbind(out, x) } }
+  rownames(out) <- NULL; dt_set_units(out, c(dt_units(a), ub)) }
+
+# ---- MERGE: chosen columns of a and b (keys always kept), outer join on the keys, sorted by the keys; carry = TRUE copies a value to
+#   the other rows of the same first key where it is missing (the last value before, else the first one after; e.g. the dose of a
+#   subject on all its sampling times). Whole columns at once (fast on millions of rows).
+dt_merge <- function(a, b, key_a, key_b = key_a, cols_a = character(0), cols_b = character(0), carry = FALSE) {
+  A <- a[, unique(c(key_a, if (length(cols_a)) cols_a else setdiff(names(a), key_a))), drop = FALSE]
+  out <- dt_join(dt_keep_units(A, a), b, key_a, key_b, "outer", cols_b)
+  ord <- do.call(base::order, c(lapply(key_a, function(k) { v <- out[[k]]; if (dt_is_num(v)) dt_num(v) else as.character(v) }), list(method = "radix")))
+  if (!identical(ord, seq_len(nrow(out)))) out <- out[ord, , drop = FALSE]
+  if (carry && nrow(out)) { g <- out[[key_a[1]]]; n <- length(g); i <- seq_len(n); start <- c(TRUE, g[-1] != g[-n] | is.na(g[-1]) != is.na(g[-n]))
+    gs <- cummax(ifelse(start, i, 0L)); ge <- rev(cummin(rev(ifelse(c(start[-1], TRUE), i, n + 1L))))   # first and last row of each group
+    for (k in setdiff(names(out), key_a)) { v <- out[[k]]; ok <- !is.na(v); if (all(ok) || !any(ok)) next
+      f <- cummax(ifelse(ok, i, 0L)); f[f < gs] <- 0L                        # last value before, in the group
+      bk <- rev(cummin(rev(ifelse(ok, i, n + 1L)))); bk[bk > ge] <- 0L         # first value after, in the group
+      src <- ifelse(f > 0L, f, ifelse(bk > 0L, bk, NA_integer_)); out[[k]] <- v[src] } }
+  rownames(out) <- NULL; dt_keep_units(out, out) }
+
+# ---- BQL: the values below the limit of quantification (text such as BQL, BLQ, <0.5, or numbers < LLOQ), per subject around Tmax
+#   lloq: a number, or lloq_col: a column with the LLOQ of each row; actions before / after Tmax (and at any time if no
+#   Tmax: unconditional): "0", "half" (LLOQ / 2), "lloq", "missing", "drop" (remove the row), "keep" (as it is),
+#   "first_half" (after Tmax only: the first BQL of a run takes LLOQ / 2, the next ones are removed - Beal M6).
+#   flag: a column 1 = BQL row, 0 = not (the BQL flag of RsNLME, e.g. CObsBQL; "" = none). The value of a flagged row is
+#   then the LLOQ unless the action changes it, as RsNLME needs for censoring (M3).
+DT_BQL_ACT <- c("0", "half", "lloq", "missing", "drop", "keep", "first_half")
+dt_bql <- function(d, conc, id = "", time = "", lloq = NA, lloq_col = "", before = "0", after = "missing", flag = "", where = "tmax") {
+  if (!conc %in% names(d)) stop("no column ", conc, call. = FALSE); n <- nrow(d)
+  x <- d[[conc]]; xn <- dt_num(x); txt <- if (is.numeric(x)) rep(FALSE, n) else !is.na(x) & nzchar(trimws(as.character(x))) & is.na(xn)
+  L <- if (nzchar(lloq_col)) { if (!lloq_col %in% names(d)) stop("no column ", lloq_col, call. = FALSE); dt_num(d[[lloq_col]]) } else rep(as.numeric(lloq), n)
+  if (any(txt)) { lt <- rep(NA_real_, n); w <- which(txt & grepl("^\\s*<", as.character(x))); lt[w] <- dt_num(sub("^\\s*<\\s*", "", as.character(x)[w])); L <- ifelse(is.finite(L), L, lt) }   # "<0.5": the LLOQ is in the text
+  bql <- txt | (is.finite(xn) & is.finite(L) & xn < L)
+  g <- if (nzchar(id)) dt_grp(d, id) else rep(1L, n); TT <- if (nzchar(time)) dt_num(d[[time]]) else as.numeric(seq_len(n))
+  side <- rep("before", n)
+  if (where == "tmax") { v <- ifelse(bql, NA, xn); i <- which(is.finite(v)); i <- i[order(g[i], -v[i], i, method = "radix")]; i <- i[!duplicated(g[i])]   # Tmax: the first time of the highest value
+    tm <- TT[i][match(g, g[i])]; side[is.finite(tm) & TT > tm] <- "after" }
+  act <- ifelse(side == "before", before, after); act[!bql] <- "none"
+  w <- which(act == "first_half"); if (length(w)) { pw <- w - 1L; prev <- pw >= 1L & (pw %in% w); prev[prev] <- g[pw[prev]] == g[w[prev]]
+    act[w[prev]] <- "drop"; act[w[!prev]] <- "half" }
+  if (any(act %in% c("half", "lloq") & !is.finite(L))) stop("give the LLOQ (a number or a column): some BQL values have none", call. = FALSE)
+  v <- xn; v[act == "0"] <- 0; h <- act == "half"; v[h] <- L[h] / 2; k <- act == "lloq"; v[k] <- L[k]; v[act == "missing"] <- NA
+  if (nzchar(flag)) { keepl <- act == "keep" & bql & is.finite(L) & !is.finite(v); v[keepl] <- L[keepl] }
+  out <- d; out[[conc]] <- v; if (nzchar(flag)) out[[flag]] <- as.integer(bql & !act %in% c("0", "half", "missing"))
+  if (any(act == "drop")) { out <- out[act != "drop", , drop = FALSE]; rownames(out) <- NULL }; dt_keep_units(out, d) }
+# ---- STACK (wide -> long): the columns cols become rows; name_col holds the column name, value_col the value; the other columns are repeated
+dt_stack <- function(d, cols, name_col = "VARIABLE", value_col = "VALUE") {
+  if (!length(cols) || !all(cols %in% names(d))) stop("choose the columns to stack", call. = FALSE)
+  keep <- setdiff(names(d), cols); num <- all(vapply(cols, function(k) dt_is_num(d[[k]]) || all(is.na(d[[k]])), TRUE))
+  ri <- rep(seq_len(nrow(d)), each = length(cols)); out <- d[ri, keep, drop = FALSE]; out[[name_col]] <- rep(cols, nrow(d))
+  M <- if (num) vapply(cols, function(k) dt_num(d[[k]]), numeric(nrow(d))) else vapply(cols, function(k) as.character(d[[k]]), character(nrow(d)))   # numbers stay numbers (full precision)
+  if (nrow(d) == 1L) M <- matrix(M, nrow = 1L); out[[value_col]] <- as.vector(t(M))
+  if (num) out[[value_col]] <- dt_num(out[[value_col]]); rownames(out) <- NULL; dt_keep_units(out, d) }
+# ---- PIVOT (long -> wide): one row per value of the id columns, one column per value of names_from, filled with values_from
+#   (several rows for one cell: fun = "first", "mean", "sum", "count", "min", "max")
+dt_pivot <- function(d, id_cols, names_from, values_from, fun = "first", prefix = "") {
+  if (!length(id_cols) || !all(c(id_cols, names_from, values_from) %in% names(d))) stop("choose the row keys, the column of the names and the column of the values", call. = FALSE)
+  kid <- dt_grp(d, id_cols); first <- which(!duplicated(kid)); nk <- length(first)
+  out <- d[first, id_cols, drop = FALSE]; ng <- dt_grp(d, names_from); nf <- which(!duplicated(ng) & !is.na(d[[names_from]])); rows <- split(seq_len(nrow(d)), ng)
+  if (!fun %in% c("first", "mean", "sum", "count", "min", "max")) stop("unknown summary ", fun, call. = FALSE)
+  for (q in nf) { w <- rows[[as.character(ng[q])]]; x <- d[[values_from]][w]; k <- kid[w]; col <- make.names(paste0(prefix, as.character(d[[names_from]][q])))
+    out[[col]] <- if (fun == "first") x[match(seq_len(nk), k)] else if (fun == "count") tabulate(k, nk) else {
+      xx <- dt_num(x); ok <- !is.na(xx); s <- numeric(nk); if (any(ok)) { rs <- rowsum(xx[ok], k[ok]); s[as.integer(rownames(rs))] <- rs[, 1] }; cnt <- tabulate(k[ok], nk)
+      switch(fun, sum = s, mean = ifelse(cnt > 0, s / cnt, NA),
+             min = { r <- rep(NA_real_, nk); o <- order(k[ok], xx[ok]); kk <- k[ok][o]; r[kk[!duplicated(kk)]] <- xx[ok][o][!duplicated(kk)]; r },
+             max = { r <- rep(NA_real_, nk); o <- order(k[ok], -xx[ok]); kk <- k[ok][o]; r[kk[!duplicated(kk)]] <- xx[ok][o][!duplicated(kk)]; r }) } }
+  rownames(out) <- NULL; for (k in names(out)) if (!is.numeric(out[[k]]) && dt_is_num(out[[k]])) out[[k]] <- dt_num(out[[k]]); dt_keep_units(out, d) }
+# ---- SPLIT: one dataset per value of the columns by (named <new>_<value>)
+dt_split <- function(d, by) { if (!length(by) || !all(by %in% names(d))) stop("choose the column(s) to split by", call. = FALSE)
+  g <- do.call(paste, c(lapply(by, function(k) as.character(d[[k]])), sep = "_")); lv <- unique(g)
+  stats::setNames(lapply(lv, function(v) { x <- d[g == v, , drop = FALSE]; rownames(x) <- NULL; dt_keep_units(x, d) }), make.names(lv)) }
+# ---- ENUMERATE: a number code for every distinct value of col (order "first" = order of appearance, "sorted"); start 0 or 1
+dt_enumerate <- function(d, col, new, order = "first", start = 1) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); x <- as.character(d[[col]]); lv <- unique(x[!is.na(x)])
+  if (order == "sorted") lv <- if (dt_is_num(lv)) lv[base::order(dt_num(lv))] else sort(lv)
+  out <- d; out[[new]] <- match(x, lv) - 1L + as.integer(start); dt_keep_units(out, d) }
+# ---- RANK: rank of col within each group (by); ties get the average rank; desc = largest first
+dt_rank <- function(d, col, new, by = character(0), desc = FALSE) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); x <- dt_num(d[[col]]); if (desc) x <- -x
+  g <- dt_grp(d, by); r <- rep(NA_real_, length(x)); i <- which(!is.na(x)); i <- i[order(g[i], x[i], method = "radix")]
+  gi <- g[i]; xi <- x[i]; st <- !duplicated(gi); pos <- seq_along(i) - cummax(ifelse(st, seq_along(i) - 1L, 0L))   # 1, 2, 3 ... within the group
+  m <- length(i); tie <- cumsum(c(TRUE, gi[-1] != gi[-m] | xi[-1] != xi[-m])); av <- (rowsum(pos, tie)[, 1] / tabulate(tie))[tie]   # ties: the average position
+  r[i] <- av; out <- d; out[[new]] <- r; dt_keep_units(out, d) }
+# ---- CROSSPRODUCT: every row of a with every row of b (e.g. every subject x every sampling time)
+dt_cross <- function(a, b) { clash <- intersect(names(a), names(b)); bb <- b; names(bb)[names(bb) %in% clash] <- paste0(names(bb)[names(bb) %in% clash], "_2")
+  out <- cbind(a[rep(seq_len(nrow(a)), each = nrow(b)), , drop = FALSE], bb[rep(seq_len(nrow(b)), times = nrow(a)), , drop = FALSE]); rownames(out) <- NULL
+  ub <- dt_units(b); names(ub) <- ifelse(names(ub) %in% clash, paste0(names(ub), "_2"), names(ub)); dt_set_units(out, c(dt_units(a), ub)) }
+
+# ---- DESCRIPTIVE STATISTICS of the columns vars, per group (by): one row per group and column
+#   geometric statistics use the values > 0 only; CI = confidence interval of the mean (t) / of the geometric mean; percentiles: R quantile type 7
+DT_STATS <- c("N", "Nmiss", "Mean", "SD", "SE", "CV%", "Min", "Median", "Max", "Range", "Geomean", "GeoCV%", "Harmonic mean", "Mean of logs", "SD of logs",
+              "P5", "P10", "P25", "P75", "P90", "P95", "CI low", "CI high", "Geo CI low", "Geo CI high", "Sum")
+dt_desc1 <- function(x, stats, level = 0.95) { x0 <- dt_num(x); nm <- sum(!is.finite(x0)); x <- x0[is.finite(x0)]; n <- length(x); lp <- log(x[x > 0]); np <- length(lp)
+  m <- if (n) mean(x) else NA; s <- if (n > 1) stats::sd(x) else NA; tq <- if (n > 1) stats::qt(1 - (1 - level) / 2, n - 1) else NA; tl <- if (np > 1) stats::qt(1 - (1 - level) / 2, np - 1) else NA
+  q <- function(p) if (n) unname(stats::quantile(x, p)) else NA
+  all <- c(N = n, Nmiss = nm, Mean = m, SD = s, SE = s / sqrt(n), "CV%" = 100 * s / m, Min = if (n) min(x) else NA, Median = if (n) stats::median(x) else NA, Max = if (n) max(x) else NA,
+    Range = if (n) diff(range(x)) else NA, Geomean = if (np) exp(mean(lp)) else NA, "GeoCV%" = if (np > 1) 100 * sqrt(exp(stats::var(lp)) - 1) else NA,
+    "Harmonic mean" = if (n && all(x != 0)) 1 / mean(1 / x) else NA, "Mean of logs" = if (np) mean(lp) else NA, "SD of logs" = if (np > 1) stats::sd(lp) else NA,
+    P5 = q(0.05), P10 = q(0.10), P25 = q(0.25), P75 = q(0.75), P90 = q(0.90), P95 = q(0.95), "CI low" = m - tq * s / sqrt(n), "CI high" = m + tq * s / sqrt(n),
+    "Geo CI low" = if (np > 1) exp(mean(lp) - tl * stats::sd(lp) / sqrt(np)) else NA, "Geo CI high" = if (np > 1) exp(mean(lp) + tl * stats::sd(lp) / sqrt(np)) else NA, Sum = sum(x))
+  all[stats] }
+dt_stats <- function(d, vars, by = character(0), stats = c("N", "Mean", "SD", "CV%", "Min", "Median", "Max", "Geomean", "GeoCV%"), level = 0.95) {
+  if (!length(vars) || !all(vars %in% names(d))) stop("choose the columns to summarise", call. = FALSE); bad <- setdiff(stats, DT_STATS); if (length(bad)) stop("unknown statistic ", bad[1], call. = FALSE)
+  g <- dt_grp(d, by); first <- which(!duplicated(g)); rows <- split(seq_len(nrow(d)), factor(g, levels = g[first]))
+  if (length(by)) first <- first[do.call(base::order, c(lapply(by, function(k) { v <- d[[k]][first]; if (dt_is_num(v)) dt_num(v) else as.character(v) }), list(method = "radix")))]
+  out <- do.call(rbind, lapply(first, function(i) do.call(rbind, lapply(vars, function(v) { r <- d[i, by, drop = FALSE]; r$Variable <- v
+    s <- dt_desc1(d[[v]][rows[[as.character(g[i])]]], stats, level); for (k in names(s)) r[[k]] <- unname(s[k]); r })))); rownames(out) <- NULL; out }
+# ---- TABLE: a summary table ready for a report: rows = groups (by), one column per variable, text such as "12.3 (4.5)";
+#   format "mean_sd", "mean_cv" (mean (CV%)), "median_range", "geomean_cv", "n_pct" (counts and % of each value: categorical)
+dt_table <- function(d, vars, by = character(0), format = "mean_sd", digits = 3) {
+  if (!length(vars) || !all(vars %in% names(d))) stop("choose the columns", call. = FALSE); f <- function(z) formatC(signif(z, digits), digits = digits, format = "fg", flag = "#")
+  f <- function(z) ifelse(is.finite(z), sub("\\.$", "", formatC(signif(z, digits), digits = digits, format = "fg", flag = "#")), "-")
+  g <- if (length(by)) do.call(paste, c(lapply(by, function(k) as.character(d[[k]])), sep = " / ")) else rep("All", nrow(d))
+  lv <- unique(g); if (length(by)) { o <- do.call(base::order, c(lapply(by, function(k) { v <- d[[k]][match(lv, g)]; if (dt_is_num(v)) dt_num(v) else as.character(v) }), list(method = "radix"))); lv <- c(lv[o]) }
+  if (format == "n_pct") { rows <- list(); for (v in vars) { vals <- sort(unique(as.character(d[[v]][!is.na(d[[v]])])))
+      for (u in vals) rows[[length(rows) + 1L]] <- c(Variable = v, Value = u, stats::setNames(vapply(c(lv, "All"), function(l) { w <- if (l == "All") rep(TRUE, length(g)) else g == l; n <- sum(!is.na(d[[v]][w]))
+          k <- sum(as.character(d[[v]][w]) == u, na.rm = TRUE); sprintf("%d (%.1f%%)", k, if (n) 100 * k / n else 0) }, ""), c(lv, if (length(by)) "All" else NULL)[seq_len(length(lv) + length(by) > 0)])) }
+    out <- as.data.frame(do.call(rbind, lapply(rows, function(r) r[seq_len(2L + length(lv) + (length(by) > 0))])), stringsAsFactors = FALSE, check.names = FALSE)
+    names(out) <- c("Variable", "Value", lv, if (length(by)) "All"); return(out) }
+  cell <- function(x) { x <- dt_num(x); x <- x[is.finite(x)]; if (!length(x)) return("-"); lp <- log(x[x > 0])
+    switch(format, mean_sd = sprintf("%s (%s)", f(mean(x)), f(stats::sd(x))), mean_cv = sprintf("%s (%s%%)", f(mean(x)), f(100 * stats::sd(x) / mean(x))),
+      median_range = sprintf("%s [%s - %s]", f(stats::median(x)), f(min(x)), f(max(x))), geomean_cv = sprintf("%s (%s%%)", f(exp(mean(lp))), f(100 * sqrt(exp(stats::var(lp)) - 1))),
+      stop("unknown format ", format, call. = FALSE)) }
+  out <- data.frame(Group = lv, N = vapply(lv, function(l) sum(g == l), 0L), stringsAsFactors = FALSE, check.names = FALSE)
+  for (v in vars) out[[v]] <- vapply(lv, function(l) cell(d[[v]][g == l]), "")
+  if (length(by)) { tot <- data.frame(Group = "All", N = nrow(d), stringsAsFactors = FALSE); for (v in vars) tot[[v]] <- cell(d[[v]]); out <- rbind(out, tot) }
+  names(out)[1] <- if (length(by)) paste(by, collapse = " / ") else "Group"; rownames(out) <- NULL; out }
+# ---- RATIOS AND DIFFERENCES: for each subject (id) and key (e.g. time), the value x of every level of factor vs the reference level
+#   ref (e.g. test vs reference formulation): test, ref, difference test - ref, ratio test / ref, % of ref
+dt_ratios <- function(d, x, id, factor, ref, keys = character(0)) {
+  need <- c(x, id, factor, keys); if (!all(need %in% names(d))) stop("no column ", setdiff(need, names(d))[1], call. = FALSE)
+  kk <- do.call(paste, c(lapply(c(id, keys), function(k) as.character(d[[k]])), sep = "\r")); f <- as.character(d[[factor]]); X <- dt_num(d[[x]])
+  if (!ref %in% f) stop(sprintf("the reference %s is not a value of %s", ref, factor), call. = FALSE)
+  rv <- tapply(X[f == ref], kk[f == ref], function(v) v[1]); w <- which(f != ref & !is.na(f))
+  out <- d[w, c(id, keys, factor), drop = FALSE]; out$Test <- X[w]; out$Reference <- as.vector(rv[kk[w]])
+  out$Difference <- out$Test - out$Reference; out$Ratio <- ifelse(out$Reference == 0, NA, out$Test / out$Reference); out$`Percent of reference` <- 100 * out$Ratio
+  rownames(out) <- NULL; out }
+
+# ---- DATA MANAGEMENT (raw files -> the dataset of the model). All vectorised (millions of rows).
+# duplicated rows on columns cols (the first one is not a duplicate): sorts on the columns and compares each row with the previous
+#   one (no text key: fast on millions of rows); missing values equal each other
+dt_dupl <- function(d, cols = names(d)) { n <- nrow(d); if (n < 2L) return(rep(FALSE, n)); X <- lapply(cols, function(k) d[[k]])
+  o <- do.call(order, c(unname(X), list(method = "radix", na.last = TRUE))); same <- rep(TRUE, n - 1L)
+  for (x in X) { a <- x[o][-1]; b <- x[o][-n]; e <- a == b; e[is.na(e)] <- FALSE; same <- same & (e | (is.na(a) & is.na(b))) }
+  r <- rep(FALSE, n); r[o[-1][same]] <- TRUE; r }
+# per-row minimum of v in its group g (missing values left out; NA if none) and number of distinct values per group: sorts, no loop
+dt_gmin <- function(v, g) { v[is.na(v)] <- Inf; o <- order(g, v, method = "radix"); f <- o[!duplicated(g[o])]; m <- v[f][match(g, g[f])]; m[!is.finite(m)] <- NA; m }
+dt_gndist <- function(x, g) { n <- length(x); if (!n) return(integer(0)); o <- order(g, x, method = "radix", na.last = TRUE); go <- g[o]; xo <- x[o]
+  nw <- c(TRUE, go[-1] != go[-n] | xo[-1] != xo[-n] | xor(is.na(xo[-1]), is.na(xo[-n]))); nw[is.na(nw)] <- FALSE; nw[1] <- TRUE; k <- nw & !is.na(xo); tabulate(go[k], max(g)) }
+# DATES AND CLOCK TIMES -> elapsed time. date (and an optional separate clock time) columns; formats found by themselves
+# (2024-01-31, 31/01/2024, 01/31/2024, 31JAN2024, 2024-01-31T08:30, with or without seconds; "day first" when ambiguous)
+DT_DT_FMT <- c("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d", "%Y/%m/%d %H:%M:%S", "%Y/%m/%d %H:%M", "%Y/%m/%d",
+               "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%m/%d/%Y", "%d-%m-%Y %H:%M", "%d-%m-%Y",
+               "%d%b%Y:%H:%M:%S", "%d%b%Y %H:%M:%S", "%d%b%Y %H:%M", "%d%b%Y", "%d-%b-%Y %H:%M", "%d-%b-%Y", "%d.%m.%Y %H:%M", "%d.%m.%Y")
+dt_parse_datetime <- function(x, day_first = TRUE) {
+  s <- trimws(as.character(x)); s[s %in% c("", ".", "NA")] <- NA; u <- unique(s[!is.na(s)]); if (!length(u)) return(rep(NA_real_, length(s)))
+  p <- rep(NA_real_, length(u)); xl <- grepl("^[0-9]+(\\.[0-9]+)?$", u)            # numbers: Excel day numbers (days since 1899-12-30), also mixed with text dates
+  p[xl] <- as.numeric(as.POSIXct("1899-12-30", tz = "UTC")) + as.numeric(u[xl]) * 86400
+  fm <- if (day_first) DT_DT_FMT else DT_DT_FMT[c(1:8, 12:14, 9:11, 15:24)]
+  old <- Sys.getlocale("LC_TIME"); on.exit(Sys.setlocale("LC_TIME", old)); suppressWarnings(Sys.setlocale("LC_TIME", "C"))   # JAN, FEB ... in English
+  for (f in fm) { k <- is.na(p); if (!any(k)) break
+    rx <- paste0("^", gsub("%Y", "[0-9]{4}", gsub("%[mdHMS]", "[0-9]{1,2}", gsub("%b", "[A-Za-z]{3}", gsub(".", "\\.", f, fixed = TRUE)))), "$")   # the whole value must match (R ignores the end)
+    q <- as.numeric(as.POSIXct(u[k], format = f, tz = "UTC")); ok <- !is.na(q) & grepl(rx, u[k])
+    p[which(k)[ok]] <- q[ok] }
+  p[match(s, u)] }
+dt_datetime <- function(d, date, time = "", new = "ELAPSED", by = character(0), origin = "first", unit = "h", day_first = TRUE, ref = "") {
+  if (!date %in% names(d)) stop("no column ", date, call. = FALSE); if (nzchar(time) && !time %in% names(d)) stop("no column ", time, call. = FALSE)
+  s <- as.character(d[[date]]); if (nzchar(time)) { tt <- trimws(as.character(d[[time]])); tt[is.na(tt) | tt %in% c(".", "")] <- "00:00"
+    s <- ifelse(is.na(s) | s %in% c("", "."), NA, paste(sub("[ T].*$", "", s), tt)) }
+  p <- dt_parse_datetime(s, day_first); bad <- !is.na(s) & !(s %in% c("", ".")) & is.na(p)
+  if (any(bad)) stop(sprintf("%d value(s) not read as a date / time, e.g. '%s'", sum(bad), s[which(bad)[1]]), call. = FALSE)
+  f <- c(h = 3600, min = 60, d = 86400, s = 1)[[unit]]
+  o <- if (origin == "first") { g <- dt_grp(d, by); m <- tapply(p, g, function(v) if (all(is.na(v))) NA else min(v, na.rm = TRUE)); as.numeric(m[g]) }
+       else if (origin == "fixed") { r <- dt_parse_datetime(ref, day_first); if (is.na(r)) stop("the reference date / time is not read: ", ref, call. = FALSE); r }
+       else 0
+  d[[new]] <- if (origin == "none") format(as.POSIXct(p, origin = "1970-01-01", tz = "UTC"), "%Y-%m-%d %H:%M:%S") else (p - o) / f
+  dt_keep_units(d, d, if (origin != "none") stats::setNames(c(h = "h", min = "min", d = "d", s = "s")[[unit]], new)) }
+
+# ---- BUILD THE DATASET OF THE MODEL from a dose dataset and an observation dataset (same subject and time scale)
+#   layout "nonmem": ID TIME AMT DV EVID MDV CMT (+ ADDL II RATE ...); "rsnlme": one column per dosepoint (its amounts) and one per
+#   response (its values), MDV. dose_by / obs_by: a column naming the dosepoint / response of each row (several routes, analytes);
+#   otherwise dose_name / obs_name. NONMEM CMT: the value if it is a number, else cmt_map ("ORAL=1; IV=2; PARENT=2; METAB=3").
+#   TAFD = time after the first dose, TAD = time after the last dose (ADDL / II counted). At the same time: the dose first (ties = "dose").
+#   Other columns are kept (dose rows from the dose dataset, observation rows from the other); fill = columns carried to the
+#   rows where they are missing in each subject (last value, then next: covariates on the dose rows).
+dt_nlmeds <- function(dose, obs, id = "ID", time = "TIME", amt = "AMT", dv = "DV", layout = "nonmem", dose_by = "", obs_by = "",
+                      dose_name = "1", obs_name = "2", cmt_map = "", addl = "", ii = "", ties = "dose", fill = character(0), tafd = TRUE, tad = TRUE) {
+  for (k in c(id, time, amt, if (nzchar(dose_by)) dose_by, if (nzchar(addl)) addl, if (nzchar(ii)) ii)) if (!k %in% names(dose)) stop("the dose dataset has no column ", k, call. = FALSE)
+  for (k in c(id, time, dv, if (nzchar(obs_by)) obs_by)) if (!k %in% names(obs)) stop("the observation dataset has no column ", k, call. = FALSE)
+  nd <- nrow(dose); no <- nrow(obs)
+  lab_d <- if (nzchar(dose_by)) as.character(dose[[dose_by]]) else rep(dose_name, nd); lab_o <- if (nzchar(obs_by)) as.character(obs[[obs_by]]) else rep(obs_name, no)
+  ID <- c(as.character(dose[[id]]), as.character(obs[[id]])); TM <- c(dt_num(dose[[time]]), dt_num(obs[[time]])); EV <- rep(1:0, c(nd, no))
+  if (anyNA(TM)) stop(sprintf("%d row(s) without a time", sum(is.na(TM))), call. = FALSE)
+  idn <- if (dt_is_num(ID)) dt_num(ID) else ID
+  o <- order(match(idn, sort(unique(idn))), TM, if (ties == "dose") -EV else EV, c(seq_len(nd), seq_len(no)), method = "radix")
+  out <- data.frame(ID = idn[o], TIME = TM[o], stringsAsFactors = FALSE)
+  A <- c(dt_num(dose[[amt]]), rep(NA_real_, no))[o]; Y <- c(rep(NA_real_, nd), dt_num(obs[[dv]]))[o]; E <- EV[o]; L <- c(lab_d, lab_o)[o]
+  g <- match(out$ID, out$ID); st <- seq_along(g); st <- st[g]                 # first row of each subject (sorted)
+  if (tafd || tad) { dtm <- ifelse(E == 1L, out$TIME, NA)
+    fd <- dt_gmin(dtm, g); if (tafd) out$TAFD <- out$TIME - fd
+    if (tad) { j <- ifelse(E == 1L, seq_along(E), 0L); j <- cummax(j); j[j < st] <- NA         # last dose row of the subject at or before the row
+      tl <- out$TIME[j]; r <- out$TIME - tl
+      if (nzchar(addl) && nzchar(ii)) { AD <- c(dt_num(dose[[addl]]), rep(NA, no))[o][j]; II <- c(dt_num(dose[[ii]]), rep(NA, no))[o][j]
+        k <- !is.na(r) & !is.na(II) & II > 0 & !is.na(AD) & AD > 0; n <- pmin(floor(r[k] / II[k] + 1e-9), AD[k]); r[k] <- r[k] - n * II[k] }
+      out$TAD <- r } }
+  if (layout == "nonmem") {
+    cm <- if (nzchar(cmt_map)) { p <- trimws(strsplit(cmt_map, "[;,]")[[1]]); p <- p[nzchar(p)]; kv <- do.call(rbind, strsplit(p, "="))
+      stats::setNames(trimws(kv[, 2]), trimws(kv[, 1])) } else character(0)
+    cmt <- ifelse(L %in% names(cm), cm[L], L); if (!dt_is_num(cmt)) stop(sprintf("CMT must be a number: give the CMT of %s (e.g. %s=1)", paste(unique(cmt[is.na(dt_num(cmt))]), collapse = ", "), unique(cmt[is.na(dt_num(cmt))])[1]), call. = FALSE)
+    out$AMT <- A; out$DV <- Y; out$EVID <- E; out$MDV <- as.integer(E == 1L | is.na(Y)); out$CMT <- dt_num(cmt)
+  } else {
+    for (k in unique(lab_d)) { v <- rep(NA_real_, length(E)); w <- E == 1L & L == k; v[w] <- A[w]; out[[k]] <- v }
+    for (k in unique(lab_o)) { if (k %in% names(out)) stop(sprintf("the response name %s is also a dosepoint", k), call. = FALSE)
+      v <- rep(NA_real_, length(E)); w <- E == 0L & L == k; v[w] <- Y[w]; out[[k]] <- v }
+    out$MDV <- as.integer(E == 1L | is.na(Y)) }
+  if (nzchar(addl)) out$ADDL <- c(dt_num(dose[[addl]]), rep(NA_real_, no))[o]; if (nzchar(ii)) out$II <- c(dt_num(dose[[ii]]), rep(NA_real_, no))[o]
+  used <- c(id, time, amt, dv, dose_by, obs_by, addl, ii)
+  for (k in setdiff(union(names(dose), names(obs)), c(used, names(out)))) {
+    a <- if (k %in% names(dose)) dose[[k]] else rep(NA, nd); b <- if (k %in% names(obs)) obs[[k]] else rep(NA, no)
+    v <- if (is.numeric(a) && is.numeric(b) || is.numeric(a) && all(is.na(b)) || all(is.na(a)) && is.numeric(b)) c(dt_num(a), dt_num(b)) else c(as.character(a), as.character(b))
+    out[[k]] <- v[o] }
+  for (k in intersect(fill, names(out))) out[[k]] <- dt_fill_vec(out[[k]], g, "locf_nocb")
+  rownames(out) <- NULL
+  u <- c(dt_units(dose), dt_units(obs)); u <- u[!duplicated(names(u))]
+  if (!is.na(u[time])) u[c("TIME", if (tafd) "TAFD", if (tad) "TAD")] <- u[time]
+  if (layout == "nonmem") { if (!is.na(u[amt])) u["AMT"] <- u[amt]; if (!is.na(u[dv])) u["DV"] <- u[dv] }
+  dt_set_units(out, u) }
+
+# ---- CARRY VALUES within a subject (rows already in time order): last value forward (locf), next value back (nocb), both, or
+#   the baseline (the first value) on every row
+dt_fill_vec <- function(x, g, how) { n <- length(x); if (!n) return(x); st <- match(g, g)
+  fw <- function(x) { j <- ifelse(is.na(x), 0L, seq_len(n)); j <- cummax(j); j[j < st] <- NA; x[j] }
+  if (how == "baseline") { k <- !is.na(x); f <- match(g, g[k]); return(x[which(k)[f]]) }
+  if (how == "locf") return(fw(x)); r <- rev(seq_len(n)); en <- n + 1L - match(rev(g), rev(g))   # last row of each subject
+  bw <- function(x) { xr <- x[r]; gr <- g[r]; s2 <- match(gr, gr); j <- ifelse(is.na(xr), 0L, seq_len(n)); j <- cummax(j); j[j < s2] <- NA; xr[j][r] }
+  if (how == "nocb") return(bw(x)); y <- fw(x); y[is.na(y)] <- bw(x)[is.na(y)]; y }
+dt_fill <- function(d, cols, by = character(0), how = "locf_nocb", time = "") {
+  if (!length(cols)) stop("choose the columns to fill", call. = FALSE); miss <- setdiff(c(cols, by, if (nzchar(time)) time), names(d)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+  o <- if (nzchar(time)) order(dt_grp(d, by), dt_num(d[[time]]), seq_len(nrow(d)), method = "radix") else seq_len(nrow(d))
+  g <- dt_grp(d, by)[o]; for (k in cols) { v <- d[[k]][o]; v[v %in% c("", ".")] <- NA; d[[k]][o] <- dt_fill_vec(v, g, how) }; d }
+
+# ---- DERIVED COVARIATES: BMI, BSA (Mosteller, DuBois), creatinine clearance (Cockcroft-Gault), eGFR (CKD-EPI 2021, without race)
+#   WT kg, HT cm; SCR in mg/dL (or umol/L: scr_unit); female = the value of the SEX column that means female
+dt_derive <- function(d, what, wt = "WT", ht = "HT", age = "AGE", sex = "SEX", scr = "SCR", female = "F", scr_unit = "mg/dL", new = "") {
+  need <- switch(what, BMI = c(wt, ht), BSA = c(wt, ht), BSA_DUBOIS = c(wt, ht), CRCL = c(wt, age, sex, scr), EGFR = c(age, sex, scr), IBW = c(ht, sex), stop("unknown: ", what, call. = FALSE))
+  lab <- c(stats::setNames("weight", wt), stats::setNames("height", ht), stats::setNames("age", age), stats::setNames("sex", sex), stats::setNames("serum creatinine", scr))
+  miss <- need[!nzchar(need) | !need %in% names(d)]; if (length(miss)) stop(sprintf("%s needs a column for: %s (%s)", what, paste(unique(lab[match(need, names(lab))][!nzchar(need) | !need %in% names(d)]), collapse = ", "),
+    paste(sprintf("%s: %s", unname(lab[match(need, names(lab))]), ifelse(nzchar(need), ifelse(need %in% names(d), need, paste(need, "not found")), "none chosen")), collapse = "; ")), call. = FALSE)
+  W <- if (wt %in% names(d)) dt_num(d[[wt]]); H <- if (ht %in% names(d)) dt_num(d[[ht]]); A <- if (age %in% names(d)) dt_num(d[[age]])
+  Fm <- if (sex %in% names(d)) toupper(trimws(as.character(d[[sex]]))) == toupper(female); S <- if (scr %in% names(d)) dt_num(d[[scr]]) / (if (scr_unit == "umol/L") 88.42 else 1)
+  v <- switch(what, BMI = W / (H / 100)^2, BSA = sqrt(H * W / 3600), BSA_DUBOIS = 0.007184 * W^0.425 * H^0.725,
+              CRCL = (140 - A) * W / (72 * S) * ifelse(Fm, 0.85, 1),
+              EGFR = { k <- ifelse(Fm, 0.7, 0.9); a <- ifelse(Fm, -0.241, -0.302); 142 * pmin(S / k, 1)^a * pmax(S / k, 1)^-1.2 * 0.9938^A * ifelse(Fm, 1.012, 1) },
+              IBW = ifelse(Fm, 45.5, 50) + 2.3 * (H / 2.54 - 60))
+  nm <- if (nzchar(new)) new else what; d[[nm]] <- v
+  dt_keep_units(d, d, stats::setNames(c(BMI = "kg/m2", BSA = "m2", BSA_DUBOIS = "m2", CRCL = "mL/min", EGFR = "mL/min/1.73m2", IBW = "kg")[[what]], nm)) }
+
+# ---- RECODE through a lookup table (from -> to), or CUT a number into classes
+dt_recode <- function(d, col, from, to, new = "", other = "keep", num = TRUE) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); if (length(from) != length(to)) stop("the lookup table needs as many 'to' as 'from'", call. = FALSE)
+  x <- trimws(as.character(d[[col]])); m <- match(x, trimws(as.character(from))); v <- as.character(to)[m]
+  if (other == "keep") v[is.na(m)] <- x[is.na(m)] else if (other != "missing") v[is.na(m) & !is.na(x)] <- other
+  nm <- if (nzchar(new)) new else col; d[[nm]] <- if (num && dt_is_num(v)) dt_num(v) else v; d }
+dt_bin <- function(d, col, breaks, labels = character(0), new = "", right = FALSE) {
+  if (!col %in% names(d)) stop("no column ", col, call. = FALSE); b <- sort(unique(c(-Inf, dt_num(breaks), Inf))); if (anyNA(b)) stop("the limits must be numbers", call. = FALSE)
+  if (length(labels) && length(labels) != length(b) - 1L) stop(sprintf("%d limits give %d classes: give %d labels (or none)", length(b) - 2L, length(b) - 1L, length(b) - 1L), call. = FALSE)
+  k <- findInterval(dt_num(d[[col]]), b, left.open = right, rightmost.closed = FALSE)
+  nm <- if (nzchar(new)) new else paste0(col, "_CLASS"); d[[nm]] <- if (length(labels)) { l <- as.character(labels)[k]; if (dt_is_num(l)) dt_num(l) else l } else k; d }
+
+# ---- EXCLUSIONS with a reason: the rows that match are flagged (kept) or removed; reasons add up ("; ")
+dt_exclude <- function(d, cond, reason, action = "flag", flag = "EXCL", rcol = "EXCL_REASON") {
+  if (!nzchar(trimws(reason))) stop("give the reason of the exclusion", call. = FALSE)
+  w <- dt_eval(d, cond, "condition"); w <- !is.na(w) & as.logical(w)
+  if (action == "remove") { r <- d[!w, , drop = FALSE]; rownames(r) <- NULL; return(dt_keep_units(r, d)) }
+  f <- if (flag %in% names(d)) dt_num(d[[flag]]) else rep(0, nrow(d)); f[is.na(f)] <- 0; f[w] <- 1; d[[flag]] <- f
+  r <- if (rcol %in% names(d)) as.character(d[[rcol]]) else rep(NA_character_, nrow(d)); r[w] <- ifelse(is.na(r[w]) | !nzchar(r[w]), reason, paste(r[w], reason, sep = "; ")); d[[rcol]] <- r; d }
+# ---- REMOVE DUPLICATES: rows equal on the chosen columns (all columns: blank); the first is kept
+dt_distinct <- function(d, cols = character(0)) { k <- if (length(cols)) cols else names(d); miss <- setdiff(k, names(d)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+  r <- d[!dt_dupl(d, k), , drop = FALSE]; rownames(r) <- NULL; dt_keep_units(r, d) }
+
+# ---- DATA CHECKS: one row per finding (CHECK, LEVEL, ID, ROW, COLUMN, VALUE, MESSAGE); at most `most` rows per check
+#   ranges: allowed values, as text "WT 40 150; AGE 18 90" (column, lowest, highest)
+dt_checks <- function(d, id = "", time = "", dv = "", evid = "", amt = "", ranges = "", most = 200L) {
+  lo <- list(); for (p in trimws(strsplit(ranges %||% "", ";")[[1]])) { if (!nzchar(p)) next; w <- strsplit(p, "[[:space:]]+")[[1]]
+    if (length(w) != 3L || anyNA(suppressWarnings(as.numeric(w[2:3])))) stop("a range is: column lowest highest (e.g. WT 40 150), not: ", p, call. = FALSE)
+    if (!w[1] %in% names(d)) stop("no column ", w[1], call. = FALSE); lo[[w[1]]] <- as.numeric(w[2:3]) }
+  R <- list(); n <- nrow(d); add <- function(check, level, rows, col, msg) { if (!length(rows)) return(); tot <- length(rows); rows <- utils::head(rows, most)
+    R[[length(R) + 1L]] <<- data.frame(CHECK = check, LEVEL = level, ID = if (nzchar(id)) as.character(d[[id]][rows]) else NA, ROW = rows, COLUMN = col,
+      VALUE = if (nzchar(col) && col %in% names(d)) as.character(d[[col]][rows]) else NA, MESSAGE = if (tot > most) sprintf("%s (%d rows; the first %d shown)", msg, tot, most) else msg, stringsAsFactors = FALSE) }
+  for (k in c(id, time, dv, evid, amt)) if (nzchar(k) && !k %in% names(d)) stop("no column ", k, call. = FALSE)
+  g <- if (nzchar(id)) dt_grp(d, id) else rep(1L, n)
+  dup <- which(dt_dupl(d)); add("duplicate row", "warning", dup, "", "the same as an earlier row (all columns)")
+  txt_na <- function(x) if (is.numeric(x)) is.na(x) else is.na(x) | trimws(as.character(x)) %in% c("", ".")       # numbers: no text test (fast)
+  for (k in intersect(c(id, time), names(d))) { m <- which(txt_na(d[[k]])); if (length(m) && length(m) < n) add("missing value", "error", m, k, "no value in a key column") }
+  if (nzchar(time)) { t <- dt_num(d[[time]])
+    if (!is.numeric(d[[time]])) add("time not a number", "error", which(is.na(t) & !txt_na(d[[time]])), time, "the time is not a number")
+    add("negative time", "warning", which(!is.na(t) & t < 0), time, "time below 0 (before the first dose?)")
+    if (n > 1L) { b <- which(g[-1] == g[-n] & !is.na(t[-1]) & !is.na(t[-n]) & t[-1] < t[-n]) + 1L; add("time order", "error", b, time, "time decreases within the subject: sort by subject and time") }
+    if (nzchar(id) && n > 1L) { back <- which(c(FALSE, g[-1] != g[-n]) & duplicated(g)); add("subject split", "warning", back, id, "this subject appears again after other subjects") } }
+  if (nzchar(dv)) { y <- dt_num(d[[dv]]); txt <- if (is.numeric(d[[dv]])) integer(0) else which(is.na(y) & !txt_na(d[[dv]]))
+    add("response not a number", "warning", txt, dv, "text in the response (BQL? use the BQL tool)"); add("negative response", "warning", which(!is.na(y) & y < 0), dv, "a response below 0") }
+  ev <- if (nzchar(evid)) dt_num(d[[evid]]) else if (nzchar(amt)) ifelse(!is.na(dt_num(d[[amt]])) & dt_num(d[[amt]]) > 0, 1, 0) else NULL
+  if (!is.null(ev) && nzchar(id)) { nd <- tabulate(g[ev %in% c(1, 4)], max(g)); ny <- if (nzchar(dv)) tabulate(g[ev %in% 0 & !is.na(dt_num(d[[dv]]))], max(g)) else NULL
+    f <- !duplicated(g); add("no dose", "error", which(f & nd[g] == 0), id, "a subject without any dose")
+    if (!is.null(ny)) add("no observation", "warning", which(f & ny[g] == 0), id, "a subject without any observation")
+    if (nzchar(time)) { t <- dt_num(d[[time]]); fd <- dt_gmin(ifelse(ev %in% c(1, 4), t, NA), g)
+      add("observation before the first dose", "info", which(ev %in% 0 & !is.na(t) & !is.na(fd) & t < fd), time, "an observation before the first dose (pre-dose sample?)") } }
+  for (k in names(lo)) if (k %in% names(d)) { v <- dt_num(d[[k]]); r <- lo[[k]]; add("out of range", "warning", which(!is.na(v) & (v < r[1] | v > r[2])), k, sprintf("outside %g - %g", r[1], r[2])) }
+  if (nzchar(id)) for (k in setdiff(names(d), c(id, time, dv, evid, amt))) { x <- d[[k]]; if (!length(x)) next
+    nu <- dt_gndist(x, g); if (all(nu <= 1)) next
+    if (mean(nu > 1) < 0.2) add("value changes in a subject", "info", which(!duplicated(g) & nu[g] > 1), k, "a covariate with several values in this subject (time-varying, or an error?)") }
+  if (!length(R)) return(data.frame(CHECK = "no problem found", LEVEL = "info", ID = NA, ROW = NA, COLUMN = "", VALUE = NA, MESSAGE = sprintf("%d rows checked", n), stringsAsFactors = FALSE))
+  r <- do.call(rbind, R); r[order(match(r$LEVEL, c("error", "warning", "info")), r$ROW), , drop = FALSE] -> r; rownames(r) <- NULL; r }
+
+# ---- RECIPE: sources (name -> file) + steps; dt_run gives every dataset and a log line per step
+DT_STEP_FUN <- c(filter = "dt_filter", transform = "dt_transform", props = "dt_props", append = "dt_append", join = "dt_join", merge = "dt_merge", bql = "dt_bql",
+                 stack = "dt_stack", pivot = "dt_pivot", split = "dt_split", enumerate = "dt_enumerate", rank = "dt_rank", cross = "dt_cross", stats = "dt_stats",
+                 table = "dt_table", ratios = "dt_ratios", datetime = "dt_datetime", nlmeds = "dt_nlmeds", fill = "dt_fill", derive = "dt_derive", recode = "dt_recode",
+                 bin = "dt_bin", exclude = "dt_exclude", distinct = "dt_distinct", checks = "dt_checks")
+dt_step_call <- function(st, D) { a <- st$args
+  switch(st$op, append = dt_append(D[st$inputs], source = a$source %||% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
+         join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %||% "left", a$cols_b %||% character(0)),
+         merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %||% character(0), a$cols_b %||% character(0), isTRUE(a$carry)),
+         do.call(DT_STEP_FUN[[st$op]], c(list(D[[st$inputs[1]]]), a))) }
+dt_run <- function(recipe, read = dt_read, memo = NULL) {
+  K <- list(); used <- character(0); on.exit(if (!is.null(memo)) rm(list = setdiff(ls(memo, all.names = TRUE), used), envir = memo))   # memory: only the results of the current steps are kept
+  hk <- function(x) unname(tools::md5sum(bytes = serialize(x, NULL)))
+  D <- list(); log <- character(0)
+  for (s in recipe$sources) { D[[s$name]] <- dt_set_units(read(s$path), unlist(s$units %||% list())); K[[s$name]] <- hk(list(s, file.mtime(s$path), file.size(s$path))); log <- c(log, sprintf("%s: read %s (%d rows, %d columns)", s$name, basename(s$path), nrow(D[[s$name]]), ncol(D[[s$name]]))) }
+  for (st in recipe$steps) { miss <- setdiff(st$inputs, names(D)); if (length(miss)) stop(sprintf("step %s: no dataset %s", st$out, miss[1]), call. = FALSE)
+    key <- hk(list(st$op, st$args, K[st$inputs])); used <- c(used, key); x <- if (!is.null(memo)) memo[[key]]
+    if (is.null(x)) { x <- tryCatch(dt_step_call(st, D), error = function(e) stop(sprintf("step %s (%s): %s", st$out, st$op, conditionMessage(e)), call. = FALSE)); if (!is.null(memo)) memo[[key]] <- x }
+    if (!is.data.frame(x)) for (k in names(x)) K[[paste0(st$out, "_", k)]] <- hk(list(key, k)) else K[[st$out]] <- key
+    if (!is.data.frame(x)) { for (k in names(x)) D[[paste0(st$out, "_", k)]] <- x[[k]]   # split: one dataset per value
+      log <- c(log, sprintf("%s = split(%s): %d datasets %s", st$out, st$inputs[1], length(x), paste(paste0(st$out, "_", names(x)), collapse = ", "))); next }
+    D[[st$out]] <- x
+    log <- c(log, sprintf("%s = %s(%s): %d rows, %d columns", st$out, st$op, paste(st$inputs, collapse = ", "), nrow(D[[st$out]]), ncol(D[[st$out]]))) }
+  list(data = D, log = log) }
+`%||%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a
+
+# ---- the source files
+conc <- dt_read("<data>/dt_conc.csv")   # the file used when the recipe was saved
+conc <- dt_set_units(conc, c(CONC = "ng/mL", MET = "nmol/L"))
+dose <- dt_read("<data>/dt_dose.csv")   # the file used when the recipe was saved
+demog <- dt_read("<data>/dt_demog.csv")   # the file used when the recipe was saved
+
+# ---- the steps, in order
+# subject 6 left out
+c1 <- dt_filter(conc, rules = data.frame(action = "exclude", col = "ID", op = "=", value = "6", repl = "", stringsAsFactors = FALSE))
+cat(sprintf('%-14s %6d rows %3d columns\n', "c1", nrow(c1), ncol(c1)))
+
+# one profile = subject x formulation
+c2 <- dt_transform(c1, type = "custom", new = "PROF", expr = "paste(ID, FORM)")
+cat(sprintf('%-14s %6d rows %3d columns\n', "c2", nrow(c2), ncol(c2)))
+
+# BQL: 0 before Tmax, M6 after
+c3 <- dt_bql(c2, conc = "CONC", id = "PROF", time = "TIME", lloq = 50, before = "0", after = "first_half")
+cat(sprintf('%-14s %6d rows %3d columns\n', "c3", nrow(c3), ncol(c3)))
+
+# units: CONC ng/mL -> ug/L, MET nmol/L -> ng/mL (MW 300)
+c4 <- dt_props(c3, cols = data.frame(col = c("CONC", "MET"), new = c("", ""), type = c("num", "num"), unit = c("ug/L", "ng/mL"), action = c("convert", "convert"), stringsAsFactors = FALSE), mw = 300)
+cat(sprintf('%-14s %6d rows %3d columns\n', "c4", nrow(c4), ncol(c4)))
+
+# change from baseline of PD
+c5 <- dt_transform(c4, type = "baseline", new = "CFB", x = "PD", by = c("ID", "FORM"), time = "TIME", start = "min", base = "change")
+cat(sprintf('%-14s %6d rows %3d columns\n', "c5", nrow(c5), ncol(c5)))
+
+# covariates
+c6 <- dt_join(c5, demog, "ID", "ID", "left", character(0))
+cat(sprintf('%-14s %6d rows %3d columns\n', "c6", nrow(c6), ncol(c6)))
+
+# doses, carried along
+c7 <- dt_merge(c6, dose, c("ID", "FORM", "TIME"), c("ID", "FORM", "TIME"), character(0), "AMT", TRUE)
+cat(sprintf('%-14s %6d rows %3d columns\n', "c7", nrow(c7), ncol(c7)))
+
+# dose-normalised concentration
+c8 <- dt_transform(c7, type = "arith", new = "DN", x = "CONC", y = "AMT", op = "x / y")
+cat(sprintf('%-14s %6d rows %3d columns\n', "c8", nrow(c8), ncol(c8)))
+
+# one column per time
+wide <- dt_pivot(c8, id_cols = c("ID", "FORM"), names_from = "TIME", values_from = "CONC", prefix = "C_")
+cat(sprintf('%-14s %6d rows %3d columns\n', "wide", nrow(wide), ncol(wide)))
+
+# back to one row per time
+long <- dt_stack(wide, cols = c("C_0", "C_0.5", "C_1", "C_2", "C_4", "C_8", "C_12", "C_24"), name_col = "TCOL", value_col = "CONC")
+cat(sprintf('%-14s %6d rows %3d columns\n', "long", nrow(long), ncol(long)))
+
+# statistics
+stw <- dt_stats(demog, vars = c("WT", "AGE"), by = "SEX", stats = c("N", "Mean", "SD", "CV%", "Median", "Geomean", "GeoCV%", "CI low", "CI high"))
+cat(sprintf('%-14s %6d rows %3d columns\n', "stw", nrow(stw), ncol(stw)))
+
+# table for a report
+tab <- dt_table(demog, vars = c("WT", "AGE"), by = "SEX", format = "mean_sd")
+cat(sprintf('%-14s %6d rows %3d columns\n', "tab", nrow(tab), ncol(tab)))
+
+# T / R
+rat <- dt_ratios(c8, x = "CONC", id = "ID", factor = "FORM", ref = "R", keys = "TIME")
+cat(sprintf('%-14s %6d rows %3d columns\n', "rat", nrow(rat), ncol(rat)))
+
+# the dataset of the model
+final <- dt_props(c8, drop = "PROF", order = c("ID", "FORM", "TIME", "AMT", "CONC"), sort = c("ID", "FORM", "TIME"))
+cat(sprintf('%-14s %6d rows %3d columns\n', "final", nrow(final), ncol(final)))
+
+dt_write(final, file.path("<out>", "qc28_final.csv"))
+cat('Written: qc28_final.csv\n')

@@ -1,0 +1,8 @@
+"term","role","column","required"
+"id","id (subject)","ID",TRUE
+"time","time","TIME",TRUE
+"Aa","dose (amount)","Aa",TRUE
+"M1","dose (amount)","M1",TRUE
+"CpObs","observation","CpObs",TRUE
+"CmObs","observation","CmObs",TRUE
+"MDV","missing DV flag (optional)","MDV",FALSE

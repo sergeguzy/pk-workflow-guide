@@ -1,0 +1,6 @@
+"ETA","Parameter","Covariate","Type","Test","Statistic","p","Selected"
+"nV","V","DOSE","categorical","one-way ANOVA, H0: same mean in every group","F = 0.99 (df 3, 116)","          0.4022",FALSE
+"nkS0S1","kS0S1","DOSE","categorical","one-way ANOVA, H0: same mean in every group","F = 0.92 (df 3, 116)","          0.4355",FALSE
+"nkS1S2","kS1S2","DOSE","categorical","one-way ANOVA, H0: same mean in every group","F = 0.86 (df 3, 116)","          0.4623",FALSE
+"nCl","Cl","DOSE","categorical","one-way ANOVA, H0: same mean in every group","F = 0.81 (df 3, 116)","          0.4935",FALSE
+"nKa","Ka","DOSE","categorical","one-way ANOVA, H0: same mean in every group","F = 0.15 (df 3, 116)","          0.9269",FALSE

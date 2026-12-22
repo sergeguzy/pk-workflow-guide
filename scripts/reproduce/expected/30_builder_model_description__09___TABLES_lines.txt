@@ -1,0 +1,5 @@
+table(file="T_times.csv", time(0, 12, 24, 36, 48, 60, 72), C, Ae, nDose, Clnr)
+table(file="T_obs.csv", obs(CObs, AeObs), C, Ae, specvar(TAD, IRES, IWRES))
+table(file="T_dose.csv", dose(Aa), nDose, A1, specvar(TAD))
+table(file="T_covr.csv", covr(WT), V, Clr)
+table(file="T_keep.csv", C, Ae, mode = keep)

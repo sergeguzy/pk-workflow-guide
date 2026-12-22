@@ -1,0 +1,4 @@
+(WT/73.4)^dVdWT
+WT^dCldWT
+exp(dCldRACE2*(RACE==2)) * exp(dCldRACE3*(RACE==3))
+Cl ~ exp(theta * (SEX == 1))  (exponential, reference SEX = 0)

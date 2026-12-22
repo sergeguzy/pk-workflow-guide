@@ -1,0 +1,3 @@
+"Route","Stratum","Subjects","Dose","Times","Cmax","Tmax","lambda_z","AUC basis","CL","V","Ka","Tlag"
+"IV (reference)","all subjects","              40","              50","nominal times (12)","            2.45","            0.25","           0.037","first dose, AUCinf (21 % extrapolated)","            2.99","            80.8",NA,"               0"
+"oral","all subjects","              40","             100","nominal times (12)","            1.74","               2","          0.0404","first dose, AUCinf (19 % extrapolated)","            4.94","             122","            2.37","            0.25"

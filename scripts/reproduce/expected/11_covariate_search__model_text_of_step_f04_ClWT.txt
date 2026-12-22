@@ -1,0 +1,38 @@
+test(){
+	# 2-compartment model, first-order (Cl) + Michaelis-Menten (Vmax, Km) elimination - initial estimates from the 1-compartment fit
+	# first-order absorption from Aa (Ka), bioavailability in the logit domain
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Vmax * C / (Km + C) - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(A1)
+	dosepoint(Aa, bioavail = (bio))
+	error(CEps = 0.169021)                     # proportional SD
+	observe(CObs = C + CEps * sqrt(0.0000001521 + C^2))   # proportional error (tiny constant avoids a zero variance)
+	bio = ilogit(logitbio)
+	stparm(V = tvV * (WT/73.4)^dVdWT * exp(dVdSEX*(SEX==1)) * exp(nV))
+	stparm(Cl = tvCl * exp(dCldSEX*(SEX==1)) * (WT/73.4)^dCldWT * exp(nCl))
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	stparm(logitbio = tvlogitbio)
+	fixef(tvV = c(, 23.1789, ))
+	fixef(tvCl = c(, 1.75563, ))
+	fixef(tvVmax = c(0, 16.877, ))
+	fixef(tvKm = c(0, 3.34443, ))
+	fixef(tvKa = c(, 0.987015, ))
+	fixef(tvV2 = c(, 30.0072, ))
+	fixef(tvCl2 = c(, 3.97832, ))
+	fixef(tvlogitbio = c(, 0.236339, ))
+	ranef(diag(nV, nCl, nKa) = c(0.1564700, 0.0680888, 0.2383710))
+	# --- covariate effects (stepwise covariate modeling) ---
+	covariate(WT)
+	covariate(SEX())
+	fixef(dVdWT = c(, 1.2834, ))
+	fixef(dVdSEX = c(, 0.380047, ))
+	fixef(dCldSEX = c(, -0.492854, ))
+	fixef(dCldWT = c(, 0.75, ))
+}

@@ -1,0 +1,14 @@
+
+==============================================================================
+  MODEL COMPARISON (likelihood ratio test, chi-square)
+  (made a mistake? type  b  + Enter at any question to go back one question)
+==============================================================================
+ Model                                                 -2LL     AIC      nParm
+ 1 compartment, linear elimination                     -1018.66 -1002.66  8
+ 2 compartments, linear elimination                    -3625.37 -3605.37 10
+ 2 compartments, linear + Michaelis-Menten elimination -4136.80 -4112.80 12
+ vs                                 drop -2LL df p-value Significant
+
+ 1 compartment, linear elimination  2606.70   2  <2e-16  yes (p < 0.001)
+ 2 compartments, linear elimination 511.43    2  <2e-16  yes (p < 0.001)
+   (p-value: chi-square on the drop in -2LL, df = number of extra parameters; significant if p < 0.001)

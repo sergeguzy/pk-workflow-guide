@@ -1,0 +1,26 @@
+test(){
+	# 2-compartment model, first-order (Cl) elimination - initial estimates from the 1-compartment fit
+	# first-order absorption from Aa (Ka)
+	# lag time: each dose reaches the depot Tlag after its dose time (dose point tlag)
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C - Cl2 * (C - C2))
+	deriv(A2 = Cl2 * (C - C2))
+	C = A1 / V
+	C2 = A2 / V2
+	dosepoint(Aa, tlag = (Tlag))
+	error(CEps = 0.1)                     # additive SD
+	observe(CObs = C + CEps)   # additive error
+	stparm(V = tvV * exp(nV))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Tlag = tvTlag)
+	stparm(V2 = tvV2)
+	stparm(Cl2 = tvCl2)
+	fixef(tvV = c(, 10, ))
+	fixef(tvCl = c(, 1, ))
+	fixef(tvKa = c(, 1, ))
+	fixef(tvTlag = c(0, 0.3, ))      # lag time (>= 0)
+	fixef(tvV2 = c(, 10, ))
+	fixef(tvCl2 = c(, 1, ))
+	ranef(diag(nV, nCl, nKa) = c(0.20, 0.15, 0.10))
+}

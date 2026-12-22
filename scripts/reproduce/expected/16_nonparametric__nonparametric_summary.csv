@@ -1,0 +1,3 @@
+"Eta","Omega (parametric variance)","Nonparametric mean","Nonparametric variance","Variance ratio","Distance to the normal (0-1)","Note"
+"nV","            0.09","          0.0218","          0.1235","            1.37","           0.109","close to the normal distribution (distance < 0.14)"
+"nCl","            0.04","          0.0135","          0.1698","            4.24","           0.533","not normal (distance > 0.14); 2 groups: peaks at -0.489 and 0.349 (40 % / 60 % of the subjects); parameter of each group / that of the largest group (exp(eta) form) = 0.43 / 1; variance x 4.24 of omega"

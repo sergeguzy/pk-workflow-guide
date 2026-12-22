@@ -11,6 +11,7 @@ what goes in, what comes out and what to check.
 3. To run the steps, Source `RUN_ALL_STEPS.R` and answer the questions. To repeat a finished analysis without questions,
    put its `step3_rerun_all_answers.R` in `ANSWERS_FILE` (work on a copy of the project).
 4. Fill in `QC_SIGN_OFF.csv`.
+5. To reproduce every step on simulated example data and compare with the expected results, Source `reproduce/RUN_ALL_CHECKS.R` (see `reproduce/README.md`).
 
 Scripts 00 and 02 to 20 work together: they only define functions, so running one of them alone shows no result.
 Scripts 30 to 46 are the Model builder (tab 4). They also only define functions; the app runs them, `RUN_ALL_STEPS.R` does not.
@@ -27,7 +28,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-21 |
 | 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,421 | 2026-12-21 |
 | 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,017 | 2026-12-21 |
-| 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 243 | 2026-12-21 |
+| 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 245 | 2026-12-21 |
 | 08 | `08_run_fit.R` | Fit of the model with the NLME engine (Certara.RsNLME) | Estimation method, iterations, standard error method and return code of the run | 386 | 2026-12-21 |
 | 09 | `09_goodness_of_fit.R` | Goodness-of-fit plots (GOF) | The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv | 124 | 2026-12-21 |
 | 10 | `10_results_and_model_comparison.R` | Parameter estimates and comparison of models | LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best) | 229 | 2026-12-21 |
@@ -48,7 +49,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
 | 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-21 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
-| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 675 | 2026-12-21 |
+| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 944 | 2026-12-21 |
 | 30 | `30_builder_model_description.R` | Model builder: how a drawn model is stored | The kinds of flow and their equations (top of the script) | 215 | 2026-12-21 |
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
 | 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 393 | 2026-12-21 |
