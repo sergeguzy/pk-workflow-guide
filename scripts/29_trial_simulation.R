@@ -1,5 +1,5 @@
 ###############################################################################################
-#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5)
+#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6)
 #
 #  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
 #             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
@@ -19,8 +19,12 @@
 #             Step 5: adverse events (logistic of the exposure and the covariates, Emax,
 #             hazard driven by the concentration with the time of the AE), drawn per
 #             subject, the rates, the probability that a cohort is safe and, with step 4,
-#             that the trial succeeds and is safe. Each saved simulation also writes its
-#             own R script with these functions. The end of the file is the app screen.
+#             that the trial succeeds and is safe. Step 6: dropout causes (constant or
+#             Weibull hazard with covariates, driven by a response, after an AE), the
+#             earliest cause wins, the trial after dropout, complete cases for the endpoint
+#             and the probability of success without and with dropout. Each saved
+#             simulation also writes its own R script with these functions. The end of the
+#             file is the app screen.
 #  Input:     A specification (typed, or estimated from a dataset with one or more rows per
 #             subject)
 #  Output:    The simulated subjects (csv), the specification (json) and the R script
@@ -40,11 +44,14 @@
 #             ts_endpoint_cohorts, ts_endpoint_decide, ts_endpoint_power, ts_endpoint_save,
 #             ts_endpoint_load, ts_read_trial, ts_ae_subjects, ts_ae_one, ts_ae_simulate,
 #             ts_ae_rates, ts_ae_safety, ts_ae_with_efficacy, ts_ae_save, ts_ae_load,
-#             ts_script, ts_cats_text, ts_parse_cats, ts_strata_keys, ts_example,
-#             ts_cov_ui, ts_server, ts_ui, ts_model_ui, ts_model_logic, ts_same_block,
+#             ts_drop_lambda, ts_drop_lp, ts_drop_one, ts_drop_simulate, ts_drop_apply,
+#             ts_drop_summary, ts_drop_retention, ts_drop_save, ts_drop_load, ts_script,
+#             ts_cats_text, ts_parse_cats, ts_strata_keys, ts_example, ts_cov_ui,
+#             ts_server, ts_ui, ts_model_ui, ts_model_logic, ts_same_block,
 #             ts_model_script, ts_cohort_new, ts_design_ui, ts_design_logic,
 #             ts_design_script, ts_varying, ts_endpoint_ui, ts_endpoint_logic,
-#             ts_endpoint_script, ts_ae_new, ts_ae_ui, ts_ae_logic, ts_ae_script
+#             ts_endpoint_script, ts_ae_new, ts_ae_ui, ts_ae_logic, ts_ae_script,
+#             ts_drop_new, ts_drop_ui, ts_drop_logic, ts_drop_script
 ###############################################################################################
 
 #>>> QC whole file
@@ -452,7 +459,7 @@ ts_endpoint_subjects <- function(sim, ep) { v <- ep$var; if (!v %in% names(sim))
   k <- ep$kind %ts_or% "at"; t1 <- suppressWarnings(as.numeric(ep$t1 %ts_or% NA)); t2 <- suppressWarnings(as.numeric(ep$t2 %ts_or% NA))
   if (k %in% c("at", "change", "pct") && !is.finite(t1)) stop("the endpoint needs time 1", call. = FALSE)
   if (k %in% c("change", "pct") && !is.finite(t2)) stop("the endpoint needs time 2", call. = FALSE)
-  s <- sim[is.finite(sim[[v]]), c("REP", "ID", "COHORT", "TIME", v)]; names(s)[5] <- "y"; s <- s[order(s$REP, s$ID, s$TIME), ]
+  s <- sim[is.finite(sim[[v]]), c("REP", "ID", "COHORT", "TIME", v, intersect("DROP_TIME", names(sim)))]; names(s)[5] <- "y"; s <- s[order(s$REP, s$ID, s$TIME), ]
   key <- paste(s$REP, s$ID, sep = "\r"); g <- match(key, unique(key)); G <- max(c(0L, g)); first <- !duplicated(g)        # vectorised: fast on large trials
   out <- data.frame(REP = s$REP[first], ID = s$ID[first], COHORT = s$COHORT[first], Y = rep(NA_real_, G), stringsAsFactors = FALSE)
   at <- function(x) { r <- rep(NA_real_, G); i <- which(abs(s$TIME - x) < 1e-9); i <- i[!duplicated(g[i])]; r[g[i]] <- s$y[i]; r }
@@ -467,6 +474,8 @@ ts_endpoint_subjects <- function(sim, ep) { v <- ep$var; if (!v %in% names(sim))
   else if (k == "auc") { j <- which(gw[-1] == gw[-length(gw)]); if (length(j)) { a <- rowsum((tw[j + 1] - tw[j]) * (yw[j + 1] + yw[j]) / 2, gw[j]); Y[as.integer(rownames(a))] <- a[, 1] } }
   else stop("unknown endpoint ", k, call. = FALSE)
   out$Y <- Y
+  if ("DROP_TIME" %in% names(s) && k %in% c("cmax", "tmax", "cmin", "mean", "auc", "last")) { dt <- s$DROP_TIME[first]       # after dropout (step 6): complete cases only -
+    out$Y[is.finite(dt) & (!is.finite(t2) | dt < t2 - 1e-9)] <- NA_real_ }                                                      # a subject who left before the end of the window is missing
   op <- ep$resp_op %ts_or% ""; if (nzchar(op)) { b <- as.numeric(ep$resp_value); if (!is.finite(b)) stop("the responder threshold must be a number", call. = FALSE)
     out$Y <- ifelse(is.na(out$Y), NA, as.numeric(match.fun(op)(out$Y, b))) }
   out <- out[order(out$REP, out$ID), ]; rownames(out) <- NULL; out }
@@ -558,6 +567,59 @@ ts_ae_with_efficacy <- function(dec, rates) { all <- stats::aggregate(Safe ~ REP
     `Probability of success` = mean(x$Success), `Probability safe` = mean(x$Safe %in% TRUE), `Probability of success and safe` = mean(x$`Success and safe`), check.names = FALSE))) }
 ts_ae_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
 ts_ae_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALSE); s$aes <- lapply(s$aes, function(a) lapply(a, function(v) if (is.null(v)) NA else v)); s }
+# ---- step 6: dropout (pure R, from the simulated trial). Each cause gives a dropout time per subject; the earliest wins;
+#   the samples after it are removed (the subject left the trial). A cause = list(name, model, ...):
+#   "exp":      constant hazard lambda x exp(lp)                          (lambda from "pct % by time T": -log(1 - pct/100) / T)
+#   "weibull":  hazard lambda x gamma x t^(gamma - 1) x exp(lp)           (gamma > 1: more dropout later; < 1: early)
+#   "response": hazard lambda x exp(lp + beta x Y(t)), Y = a response, held at its last sample between samples (informative dropout)
+#   "ae":       a subject with the AE (step 5) leaves with probability p, at the time of the AE (hazard AEs) or at time "at"
+#   lp = an R expression of the covariates ("" = 0), e.g. 0.5 * (AGE > 65)
+TS_DROP_MODELS <- c(exp = "Constant hazard (exponential)", weibull = "Weibull hazard (rising or falling with time)", response = "Driven by a response (informative)", ae = "After an adverse event (step 5)")
+ts_drop_lambda <- function(cs) { l <- suppressWarnings(as.numeric(cs$lambda %ts_or% NA)); p <- suppressWarnings(as.numeric(cs$pct %ts_or% NA)); b <- suppressWarnings(as.numeric(cs$by %ts_or% NA))
+  if (is.finite(p) && is.finite(b)) { if (p <= 0 || p >= 100 || b <= 0) stop(sprintf("dropout %s: pct between 0 and 100, time > 0", cs$name), call. = FALSE); l <- -log(1 - p / 100) / b }
+  if (!is.finite(l) || l < 0) stop(sprintf("dropout %s: give the rate (lambda) or the %% by a time", cs$name), call. = FALSE); l }
+ts_drop_lp <- function(S, cs) { e <- cs$expr %ts_or% ""; if (!nzchar(trimws(e))) return(rep(0, nrow(S)))
+  ex <- tryCatch(parse(text = e), error = function(x) stop(sprintf("dropout %s: the expression is not valid R", cs$name), call. = FALSE)); v <- as.numeric(eval(ex[[1]], S, baseenv())); if (length(v) == 1) v <- rep(v, nrow(S)); v }
+ts_drop_one <- function(sim, S, cs, u, end, ae_res) { n <- nrow(S); m <- cs$model %ts_or% "exp"; tm <- rep(Inf, n)
+  if (m == "exp") { l <- ts_drop_lambda(cs) * exp(ts_drop_lp(S, cs)); tm <- -log(u) / l }
+  else if (m == "weibull") { l <- ts_drop_lambda(cs) * exp(ts_drop_lp(S, cs)); g <- as.numeric(cs$shape); if (!is.finite(g) || g <= 0) stop(sprintf("dropout %s: the shape must be > 0", cs$name), call. = FALSE)
+    tm <- (-log(u) / l)^(1 / g) }
+  else if (m == "response") { v <- cs$var; if (!v %in% names(sim)) stop(sprintf("dropout %s: no response %s in the trial", cs$name, v), call. = FALSE)
+    l <- ts_drop_lambda(cs); b <- as.numeric(cs$beta); if (!is.finite(b)) stop(sprintf("dropout %s: beta must be a number", cs$name), call. = FALSE); lp <- ts_drop_lp(S, cs)
+    d <- sim[is.finite(sim[[v]]), c("REP", "ID", "TIME", v)]; d <- d[order(d$REP, d$ID, d$TIME), ]; gi <- match(paste(d$REP, d$ID, sep = "\r"), paste(S$REP, S$ID, sep = "\r"))
+    nxt <- c(d$TIME[-1], NA); lastr <- c(gi[-1] != gi[-length(gi)], TRUE); nxt[lastr] <- end                       # interval [t_j, t_j+1) at the hazard of sample j; the last to the end
+    w <- pmax(0, pmin(nxt, end) - pmax(d$TIME, 0)); hz <- l * exp(lp[gi] + b * d[[v]]); dh <- hz * w; H1 <- ave(dh, gi, FUN = cumsum); H0 <- H1 - dh
+    e <- -log(u); hit <- which(H1 >= e[gi] & dh > 0); hit <- hit[!duplicated(gi[hit])]
+    tm[gi[hit]] <- pmax(d$TIME[hit], 0) + (e[gi[hit]] - H0[hit]) / hz[hit] }
+  else if (m == "ae") { if (is.null(ae_res)) stop(sprintf("dropout %s: draw the adverse events first (step 5)", cs$name), call. = FALSE)
+    a <- ae_res[ae_res$AE_NAME == cs$ae, ]; if (!nrow(a)) stop(sprintf("dropout %s: no AE %s in step 5", cs$name, cs$ae), call. = FALSE); p <- as.numeric(cs$p)
+    if (!is.finite(p) || p < 0 || p > 1) stop(sprintf("dropout %s: the probability must be 0 - 1", cs$name), call. = FALSE)
+    k <- match(paste(S$REP, S$ID), paste(a$REP, a$ID)); had <- a$AE[k] %in% 1L; at <- ifelse(is.finite(a$AE_TIME[k]), a$AE_TIME[k], as.numeric(cs$at %ts_or% NA))
+    leave <- had & u < p; if (any(leave & !is.finite(at))) stop(sprintf("dropout %s: give the time of leaving for AEs without a time", cs$name), call. = FALSE); tm[leave] <- at[leave] }
+  else stop("unknown dropout model ", m, call. = FALSE)
+  tm[!is.finite(tm) | tm > end] <- Inf; tm }
+# every subject of every replicate: DROP_TIME (Inf = completed the trial, ending at "end") and CAUSE; one uniform per subject and cause, in order
+ts_drop_simulate <- function(sim, causes, end = max(sim$TIME), seed = 1L, ae_res = NULL) { S <- ts_ae_subjects(sim); n <- nrow(S); end <- as.numeric(end)
+  if (!length(causes)) stop("no dropout cause defined", call. = FALSE); nm <- vapply(causes, function(c) c$name %ts_or% "", ""); if (any(!nzchar(nm)) || anyDuplicated(nm)) stop("each cause needs its own name", call. = FALSE)
+  set.seed(seed); U <- lapply(causes, function(c) stats::runif(n)); T <- do.call(cbind, Map(function(c, u) ts_drop_one(sim, S, c, u, end, ae_res), causes, U))
+  w <- max.col(-T, ties.method = "first"); t <- T[cbind(seq_len(n), w)]
+  data.frame(REP = S$REP, ID = S$ID, COHORT = S$COHORT, DROP_TIME = t, CAUSE = ifelse(is.finite(t), nm[w], ""), stringsAsFactors = FALSE) }
+# the trial after dropout: the samples after the dropout time are removed
+ts_drop_apply <- function(sim, drop) { t <- drop$DROP_TIME[match(paste(sim$REP, sim$ID), paste(drop$REP, drop$ID))]; out <- sim; out$DROP_TIME <- t
+  out <- out[!(is.finite(t) & sim$TIME > t + 1e-9), , drop = FALSE]; rownames(out) <- NULL; out }                         # DROP_TIME (Inf = completed): used by the endpoint (complete cases)
+# per cohort: subjects, completed, dropped per cause (median over the replicates and the share completing)
+ts_drop_summary <- function(drop) { cs <- sort(unique(drop$CAUSE[nzchar(drop$CAUSE)]))
+  per <- do.call(rbind, lapply(split(drop, list(drop$REP, drop$COHORT), drop = TRUE), function(x) { r <- data.frame(REP = x$REP[1], COHORT = x$COHORT[1], N = nrow(x), Completed = sum(!is.finite(x$DROP_TIME)), stringsAsFactors = FALSE)
+    for (k in cs) r[[k]] <- sum(x$CAUSE == k); r }))
+  out <- do.call(rbind, lapply(split(per, per$COHORT), function(x) { r <- data.frame(Cohort = x$COHORT[1], Replicates = nrow(x), `Subjects per replicate` = stats::median(x$N),
+    `Completed (median)` = stats::median(x$Completed), `Completed (%)` = 100 * sum(x$Completed) / sum(x$N), check.names = FALSE, stringsAsFactors = FALSE)
+    for (k in cs) r[[paste0("Dropped: ", k, " (%)")]] <- 100 * sum(x[[k]]) / sum(x$N); r })); rownames(out) <- NULL; out }
+# the share of subjects still in the trial over time, per cohort (all replicates together)
+ts_drop_retention <- function(drop, times) do.call(rbind, lapply(split(drop, drop$COHORT), function(x) data.frame(COHORT = x$COHORT[1], TIME = times,
+  Retained = vapply(times, function(t) mean(x$DROP_TIME > t), 0), stringsAsFactors = FALSE)))
+ts_drop_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
+ts_drop_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALSE); s$causes <- lapply(s$causes, function(a) lapply(a, function(v) if (is.null(v)) NA else v))
+  if (!is.null(s$endpoint)) s$endpoint <- lapply(s$endpoint, function(v) if (is.null(v)) NA else v); if (!is.null(s$decision)) s$decision <- lapply(s$decision, function(v) if (is.null(v)) NA else v); s }
 #<<< TS CORE
 
 # the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
@@ -655,7 +717,8 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   mdl <- ts_model_logic(input, output, session, rv, folder, note)                            # step 2: the model
   des <- ts_design_logic(input, output, session, rv, folder, note, mdl)                      # step 3: the design
   epl <- ts_endpoint_logic(input, output, session, rv, folder, note, des)                    # step 4: the clinical endpoint
-  ts_ae_logic(input, output, session, rv, folder, note, epl)                                 # step 5: adverse events
+  ael <- ts_ae_logic(input, output, session, rv, folder, note, epl)                         # step 5: adverse events
+  ts_drop_logic(input, output, session, rv, folder, note, epl, ael)                          # step 6: dropout
   cnames <- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
   set_spec <- function(s) { rv$spec <- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) && length(s$joint) > 0)
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
@@ -797,7 +860,8 @@ ts_ui <- function(id) { ns <- NS(id)
     bslib::nav_panel("2  Model", ts_model_ui(ns)),
     bslib::nav_panel("3  Design", ts_design_ui(ns)),
     bslib::nav_panel("4  Endpoint", ts_endpoint_ui(ns)),
-    bslib::nav_panel("5  Adverse events", ts_ae_ui(ns))) }
+    bslib::nav_panel("5  Adverse events", ts_ae_ui(ns)),
+    bslib::nav_panel("6  Dropout", ts_drop_ui(ns))) }
 ts_model_ui <- function(ns) bslib::layout_sidebar(
   sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 2 The model used for the simulation",
     div(class = "small text-muted mb-2", "The model that will generate the responses of the simulated subjects: its structure, fixed effects, random effects ",
@@ -1123,7 +1187,7 @@ ts_endpoint_ui <- function(ns) bslib::layout_sidebar(
         "Computed in every replicate of the simulated trial: the share of replicates that succeed is the probability of success (the power of the design)."),
     bslib::accordion(id = ns("eacc"), open = c("A The simulated trial", "B The endpoint of each subject", "C The decision"),
       bslib::accordion_panel("A The simulated trial",
-        radioButtons(ns("e_src"), NULL, c("The trial simulated in step 3" = "screen", "A saved trial" = "file"), "screen", inline = TRUE),
+        radioButtons(ns("e_src"), NULL, c("The trial simulated in step 3" = "screen", "A saved trial" = "file", "The trial after dropout (step 6)" = "drop"), "screen", inline = TRUE),
         conditionalPanel("input.e_src == 'file'", ns = ns, selectInput(ns("e_file"), NULL, NULL, width = "100%")), uiOutput(ns("e_src_msg"))),
       bslib::accordion_panel("B The endpoint of each subject",
         div(class = "d-flex gap-2", selectInput(ns("e_var"), "Response", NULL, width = "160px"), selectInput(ns("e_kind"), "Endpoint", stats::setNames(names(TS_EP_KINDS), TS_EP_KINDS), "cmax", width = "100%")),
@@ -1156,12 +1220,12 @@ ts_endpoint_ui <- function(ns) bslib::layout_sidebar(
 ts_endpoint_logic <- function(input, output, session, rv, folder, note, des) { ns <- session$ns
   ev <- reactiveValues(es = NULL, dec = NULL, ep = NULL, cmp = NULL, n_saved = 0)
   observe({ ev$n_saved; f <- list.files(folder(), "_trial\\.csv$", full.names = TRUE); updateSelectInput(session, "e_file", choices = stats::setNames(f, basename(f))) })
-  trial <- reactive({ if (identical(input$e_src, "file")) { f <- input$e_file; req(length(f) == 1, file.exists(f)); ts_read_trial(f) } else des$sim() })
+  trial <- reactive({ if (identical(input$e_src, "file")) { f <- input$e_file; req(length(f) == 1, file.exists(f)); ts_read_trial(f) } else if (identical(input$e_src, "drop")) rv$trial_drop else des$sim() })
   observe({ s <- trial(); if (is.null(s)) return(); num <- names(s)[vapply(s, is.numeric, TRUE)]; v <- setdiff(num, c("REP", "ID", "TIME", "MDV", "OCC", "COHORT"))
     o <- des$obs(); first <- c(intersect(o, v), ts_varying(s, v)); updateSelectInput(session, "e_var", choices = v, selected = if (isolate(input$e_var) %in% v) isolate(input$e_var) else (first[1] %ts_or% v[1]))
     co <- unique(s$COHORT); updateSelectInput(session, "e_ref", choices = co, selected = if (isolate(input$e_ref) %in% co) isolate(input$e_ref) else co[1]) })
   output$e_src_msg <- renderUI({ s <- tryCatch(trial(), error = function(e) NULL)
-    if (is.null(s)) return(div(class = "small text-warning", if (identical(input$e_src, "file")) "No saved trial in the trial_simulation folder (step 3, panel D)." else "Simulate the trial first (step 3, panel C)."))
+    if (is.null(s)) return(div(class = "small text-warning", if (identical(input$e_src, "file")) "No saved trial in the trial_simulation folder (step 3, panel D)." else if (identical(input$e_src, "drop")) "Draw the dropouts first (step 6, panel C)." else "Simulate the trial first (step 3, panel C)."))
     div(class = "small text-success", sprintf("%d replicate(s), %d cohort(s): %s; %d subjects per replicate.", length(unique(s$REP)), length(unique(s$COHORT)), paste(unique(s$COHORT), collapse = ", "),
       length(unique(s$ID)))) })
   spec_ep <- reactive(list(var = input$e_var, kind = input$e_kind, t1 = input$e_t1, t2 = input$e_t2, resp_op = if (isTRUE(input$e_resp)) input$e_op else "", resp_value = input$e_thr))
@@ -1200,7 +1264,7 @@ ts_endpoint_logic <- function(input, output, session, rv, folder, note, des) { n
     utils::write.csv(ts_endpoint_power(ev$dec), b("_endpoint_power.csv"), row.names = FALSE, na = "."); writeLines(ts_endpoint_script(nm, fd, TS_FILE), b("_endpoint.R"))
     fs <- c(if (!identical(input$e_src, "file")) tf, b(c("_endpoint.json", "_endpoint_subjects.csv", "_endpoint_decisions.csv", "_endpoint_power.csv", "_endpoint.R"))); ev$n_saved <- ev$n_saved + 1
     output$e_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
-  list(trial = reactive(tryCatch(trial(), error = function(e) NULL)), dec = reactive(ev$dec))                                       # for step 5
+  list(trial = reactive(tryCatch(trial(), error = function(e) NULL)), dec = reactive(ev$dec), ep = reactive(ev$ep), cmp = reactive(ev$cmp))   # for steps 5-6
 }
 # the R script of a saved endpoint: reads the trial and the endpoint, writes the same decisions and probability of success
 ts_endpoint_script <- function(nm, fd, core_file) {
@@ -1307,6 +1371,7 @@ ts_ae_logic <- function(input, output, session, rv, folder, note, epl) { ns <- s
     utils::write.csv(ts_ae_safety(av$rates), b("_ae_safety.csv"), row.names = FALSE, na = "."); writeLines(ts_ae_script(nm, fd, TS_FILE), b("_ae.R"))
     fs <- b(c("_ae_trial.csv", "_ae.json", "_ae_subjects.csv", "_ae_rates.csv", "_ae_safety.csv", "_ae.R")); av$n_saved <- av$n_saved + 1
     output$a_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+  list(res = reactive(av$res))                                                                # for step 6
 }
 # the R script of saved adverse events: the trial + the AE models -> the same AEs, rates and safety
 ts_ae_script <- function(nm, fd, core_file) {
@@ -1321,5 +1386,115 @@ ts_ae_script <- function(nm, fd, core_file) {
     "res <- ts_ae_simulate(sim, st$aes, st$seed)", "rates <- ts_ae_rates(res, st$aes)",
     sprintf("utils::write.csv(res, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_ae_subjects_script.csv"))),
     sprintf("utils::write.csv(ts_ae_safety(rates), %s, row.names = FALSE, na = '.')", q(paste0(nm, "_ae_safety_script.csv"))), "print(ts_ae_safety(rates))") }
+# ---- step 6: dropout (screen)
+ts_drop_new <- function(name = "Any reason") list(name = name, model = "exp", give = "pct", pct = 10, by = NA, lambda = 0.001, shape = 1.5, var = "", beta = 0.1, expr = "", ae = "", p = 0.5, at = NA)
+ts_drop_ui <- function(ns) bslib::layout_sidebar(
+  sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 6 Dropout",
+    div(class = "small text-muted mb-2", "Subjects leave the trial before the end: for any reason, more often later (or earlier), because their response is bad (informative ",
+        "dropout), or after an adverse event. Each cause gives a dropout time; the earliest wins and the samples after it are lost. ",
+        "The probability of success of step 4 is computed again without these samples: the price of dropout."),
+    bslib::accordion(id = ns("racc"), open = c("A The simulated trial", "B The causes of dropout"),
+      bslib::accordion_panel("A The simulated trial", div(class = "small text-muted", "The trial chosen in step 4, panel A."), uiOutput(ns("r_src_msg")),
+        numericInput(ns("r_end"), "End of the trial (time units of the model)", NA, min = 0, width = "260px")),
+      bslib::accordion_panel("B The causes of dropout",
+        div(class = "d-flex gap-2 align-items-end", div(style = "flex: 1", selectInput(ns("r_sel"), "Cause", NULL, width = "100%")),
+            actionButton(ns("r_add"), "Add", class = "btn-outline-primary btn-sm mb-3", icon = icon("plus")), actionButton(ns("r_copy"), "Copy", class = "btn-outline-secondary btn-sm mb-3", icon = icon("copy")),
+            actionButton(ns("r_rm"), "Remove", class = "btn-outline-secondary btn-sm mb-3", icon = icon("xmark"))),
+        textInput(ns("r_name"), "Name", "", width = "240px"),
+        selectInput(ns("r_model"), "Model", stats::setNames(names(TS_DROP_MODELS), TS_DROP_MODELS), "exp", width = "100%"),
+        conditionalPanel("input.r_model != 'ae'", ns = ns,
+          radioButtons(ns("r_give"), NULL, c("Give the % leaving by a time" = "pct", "Give the rate lambda" = "lambda"), "pct", inline = TRUE),
+          conditionalPanel("input.r_give == 'pct'", ns = ns, div(class = "d-flex gap-2", numericInput(ns("r_pct"), "% leaving", 10, min = 0, max = 99.9, width = "130px"),
+            numericInput(ns("r_by"), "by time", NA, min = 0, width = "130px"))),
+          conditionalPanel("input.r_give == 'lambda'", ns = ns, numericInput(ns("r_lambda"), "lambda (per time unit)", 0.001, min = 0, step = 0.0005, width = "200px")),
+          div(class = "small text-muted", "Weibull and response models: the % or lambda is the baseline (hazard at time 1 for Weibull, at response 0 for the response model)."),
+          conditionalPanel("input.r_model == 'weibull'", ns = ns, numericInput(ns("r_shape"), "Shape gamma (> 1: more dropout later, < 1: early)", 1.5, min = 0.05, step = 0.1, width = "100%")),
+          conditionalPanel("input.r_model == 'response'", ns = ns, div(class = "d-flex gap-2", selectInput(ns("r_var"), "Response", NULL, width = "160px"),
+            numericInput(ns("r_beta"), "beta (per unit of the response)", 0.1, step = 0.05, width = "230px")),
+            div(class = "small text-muted", "hazard = lambda x exp(beta x response), the response held at its last sample (from the first sample on).")),
+          textInput(ns("r_expr"), "Covariates (an R expression added to the log hazard; blank = none)", "", width = "100%", placeholder = "0.5 * (AGE > 65)")),
+        conditionalPanel("input.r_model == 'ae'", ns = ns, div(class = "d-flex gap-2", selectInput(ns("r_ae"), "Adverse event", NULL, width = "170px"),
+          numericInput(ns("r_p"), "Probability of leaving", 0.5, min = 0, max = 1, step = 0.05, width = "170px"), numericInput(ns("r_at"), "Time (AEs without a time)", NA, width = "170px"))),
+        actionButton(ns("r_apply"), "Apply to this cause", class = "btn-primary btn-sm", icon = icon("check"))),
+      bslib::accordion_panel("C Simulate the dropout",
+        numericInput(ns("r_seed"), "Seed", 1, min = 1, width = "140px"),
+        actionButton(ns("r_run"), "Draw the dropouts", class = "btn-success btn-sm", icon = icon("person-walking-arrow-right"))),
+      bslib::accordion_panel("D Save",
+        textInput(ns("r_sname"), "Name", "dropout_1"),
+        actionButton(ns("r_save"), "Save: causes, dropouts, trial after dropout, R script", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("r_saved"))))),
+  bslib::navset_card_tab(id = ns("rtab"),
+    bslib::nav_panel("Retention", div(plotOutput(ns("r_plot"), height = "380px")), div(DT::DTOutput(ns("r_sum"))),
+      div(class = "small text-muted", "Share of the subjects still in the trial over time (all replicates). Table: completed and dropped by cause, per cohort.")),
+    bslib::nav_panel("Effect on the decision", uiOutput(ns("r_eff_h")), div(DT::DTOutput(ns("r_eff")))),
+    bslib::nav_panel("Each subject", div(DT::DTOutput(ns("r_sub"))))))
+
+ts_drop_logic <- function(input, output, session, rv, folder, note, epl, ael) { ns <- session$ns
+  dv <- reactiveValues(cs = list(ts_drop_new()), cur = 1L, drop = NULL, n_saved = 0)
+  vars <- reactive({ s <- epl$trial(); if (is.null(s)) return(character(0)); num <- names(s)[vapply(s, is.numeric, TRUE)]; v <- setdiff(num, c("REP", "ID", "TIME", "MDV", "OCC")); c(ts_varying(s, v), setdiff(v, ts_varying(s, v))) })
+  observeEvent(epl$trial(), { s <- epl$trial(); if (!is.null(s) && !is.finite(input$r_end %ts_or% NA)) updateNumericInput(session, "r_end", value = max(s$TIME)) })
+  show_c <- function(i) { dv$cur <- i; a <- dv$cs[[i]]; updateSelectInput(session, "r_sel", choices = stats::setNames(seq_along(dv$cs), vapply(dv$cs, `[[`, "", "name")), selected = i)
+    updateTextInput(session, "r_name", value = a$name); updateSelectInput(session, "r_model", selected = a$model); updateRadioButtons(session, "r_give", selected = a$give %ts_or% "pct")
+    updateNumericInput(session, "r_pct", value = a$pct); updateNumericInput(session, "r_by", value = a$by %ts_or% input$r_end); updateNumericInput(session, "r_lambda", value = a$lambda); updateNumericInput(session, "r_shape", value = a$shape)
+    v <- vars(); updateSelectInput(session, "r_var", choices = v, selected = if (a$var %in% v) a$var else v[1]); updateNumericInput(session, "r_beta", value = a$beta); updateTextInput(session, "r_expr", value = a$expr %ts_or% "")
+    aes <- unique(ael$res()$AE_NAME %ts_or% character(0)); updateSelectInput(session, "r_ae", choices = aes, selected = if (a$ae %in% aes) a$ae else aes[1])
+    updateNumericInput(session, "r_p", value = a$p); updateNumericInput(session, "r_at", value = a$at) }
+  observeEvent(list(vars(), ael$res()), show_c(dv$cur))
+  observeEvent(input$r_sel, { i <- as.integer(input$r_sel); if (length(i) && !is.na(i) && i != dv$cur && i <= length(dv$cs)) show_c(i) }, ignoreInit = TRUE)
+  observeEvent(input$r_add, { dv$cs[[length(dv$cs) + 1L]] <- ts_drop_new(paste("Cause", length(dv$cs) + 1L)); show_c(length(dv$cs)) })
+  observeEvent(input$r_copy, { a <- dv$cs[[dv$cur]]; a$name <- paste(a$name, "copy"); dv$cs[[length(dv$cs) + 1L]] <- a; show_c(length(dv$cs)) })
+  observeEvent(input$r_rm, { if (length(dv$cs) < 2) { note("Keep at least one cause."); return() }; dv$cs[[dv$cur]] <- NULL; show_c(1L) })
+  cause_now <- function() { g <- input$r_give; list(name = trimws(input$r_name %ts_or% ""), model = input$r_model, give = g, pct = if (g == "pct") input$r_pct else NA, by = if (g == "pct") input$r_by else NA,
+    lambda = if (g == "lambda") input$r_lambda else NA, shape = input$r_shape, var = input$r_var %ts_or% "", beta = input$r_beta, expr = input$r_expr %ts_or% "", ae = input$r_ae %ts_or% "", p = input$r_p, at = input$r_at) }
+  observeEvent(input$r_apply, { a <- cause_now(); if (!nzchar(a$name) || a$name %in% vapply(dv$cs[-dv$cur], `[[`, "", "name")) { note("Each cause needs its own name."); return() }
+    s <- epl$trial(); if (!is.null(s)) { e <- tryCatch({ ts_drop_simulate(s[s$REP == min(s$REP), ], list(a), input$r_end %ts_or% max(s$TIME), 1L, ael$res()); "" }, error = function(e) conditionMessage(e)); if (nzchar(e)) { note(e); return() } }
+    dv$cs[[dv$cur]] <- a; show_c(dv$cur); dv$drop <- NULL; rv$trial_drop <- NULL; note(paste("Cause", a$name, "updated."), "message") })
+  output$r_src_msg <- renderUI({ s <- epl$trial(); if (is.null(s)) return(div(class = "small text-warning", "No trial: simulate it in step 3, or choose a saved trial in step 4, panel A."))
+    div(class = "small text-success", sprintf("%d replicate(s), %d cohort(s), last sample at %s.", length(unique(s$REP)), length(unique(s$COHORT)), format(max(s$TIME)))) })
+  observeEvent(input$r_run, { s <- epl$trial(); if (is.null(s)) { note("No trial: simulate it in step 3, or choose a saved trial in step 4."); return() }
+    end <- input$r_end; if (!is.numeric(end) || !is.finite(end) || end <= 0) { note("The end of the trial: a time > 0."); return() }
+    dv$cs <- lapply(dv$cs, function(a) { if (identical(a$give, "pct") && !is.finite(suppressWarnings(as.numeric(a$by %ts_or% NA)))) a$by <- end; a }); show_c(dv$cur)
+    d <- tryCatch(ts_drop_simulate(s, dv$cs, end, as.integer(input$r_seed %ts_or% 1), ael$res()), error = function(e) conditionMessage(e)); if (is.character(d)) { note(d); return() }
+    dv$drop <- d; dv$trial <- s; dv$end <- end; rv$trial_drop <- ts_drop_apply(s, d); bslib::nav_select("rtab", "Retention")
+    note(sprintf("Dropouts drawn: %.0f%% of the subjects complete the trial. The trial after dropout is also in step 4, panel A.", 100 * mean(!is.finite(d$DROP_TIME))), "message") })
+  output$r_plot <- renderPlot({ d <- dv$drop; req(d); tt <- seq(0, dv$end, length.out = 201); R <- ts_drop_retention(d, tt); co <- unique(d$COHORT); cl <- grDevices::hcl.colors(max(3, length(co)), "Dark 3")[seq_along(co)]
+    graphics::par(mar = c(4.5, 4.5, 1, 1)); graphics::plot(NA, xlim = c(0, dv$end), ylim = c(0, 1), xlab = "Time", ylab = "Share still in the trial")
+    for (i in seq_along(co)) { x <- R[R$COHORT == co[i], ]; graphics::lines(x$TIME, x$Retained, type = "s", lwd = 2, col = cl[i]) }; graphics::legend("bottomleft", co, col = cl, lwd = 2, bty = "n") })
+  sig <- function(d) { for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4); d }
+  output$r_sum <- DT::renderDT({ req(dv$drop); DT::datatable(sig(ts_drop_summary(dv$drop)), rownames = FALSE, options = list(dom = "t")) })
+  eff <- reactive({ req(dv$drop); ep <- epl$ep(); cmp <- epl$cmp(); if (is.null(ep) || is.null(cmp)) return(NULL)
+    tryCatch({ p0 <- ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(dv$trial, ep), ep, cmp)); p1 <- ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(rv$trial_drop, ep), ep, cmp))
+      data.frame(Comparison = p0$Comparison, `Probability of success without dropout` = p0[["Probability of success"]], `With dropout` = p1[["Probability of success"]][match(p0$Comparison, p1$Comparison)],
+        `Median estimate without` = p0[["Median estimate"]], `With dropout ` = p1[["Median estimate"]][match(p0$Comparison, p1$Comparison)], check.names = FALSE) }, error = function(e) data.frame(Problem = conditionMessage(e))) })
+  output$r_eff_h <- renderUI(if (is.null(tryCatch(eff(), error = function(e) NULL))) div(class = "small text-muted", "Compute the endpoint in step 4 first: its endpoint and decision are used here.")
+    else div(class = "small text-muted mb-2", "The endpoint and the decision of step 4, on the trial without and with dropout (a subject whose endpoint needs lost samples is missing; an AUC uses the samples kept)."))
+  output$r_eff <- DT::renderDT({ x <- eff(); req(x); DT::datatable(sig(x), rownames = FALSE, options = list(dom = "t")) })
+  output$r_sub <- DT::renderDT({ req(dv$drop); DT::datatable(sig(dv$drop), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  observeEvent(input$r_save, { if (is.null(dv$drop)) { note("Draw the dropouts first (panel C)."); return() }
+    nm <- trimws(input$r_sname %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); b <- function(x) file.path(fd, paste0(nm, x))
+    utils::write.csv(dv$trial, b("_dropout_trial.csv"), row.names = FALSE, na = "."); ar <- ael$res(); usesae <- any(vapply(dv$cs, function(a) identical(a$model, "ae"), TRUE))
+    if (usesae) utils::write.csv(ar, b("_dropout_ae.csv"), row.names = FALSE, na = ".")
+    ts_drop_save(list(name = nm, trial = basename(b("_dropout_trial.csv")), ae = if (usesae) basename(b("_dropout_ae.csv")), end = dv$end, seed = as.integer(input$r_seed %ts_or% 1), causes = dv$cs,
+      endpoint = epl$ep(), decision = epl$cmp()), b("_dropout.json"))
+    utils::write.csv(dv$drop, b("_dropout_subjects.csv"), row.names = FALSE, na = "."); utils::write.csv(rv$trial_drop, b("_trial_after_dropout.csv"), row.names = FALSE, na = ".")
+    utils::write.csv(ts_drop_summary(dv$drop), b("_dropout_summary.csv"), row.names = FALSE, na = "."); writeLines(ts_drop_script(nm, fd, TS_FILE), b("_dropout.R"))
+    fs <- b(c("_dropout_trial.csv", if (usesae) "_dropout_ae.csv", "_dropout.json", "_dropout_subjects.csv", "_trial_after_dropout.csv", "_dropout_summary.csv", "_dropout.R")); dv$n_saved <- dv$n_saved + 1
+    output$r_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+}
+ts_drop_script <- function(nm, fd, core_file) {
+  L <- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core <- L[(grep("^#>>> TS CORE", L) + 1L):(grep("^#<<< TS CORE", L) - 1L)]; q <- function(x) deparse(normalizePath(file.path(fd, x), winslash = "/", mustWork = FALSE))
+  c("# ============================================================================",
+    sprintf("# Trial simulation - dropout %s, written by the PK workflow app (tab 12, step 6) on %s", nm, format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# Run it with R: it reads the simulated trial and the causes saved next to it and writes <name>_dropout_subjects_script.csv",
+    "# and <name>_trial_after_dropout_script.csv: compare them with the files of the app.",
+    "# ============================================================================", "", core, "",
+    sprintf("st <- ts_drop_load(%s)", q(paste0(nm, "_dropout.json"))), sprintf("fd <- %s", deparse(normalizePath(fd, winslash = "/", mustWork = FALSE))),
+    "sim <- ts_read_trial(file.path(fd, st$trial)); ae <- if (!is.null(st$ae) && !identical(st$ae, NA)) ts_read_trial(file.path(fd, st$ae)) else NULL",
+    "drop <- ts_drop_simulate(sim, st$causes, st$end, st$seed, ae); after <- ts_drop_apply(sim, drop)",
+    sprintf("utils::write.csv(drop, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_dropout_subjects_script.csv"))),
+    sprintf("utils::write.csv(after, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_trial_after_dropout_script.csv"))), "print(ts_drop_summary(drop))",
+    "if (!is.null(st$endpoint) && !is.null(st$decision)) { cat('Probability of success without / with dropout:\\n')",
+    "  print(ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(sim, st$endpoint), st$endpoint, st$decision)))",
+    "  print(ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(after, st$endpoint), st$endpoint, st$decision))) }") }
 TS_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
 #<<< QC whole file

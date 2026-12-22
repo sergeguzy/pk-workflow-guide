@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 23:42, R 4.5.2, x86_64-w64-mingw32. 1214 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 23:50, R 4.5.2, x86_64-w64-mingw32. 1228 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -682,6 +682,20 @@
 <tr><td>29_trial_simulation_design</td><td>a typed template is used as it is (2 subjects x 3 rows, dose 50, occasion 1)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_design</td><td>an impossible entry condition stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_design</td><td>json round trip: the same rows of the trial</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>hand: exponential T = -log(u) / (lambda exp(lp)), lambda = -log(0.8) / 84</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>after the end = completed (Inf, no cause)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>hand: Weibull T = (-log(u) / lambda)^(1 / gamma)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>hand: response-driven, |H(T) + log(u)| < 1e-9 (and H(84) < -log(u) for completers)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>hand: after an AE, leave with p = 0.6 at the AE time (or day 28)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>several causes: the earliest wins</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>the dropouts of each subject</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>trial after dropout: rows kept = samples at or before the dropout</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>complete cases: AUC 0-84 missing for dropouts, unchanged for completers</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>a window ending before the dropout keeps the subject</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>summary and retention by hand</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>5000 subjects: |share dropped by 84 - 30%| / SE under 3</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>AE cause without step 5, pct over 100 stop</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_dropout</td><td>json round trip: the same dropouts</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_endpoint</td><td>hand: value at 2 h</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_endpoint</td><td>hand: Cmax, Tmax, Cmin</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_endpoint</td><td>hand: Cmax between 2 and 8 h</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>

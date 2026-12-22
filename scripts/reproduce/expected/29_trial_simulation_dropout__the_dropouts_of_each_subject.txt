@@ -1,0 +1,21 @@
+   REP ID COHORT  DROP_TIME      CAUSE
+1    1  1      A 11.6242698  bad score
+2    1  2      A        Inf
+3    1  3      A 28.0000000  rash stop
+4    1  4      A        Inf
+5    1  5      A 10.0000000  rash stop
+6    1  6      B 10.8322765  bad score
+7    1  7      B        Inf
+8    1  8      B        Inf
+9    1  9      B  3.6703954  bad score
+10   1 10      B  1.8086125 any reason
+11   2  1      A        Inf
+12   2  2      A  3.2828481  bad score
+13   2  3      A 10.0000000  rash stop
+14   2  4      A  8.6720257  bad score
+15   2  5      A 28.0000000  rash stop
+16   2  6      B 15.8518411  bad score
+17   2  7      B 23.6271008  bad score
+18   2  8      B  5.2933845 any reason
+19   2  9      B        Inf
+20   2 10      B 30.2143090  bad score

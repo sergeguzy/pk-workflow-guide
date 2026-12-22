@@ -12,3 +12,5 @@
 
 2026-12-21 23:42  new or changed: 29_trial_simulation_ae__the_AEs_of_each_subject.txt
 
+2026-12-21 23:50  new or changed: 29_trial_simulation_dropout__the_dropouts_of_each_subject.txt
+
