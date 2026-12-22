@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 23:50, R 4.5.2, x86_64-w64-mingw32. 1228 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 23:55, R 4.5.2, x86_64-w64-mingw32. 1246 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -718,6 +718,24 @@
 <tr><td>29_trial_simulation_endpoint</td><td>target: success = cohort mean above 12</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_endpoint</td><td>probability of success = successes / replicates; exact CI = binom.test</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_endpoint</td><td>json round trip: the same decisions</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>theory: mean month of the 50th patient = 2 + 50 / 10 (|z| < 3)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>theory: SD = sqrt(50) / 10</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.0012</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>enrollment stops at the target (50 per replicate)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>hand: screen failure 25% -> rate 0.75</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>gamma site rates: mean 0.8, CV 50%</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.0016</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>uniform opening between months 3 and 9, mean 6</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.0012</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>logistic opening: share open by months 6 and 9 = truncated CDF</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.005</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>closure 10% per year: share of sites closed within 12 months</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.035</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>theory: expected patients by month 8 = 10 x 1 x 6 + 5 x 2 x 4 = 100 (|z| < 3)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>Poisson: variance / mean = 1</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.0091</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>share of region R1 = 60%</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>summary: median month and % by the deadline</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>curves: 0 before the lag, 50 at the end; sites 0 then 10</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>target not reached by the horizon: 0%</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>same seed, same patients</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>the example: months to 300 patients (5 replicates, seed 9)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>duplicate regions and a zero steepness stop</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_enrollment</td><td>json round trip: the same patients</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: values 50, 5, 0.2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>omega block: var nV 0.1, cov 0.02, var nCl 0.09</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>

@@ -1,5 +1,5 @@
 ###############################################################################################
-#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6)
+#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7)
 #
 #  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
 #             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
@@ -22,7 +22,10 @@
 #             that the trial succeeds and is safe. Step 6: dropout causes (constant or
 #             Weibull hazard with covariates, driven by a response, after an AE), the
 #             earliest cause wins, the trial after dropout, complete cases for the endpoint
-#             and the probability of success without and with dropout. Each saved
+#             and the probability of success without and with dropout. Step 7: enrollment
+#             across sites (regions, start-up lag, site opening all / uniform / logistic,
+#             Poisson-gamma recruitment, screen failure, site closure), the month the
+#             target is reached with its uncertainty and the last patient out. Each saved
 #             simulation also writes its own R script with these functions. The end of the
 #             file is the app screen.
 #  Input:     A specification (typed, or estimated from a dataset with one or more rows per
@@ -45,13 +48,16 @@
 #             ts_endpoint_load, ts_read_trial, ts_ae_subjects, ts_ae_one, ts_ae_simulate,
 #             ts_ae_rates, ts_ae_safety, ts_ae_with_efficacy, ts_ae_save, ts_ae_load,
 #             ts_drop_lambda, ts_drop_lp, ts_drop_one, ts_drop_simulate, ts_drop_apply,
-#             ts_drop_summary, ts_drop_retention, ts_drop_save, ts_drop_load, ts_script,
+#             ts_drop_summary, ts_drop_retention, ts_drop_save, ts_drop_load, ts_enr_check,
+#             ts_enr_sites, ts_enr_simulate, ts_enr_reps, ts_enr_summary, ts_enr_curves,
+#             ts_enr_by_region, ts_enr_example, ts_enr_save, ts_enr_load, ts_script,
 #             ts_cats_text, ts_parse_cats, ts_strata_keys, ts_example, ts_cov_ui,
 #             ts_server, ts_ui, ts_model_ui, ts_model_logic, ts_same_block,
 #             ts_model_script, ts_cohort_new, ts_design_ui, ts_design_logic,
 #             ts_design_script, ts_varying, ts_endpoint_ui, ts_endpoint_logic,
 #             ts_endpoint_script, ts_ae_new, ts_ae_ui, ts_ae_logic, ts_ae_script,
-#             ts_drop_new, ts_drop_ui, ts_drop_logic, ts_drop_script
+#             ts_drop_new, ts_drop_ui, ts_drop_logic, ts_drop_script, ts_enr_ui,
+#             ts_enr_logic, ts_enr_script
 ###############################################################################################
 
 #>>> QC whole file
@@ -620,6 +626,55 @@ ts_drop_retention <- function(drop, times) do.call(rbind, lapply(split(drop, dro
 ts_drop_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
 ts_drop_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALSE); s$causes <- lapply(s$causes, function(a) lapply(a, function(v) if (is.null(v)) NA else v))
   if (!is.null(s$endpoint)) s$endpoint <- lapply(s$endpoint, function(v) if (is.null(v)) NA else v); if (!is.null(s$decision)) s$decision <- lapply(s$decision, function(v) if (is.null(v)) NA else v); s }
+# ---- step 7: enrollment across sites (simulation, Poisson-gamma recruitment; time in months)
+#   regions: data.frame(region, sites, lag, opening ("all" | "uniform" | "logistic"), open_a, open_b, rate, cv, screen_fail, closure)
+#     opening "all": every site opens at lag; "uniform": between lag + open_a and lag + open_b;
+#             "logistic": S-shaped, half the sites open at lag + open_a, steepness open_b (per month) - activation never before lag
+#     rate = mean patients per site per month; cv = variability of the rate between sites (%; gamma); screen_fail (%) = screened
+#     but not enrolled; closure (%) = sites closing within a year (constant hazard)
+#   Each site recruits as a Poisson process between its opening and its closing; enrollment stops at the target N.
+ts_enr_check <- function(R) { need <- c("region", "sites", "lag", "opening", "open_a", "open_b", "rate", "cv", "screen_fail", "closure"); miss <- setdiff(need, names(R))
+  if (length(miss)) stop("the regions need the columns: ", paste(miss, collapse = ", "), call. = FALSE)
+  if (!nrow(R) || any(!nzchar(R$region)) || anyDuplicated(R$region)) stop("each region needs its own name", call. = FALSE)
+  num <- c("sites", "lag", "rate", "cv", "screen_fail", "closure"); for (k in num) { x <- suppressWarnings(as.numeric(R[[k]])); if (any(!is.finite(x) | x < 0)) stop(sprintf("regions: %s must be numbers >= 0", k), call. = FALSE) }
+  if (any(!R$opening %in% c("all", "uniform", "logistic"))) stop("opening: all, uniform or logistic", call. = FALSE)
+  u <- R$opening == "uniform"; if (any(u & !(as.numeric(R$open_b) >= as.numeric(R$open_a) & as.numeric(R$open_a) >= 0))) stop("uniform opening: 0 <= from <= to", call. = FALSE)
+  l <- R$opening == "logistic"; if (any(l & !(as.numeric(R$open_b) > 0))) stop("logistic opening: the steepness must be > 0", call. = FALSE)
+  if (any(as.numeric(R$screen_fail) >= 100) || any(as.numeric(R$closure) >= 100)) stop("screen failure and closure: under 100 %", call. = FALSE); invisible(TRUE) }
+# the sites of every replicate: REP, REGION, SITE, OPEN, CLOSE, RATE (enrolled patients per month, after screen failure)
+ts_enr_sites <- function(R, reps = 1L, seed = 1L) { ts_enr_check(R); set.seed(seed); n <- as.integer(R$sites); reg <- rep(seq_len(nrow(R)), n); m <- length(reg); reps <- as.integer(reps)
+  S <- data.frame(REP = rep(seq_len(reps), each = m), REGION = rep(R$region[reg], reps), SITE = rep(sequence(n), reps), stringsAsFactors = FALSE); i <- rep(reg, reps); N <- nrow(S)
+  lag <- as.numeric(R$lag)[i]; a <- as.numeric(R$open_a)[i]; b <- as.numeric(R$open_b)[i]; op <- R$opening[i]
+  u1 <- stats::runif(N); x <- numeric(N); w <- op == "uniform"; x[w] <- a[w] + (b[w] - a[w]) * u1[w]
+  w <- op == "logistic"; F0 <- stats::plogis(-b[w] * a[w]); x[w] <- a[w] + stats::qlogis(F0 + (1 - F0) * u1[w]) / b[w]                # inverse CDF of the logistic truncated at 0
+  S$OPEN <- lag + pmax(x, 0)
+  cv <- as.numeric(R$cv)[i] / 100; mu <- as.numeric(R$rate)[i] * (1 - as.numeric(R$screen_fail)[i] / 100); g <- stats::rgamma(N, shape = ifelse(cv > 0, 1 / cv^2, 1), rate = 1)
+  S$RATE <- ifelse(cv > 0, mu * g * cv^2, mu)                                                                                            # gamma with mean mu and CV cv
+  h <- -log(1 - as.numeric(R$closure)[i] / 100) / 12; u2 <- stats::runif(N); S$CLOSE <- ifelse(h > 0, S$OPEN - log(u2) / pmax(h, 1e-300), Inf); S }
+# the patients: Poisson arrivals at every site up to the horizon, pooled and sorted; the first "target" are enrolled
+ts_enr_simulate <- function(R, target, horizon = 60, reps = 100L, seed = 1L) { target <- as.integer(target); if (!is.finite(target) || target < 1) stop("the target must be >= 1 patient", call. = FALSE)
+  S <- ts_enr_sites(R, reps, seed); dur <- pmax(0, pmin(S$CLOSE, horizon) - S$OPEN); k <- stats::rpois(nrow(S), S$RATE * dur); j <- rep(seq_len(nrow(S)), k)
+  P <- data.frame(REP = S$REP[j], REGION = S$REGION[j], SITE = S$SITE[j], TIME = S$OPEN[j] + dur[j] * stats::runif(length(j)), stringsAsFactors = FALSE)
+  P <- P[order(P$REP, P$TIME), ]; P$N <- stats::ave(P$TIME, P$REP, FUN = seq_along); P <- P[P$N <= target, ]; rownames(P) <- NULL
+  list(sites = S, patients = P, target = target, horizon = horizon, reps = reps) }
+# per replicate: the month the target is reached (NA = not by the horizon) and the patients per region
+ts_enr_reps <- function(E) { P <- E$patients; t <- rep(NA_real_, E$reps); hit <- P[P$N == E$target, ]; t[hit$REP] <- hit$TIME
+  n <- tabulate(P$REP, E$reps); data.frame(REP = seq_len(E$reps), Enrolled = n, `Month target reached` = t, check.names = FALSE) }
+ts_enr_summary <- function(E, deadline = NA) { r <- ts_enr_reps(E); t <- r[["Month target reached"]]; ok <- is.finite(t); q <- if (any(ok)) stats::quantile(t[ok], c(0.05, 0.5, 0.95), names = FALSE) else rep(NA, 3)
+  data.frame(Replicates = E$reps, Target = E$target, `Reached by the horizon (%)` = 100 * mean(ok), `Median month` = q[2], P5 = q[1], P95 = q[3],
+    `Reached by the deadline (%)` = if (is.finite(deadline)) 100 * mean(ok & t <= deadline) else NA, check.names = FALSE) }
+# curves on a grid of months: cumulative enrolled and open sites (5th, 50th, 95th percentile over the replicates)
+ts_enr_curves <- function(E, grid = seq(0, E$horizon, length.out = 121)) { P <- E$patients; S <- E$sites; q <- function(M) t(apply(M, 2, stats::quantile, c(0.05, 0.5, 0.95), names = FALSE))
+  C <- vapply(grid, function(g) tabulate(P$REP[P$TIME <= g], E$reps), numeric(E$reps)); O <- vapply(grid, function(g) tabulate(S$REP[S$OPEN <= g & S$CLOSE > g], E$reps), numeric(E$reps))
+  if (E$reps == 1) { C <- matrix(C, 1); O <- matrix(O, 1) }; a <- q(C); b <- q(O)
+  data.frame(MONTH = grid, Enrolled_P5 = a[, 1], Enrolled_P50 = a[, 2], Enrolled_P95 = a[, 3], Sites_P5 = b[, 1], Sites_P50 = b[, 2], Sites_P95 = b[, 3]) }
+ts_enr_by_region <- function(E) { P <- E$patients; x <- as.data.frame(table(REP = P$REP, REGION = P$REGION)); a <- stats::aggregate(Freq ~ REGION, x, stats::median)
+  names(a) <- c("Region", "Patients (median)"); a$`Share (%)` <- 100 * a$`Patients (median)` / sum(a$`Patients (median)`); a }
+ts_enr_example <- function() data.frame(region = c("North America", "Western Europe", "Eastern Europe", "Asia-Pacific"), sites = c(20, 25, 15, 12), lag = c(1, 2, 3, 4),
+  opening = c("logistic", "logistic", "uniform", "uniform"), open_a = c(3, 4, 0, 1), open_b = c(1, 0.8, 6, 8), rate = c(0.6, 0.5, 1.0, 0.8), cv = c(60, 50, 40, 70),
+  screen_fail = c(25, 20, 15, 30), closure = c(5, 5, 10, 10), stringsAsFactors = FALSE)
+ts_enr_save <- function(st, f) { st$regions <- as.list(st$regions); writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
+ts_enr_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = TRUE); s$regions <- as.data.frame(s$regions, stringsAsFactors = FALSE); s }
 #<<< TS CORE
 
 # the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
@@ -719,6 +774,7 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   epl <- ts_endpoint_logic(input, output, session, rv, folder, note, des)                    # step 4: the clinical endpoint
   ael <- ts_ae_logic(input, output, session, rv, folder, note, epl)                         # step 5: adverse events
   ts_drop_logic(input, output, session, rv, folder, note, epl, ael)                          # step 6: dropout
+  ts_enr_logic(input, output, session, rv, folder, note, epl)                                # step 7: enrollment across sites
   cnames <- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
   set_spec <- function(s) { rv$spec <- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) && length(s$joint) > 0)
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
@@ -861,7 +917,8 @@ ts_ui <- function(id) { ns <- NS(id)
     bslib::nav_panel("3  Design", ts_design_ui(ns)),
     bslib::nav_panel("4  Endpoint", ts_endpoint_ui(ns)),
     bslib::nav_panel("5  Adverse events", ts_ae_ui(ns)),
-    bslib::nav_panel("6  Dropout", ts_drop_ui(ns))) }
+    bslib::nav_panel("6  Dropout", ts_drop_ui(ns)),
+    bslib::nav_panel("7  Enrollment", ts_enr_ui(ns))) }
 ts_model_ui <- function(ns) bslib::layout_sidebar(
   sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 2 The model used for the simulation",
     div(class = "small text-muted mb-2", "The model that will generate the responses of the simulated subjects: its structure, fixed effects, random effects ",
@@ -1496,5 +1553,96 @@ ts_drop_script <- function(nm, fd, core_file) {
     "if (!is.null(st$endpoint) && !is.null(st$decision)) { cat('Probability of success without / with dropout:\\n')",
     "  print(ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(sim, st$endpoint), st$endpoint, st$decision)))",
     "  print(ts_endpoint_power(ts_endpoint_decide(ts_endpoint_subjects(after, st$endpoint), st$endpoint, st$decision))) }") }
+# ---- step 7: enrollment across sites (screen)
+TS_ENR_COLS <- c(region = "Region", sites = "Sites", lag = "Start-up lag (months)", opening = "Opening (all / uniform / logistic)", open_a = "Opening a", open_b = "Opening b",
+  rate = "Patients per site per month", cv = "Rate CV between sites (%)", screen_fail = "Screen failure (%)", closure = "Sites closing per year (%)")
+ts_enr_ui <- function(ns) bslib::layout_sidebar(
+  sidebar = bslib::sidebar(width = 560, title = "Trial simulation - 7 Enrollment across sites",
+    div(class = "small text-muted mb-2", "How fast can the trial enroll? Each region opens its sites (after a start-up lag, all at once, spread evenly, or S-shaped), ",
+        "each site recruits at its own rate (the rates vary between sites), some screened patients fail, some sites close. Simulated many times: ",
+        "when the target number of patients is reached, with its uncertainty, and when the last patient finishes."),
+    bslib::accordion(id = ns("nacc"), open = c("A Regions and sites", "B Target and simulation"),
+      bslib::accordion_panel("A Regions and sites",
+        div(class = "small text-muted", "Double-click a cell to change it. Opening: all = every site at the lag; uniform = between lag + a and lag + b months; ",
+            "logistic = S-shaped, half the sites open at lag + a, steepness b per month (0.5 slow, 2 fast)."),
+        DT::DTOutput(ns("n_reg")),
+        div(class = "pk-btns mt-1", actionButton(ns("n_add"), "Add a region", class = "btn-outline-primary btn-sm", icon = icon("plus")),
+            actionButton(ns("n_rm"), "Remove the selected region", class = "btn-outline-secondary btn-sm", icon = icon("xmark")),
+            actionButton(ns("n_ex"), "Example (4 regions)", class = "btn-outline-secondary btn-sm", icon = icon("wand-magic-sparkles")))),
+      bslib::accordion_panel("B Target and simulation",
+        div(class = "d-flex gap-2", numericInput(ns("n_target"), "Target (patients enrolled)", 300, min = 1, width = "190px"), numericInput(ns("n_hor"), "Horizon (months)", 60, min = 1, width = "150px"),
+            numericInput(ns("n_dead"), "Deadline (month, optional)", NA, min = 0, width = "190px")),
+        div(class = "d-flex gap-2", numericInput(ns("n_fu"), "Treatment and follow-up per patient", 0, min = 0, width = "250px"),
+            selectInput(ns("n_fu_u"), "in", c("hours" = 1 / (24 * 30.4375), "days" = 1 / 30.4375, "weeks" = 7 / 30.4375, "months" = 1), 1 / 30.4375, width = "120px")),
+        div(class = "small text-muted", "The target defaults to the subjects of one replicate of the simulated trial; the follow-up gives the last patient out."),
+        div(class = "d-flex gap-2", numericInput(ns("n_reps"), "Replicates", 1000, min = 1, width = "140px"), numericInput(ns("n_seed"), "Seed", 1, min = 1, width = "120px")),
+        actionButton(ns("n_run"), "Simulate the enrollment", class = "btn-success btn-sm", icon = icon("users"))),
+      bslib::accordion_panel("C Save",
+        textInput(ns("n_sname"), "Name", "enrollment_1"),
+        actionButton(ns("n_save"), "Save: regions, results, R script", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("n_saved"))))),
+  bslib::navset_card_tab(id = ns("ntab"),
+    bslib::nav_panel("Enrollment over time", div(plotOutput(ns("n_plot"), height = "420px")),
+      div(class = "small text-muted", "Line = median, band = 5th - 95th percentile over the replicates; dashed = the target and the deadline.")),
+    bslib::nav_panel("Time to target", div(DT::DTOutput(ns("n_sum"))), div(plotOutput(ns("n_hist"), height = "320px"))),
+    bslib::nav_panel("By region", div(DT::DTOutput(ns("n_byreg")))),
+    bslib::nav_panel("Sites", div(class = "small text-muted", "The sites of replicate 1: opening and closing month, enrolled patients per month (after screen failure)."), div(DT::DTOutput(ns("n_sites"))))))
+
+ts_enr_logic <- function(input, output, session, rv, folder, note, epl) { ns <- session$ns
+  nv <- reactiveValues(R = ts_enr_example(), E = NULL, n_saved = 0)
+  observeEvent(epl$trial(), { s <- epl$trial(); if (!is.null(s)) updateNumericInput(session, "n_target", value = length(unique(s$ID[s$REP == min(s$REP)]))) })
+  output$n_reg <- DT::renderDT({ d <- nv$R; names(d) <- TS_ENR_COLS[names(d)]
+    DT::datatable(d, rownames = FALSE, selection = "single", editable = list(target = "cell"), options = list(dom = "t", pageLength = 50, scrollX = TRUE)) })
+  observeEvent(input$n_reg_cell_edit, { e <- input$n_reg_cell_edit; d <- nv$R; k <- names(d)[e$col + 1L]; v <- trimws(e$value)
+    if (k == "region") { if (!nzchar(v) || v %in% d$region[-e$row]) { note("Each region needs its own name."); nv$R <- d; return() } else d[e$row, k] <- v }
+    else if (k == "opening") { if (!v %in% c("all", "uniform", "logistic")) { note("Opening: all, uniform or logistic."); nv$R <- d; return() } else d[e$row, k] <- v }
+    else { x <- suppressWarnings(as.numeric(v)); if (!is.finite(x) || x < 0) { note("A number >= 0."); nv$R <- d; return() }; d[e$row, k] <- x }
+    nv$R <- d; nv$E <- NULL })
+  observeEvent(input$n_add, { d <- nv$R; l <- d[nrow(d), ]; l$region <- paste("Region", nrow(d) + 1L); nv$R <- rbind(d, l) })
+  observeEvent(input$n_rm, { i <- input$n_reg_rows_selected; if (!length(i)) { note("Select a region first.", "message"); return() }; if (nrow(nv$R) < 2) { note("Keep at least one region."); return() }; nv$R <- nv$R[-i, ] })
+  observeEvent(input$n_ex, { nv$R <- ts_enr_example(); nv$E <- NULL })
+  observeEvent(input$n_run, { e <- tryCatch({ ts_enr_check(nv$R); "" }, error = function(e) conditionMessage(e)); if (nzchar(e)) { note(e); return() }
+    tg <- input$n_target; hz <- input$n_hor; rp <- input$n_reps; if (!is.numeric(tg) || !is.finite(tg) || tg < 1 || !is.numeric(hz) || !is.finite(hz) || hz <= 0 || !is.numeric(rp) || !is.finite(rp) || rp < 1) { note("Target, horizon and replicates: numbers > 0."); return() }
+    E <- tryCatch(ts_enr_simulate(nv$R, tg, hz, as.integer(rp), as.integer(input$n_seed %ts_or% 1)), error = function(e) conditionMessage(e)); if (is.character(E)) { note(E); return() }
+    nv$E <- E; bslib::nav_select("ntab", "Enrollment over time"); s <- ts_enr_summary(E)
+    note(sprintf("%d replicates: the target of %d is reached in %.0f%% of them, median month %.1f.", E$reps, E$target, s[["Reached by the horizon (%)"]], s[["Median month"]]), "message") })
+  fu <- reactive(as.numeric(input$n_fu %ts_or% 0) * as.numeric(input$n_fu_u))
+  output$n_plot <- renderPlot({ E <- nv$E; req(E); r <- ts_enr_reps(E)[["Month target reached"]]; xm <- if (all(is.finite(r))) min(E$horizon, 1.25 * max(r)) else E$horizon; C <- ts_enr_curves(E, seq(0, xm, length.out = 121)); dl <- input$n_dead; graphics::par(mfrow = c(1, 2), mar = c(4.5, 4.5, 2, 1))
+    graphics::plot(C$MONTH, C$Enrolled_P50, type = "n", ylim = c(0, E$target * 1.05), xlab = "Month", ylab = "Patients enrolled", main = "Cumulative enrollment", cex.main = 1)
+    graphics::polygon(c(C$MONTH, rev(C$MONTH)), c(C$Enrolled_P5, rev(C$Enrolled_P95)), col = "#c6dbef", border = NA); graphics::lines(C$MONTH, C$Enrolled_P50, lwd = 2, col = "#08519c")
+    graphics::abline(h = E$target, lty = 2); if (is.numeric(dl) && is.finite(dl)) graphics::abline(v = dl, lty = 2, col = "#d73027")
+    graphics::plot(C$MONTH, C$Sites_P50, type = "n", ylim = c(0, max(C$Sites_P95, 1)), xlab = "Month", ylab = "Open sites", main = "Open sites", cex.main = 1)
+    graphics::polygon(c(C$MONTH, rev(C$MONTH)), c(C$Sites_P5, rev(C$Sites_P95)), col = "#c7e9c0", border = NA); graphics::lines(C$MONTH, C$Sites_P50, lwd = 2, col = "#238b45") })
+  sig <- function(d) { for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4); d }
+  output$n_sum <- DT::renderDT({ E <- nv$E; req(E); s <- ts_enr_summary(E, input$n_dead %ts_or% NA); r <- ts_enr_reps(E)[["Month target reached"]]
+    if (fu() > 0) { lpo <- r + fu(); q <- stats::quantile(lpo[is.finite(lpo)], c(0.05, 0.5, 0.95), names = FALSE); s$`Last patient out: median month` <- q[2]; s$`LPO P5` <- q[1]; s$`LPO P95` <- q[3] }
+    DT::datatable(sig(s), rownames = FALSE, options = list(dom = "t", scrollX = TRUE)) })
+  output$n_hist <- renderPlot({ E <- nv$E; req(E); t <- ts_enr_reps(E)[["Month target reached"]]; t <- t[is.finite(t)]; req(length(t)); graphics::par(mar = c(4.5, 4.5, 1, 1))
+    graphics::hist(t, breaks = 30, col = "#9ecae1", border = "white", main = "", xlab = sprintf("Month the %d-th patient is enrolled (last patient in)", E$target))
+    if (fu() > 0) graphics::hist(t + fu(), breaks = 30, col = grDevices::adjustcolor("#fdae6b", 0.6), border = "white", add = TRUE)
+    dl <- input$n_dead; if (is.numeric(dl) && is.finite(dl)) graphics::abline(v = dl, lty = 2, col = "#d73027")
+    if (fu() > 0) graphics::legend("topright", c("Last patient in", "Last patient out"), fill = c("#9ecae1", grDevices::adjustcolor("#fdae6b", 0.6)), bty = "n") })
+  output$n_byreg <- DT::renderDT({ req(nv$E); DT::datatable(sig(ts_enr_by_region(nv$E)), rownames = FALSE, options = list(dom = "t")) })
+  output$n_sites <- DT::renderDT({ req(nv$E); x <- nv$E$sites[nv$E$sites$REP == 1, ]; DT::datatable(sig(x), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  observeEvent(input$n_save, { E <- nv$E; if (is.null(E)) { note("Simulate the enrollment first (panel B)."); return() }
+    nm <- trimws(input$n_sname %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); b <- function(x) file.path(fd, paste0(nm, x))
+    ts_enr_save(list(name = nm, regions = nv$R, target = E$target, horizon = E$horizon, reps = E$reps, seed = as.integer(input$n_seed %ts_or% 1), deadline = input$n_dead %ts_or% NA, followup_months = fu()), b("_enrollment.json"))
+    utils::write.csv(ts_enr_reps(E), b("_enrollment_replicates.csv"), row.names = FALSE, na = "."); utils::write.csv(ts_enr_curves(E), b("_enrollment_curves.csv"), row.names = FALSE, na = ".")
+    utils::write.csv(ts_enr_summary(E, input$n_dead %ts_or% NA), b("_enrollment_summary.csv"), row.names = FALSE, na = "."); writeLines(ts_enr_script(nm, fd, TS_FILE), b("_enrollment.R"))
+    fs <- b(c("_enrollment.json", "_enrollment_replicates.csv", "_enrollment_curves.csv", "_enrollment_summary.csv", "_enrollment.R")); nv$n_saved <- nv$n_saved + 1
+    output$n_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+}
+ts_enr_script <- function(nm, fd, core_file) {
+  L <- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core <- L[(grep("^#>>> TS CORE", L) + 1L):(grep("^#<<< TS CORE", L) - 1L)]; q <- function(x) deparse(normalizePath(file.path(fd, x), winslash = "/", mustWork = FALSE))
+  c("# ============================================================================",
+    sprintf("# Trial simulation - enrollment %s, written by the PK workflow app (tab 12, step 7) on %s", nm, format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# Run it with R: it reads the regions saved next to it, simulates the same enrollment and writes <name>_enrollment_replicates_script.csv",
+    "# and <name>_enrollment_curves_script.csv: compare them with the files of the app.",
+    "# ============================================================================", "", core, "",
+    sprintf("st <- ts_enr_load(%s)", q(paste0(nm, "_enrollment.json"))),
+    "E <- ts_enr_simulate(st$regions, st$target, st$horizon, st$reps, st$seed)",
+    sprintf("utils::write.csv(ts_enr_reps(E), %s, row.names = FALSE, na = '.')", q(paste0(nm, "_enrollment_replicates_script.csv"))),
+    sprintf("utils::write.csv(ts_enr_curves(E), %s, row.names = FALSE, na = '.')", q(paste0(nm, "_enrollment_curves_script.csv"))),
+    "print(ts_enr_summary(E, if (is.null(st$deadline)) NA else st$deadline)); print(ts_enr_by_region(E))") }
 TS_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
 #<<< QC whole file

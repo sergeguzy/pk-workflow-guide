@@ -715,6 +715,24 @@
 "29_trial_simulation_endpoint","target: success = cohort mean above 12","PASS",0,NA
 "29_trial_simulation_endpoint","probability of success = successes / replicates; exact CI = binom.test","PASS",0,NA
 "29_trial_simulation_endpoint","json round trip: the same decisions","PASS",0,NA
+"29_trial_simulation_enrollment","theory: mean month of the 50th patient = 2 + 50 / 10 (|z| < 3)","PASS",0,NA
+"29_trial_simulation_enrollment","theory: SD = sqrt(50) / 10","PASS",0.00120224753894662,NA
+"29_trial_simulation_enrollment","enrollment stops at the target (50 per replicate)","PASS",0,NA
+"29_trial_simulation_enrollment","hand: screen failure 25% -> rate 0.75","PASS",0,NA
+"29_trial_simulation_enrollment","gamma site rates: mean 0.8, CV 50%","PASS",0.00164199341612256,NA
+"29_trial_simulation_enrollment","uniform opening between months 3 and 9, mean 6","PASS",0.00124828839902828,NA
+"29_trial_simulation_enrollment","logistic opening: share open by months 6 and 9 = truncated CDF","PASS",0.00496457082708469,NA
+"29_trial_simulation_enrollment","closure 10% per year: share of sites closed within 12 months","PASS",0.0345000000000001,NA
+"29_trial_simulation_enrollment","theory: expected patients by month 8 = 10 x 1 x 6 + 5 x 2 x 4 = 100 (|z| < 3)","PASS",0,NA
+"29_trial_simulation_enrollment","Poisson: variance / mean = 1","PASS",0.00914747799149795,NA
+"29_trial_simulation_enrollment","share of region R1 = 60%","PASS",0,NA
+"29_trial_simulation_enrollment","summary: median month and % by the deadline","PASS",0,NA
+"29_trial_simulation_enrollment","curves: 0 before the lag, 50 at the end; sites 0 then 10","PASS",0,NA
+"29_trial_simulation_enrollment","target not reached by the horizon: 0%","PASS",0,NA
+"29_trial_simulation_enrollment","same seed, same patients","PASS",0,NA
+"29_trial_simulation_enrollment","the example: months to 300 patients (5 replicates, seed 9)","PASS",NA,NA
+"29_trial_simulation_enrollment","duplicate regions and a zero steepness stop","PASS",0,NA
+"29_trial_simulation_enrollment","json round trip: the same patients","PASS",0,NA
 "29_trial_simulation_model","fixed effects: values 50, 5, 0.2","PASS",0,NA
 "29_trial_simulation_model","fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen","PASS",0,NA
 "29_trial_simulation_model","omega block: var nV 0.1, cov 0.02, var nCl 0.09","PASS",0,NA
