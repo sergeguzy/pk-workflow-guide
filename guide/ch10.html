@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Worked example: a whole trial simulation, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,168 +15,301 @@
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="../guide/ch10.html" class="cur">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch10.html" class="cur">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch11.html">11. What the Model builder is</a>
-<a href="../guide/ch12.html">12. A tour of the interface</a>
-<a href="../guide/ch13.html">13. The seven steps of a model</a>
-<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
-<a href="../guide/ch15.html">15. The model library</a>
+<a href="../guide/ch12.html">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="../guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch16.html">16. Ordered categorical response</a>
-<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="../guide/ch18.html">18. Time to the first event</a>
-<a href="../guide/ch19.html">19. Repeated time to event</a>
-<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
-<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch17.html">17. Ordered categorical response</a>
+<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="../guide/ch19.html">19. Time to the first event</a>
+<a href="../guide/ch20.html">20. Repeated time to event</a>
+<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch27.html">27. Output tables</a>
-<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
-<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="../guide/ch35.html">35. Automatic route: count data</a>
-<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch37.html">37. Automatic route: time to event</a>
-<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch28.html">28. Output tables</a>
+<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
+<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="../guide/ch36.html">36. Automatic route: count data</a>
+<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch38.html">38. Automatic route: time to event</a>
+<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch46.html">46. More worked examples</a>
-<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch47.html">47. More worked examples</a>
+<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="../guide/ch60.html">60. Words used in this guide</a>
-<a href="../guide/versions.html">61. Version history of this guide</a>
+<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="../guide/ch61.html">61. Words used in this guide</a>
+<a href="../guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>10. Tab 3 Model: exploration, NCA and the automatic model development</h1>
-<p>Tab 3 runs step 3. Its first questions decide the route: - If you ran it before: “Start from scratch” or “Continue where I stopped” (your answers are saved). - “Do you already have a model file (.mdl)?” - <strong>Yes:</strong> the model is run as it is (see “If you already have a model” below). - <strong>No:</strong> “Do you have a NONMEM control stream you want to translate into RsNLME?” <strong>Yes</strong>: the control stream and its dataset are translated, then the usual questions follow (<a href="ch53.html">chapter 53</a>). <strong>No:</strong> “How do you want to build it?” Pirana (step 3 stops) or <strong>R</strong>: the exploratory data analysis starts. - <strong>At the end</strong>, once a <code>.mmdl</code> is written: “Translate the final model into a NONMEM control stream?” and “Translate the RsNLME dataset into a NONMEM dataset?” (<a href="ch53.html">chapter 53</a>).</p>
-<h3 id="exploratory-data-analysis-eda">Exploratory data analysis (EDA)</h3>
-<ol type="1">
-<li>The dataset: the RsNLME dataset of tab 2 (its <code>_mapping.rds</code> is read automatically) or a NONMEM dataset.</li>
-<li>“Subject ID column”, “Time column”, “Response column(s)” (several: a comma list). Without a mapping, the MDV and EVID columns. One DV column with several DVID or CMT values is split into one response per value.</li>
-<li>The dosing: keep the mapping, or say how the doses are coded (dose-point columns, or AMT + CMT).</li>
-<li>The covariates are detected: <strong>categorical</strong> = 2 to 12 levels with a value for every subject (SEX, DOSE, ARM); <strong>continuous</strong> = more than 12 values, constant within a subject (WT, AGE).</li>
-<li>“Save the results next to the dataset?” (or choose a folder): the folder <code>eda_&lt;dataset&gt;_NN</code>. Changed your mind with Back? The EDA, NCA and models go to the folder of your LAST answer (an empty folder left at the first place is removed).</li>
-<li><strong>App only:</strong> “Use the Model builder (graphical interface)?” Yes runs the NCA and opens tab 4 with everything loaded (the route of the tutorial). No continues here.</li>
-<li>For each response: “Descriptive statistics only”, “Plots only” or “Both”. The <strong>strata</strong>: each categorical covariate is offered in turn (“Stratify … by DOSE? [y/N/q]”: y = yes, Enter = no, q = no more).</li>
-<li>Plots: the y axis Linear, Log or Both, and the individual profiles (one panel per subject).</li>
-</ol>
+<h1>10. Worked example: a whole trial simulation, step by step</h1>
+<p>This example goes through the seven steps of tab 12 on one question, the way a trial simulation is built in practice: first <strong>who</strong> the patients are, then <strong>how</strong> the drug behaves in them, then <strong>what</strong> the trial does to them, then <strong>what is measured</strong>, <strong>what can go wrong</strong> (adverse events, dropout) and <strong>how long</strong> recruitment takes. Every number below comes from the script <code>data_nonmem/make_sim_trial_simulation_example.R</code>. It uses the functions of the app (the same code as the screens) and writes its tables into <code>data_nonmem/trial_simulation_example/</code>; run it to get the same numbers, or type the same values in the tab. All data are simulated.</p>
+<p><strong>The question.</strong> A drug like theophylline (a bronchodilator with a narrow therapeutic range) is given for one week. Which regimen puts <strong>at least 70% of the patients</strong> at or above a <strong>trough of 5 mg/L</strong> on the last day, keeps <strong>nausea at or under 10%</strong>, and how long will the trial take to recruit? Three regimens are planned first: <strong>200, 300 and 400 mg every 12 hours</strong>.</p>
+<h3 id="who-the-patients-are-step-1-covariates">1. Who the patients are (step 1, Covariates)</h3>
+<p>The example covariates of the tab: sex (half women), region, weight, age and creatinine clearance. Weight and clearance are log-normal, age is logit-normal between 18 and 80 years, and each sex has its own means, SDs and correlations (men heavier, weight and clearance correlated). In 2000 simulated subjects the median weight is 66 kg in women (5th - 95th percentile 48 - 90) and 80 kg in men (58 - 109); age 48 - 49 years (28 - 70). <em>In the tab:</em> step 1, <strong>Example</strong>, then <strong>Simulate</strong>.</p>
+<h3 id="how-the-drug-behaves-step-2-model">2. How the drug behaves (step 2, Model)</h3>
+<p>A one-compartment model with first-order absorption, with values in the range published for theophylline:</p>
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr>
-<th>Output (in <code>eda_&lt;dataset&gt;_NN/&lt;response&gt;/</code>)</th>
-<th>Content</th>
+<th>Parameter</th>
+<th>Typical value (70 kg)</th>
+<th>Between-subject variability</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>descriptive_statistics/overview.txt</code></td>
-<td>Numbers of observations and subjects, time range, values ≤ 0, BLQ count</td>
+<td>Ka (absorption rate)</td>
+<td>1.5 /h</td>
+<td>42% CV (omega 0.16)</td>
 </tr>
 <tr>
-<td><code>&lt;resp&gt;_summary_overall.csv</code>, <code>&lt;resp&gt;_summary_by_&lt;stratum&gt;.csv</code></td>
-<td>N subjects, N, mean, SD, CV %, geometric mean, median, min, max</td>
+<td>V (volume)</td>
+<td>32 L x (WT/70)</td>
+<td>20% CV (omega 0.04)</td>
 </tr>
 <tr>
-<td><code>&lt;resp&gt;_summary_by_&lt;nominal time&gt;[_and_&lt;stratum&gt;].csv</code></td>
-<td>The same per nominal time (NTIME, NTAD … or the actual time if it has 30 values or fewer)</td>
+<td>CL (clearance)</td>
+<td>2.8 L/h x (WT/70)^0.75</td>
+<td>31% CV (omega 0.09)</td>
 </tr>
 <tr>
-<td>covariate tables</td>
-<td>One row per subject, categorical and continuous</td>
-</tr>
-<tr>
-<td><code>plots/&lt;resp&gt;_vs_time(_log).png</code>, <code>_vs_TAD</code>, <code>_by_&lt;stratum&gt;</code></td>
-<td>Concentration–time plots, with the median per nominal time</td>
-</tr>
-<tr>
-<td><code>plots/&lt;resp&gt;_individual_by_ID.pdf</code></td>
-<td>Individual profiles, 16 per page</td>
+<td>Residual error</td>
+<td>proportional, 15%</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<p>Records flagged below the limit of quantification (a column BLQ, BQL or CENS = 1) are counted in <code>overview.txt</code> and left out of the plots and of the NCA: their value is the LLOQ (or 0), not a measured concentration.</p>
-<p><strong>What to look for:</strong> the dose groups in proportion (dose-normalised profiles overlap if the PK is linear); one or two phases on the log scale (number of compartments); a delay before the rise (lag time or transit); double peaks; outliers; differences between covariate groups.</p>
-<h3 id="nca-non-compartmental-analysis">NCA (non-compartmental analysis)</h3>
-<ol type="1">
-<li>“Do you want an NCA?”; the strata (those of the EDA are proposed).</li>
-<li>“NCA on which doses?”: first dose only (default) or all doses; the route (dose point); “Administration type”: IV bolus, IV infusion or Extravascular; the levels to analyse.</li>
-</ol>
-<p>The method: AUC by the linear-up / log-down rule; the terminal slope λz by the best adjusted R² with at least 3 points after Cmax; C0 back-extrapolated for an IV bolus; CL = Dose / AUC∞ and Vz = CL / λz (CL/F and Vz/F after an extravascular dose). Records flagged BLQ, BQL or CENS = 1 are excluded. Sparse sampling (median below 4 samples per profile, or λz in less than half of the profiles) is flagged, and the naive pooled NCA (one profile of the means) is recommended.</p>
+<p>The half-life is about 8 hours (0.693 x 32 / 2.8). Weight enters V linearly and CL with the allometric exponent 0.75: a heavier patient has a lower concentration for the same dose. <em>In the tab:</em> step 2, <strong>Model code</strong>: paste the model (it is in the script), then panel C links the covariate <code>WT</code> to the simulated weight.</p>
+<h3 id="what-the-trial-does-step-3-design">3. What the trial does (step 3, Design)</h3>
+<p>Three cohorts of 30 patients, one week of treatment: 200, 300 and 400 mg every 12 hours (14 doses). Samples at 1, 2, 4 and 8 h after the first dose, at 1, 2, 4, 8 and 12 h after the last dose, and a trough just before the last dose. The NLME engine simulated <strong>100 replicates</strong> of the trial (each a new set of patients, with new random effects) in 25 seconds.</p>
+<h3 id="what-is-measured-step-4-endpoint">4. What is measured (step 4, Endpoint)</h3>
+<p>The <strong>trough</strong> = the lowest sample of the last day (150 - 168 h). A patient is a <strong>responder</strong> when the trough is at or above 5 mg/L; a cohort <strong>succeeds</strong> when at least 70% of its patients are responders (<em>against a target value</em>, bound 0.7).</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr>
-<th>Output (in <code>eda_&lt;dataset&gt;_NN/NCA/&lt;response&gt;/</code>)</th>
-<th>Content</th>
+<th>Regimen</th>
+<th>Trough, median (5th - 95th percentile)</th>
+<th>Probability of success</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>NCA_&lt;resp&gt;_individual.csv</code></td>
-<td>Per subject: Cmax, Tmax, C0, Clast, Tlast, AUClast, λz, R², half-life, AUC∞, % extrapolated, CL, Vz, dose-normalised values</td>
+<td>200 mg q12h</td>
+<td>3.2 mg/L (1.2 - 6.8)</td>
+<td>0%</td>
 </tr>
 <tr>
-<td><code>NCA_&lt;resp&gt;_summary.csv</code></td>
-<td>Statistics by stratum</td>
+<td>300 mg q12h</td>
+<td>4.8 mg/L (1.8 - 10.2)</td>
+<td>0%</td>
 </tr>
 <tr>
-<td><code>NCA_&lt;resp&gt;_naive_pooled.csv</code>, <code>NCA_&lt;resp&gt;_mean_profile(_log).png</code></td>
-<td>Naive pooled NCA and mean profiles</td>
-</tr>
-<tr>
-<td><code>NCA_settings.txt</code></td>
-<td>The choices made</td>
+<td>400 mg q12h</td>
+<td>6.4 mg/L (2.5 - 13.8)</td>
+<td>30%</td>
 </tr>
 </tbody>
 </table>
-<p>The NCA gives the starting values of the model (CL, V, and Ka from Tmax) and a check of linearity: AUC/Dose should not change with the dose. For an extravascular dose, the Ka is shown right under the NCA table, for all subjects and per stratum: the Ka of a 1-compartment model with that Tmax and lambda_z (geometric mean of the profiles), with the flip-flop alternative (Ka = lambda_z, when absorption is slower than elimination; only IV data can tell them apart). The first model starts from it, in the step-by-step route as in the Model builder.</p>
-<h3 id="the-automatic-model-development-route-use-the-model-builder-no">The automatic model development (route “Use the Model builder?” No)</h3>
-<p>The folder is <code>models_&lt;dataset&gt;_NN</code>. 1. “Build a model now?”; which response is the parent; from which NCA stratum to take CL and V. 2. “How do you want to build the model?”: <strong>step by step from the NCA: 1 → 2 → 3 compartments</strong>, or a model drawn in the Model builder (or any PML file), optionally started from the NCA. 3. The residual error: Mixed (default: additive SD = 10th percentile of the data, proportional 0.3), Proportional or Additive. 4. The initial estimates: sliders with the live curve (in the app) or a preview plot (“Accept these initial estimates?”). 5. The estimation settings and the number of cores, then the fit and its GOF plots. 6. “Number of compartments - what next?”: add a compartment, keep, or stop. Each addition is tested with a likelihood ratio test at α = 0.001; the suggested choice is marked “&lt;- SUGGESTED”. 7. The absorption (oral dose): lag time, chain of transit compartments, transit statement, Weibull (1, 2 or 3), split first-order absorption. Then the elimination: linear, linear + Michaelis-Menten, Michaelis-Menten only. 8. Between fits you can change the parameters (“Parameter settings before fitting”) or edit the code (“Edit the code of this model (.mmdl) and fit it again?”).</p>
-<p><strong>The VPC</strong> (“VPC of this model?”): the strata (columns with a value for every subject, e.g. DOSE), then the “Number of VPC replicates” (default 100). The time grows with the replicates: 100 is enough for a first look; 200 or more for the report takes about twice the time.</p>
-<p><strong>The final model</strong> goes to <code>FINAL_MODEL/</code>: the final <code>.mdl</code> and <code>.mmdl</code> (initial values = final estimates), the dataset, <code>final_parameter_estimates.csv</code>, <code>final_random_effects.csv</code>, the fit results, the GOF plots, the VPC and a <code>README_FINAL.txt</code>.</p>
-<p><strong>The covariate search (SCM, stepwise covariate modelling)</strong> 1. “Start the covariate analysis on the final base model?”; the covariates to test (design variables such as DOSE, ROUTE and ARM are proposed not to be tested). 2. For each covariate: continuous or categorical; for a continuous one the centre of the power model (median, mean, your value); for a categorical one the reference level; the parameters to test; whether it is a body weight (allometric starting values) and whether the dose is per kg; tested or frozen. 3. Forward inclusion at p = 0.05, backward elimination at p = 0.01. 4. “Final covariate model:” accept the selected model, choose your own, or stop.</p>
-<p>Written: <code>scm_log.csv</code>, <code>scm_final_covariate_effects.csv</code> and the final covariate model folder.</p>
-<p>Note: the automatic development tests structure at α = 0.001, while the Report tab uses α = 0.05 by default for its likelihood ratio tests (the note under its alpha field says so); set the Report’s alpha to 0.001 to judge the structural steps the same way.</p>
-<p><strong>Another response</strong> (“Do you have another response to analyze (e.g. a metabolite)?”): the parent model is extended (formation, elimination, residual error, optional peripheral compartment) and fitted jointly or with the parent fixed; the result goes to <code>FINAL_MODEL_&lt;response&gt;</code>.</p>
-<p><strong>At the end</strong> step 3 writes <code>RESULTS_INDEX.txt</code> (where everything is) and <code>step3_rerun_all_answers.R</code> (replays the whole session without questions).</p>
-<h3 id="if-you-already-have-a-model">If you already have a model</h3>
-<p>Answer Yes to “Do you already have a model file (.mdl)?”: 1. The <code>.mdl</code> and the dataset; “Run type”: Fitting or Simulation; the number of cores. 2. The column mapping (“Accept this mapping?”). 3. The estimation settings. Defaults: FOCE-ELS, 1000 iterations, matrix-exponent ODE solver, standard errors by Fisher score. A simulation asks the number of replicates (100) and the seed. 4. Optional output tables (TAD, IRES, IWRES …; at least one for a simulation). 5. The <code>.mmdl</code> file name. Step 3 writes <code>&lt;name&gt;.mmdl</code>, <code>&lt;name&gt;_nlme_host.json</code> and <code>RUN_&lt;name&gt;.bat</code>, checks the file, and offers “Run it now (results, GOF, parameter estimates with SE, VPC)?”.</p>
-<div class="pn"><span><a href="ch09.html">&larr; 9. Tab 12 Trial simulation</a></span><span><a href="ch11.html">11. What the Model builder is &rarr;</a></span></div>
+<p>Even 400 mg q12h succeeds in only 30% of the trials: the troughs vary a lot between patients (clearance, weight), and with a half-life of 8 hours the concentration falls far in 12 hours. <strong>The design is changed</strong> (this is what trial simulation is for): a 4th cohort gets <strong>250 mg every 8 hours</strong> (21 doses) - a similar daily dose with a flatter profile.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Regimen</th>
+<th>Trough, median (5th - 95th percentile)</th>
+<th>Probability of success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>250 mg q8h</td>
+<td>7.1 mg/L (3.2 - 14.2)</td>
+<td><strong>82%</strong> (95% interval 73 - 89%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-can-go-wrong-nausea-step-5-adverse-events">5. What can go wrong: nausea (step 5, Adverse events)</h3>
+<p>Nausea is more frequent at high peak concentrations: a logistic model in the Cmax of the last day, logit(P) = -7 + 0.35 x Cmax (6% at 12 mg/L, 20% at 16 mg/L, 50% at 20 mg/L). The limit is 10% per cohort.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Regimen</th>
+<th>Median nausea rate</th>
+<th>Probability safe (&lt;= 10%)</th>
+<th>Success <strong>and</strong> safe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 mg q12h</td>
+<td>3%</td>
+<td>99%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>300 mg q12h</td>
+<td>17%</td>
+<td>19%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>400 mg q12h</td>
+<td>37%</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>250 mg q8h</td>
+<td>20%</td>
+<td>12%</td>
+<td>8%</td>
+</tr>
+</tbody>
+</table>
+<p>The 8-hour regimen is the best balance, but the window between efficacy and nausea is narrow - as it is for theophylline, whose dose is usually adjusted to the measured concentration. Next ideas to simulate: a slower start (titration), a lower dose every 8 hours, or a responder rule that allows dose adjustment.</p>
+<h3 id="who-leaves-the-trial-step-6-dropout">6. Who leaves the trial (step 6, Dropout)</h3>
+<p>Two causes: 5% of the patients leave for any reason by day 7 (constant hazard), and half of the patients with nausea leave at 150 h, before the last day. The endpoint is then analysed as <strong>complete cases</strong> (a patient who left before the last day has no trough).</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Regimen</th>
+<th>Completed</th>
+<th>Dropped: any reason</th>
+<th>Dropped: nausea</th>
+<th>Success without / with dropout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 mg q12h</td>
+<td>94%</td>
+<td>4.6%</td>
+<td>1.5%</td>
+<td>0% / 0%</td>
+</tr>
+<tr>
+<td>300 mg q12h</td>
+<td>86%</td>
+<td>5.7%</td>
+<td>7.9%</td>
+<td>0% / 0%</td>
+</tr>
+<tr>
+<td>400 mg q12h</td>
+<td>78%</td>
+<td>4.8%</td>
+<td>16.9%</td>
+<td>30% / 31%</td>
+</tr>
+<tr>
+<td>250 mg q8h</td>
+<td>85%</td>
+<td>4.8%</td>
+<td>10.2%</td>
+<td>82% / 79%</td>
+</tr>
+</tbody>
+</table>
+<p>Dropout costs the 8-hour regimen 3 points of probability of success (fewer evaluable patients). Note the informative part: the patients who leave are those with nausea, i.e. with high concentrations, so the completers are not a random sample of the cohort.</p>
+<h3 id="how-long-it-takes-step-7-enrollment">7. How long it takes (step 7, Enrollment)</h3>
+<p>120 patients (4 cohorts of 30) in two regions: region A with 8 sites (start-up lag 2 months, S-shaped opening, 1.5 patients per site per month, 50% CV between sites, 30% screen failure) and region B with 10 sites (lag 3 months, opening spread over 4 months, 1.0 patient per site per month, 60% CV, 25% screen failure, 5% of the sites closing per year).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Last patient in: median month (5th - 95th)</th>
+<th>By month 9</th>
+<th>Last patient out (median)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 + 10 sites</td>
+<td>12.4 (10.4 - 14.9)</td>
+<td>0%</td>
+<td>12.6</td>
+</tr>
+<tr>
+<td>12 + 16 sites</td>
+<td>9.7 (8.5 - 11.0)</td>
+<td>17%</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>Region A, with fewer sites but faster ones, enrolls 55% of the patients. With 10 more sites the median is 2.7 months shorter, but a 9-month deadline is still met in only 17% of the simulated trials: the start-up lags dominate.</p>
+<h3 id="what-the-example-shows">What the example shows</h3>
+<ul>
+<li>The <strong>covariates</strong> (step 1) and the <strong>model</strong> (step 2) make every patient different; the probability of success is about the spread between patients, not about the typical patient.</li>
+<li>The <strong>design</strong> (step 3) is the lever: the dosing interval changed the answer more than the dose.</li>
+<li>The <strong>endpoint and decision rule</strong> (step 4) must be written before simulating: “70% responders at 5 mg/L” is a precise, testable statement.</li>
+<li><strong>Safety</strong> (step 5) and <strong>dropout</strong> (step 6) are part of the answer: “success and safe” is the number that matters.</li>
+<li><strong>Enrollment</strong> (step 7) turns the design into a timeline, with its risk.</li>
+</ul>
+<div class="pn"><span><a href="ch09.html">&larr; 9. Tab 12 Trial simulation</a></span><span><a href="ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

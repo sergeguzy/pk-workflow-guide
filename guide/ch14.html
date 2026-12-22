@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Initial estimates: one method per type of data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>The seven steps of a model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,147 +15,68 @@
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch11.html">11. What the Model builder is</a>
-<a href="../guide/ch12.html">12. A tour of the interface</a>
-<a href="../guide/ch13.html">13. The seven steps of a model</a>
-<a href="../guide/ch14.html" class="cur">14. Initial estimates: one method per type of data</a>
-<a href="../guide/ch15.html">15. The model library</a>
+<a href="../guide/ch12.html">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html" class="cur">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="../guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch16.html">16. Ordered categorical response</a>
-<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="../guide/ch18.html">18. Time to the first event</a>
-<a href="../guide/ch19.html">19. Repeated time to event</a>
-<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
-<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch17.html">17. Ordered categorical response</a>
+<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="../guide/ch19.html">19. Time to the first event</a>
+<a href="../guide/ch20.html">20. Repeated time to event</a>
+<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch27.html">27. Output tables</a>
-<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
-<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="../guide/ch35.html">35. Automatic route: count data</a>
-<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch37.html">37. Automatic route: time to event</a>
-<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch28.html">28. Output tables</a>
+<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
+<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="../guide/ch36.html">36. Automatic route: count data</a>
+<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch38.html">38. Automatic route: time to event</a>
+<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch46.html">46. More worked examples</a>
-<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch47.html">47. More worked examples</a>
+<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="../guide/ch60.html">60. Words used in this guide</a>
-<a href="../guide/versions.html">61. Version history of this guide</a>
+<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="../guide/ch61.html">61. Words used in this guide</a>
+<a href="../guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>14. Initial estimates: one method per type of data</h1>
-<p>A population fit starts from the initial estimates. Far from the solution, the optimizer can stop in a local minimum or fail. The builder gives every type of data a method that puts the starting values close to the data before the engine runs.</p>
-<table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr>
-<th>Data</th>
-<th>What the live curve shows</th>
-<th>Pre-fit button</th>
-<th>Criterion</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Continuous (PK, PD)</td>
-<td>Observed values vs the typical curve per stratum</td>
-<td><strong>A. Pre-fit the PK</strong></td>
-<td>Least squares on the log scale</td>
-</tr>
-<tr>
-<td>Ordered categorical</td>
-<td>Empirical logits per stratum × time vs the predicted cumulative logits</td>
-<td><strong>B. Fit the logits</strong></td>
-<td>Weighted least squares, weight = 1 / variance of each logit</td>
-</tr>
-<tr>
-<td>Count</td>
-<td>Observed counts vs the expected count per interval</td>
-<td>(rate-based start values)</td>
-<td>The crude event rate of the data</td>
-</tr>
-<tr>
-<td>Time to event</td>
-<td>Kaplan-Meier per stratum (event 1, 2, 3 …) vs the predicted population survival</td>
-<td><strong>Fit the hazard to the Kaplan-Meier</strong></td>
-<td>Search of the good region, then least squares on S(t)</td>
-</tr>
-<tr>
-<td>Graded event (time to event + severity given the event)</td>
-<td>Kaplan-Meier, and the empirical logits of the severity on the event rows</td>
-<td><strong>Fit the hazard to the Kaplan-Meier</strong>, then <strong>B. Fit the logits</strong></td>
-<td>As time to event, then as categorical; stratify by the drug column</td>
-</tr>
-<tr>
-<td>Markov process</td>
-<td>P(state j | state i at the previous record) per stratum and interval, observed vs predicted</td>
-<td><strong>B. Fit the transition proportions</strong></td>
-<td>Multinomial deviance, after matching the time scale of the data</td>
-</tr>
-<tr>
-<td>IRT</td>
-<td>Empirical logits of each item vs its predicted logits</td>
-<td><strong>B. Fit the logits, item by item</strong></td>
-<td>As categorical, with the disease progression D frozen</td>
-</tr>
-</tbody>
-</table>
-<p>The principle is the same everywhere: 1. Describe the data on the scale where the model is simple: logits, survival, proportions. 2. Fix what is already known. The PK is fitted first and then kept fixed, because the PK drives the response and not the other way round. 3. Fit only the parameters of the response, with the typical subject of each stratum. 4. Write these values into the model, then let the engine estimate everything together.</p>
-<p>When there is a PK response, the buttons come as <strong>A</strong> (the PK), <strong>B</strong> (the response) and <strong>A then B</strong>. A PK-only model has the <strong>A. Pre-fit the PK</strong> button alone, under the sliders. The PK pre-fit estimates the structural parameters only: the residual SDs and the covariate effects (dCldWT …) keep their values, since one typical subject per stratum cannot estimate them. With a lag time, the observations before Tlag (predicted 0) count with a floor of 1 % of the smallest observation, so Tlag is moved below them.</p>
-<h3 id="time-to-event-the-search-of-the-good-region">Time to event: the search of the good region</h3>
-<p>A survival curve is flat at both ends. If the hazard is far too low, the predicted survival stays at 1; if it is far too high, it falls to 0 before the first Kaplan-Meier step. Either way, a small change of the parameters does not change the fit, so a plain local fit does not move. <strong>Fit the hazard to the Kaplan-Meier</strong> therefore searches first:</p>
-<ol type="1">
-<li>Each hazard parameter in turn is tried at its value × 0.001, 0.01, 0.03, 0.1, 0.3, 0.6, 1.8, 3, 10, 30, 100 and
-<ol start="1000" type="1">
-<li>A parameter that can be negative (Beta) is tried at its value ± 0.25 to 3 units. The best value is kept, then the next parameter is tried.</li>
-</ol></li>
-<li>This is done twice (two sweeps), then the local least-squares fit starts from the best point.</li>
-<li>The result is checked: the root mean square distance between the predicted survival and the Kaplan-Meier must be 0.08 or less.
-<ul>
-<li>If it is, the message says “good region found” and the sliders show the values.</li>
-<li>If it is not, the message says <strong>No good region found - play yourself with the initial estimates</strong>. Move h0 first (the overall fall of the curve), then the drug and time effects, until the lines follow the Kaplan-Meier. Then click the button again from there, or write the values.</li>
-<li>The automatic time-to-event route runs the same search by itself, then fits, tests and checks the model (<a href="ch37.html">chapter 37</a>).</li>
-<li>The automatic PK/PD route does the same for a continuous PD response (Emax, indirect response): starting values from the data and the average PK, then a search of the PD parameters with the PK fixed; the quality is r² of the group × time means (<a href="ch38.html">chapter 38</a>).</li>
-</ul></li>
-</ol>
-<p>Test (example 03, first event, three doses per subject, 4 dose groups; the PK pre-fitted):</p>
+<h1>14. The seven steps of a model</h1>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -164,32 +85,51 @@
 </colgroup>
 <thead>
 <tr>
-<th>Start</th>
-<th>Without the search</th>
-<th>With the search</th>
+<th>Step</th>
+<th>What happens</th>
+<th>What you check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>builder default (h0 = crude rate, Emax 1, EC50 1)</td>
-<td>distance 0.052</td>
-<td>0.052 (73 trials, 41 s)</td>
+<td>1 Dataset</td>
+<td>Load the data; the mapping is proposed from the column names.</td>
+<td>Every response and dose point mapped; the strata (e.g. DOSE).</td>
 </tr>
 <tr>
-<td>far too low (h0 1e-6, Emax 0.1, EC50 100)</td>
-<td>0.087: not good</td>
-<td>0.052 (83 s)</td>
+<td>2 Structure</td>
+<td>Library model, then compartments, flows, doses, responses.</td>
+<td>“The model is complete” and “Everything is mapped” (green).</td>
 </tr>
 <tr>
-<td>far too high (h0 1, Emax 50, EC50 0.01)</td>
-<td>0.658: the fit did not move</td>
-<td>0.052 (53 s)</td>
+<td>3 Initial estimates</td>
+<td>Sliders, live curve, pre-fit buttons (<a href="ch15.html">chapter 15</a>).</td>
+<td>The lines follow the points in every stratum. Then “Write these values into the model”.</td>
+</tr>
+<tr>
+<td>4 Covariates</td>
+<td>Covariate relationships.</td>
+<td></td>
+</tr>
+<tr>
+<td>5 Fit, GOF, VPC</td>
+<td>The engine fit and step 3.</td>
+<td>Convergence, standard errors, VPC (<a href="ch40.html">chapter 40</a>).</td>
+</tr>
+<tr>
+<td>6 Covariate search</td>
+<td>Stepwise search.</td>
+<td></td>
+</tr>
+<tr>
+<td>7 Final model</td>
+<td>The final model and its report.</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<p>Every start ends at the same values: h0 0.00108, Emax 1.68, EC50 0.45. The engine then estimates everything together (the true values are h0 0.001, Emax 3, EC50 2; Emax and EC50 trade off on the typical curve).</p>
-<p>Estimates taken from an earlier fit (“Take these estimates”, “Start from the final estimates of the previous model”, “Take the SCM result into the model”) use the absolute value of the residual SDs: an SD enters the likelihood squared, so an unbounded fit can end at −0.13 for 0.13.</p>
-<div class="pn"><span><a href="ch13.html">&larr; 13. The seven steps of a model</a></span><span><a href="ch15.html">15. The model library &rarr;</a></span></div>
+<p>Two habits save time: - <strong>Write the slider values into the model before running.</strong> The sliders only change the live curve, not the model. - <strong>“Check with the NLME engine”</strong> under the sliders computes the same curve with the engine. A difference shows a model the fast R curve does not read the same way.</p>
+<div class="pn"><span><a href="ch13.html">&larr; 13. A tour of the interface</a></span><span><a href="ch15.html">15. Initial estimates: one method per type of data &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Action code: dobefore and doafter - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Reset column (two periods) and the sort option - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,306 +15,143 @@
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch11.html">11. What the Model builder is</a>
-<a href="../guide/ch12.html">12. A tour of the interface</a>
-<a href="../guide/ch13.html">13. The seven steps of a model</a>
-<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
-<a href="../guide/ch15.html">15. The model library</a>
+<a href="../guide/ch12.html">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="../guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch16.html">16. Ordered categorical response</a>
-<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="../guide/ch18.html">18. Time to the first event</a>
-<a href="../guide/ch19.html">19. Repeated time to event</a>
-<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch24.html" class="cur">24. Action code: dobefore and doafter</a>
-<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch17.html">17. Ordered categorical response</a>
+<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="../guide/ch19.html">19. Time to the first event</a>
+<a href="../guide/ch20.html">20. Repeated time to event</a>
+<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="../guide/ch24.html" class="cur">24. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch27.html">27. Output tables</a>
-<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
-<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="../guide/ch35.html">35. Automatic route: count data</a>
-<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch37.html">37. Automatic route: time to event</a>
-<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch28.html">28. Output tables</a>
+<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
+<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="../guide/ch36.html">36. Automatic route: count data</a>
+<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch38.html">38. Automatic route: time to event</a>
+<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch46.html">46. More worked examples</a>
-<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch47.html">47. More worked examples</a>
+<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="../guide/ch60.html">60. Words used in this guide</a>
-<a href="../guide/versions.html">61. Version history of this guide</a>
+<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="../guide/ch61.html">61. Words used in this guide</a>
+<a href="../guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>24. Action code: dobefore and doafter</h1>
-<p><strong>Question.</strong> - Urine is collected over intervals, and the bladder is emptied after each collection. - The non-renal clearance is induced from the second dose on.</p>
-<p><strong>Data.</strong> <code>08_dobefore_doafter/data.csv</code>: - 40 subjects; 100 mg at 0, 24 and 48 h; plasma CONC and urine UAE (the amount of each interval, recorded at its end). - Truth: Ka 1, V 30, Clr 2 (into urine), Clnr 3 × (1 + 0.5 from the 2nd dose).</p>
-<p><strong>Build it.</strong> 1. Library: Start empty. 2. Compartments: Aa (amount), A1 (volume V), Ae (amount, the urine). 3. Flows: - Aa → A1 first-order; - A1 → Ae clearance named Clr; - A1 → elimination with your own expression <code>Clnr * (1 + Ind * (nDose &gt; 1)) * C</code>. 4. Doses: Aa; Before each dose: <code>nDose = nDose + 1</code>. 5. Responses: - CObs = C (proportional); - AeObs = Ae (proportional), with “After each observation”: <code>Ae = 0</code>.</p>
-<p><strong>PML written.</strong></p>
-<pre><code>deriv(Ae = Clr * C)
-real(nDose)
-sequence {
-    nDose = 0
-}
-dosepoint(Aa, dobefore = {nDose = nDose + 1})
-observe(AeObs = Ae * (1 + AeEps), doafter = {Ae = 0})</code></pre>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>Part</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>real(nDose)</code></td>
-<td>A variable set by the action code (not a parameter, not a compartment).</td>
-</tr>
-<tr>
-<td><code>sequence { nDose = 0 }</code></td>
-<td>Its value at the start.</td>
-</tr>
-<tr>
-<td><code>dobefore = {nDose = nDose + 1}</code></td>
-<td>Run just before each dose: the dose counter.</td>
-</tr>
-<tr>
-<td><code>doafter = {Ae = 0}</code></td>
-<td>Run just after each urine observation: the bladder is emptied, so the next record is the amount of the next interval.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Results.</strong></p>
-<table>
-<colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-</colgroup>
-<thead>
-<tr>
-<th>Model</th>
-<th>−2LL</th>
-<th>Clr</th>
-<th>Clnr</th>
-<th>Ind</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>with the urine doafter</td>
-<td>473.96</td>
-<td>1.958</td>
-<td>3.022</td>
-<td>0.498</td>
-</tr>
-<tr>
-<td>without it (urine read as cumulative: wrong)</td>
-<td>2438.33</td>
-<td>0.541</td>
-<td>4.481</td>
-<td>0.347</td>
-</tr>
-<tr>
-<td>truth</td>
-<td></td>
-<td>2</td>
-<td>3</td>
-<td>0.5</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Check.</strong> A model with action code is drawn by the NLME engine in the live curve (a few seconds), not by the fast R curve.</p>
+<h1>24. Reset column (two periods) and the sort option</h1>
+<p><strong>Question.</strong> In a crossover study each subject is dosed twice, and the time restarts at 0 in the second period. The engine must restart the subject, not continue it.</p>
+<p><strong>Data.</strong> <code>07_reset_sort/data.csv</code>: - 30 subjects × 2 periods (10 mg, then 30 mg); TIME restarts at 0. - RESET = 1 on the first record of period 2, else 0.</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: the Reset item (“Reset - restart the subject”) is mapped to RESET automatically, with low / high = 1 / 1 proposed from the data. 3. The Run tab “Sort” box is unticked automatically.</p>
+<p><strong>Written in the <code>.mmdl</code></strong> (not in the PML):</p>
+<pre><code>##COLDEF
+reset(&quot;RESET&quot;, c(1, 1))
+##ESTARGS
+sort=FALSE ...</code></pre>
+<ul>
+<li><code>reset()</code> sets every compartment back to 0 and the time back to 0 when the column value is between low and high.</li>
+<li><code>sort=FALSE</code> keeps the records in file order. Sorted by time, the two periods would be mixed.</li>
+</ul>
+<p><strong>Results.</strong> - With the reset, −2LL = −1381.33. - The same data with period 2 shifted by 1000 h and no reset give the identical −2LL. - Without the reset the engine refuses the data: “backwards time step from 24 to 0”.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/08_dobefore_doafter/">example 08_dobefore_doafter</a>: <code>08_dobefore_doafter_test_steps.pptx</code>, <code>A_urine_counter.mdl</code>, <code>A_urine_counter.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_urine_doafter_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_urine_counter -2LL 3385.36.</p>
-<p><em>Steps, from <a href="../examples/08_dobefore_doafter/steps.txt"><code>steps.txt</code> of example 08_dobefore_doafter</a>:</em></p>
+<p>Folder <a href="../examples/07_reset_sort/">example 07_reset_sort</a>: <code>07_reset_sort_test_steps.pptx</code>, <code>A_reset.mdl</code>, <code>A_reset.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_reset_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_reset -2LL -288.32.</p>
+<p><em>Steps, from <a href="../examples/07_reset_sort/steps.txt"><code>steps.txt</code> of example 07_reset_sort</a>:</em></p>
 <ol type="1">
-<li>Library: Start empty. Compartments: Aa (amount), A1 (volume V), Ae (amount, urine).</li>
-<li>Flows: Aa -&gt; A1 first-order (Ka); A1 -&gt; Ae clearance, parameter name Clr; A1 -&gt; elimination ‘your own expression’: Clnr * (1 + Ind * (nDose &gt; 1)) * C.</li>
-<li>Doses: Aa; ‘Action code at each dose’, Before each dose: nDose = nDose + 1.</li>
-<li>Responses: CObs = C (proportional); AeObs = Ae (proportional), After each observation: Ae = 0.</li>
-<li>Data: id = ID, time = TIME, Aa = AMT, CObs = CONC, AeObs = UAE.</li>
-<li>Compare with A_urine_counter.mdl.</li>
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; ‘Reset - restart the subject’ = RESET (automatic), low/high 1/1.</li>
+<li>Run tab: the Sort box is unticked automatically.</li>
+<li>Compare the saved .mmdl with A_reset.mmdl: ##COLDEF reset(“RESET”, c(1, 1)) and sort=FALSE.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/08_dobefore_doafter/">the walkthrough of example 08_dobefore_doafter</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/07_reset_sort/">the walkthrough of example 07_reset_sort</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_01.webp" /></p>
+<p><img loading="lazy" src="../img/07_reset_sort_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_08</li>
+<li>Type a project name, e.g. demo_07</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_02.webp" /></p>
+<p><img loading="lazy" src="../img/07_reset_sort_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_03.webp" /></p>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/07_reset_sort_03.webp" /></p>
 <ol type="1">
-<li>Click Start empty</li>
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
 </ol>
-<p><strong>Compartments: Aa, A1 and the urine Ae</strong></p>
-<p>Compartments tab: add Aa (amount only), A1 (with a volume V) and Ae (amount only: the urine), one at a time (Add).</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_04.webp" /></p>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/07_reset_sort_04.webp" /></p>
 <ol type="1">
-<li>Click the Compartments tab</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_05.webp" /></p>
-<ol type="1">
-<li>Name: Aa</li>
-<li>Kind: Amount only</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_06.webp" /></p>
-<ol type="1">
-<li>Name: A1</li>
-<li>Kind: With a volume</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_07.webp" /></p>
-<ol type="1">
-<li>Volume name: V</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_08.webp" /></p>
-<ol type="1">
-<li>Name: Ae</li>
-<li>Kind: Amount only (urine)</li>
-<li>Click Add</li>
-</ol>
-<p><strong>Flows</strong></p>
-<p>Flows tab: Aa -&gt; A1 first-order (Ka); A1 -&gt; Ae clearance named Clr; A1 -&gt; elimination with your own expression Clnr * (1 + Ind * (nDose &gt; 1)) * C (the non-renal clearance rises after the first dose).</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_09.webp" /></p>
-<ol type="1">
-<li>Click the Flows tab</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_10.webp" /></p>
-<ol type="1">
-<li>From: Aa</li>
-<li>To: A1</li>
-<li>Type: First-order (Ka)</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_11.webp" /></p>
-<ol type="1">
-<li>From: A1</li>
-<li>To: Ae</li>
-<li>Type: Clearance</li>
-<li>Parameter name: Clr</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_12.webp" /></p>
-<ol type="1">
-<li>From: A1</li>
-<li>To: elimination</li>
-<li>Type: Your own rate expression</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_13.webp" /></p>
-<ol type="1">
-<li>The expression</li>
-<li>Click Add</li>
-</ol>
-<p><strong>Doses: a dose counter</strong></p>
-<p>Doses tab: dose into Aa; “Action code at each dose”, before each dose: nDose = nDose + 1.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_14.webp" /></p>
-<ol type="1">
-<li>Click the Doses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_15.webp" /></p>
-<ol type="1">
-<li>Dose into Aa</li>
-<li>Click Action code at each dose (opens the panel)</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_16.webp" /></p>
-<ol type="1">
-<li>Before each dose: nDose = nDose + 1</li>
-<li>Click Add</li>
-</ol>
-<p><strong>Responses: plasma and urine</strong></p>
-<p>Responses tab: CObs = C (proportional error); AeObs = Ae (proportional), and after each observation Ae = 0 (the urine is emptied at each collection).</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_17.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_18.webp" /></p>
-<ol type="1">
-<li>Choose Continuous</li>
-<li>Observed: CObs</li>
-<li>Predicted: C</li>
-<li>Residual error: Proportional</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_19.webp" /></p>
-<ol type="1">
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_20.webp" /></p>
-<ol type="1">
-<li>Observed: AeObs</li>
-<li>Predicted: Ae</li>
-<li>Residual error: Proportional</li>
-<li>After each observation: Ae = 0</li>
-<li>Click Add</li>
+<li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_21.webp" /></p>
+<p><img loading="lazy" src="../img/07_reset_sort_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_22.webp" /></p>
+<p><img loading="lazy" src="../img/07_reset_sort_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: id = ID, time = TIME, Aa = AMT, CObs = CONC, AeObs = UAE. Check it.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_23.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC, and “Reset - restart the subject” = RESET (low/high 1/1). Check it.</p>
+<p><img loading="lazy" src="../img/07_reset_sort_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_urine_counter.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/08_dobefore_doafter_24.webp" /></p>
+<p><strong>The Sort box is unticked by itself</strong></p>
+<p>With a reset column the records must stay in the file order: the Run tab unticks “Sort the data by ID and time” by itself. The saved .mmdl gets reset(“RESET”, c(1, 1)) and sort=FALSE (compare with A_reset.mmdl).</p>
+<p><img loading="lazy" src="../img/07_reset_sort_08.webp" /></p>
 <ol type="1">
-<li>Compare the PML with A_urine_counter.mdl</li>
+<li>Click the Run tab</li>
 </ol>
-<div class="pn"><span><a href="ch23.html">&larr; 23. Reset column (two periods) and the sort option</a></span><span><a href="ch25.html">25. Procedure blocks: code that runs at given times &rarr;</a></span></div>
+<p><img loading="lazy" src="../img/07_reset_sort_09.webp" /></p>
+<ol type="1">
+<li>Sort the data: unticked</li>
+</ol>
+<div class="pn"><span><a href="ch23.html">&larr; 23. Power residual error and BQL data</a></span><span><a href="ch25.html">25. Action code: dobefore and doafter &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

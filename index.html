@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home - PK workflow user guide</title><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><a href="index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="guide/ch01.html">Guide</a><a href="examples/">Examples</a><a href="datasets/">Datasets</a><a href="movies/">Movies</a><a href="scripts/">Scripts</a></nav></header>
+<header class="top"><a href="index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="guide/ch01.html">Guide</a><a href="examples/">Examples</a><a href="datasets/">Datasets</a><a href="movies/">Movies</a><a href="scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base=""><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,68 +15,69 @@
 <a href="guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="guide/ch11.html">11. What the Model builder is</a>
-<a href="guide/ch12.html">12. A tour of the interface</a>
-<a href="guide/ch13.html">13. The seven steps of a model</a>
-<a href="guide/ch14.html">14. Initial estimates: one method per type of data</a>
-<a href="guide/ch15.html">15. The model library</a>
+<a href="guide/ch12.html">12. What the Model builder is</a>
+<a href="guide/ch13.html">13. A tour of the interface</a>
+<a href="guide/ch14.html">14. The seven steps of a model</a>
+<a href="guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="guide/ch16.html">16. Ordered categorical response</a>
-<a href="guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="guide/ch18.html">18. Time to the first event</a>
-<a href="guide/ch19.html">19. Repeated time to event</a>
-<a href="guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="guide/ch24.html">24. Action code: dobefore and doafter</a>
-<a href="guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="guide/ch17.html">17. Ordered categorical response</a>
+<a href="guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="guide/ch19.html">19. Time to the first event</a>
+<a href="guide/ch20.html">20. Repeated time to event</a>
+<a href="guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="guide/ch24.html">24. Reset column (two periods) and the sort option</a>
+<a href="guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="guide/ch27.html">27. Output tables</a>
-<a href="guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="guide/ch29.html">29. Continuous-time Markov process</a>
-<a href="guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="guide/ch35.html">35. Automatic route: count data</a>
-<a href="guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="guide/ch37.html">37. Automatic route: time to event</a>
-<a href="guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="guide/ch28.html">28. Output tables</a>
+<a href="guide/ch29.html">29. Closed form (cfMicro)</a>
+<a href="guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="guide/ch36.html">36. Automatic route: count data</a>
+<a href="guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="guide/ch38.html">38. Automatic route: time to event</a>
+<a href="guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="guide/ch46.html">46. More worked examples</a>
-<a href="guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="guide/ch47.html">47. More worked examples</a>
+<a href="guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="guide/ch60.html">60. Words used in this guide</a>
-<a href="guide/versions.html">61. Version history of this guide</a>
+<a href="guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="guide/ch61.html">61. Words used in this guide</a>
+<a href="guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="examples/">All worked examples</a><a href="datasets/">Practice datasets</a><a href="movies/">Demo movies</a><a href="scripts/">R scripts for QC</a>
 </div></aside>
 <main>
 <h1>The PK workflow: user guide</h1>
-<p>Guide version <b>1.66</b> (2026-12-21 23:55), for the app version 2026-12-21 23:53.</p>
+<p>Guide version <b>1.67</b> (2026-12-22 00:00), for the app version 2026-12-21 23:59.</p>
 <p>The PK workflow app is one file, <code>PK_workflow_app.R</code>, that you receive from its owner. This site is its user guide: how the app works, step by step, with pictures of the app and numbered arrows showing where to click, and worked examples with data to reproduce click by click. Free and open to everyone: no account, no login.</p>
 <div class="note"><b>Start here:</b> <a href="guide/ch02.html">2. Installation, launch and projects</a>, then the <a href="guide/ch04.html">tutorial</a>. Then pick the <a href="examples/">worked example</a> closest to your data. The search box (left, on every page) finds a word in all chapters and examples.</div>
 <div class="cards">
@@ -89,12 +90,12 @@
 </div>
 <h2>Contents</h2><ul>
 <li><b>Part I. The workflow</b>: <a href="guide/ch01.html">What the PK workflow is</a> &middot; <a href="guide/ch02.html">Installation, launch and projects</a> &middot; <a href="guide/ch03.html">The order of work</a> &middot; <a href="guide/ch04.html">Tutorial: a complete population PK analysis, step by step</a></li>
-<li><b>Part II. Setup, dataset, exploration and NCA</b>: <a href="guide/ch05.html">Tab 1 Setup: is the computer ready?</a> &middot; <a href="guide/ch06.html">How tabs 2 and 3 work: questions and answers</a> &middot; <a href="guide/ch07.html">Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a> &middot; <a href="guide/ch08.html">Tab 11 Data tools: from raw files to the dataset of the model</a> &middot; <a href="guide/ch09.html">Tab 12 Trial simulation</a> &middot; <a href="guide/ch10.html">Tab 3 Model: exploration, NCA and the automatic model development</a></li>
-<li><b>Part III. The Model builder</b>: <a href="guide/ch11.html">What the Model builder is</a> &middot; <a href="guide/ch12.html">A tour of the interface</a> &middot; <a href="guide/ch13.html">The seven steps of a model</a> &middot; <a href="guide/ch14.html">Initial estimates: one method per type of data</a> &middot; <a href="guide/ch15.html">The model library</a></li>
-<li><b>Part IV. Worked examples, one per type of data</b>: <a href="guide/ch16.html">Ordered categorical response</a> &middot; <a href="guide/ch17.html">Count response, and the cumulative count</a> &middot; <a href="guide/ch18.html">Time to the first event</a> &middot; <a href="guide/ch19.html">Repeated time to event</a> &middot; <a href="guide/ch20.html">Graded event: time to event × severity given the event</a> &middot; <a href="guide/ch21.html">Joint model: PK + categorical + count + time to event</a> &middot; <a href="guide/ch22.html">Power residual error and BQL data</a> &middot; <a href="guide/ch23.html">Reset column (two periods) and the sort option</a> &middot; <a href="guide/ch24.html">Action code: dobefore and doafter</a> &middot; <a href="guide/ch25.html">Procedure blocks: code that runs at given times</a></li>
-<li><b>procedure meals (runs from time 0 for each subject; sleep() waits)</b>: <a href="guide/ch26.html">Time after the first dose, and times before the first dose</a> &middot; <a href="guide/ch27.html">Output tables</a> &middot; <a href="guide/ch28.html">Closed form (cfMicro)</a> &middot; <a href="guide/ch29.html">Continuous-time Markov process</a> &middot; <a href="guide/ch30.html">Markov process with PK, drug effect and random effect</a> &middot; <a href="guide/ch31.html">Item response theory (IRT)</a> &middot; <a href="guide/ch32.html">Initial value of a compartment (sequence)</a> &middot; <a href="guide/ch33.html">Automatic route: let the app find the best PK model</a> &middot; <a href="guide/ch34.html">Automatic route: a categorical score</a> &middot; <a href="guide/ch35.html">Automatic route: count data</a> &middot; <a href="guide/ch36.html">Automatic route: continuous-time Markov process</a> &middot; <a href="guide/ch37.html">Automatic route: time to event</a> &middot; <a href="guide/ch38.html">Automatic route: PK/PD (Emax and indirect response)</a></li>
-<li><b>Part V. Fit, diagnostics, report, and the other tabs</b>: <a href="guide/ch39.html">Step 3: fit, goodness of fit and VPC</a> &middot; <a href="guide/ch40.html">Covariate scenarios (as in Phoenix)</a> &middot; <a href="guide/ch41.html">Bootstrap: confidence intervals when the standard errors fail</a> &middot; <a href="guide/ch42.html">Likelihood profile: confidence intervals from the −2LL</a> &middot; <a href="guide/ch43.html">Nonparametric step: is the distribution of the random effects really normal?</a> &middot; <a href="guide/ch44.html">Secondary parameters and simulation of new dosing regimens</a> &middot; <a href="guide/ch45.html">Fitting order: simultaneous or sequential</a> &middot; <a href="guide/ch46.html">More worked examples</a> &middot; <a href="guide/ch47.html">Tab 6 My work: every model and fit of the project</a> &middot; <a href="guide/ch48.html">Tab 5 Report: the model-development table and the report</a> &middot; <a href="guide/ch49.html">Tab 5 Report: the FDA submission package</a> &middot; <a href="guide/ch50.html">Tab 5 Report: does the covariate search prove what it says?</a> &middot; <a href="guide/ch51.html">Tab 7 Categorical data: ordered levels on the logit scale</a> &middot; <a href="guide/ch52.html">The scripts of steps 1 to 5, without the app</a> &middot; <a href="guide/ch53.html">NONMEM &lt;-&gt; RsNLME translator</a> &middot; <a href="guide/ch54.html">Tab 8 Mixture: population mixture models (EM algorithm in R)</a> &middot; <a href="guide/ch55.html">Tab 9 Bioequivalence: modelling + simulation for BE studies</a> &middot; <a href="guide/ch56.html">Tab 10 Optimal sampling: D-optimal design of a clinical study</a></li>
-<li><b>Part VI. Reference</b>: <a href="guide/ch57.html">Testing and regenerating the examples</a> &middot; <a href="guide/ch58.html">How this guide is kept up to date</a> &middot; <a href="guide/ch59.html">Troubleshooting and known limits</a> &middot; <a href="guide/ch60.html">Words used in this guide</a> &middot; <a href="guide/versions.html">Version history of this guide</a></li>
+<li><b>Part II. Setup, dataset, exploration and NCA</b>: <a href="guide/ch05.html">Tab 1 Setup: is the computer ready?</a> &middot; <a href="guide/ch06.html">How tabs 2 and 3 work: questions and answers</a> &middot; <a href="guide/ch07.html">Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a> &middot; <a href="guide/ch08.html">Tab 11 Data tools: from raw files to the dataset of the model</a> &middot; <a href="guide/ch09.html">Tab 12 Trial simulation</a> &middot; <a href="guide/ch10.html">Worked example: a whole trial simulation, step by step</a> &middot; <a href="guide/ch11.html">Tab 3 Model: exploration, NCA and the automatic model development</a></li>
+<li><b>Part III. The Model builder</b>: <a href="guide/ch12.html">What the Model builder is</a> &middot; <a href="guide/ch13.html">A tour of the interface</a> &middot; <a href="guide/ch14.html">The seven steps of a model</a> &middot; <a href="guide/ch15.html">Initial estimates: one method per type of data</a> &middot; <a href="guide/ch16.html">The model library</a></li>
+<li><b>Part IV. Worked examples, one per type of data</b>: <a href="guide/ch17.html">Ordered categorical response</a> &middot; <a href="guide/ch18.html">Count response, and the cumulative count</a> &middot; <a href="guide/ch19.html">Time to the first event</a> &middot; <a href="guide/ch20.html">Repeated time to event</a> &middot; <a href="guide/ch21.html">Graded event: time to event × severity given the event</a> &middot; <a href="guide/ch22.html">Joint model: PK + categorical + count + time to event</a> &middot; <a href="guide/ch23.html">Power residual error and BQL data</a> &middot; <a href="guide/ch24.html">Reset column (two periods) and the sort option</a> &middot; <a href="guide/ch25.html">Action code: dobefore and doafter</a> &middot; <a href="guide/ch26.html">Procedure blocks: code that runs at given times</a></li>
+<li><b>procedure meals (runs from time 0 for each subject; sleep() waits)</b>: <a href="guide/ch27.html">Time after the first dose, and times before the first dose</a> &middot; <a href="guide/ch28.html">Output tables</a> &middot; <a href="guide/ch29.html">Closed form (cfMicro)</a> &middot; <a href="guide/ch30.html">Continuous-time Markov process</a> &middot; <a href="guide/ch31.html">Markov process with PK, drug effect and random effect</a> &middot; <a href="guide/ch32.html">Item response theory (IRT)</a> &middot; <a href="guide/ch33.html">Initial value of a compartment (sequence)</a> &middot; <a href="guide/ch34.html">Automatic route: let the app find the best PK model</a> &middot; <a href="guide/ch35.html">Automatic route: a categorical score</a> &middot; <a href="guide/ch36.html">Automatic route: count data</a> &middot; <a href="guide/ch37.html">Automatic route: continuous-time Markov process</a> &middot; <a href="guide/ch38.html">Automatic route: time to event</a> &middot; <a href="guide/ch39.html">Automatic route: PK/PD (Emax and indirect response)</a></li>
+<li><b>Part V. Fit, diagnostics, report, and the other tabs</b>: <a href="guide/ch40.html">Step 3: fit, goodness of fit and VPC</a> &middot; <a href="guide/ch41.html">Covariate scenarios (as in Phoenix)</a> &middot; <a href="guide/ch42.html">Bootstrap: confidence intervals when the standard errors fail</a> &middot; <a href="guide/ch43.html">Likelihood profile: confidence intervals from the −2LL</a> &middot; <a href="guide/ch44.html">Nonparametric step: is the distribution of the random effects really normal?</a> &middot; <a href="guide/ch45.html">Secondary parameters and simulation of new dosing regimens</a> &middot; <a href="guide/ch46.html">Fitting order: simultaneous or sequential</a> &middot; <a href="guide/ch47.html">More worked examples</a> &middot; <a href="guide/ch48.html">Tab 6 My work: every model and fit of the project</a> &middot; <a href="guide/ch49.html">Tab 5 Report: the model-development table and the report</a> &middot; <a href="guide/ch50.html">Tab 5 Report: the FDA submission package</a> &middot; <a href="guide/ch51.html">Tab 5 Report: does the covariate search prove what it says?</a> &middot; <a href="guide/ch52.html">Tab 7 Categorical data: ordered levels on the logit scale</a> &middot; <a href="guide/ch53.html">The scripts of steps 1 to 5, without the app</a> &middot; <a href="guide/ch54.html">NONMEM &lt;-&gt; RsNLME translator</a> &middot; <a href="guide/ch55.html">Tab 8 Mixture: population mixture models (EM algorithm in R)</a> &middot; <a href="guide/ch56.html">Tab 9 Bioequivalence: modelling + simulation for BE studies</a> &middot; <a href="guide/ch57.html">Tab 10 Optimal sampling: D-optimal design of a clinical study</a></li>
+<li><b>Part VI. Reference</b>: <a href="guide/ch58.html">Testing and regenerating the examples</a> &middot; <a href="guide/ch59.html">How this guide is kept up to date</a> &middot; <a href="guide/ch60.html">Troubleshooting and known limits</a> &middot; <a href="guide/ch61.html">Words used in this guide</a> &middot; <a href="guide/versions.html">Version history of this guide</a></li>
 </ul>
 </main></div>
 <script src="search.js"></script>

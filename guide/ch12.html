@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A tour of the interface - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>What the Model builder is - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,135 +15,103 @@
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch11.html">11. What the Model builder is</a>
-<a href="../guide/ch12.html" class="cur">12. A tour of the interface</a>
-<a href="../guide/ch13.html">13. The seven steps of a model</a>
-<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
-<a href="../guide/ch15.html">15. The model library</a>
+<a href="../guide/ch12.html" class="cur">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="../guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch16.html">16. Ordered categorical response</a>
-<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="../guide/ch18.html">18. Time to the first event</a>
-<a href="../guide/ch19.html">19. Repeated time to event</a>
-<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
-<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch17.html">17. Ordered categorical response</a>
+<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="../guide/ch19.html">19. Time to the first event</a>
+<a href="../guide/ch20.html">20. Repeated time to event</a>
+<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch27.html">27. Output tables</a>
-<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
-<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="../guide/ch35.html">35. Automatic route: count data</a>
-<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch37.html">37. Automatic route: time to event</a>
-<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch28.html">28. Output tables</a>
+<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
+<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="../guide/ch36.html">36. Automatic route: count data</a>
+<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch38.html">38. Automatic route: time to event</a>
+<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch46.html">46. More worked examples</a>
-<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch47.html">47. More worked examples</a>
+<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="../guide/ch60.html">60. Words used in this guide</a>
-<a href="../guide/versions.html">61. Version history of this guide</a>
+<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="../guide/ch61.html">61. Words used in this guide</a>
+<a href="../guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>12. A tour of the interface</h1>
-<p>The Model builder is tab <strong>4</strong> of the app. Its left side holds the tabs that build the model; its right side shows the diagram, the model equations and the live curve.</p>
-<p><strong>Guided steps.</strong> At the top left, the buttons 1 to 7 take you through a model in order (<a href="ch13.html">chapter 13</a>). Back and Next move between them.</p>
-<p><strong>The tabs of the left side</strong></p>
+<h1>12. What the Model builder is</h1>
+<p>A population model can be written in three equivalent ways:</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr>
-<th>Tab</th>
-<th>What you do there</th>
+<th>Layer</th>
+<th>What it is</th>
+<th>Who uses it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Library</td>
-<td>Start from a model: PK 1, 2, 3 compartments (IV bolus, infusion, oral, lag time, IV + oral), transit and Weibull absorption, Michaelis-Menten, PK/PD (effect compartment, Emax, indirect response, …), parent-metabolite, or <strong>Start empty</strong>.</td>
+<td>The <strong>diagram</strong></td>
+<td>boxes (compartments) and arrows (flows, doses, observations)</td>
+<td>the modeller thinking about the system</td>
 </tr>
 <tr>
-<td>Data</td>
-<td>Choose the dataset (path, Browse, Load) and map each model name to a column: Subject ID, Time, each dose point, each response, and the optional MDV, ADDL, II, SS and Reset columns. The names are mapped automatically as a first guess: change any of them (e.g. Time = TAFD even when the file also has TIME; the first guess is TIME, then TAFD, never TAD, which restarts at each dose). If the time column has negative values (pre-dose samples), a yellow note says how many: the NLME engine starts its clock at the first record (all times shifted by the same amount; the fit does not change); pre-dose samples are left out of the fit with an empty response or MDV = 1 on them. Choose the stratification: “Stratify the curves by”.</td>
+<td>The <strong>PML</strong></td>
+<td>Phoenix Modeling Language: the model as text (<code>deriv</code>, <code>observe</code>, <code>stparm</code> …)</td>
+<td>the NLME engine</td>
 </tr>
 <tr>
-<td>Compartments</td>
-<td>Add or edit boxes: amount or volume, initial amount, the concentration name.</td>
-</tr>
-<tr>
-<td>Flows</td>
-<td>Add or edit arrows: first-order, clearance, Michaelis-Menten, distribution, or your own expression.</td>
-</tr>
-<tr>
-<td>Doses</td>
-<td>Dose points: bolus or infusion, lag time, bioavailability, and the action code at each dose (“Before each dose”, “After each dose”).</td>
-</tr>
-<tr>
-<td>Responses</td>
-<td>The observed variables. The type is chosen at the top: <strong>Continuous</strong>, <strong>Ordered categorical</strong>, <strong>Count</strong>, <strong>Time to event</strong>, <strong>Markov process</strong>, <strong>IRT: items driven by disease progression(s)</strong>. Each type has its own panel (Part IV, worked examples).</td>
-</tr>
-<tr>
-<td>PD</td>
-<td>Pharmacodynamic models added to a PK model.</td>
-</tr>
-<tr>
-<td>Expressions</td>
-<td>Your own variables (<code>D = ...</code>) and the variables of the action code. An expression with the <strong>same name as a parameter replaces that parameter</strong> (see below). Also the <strong>procedure blocks</strong>: code run at given times with <code>sleep()</code>, e.g. a gallbladder emptied at each meal (<a href="ch25.html">chapter 25</a>).</td>
-</tr>
-<tr>
-<td>Covariates</td>
-<td>Covariates and their relationships (power, linear, exponential, categorical), occasions.</td>
-</tr>
-<tr>
-<td>Parameters</td>
-<td>Every parameter: value, bounds, frozen, random effect and omega. This is also where the sliders, the pre-fit buttons and the residual error start values are, and the boxes <strong>Replace a parameter by an expression</strong> and <strong>Secondary parameters</strong> (half-life, AUC, Cmax … with their standard errors: <a href="ch44.html">chapter 44</a>).</td>
-</tr>
-<tr>
-<td>Automatic</td>
-<td>Everything in one click. First question: automate <strong>the PK model</strong>, <strong>a categorical score</strong> (empirical logits, continuous fit, then the categorical model, VPC and report: <a href="ch34.html">chapter 34</a>), <strong>count data</strong> (empirical rates, continuous fit of the hazard, then Poisson / negative binomial / zero-inflated compared, VPC and report: <a href="ch35.html">chapter 35</a>) or <strong>a continuous-time Markov process</strong> (transition proportions fitted, then the Markov model, small rates removed, drug effect tested, VPC and report: <a href="ch36.html">chapter 36</a>) or <strong>time to event</strong> (Kaplan-Meier search of the starting values, then the event model, time factor and drug effect tested, Kaplan-Meier VPC and report: <a href="ch37.html">chapter 37</a>) or <strong>PK/PD</strong> (a direct Emax or an indirect response on top of the PK model: PD starting values from the data and the average PK, PD search with the PK fixed, PK and PD together in NLME, the Hill coefficient tested, the app asks you for help if it gets stuck, VPC and report: <a href="ch38.html">chapter 38</a>). With a PK model, every response route starts from <strong>the average PK</strong> (quick NCA, then the typical curve of each group, fixed). For the PK model, two questions: <strong>Let the app find the best PK model</strong> or <strong>I choose the PK model myself</strong>, and <strong>How is the drug given?</strong> (IV bolus, IV infusion, oral, oral infusion, or IV and oral in the same study). Then the structural models, covariates, final run and report (<a href="ch33.html">chapter 33</a>).</td>
-</tr>
-<tr>
-<td>Run</td>
-<td>Estimation method, iterations, sort, closed form, output tables, cores, the <strong>nonparametric step</strong> (<a href="ch43.html">chapter 43</a>), then Run. Below: bootstrap (<a href="ch41.html">chapter 41</a>), <strong>likelihood profile</strong> (<a href="ch42.html">chapter 42</a>) and <strong>simulation of new dosing regimens</strong> (<a href="ch44.html">chapter 44</a>) of a finished fit.</td>
+<td>The <strong>fit</strong></td>
+<td>estimates, standard errors, diagnostics, VPC</td>
+<td>the decision</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Replacing a parameter by your own expression (as in Phoenix).</strong> A flow, a volume or a dose option keeps its parameter name; you decide what that name means. The rule: an expression with the <strong>same name</strong> as a parameter replaces it. Example: the elimination arrow writes <code>deriv(A1 = ... - Cl * C)</code>. Choose <code>Cl</code> in the Parameters tab, type <code>Cl0 * (1 + Emax*C/(EC50 + C)) * exp(kt*t)</code> and click <strong>Replace by the expression</strong>. The PML now has <code>Cl = Cl0 * (1 + Emax*C/(EC50 + C)) * exp(kt*t)   # replaces the structural parameter Cl</code>, the <code>stparm(Cl)</code> is gone, and <code>Cl0</code>, <code>Emax</code>, <code>EC50</code>, <code>kt</code> are new parameters (as many as you write). A blank expression gives <code>Cl = Cl0</code>: <code>Cl0</code> takes over the value, eta, bounds, omega block and covariates of <code>Cl</code>, so the fit starts where it was. The arrow shows <code>Cl = f(x)</code>, a replaced volume shows a <code>V = f(x)</code> badge, and the Expressions tab marks the row “replaces parameter”. “back to estimated” undoes it. The order of the statements does not matter (PML sorts them). Dose options such as the bioavailability are expressions already: <code>bioavail = (WT &gt; 60 ? Fhi : Flo)</code> makes <code>Fhi</code> and <code>Flo</code> parameters directly. Expressions may use the PML conditional <code>condition ? value if true : value if false</code> (nested, with <code>&amp;&amp;</code>, <code>||</code>), e.g. <code>Cl = Cl0 * (t &gt;= 48 &amp;&amp; WT &gt; 70 ? Find : 1)</code> (clearance induced after 48 h in heavier subjects); the live curve and the sliders handle it as fast as any other expression. An expression cannot use its own name (<code>E = t &lt; 0 ? E : E*2</code> is circular): give the base value its own name (<code>E = t &lt; 0 ? E0 : E0*2</code>). A covariate cannot sit on a replaced parameter (put it on <code>Cl0</code> or write it in the expression), and the closed form is not used when a PK parameter is replaced.</p>
-<p><strong>The right side</strong> - <strong>Kind of model (top of the builder, chosen first):</strong> <em>Standard</em> (compartments and flows: PK, PD, turnover …), <em>Continuous-time Markov process</em> (states and transition rates) or <em>Both</em> (a standard model that drives a Markov process, e.g. the concentration in a transition rate). The boxes are drawn the same way but the algorithm is different: a Markov state holds a probability, and after each observation the states are reset to the observed state (fit) or to the drawn state (simulation). With Markov or Both, the Compartments tab has a teal box “Markov process”: type the observed state name, the states in the order of their codes (blank codes = 0, 1, 2 …), the absorbing states, then <em>Create the Markov process</em>: no dataset is needed yet. The Flows tab then offers only transition rates and your own rate expressions (Markov only). <em>Standard</em> is refused while the model has a Markov process. A model opened from a file shows its kind. - <strong>Diagram:</strong> the boxes and arrows. Click a box to edit it, drag to move it, “Automatic layout” to tidy up. The states of a continuous-time Markov process (Responses &gt; Markov) look different from PK compartments: teal rounded boxes that show <code>P(State = code)</code> (and “absorbing” for a state with no way out), teal transition arrows, and a dashed teal frame titled “Markov process …” around them. A box becomes a state only once it is declared in the Markov response. - <strong>Model equations:</strong> a short summary of the PML under the diagram. - <strong>Live curve:</strong> the observed data (points) and the model (lines) per response and stratum, with options: log scale, mean or individuals, the 5 to 95 % band of simulated subjects, first dose only or all the doses. - <strong>PML / .mmdl view:</strong> the full code. - <strong>Edit this model:</strong> three buttons, usable in any order. <strong>Graphically</strong> = the diagram and the tabs of the left side. <strong>PML text</strong> = type in the code; the sliders stay available and change the text. <strong>Initial values (sliders)</strong> = the sliders and the live curve. When you go back from the text to the diagram, the app draws your text if it can (same equations, same initial values; comments are not kept). If it cannot (e.g. code the diagram has no box for), it says so and you stay in the text or drop your edits. - <strong>From tab 3:</strong> when step 3 offers to edit a model, <strong>Edit it graphically (Model builder)</strong> opens that model here. Then <strong>Send it back to tab 3 and fit</strong>, or go back without your changes. - <strong>Save:</strong> writes the <code>.mdl</code> and, when everything is mapped, the <code>.mmdl</code> next to it. A saved <code>.mdl</code> carries one comment line <code># mg_model {...}</code> holding the diagram, so it can be reopened graphically. If the name already belongs to another of your models, the app asks: replace it, or save under a new name.</p>
-<div class="pn"><span><a href="ch11.html">&larr; 11. What the Model builder is</a></span><span><a href="ch13.html">13. The seven steps of a model &rarr;</a></span></div>
+<p>The Model builder keeps the three together: - You draw the model, or pick it from a library, or open an existing <code>.mdl</code> / <code>.mmdl</code> file. - The PML is written automatically as you click. Each click shows its new PML lines in green, so you always see what a graphical change means in code. - The same model is computed at once in R, the <strong>live curve</strong>, so you can choose good starting values before the engine runs. - The model is then fitted by the NLME engine (RsNLME), and step 3 produces the goodness-of-fit plots and the VPC.</p>
+<p>What makes it more than an interface is the pharmacometric method built into each step: - <strong>Every type of data has its own route to initial estimates.</strong> - Continuous data: a quick PK pre-fit. - Categorical data: empirical logits. - Counts: event rates. - Time to event: the Kaplan-Meier curve. - Markov states: transition proportions. - IRT: an item-by-item fit of the logits. - <strong>Every special Phoenix construct is written for you:</strong> <code>multi()</code>, <code>count()</code>, <code>event()</code>, <code>LL()</code> with its simulation block, <code>dobefore</code> / <code>doafter</code>, procedure blocks (<code>sequence</code> with <code>sleep</code>), <code>reset</code>, BQL, output tables, <code>cfMicro</code>. - <strong>The checks a modeller would do by hand are done automatically:</strong> - the estimation method is chosen to suit the data (Laplacian for discrete data, Naive-Pooled without random effects); - frozen parameters are never moved by a pre-fit; - the stratum of each subject follows its dose group; - the VPC chosen suits the response (percentiles, categorical, count, Kaplan-Meier, Markov, total score).</p>
+<div class="pn"><span><a href="ch11.html">&larr; 11. Tab 3 Model: exploration, NCA and the automatic model development</a></span><span><a href="ch13.html">13. A tour of the interface &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

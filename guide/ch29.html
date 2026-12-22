@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuous-time Markov process - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.66</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Closed form (cfMicro) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -15,84 +15,72 @@
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
 <a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
-<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch11.html">11. What the Model builder is</a>
-<a href="../guide/ch12.html">12. A tour of the interface</a>
-<a href="../guide/ch13.html">13. The seven steps of a model</a>
-<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
-<a href="../guide/ch15.html">15. The model library</a>
+<a href="../guide/ch12.html">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
+<a href="../guide/ch16.html">16. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch16.html">16. Ordered categorical response</a>
-<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
-<a href="../guide/ch18.html">18. Time to the first event</a>
-<a href="../guide/ch19.html">19. Repeated time to event</a>
-<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
-<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
-<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch17.html">17. Ordered categorical response</a>
+<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
+<a href="../guide/ch19.html">19. Time to the first event</a>
+<a href="../guide/ch20.html">20. Repeated time to event</a>
+<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
+<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
+<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch27.html">27. Output tables</a>
-<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
-<a href="../guide/ch29.html" class="cur">29. Continuous-time Markov process</a>
-<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
-<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
-<a href="../guide/ch35.html">35. Automatic route: count data</a>
-<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch37.html">37. Automatic route: time to event</a>
-<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch28.html">28. Output tables</a>
+<a href="../guide/ch29.html" class="cur">29. Closed form (cfMicro)</a>
+<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
+<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
+<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
+<a href="../guide/ch36.html">36. Automatic route: count data</a>
+<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch38.html">38. Automatic route: time to event</a>
+<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch46.html">46. More worked examples</a>
-<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch47.html">47. More worked examples</a>
+<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
-<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
-<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
-<a href="../guide/ch60.html">60. Words used in this guide</a>
-<a href="../guide/versions.html">61. Version history of this guide</a>
+<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
+<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
+<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
+<a href="../guide/ch61.html">61. Words used in this guide</a>
+<a href="../guide/versions.html">62. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>29. Continuous-time Markov process</h1>
-<p><strong>Question.</strong> A patient is in exactly one state at a time (awake / asleep; non-responder / responder / dropped out) and moves between states at rates. The states are observed only at visits. What are the transition rates?</p>
-<p><strong>Data.</strong> - <code>11_markov_2states/data.csv</code>: - Awake (1) / Asleep (0); 80 subjects; everybody awake at 0; every hour to 16 h. - Truth: Awake → Asleep 0.6 /h, Asleep → Awake 1.2 /h. - <code>11b_markov_dropout/data.csv</code>: - NonResp (0) / Resp (1) / Drop (2); 150 subjects; a visit every 2 weeks to week 24; nothing after a dropout. - Truth: NonResp → Resp 0.25, Resp → NonResp 0.08, dropout 0.03 and 0.01 per week. - <code>11c_markov_4states/data.csv</code>: - Severity 0 / 1 / 2 / 3, all reversible; 200 subjects observed every day to day 28; subjects start in 0, 1 or 2. - Truth per day: 0→1 0.20, 1→0 0.30, 1→2 0.15, 2→1 0.25, 2→3 0.10, 3→2 0.20, a direct jump 0→2 0.03; the 5 other transitions 0.</p>
-<p><strong>The quick way: start from the library.</strong> 1. Open a model: <em>Markov - 2 states</em>, <em>2 states + dropout</em>, <em>3 states</em> or <em>3 states + dropout</em>, alone or with a PK model (<a href="ch15.html">chapter 15</a>). The diagram is ready. 2. Data tab: choose the dataset and check that State is mapped to its column. 3. Flows tab: delete the transitions you do not want, or add one (From, To, Add). 4. Drug effect: Parameters tab, <strong>Replace a parameter by an expression</strong>. Choose the rate, e.g. <code>kS0S1</code>, and type <code>kS0S1_0 * (1 + Emax*C/(EC50 + C))</code>. The arrow keeps its name and the expression replaces the old rate. <code>C</code> needs one of the models with PK. The box <strong>Markov process with an exposure effect</strong> of the Library tab writes this for you: linear, log-linear, exponential, Emax, inhibition, sigmoid (<a href="ch15.html">chapter 15</a>). 5. Above the PML, <strong>Model (.mdl)</strong> shows the PML of the fit and <strong>VPC (simulation)</strong> the PML of the VPC. Save writes both: <code>&lt;name&gt;.mdl</code> and <code>&lt;name&gt;_SIMULATION.pml</code>.</p>
-<p>These models start each subject in the state of its first record. The initial rates are only starting values: set them with the sliders, or let the Markov response compute them from the data (below).</p>
-<p><strong>Build it step by step.</strong> 1. Library: Start empty. Data: id = ID, time = TIME. 2. Responses &gt; Markov process: column STATE, then <strong>State at time 0</strong>: - Everybody in the same state at the first record (11, 11b): that state is proposed, and the model starts everybody in it. - Subjects in different states at the first record (11c): <strong>Observed at the first record of each subject</strong> is proposed. The model writes <code>S0 = (STATENow == 0)</code> … in <code>sequence</code>, so each subject starts in its own observed state, and the likelihood is conditional on it. - With a fixed start state, a subject first seen in another state has probability 0. The engine then stops with a ‘Fortran Exception’, even without iterations. 3. <strong>Create the state compartments + transitions both ways:</strong> - One amount compartment per value: S0, S1, S2. - A value that nobody leaves in the data (the dropout) becomes <strong>absorbing</strong>: flows go into it only. 4. <strong>Add / update the Markov response.</strong> The initial rates are computed from the data with the matrix logarithm of the observed transition matrix. 5. The Data tab maps STATENow = STATE automatically. Method: Naive-Pooled (no random effect).</p>
-<p><strong>PML written (11b).</strong></p>
-<pre><code>deriv(S0 = - kS0S1 * S0 - kS0S2 * S0 + kS1S0 * S1)
-deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1S2 * S1)
-deriv(S2 = kS0S2 * S0 + kS1S2 * S1)
-sequence {
-    S0 = 1
-    S1 = 0
-    S2 = 0
-}
-covariate(STATENow)
-LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2),
-   doafter = {S0 = (STATENow == 0); S1 = (STATENow == 1); S2 = (STATENow == 2)})</code></pre>
+<h1>29. Closed form (cfMicro)</h1>
+<p><strong>Question.</strong> A linear PK model can be computed with formulas instead of differential equations. The fit is the same and faster.</p>
+<p><strong>Data.</strong> <code>10_closed_form/data.csv</code> (1 compartment, CObs = CONC_TRUE) and <code>data_2cmt.csv</code> (2 compartments).</p>
+<p><strong>Build it.</strong> 1. Library: PK - 1 (or 2) compartment(s), oral. 2. Run tab: tick <strong>Closed form (cfMicro)</strong>. The line under it says whether the model qualifies, or why not.</p>
+<p><strong>PML written.</strong></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -100,365 +88,99 @@ LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2),
 </colgroup>
 <thead>
 <tr>
-<th>Part</th>
-<th>Meaning</th>
+<th>Model</th>
+<th>Line</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>S0, S1, S2</td>
-<td>The <strong>probabilities</strong> of being in each state (their sum is 1).</td>
+<td>1 compartment</td>
+<td><code>cfMicro(A1, Cl / V, first = (Aa = Ka))</code></td>
 </tr>
 <tr>
-<td><code>deriv(...)</code></td>
-<td>The Kolmogorov equations: each transition rate moves probability from one state to the other.</td>
-</tr>
-<tr>
-<td><code>sequence {S0 = 1 ...}</code></td>
-<td>Everybody starts in the start state.</td>
-</tr>
-<tr>
-<td><code>LL(STATE, log(...))</code></td>
-<td>Each visit adds log P(state observed).</td>
-</tr>
-<tr>
-<td><code>covariate(STATENow)</code> + <code>doafter = {...}</code></td>
-<td>After each visit the probabilities are reset to the state observed (1 in it, 0 elsewhere). The next interval starts from there. The observed variable cannot be used inside the model, so the same column is mapped a second time as the covariate STATENow.</td>
-</tr>
-<tr>
-<td>S2 has no outflow</td>
-<td>Absorbing: nobody leaves the dropout.</td>
+<td>2 compartments</td>
+<td><code>cfMicro(A1, Cl / V, Cl2 / V, Cl2 / V2, first = (Aa = Ka))</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>The simulation PML</strong> (button “PML of the simulation”). In a simulation the previous state is not known in advance, so the state is drawn and the reset uses the drawn state:</p>
-<pre><code>LL(STATE, log(...),
-   simulate = {u_STATE = unif()
-               STATE = 1 * (u_STATE &gt;= S0) * (u_STATE &lt; (S0 + S1)) + 2 * (u_STATE &gt;= (S0 + S1))
-               s_STATE = STATE},
-   doafter = {S0 = (s_STATE == 0); S1 = (s_STATE == 1); S2 = (s_STATE == 2)})</code></pre>
-<p><strong>Initial estimates: transition proportions.</strong> In step 3 (Initial estimates), the box “Markov process: transition proportions” shows: - <strong>Observed:</strong> for each stratum and each pair of consecutive records, the subjects in state i at the first record and the fraction of them in each state j at the next one. Every combination is shown: P(0 | 0), P(1 | 0), P(2 | 0), P(0 | 1) … - <strong>Predicted:</strong> the typical subject, started at 1 in state i and carried over the interval with the rates (P ← P·exp(Q·dt) on a fine grid). - <strong>Display:</strong> one panel per stratum × from-state, on the proportion scale. Absorbing states have no panel. - <strong>B. Fit the transition proportions:</strong> 1. The model rates are first matched to the rates of the pooled observed transitions. This puts every rate on the time scale of the data and avoids the ridge where very fast rates in both directions reach equilibrium within each interval. 2. The proportions are then fitted by their multinomial deviance.</p>
-<table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr>
-<th>Case</th>
-<th>Start</th>
-<th>Pre-fit result</th>
-<th>Truth</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2 states</td>
-<td>poor (0.05, 5)</td>
-<td>1.125, 0.582 in 1 s</td>
-<td>1.2, 0.6</td>
-</tr>
-<tr>
-<td>3 states + dropout</td>
-<td>poor</td>
-<td>0.211, 0.035, 0.070, 0.0063 in 3 s</td>
-<td>0.25, 0.03, 0.08, 0.01</td>
-</tr>
-<tr>
-<td>4 states, all reversible (12 rates)</td>
-<td>every rate 1</td>
-<td>0.194, 0.281, 0.136, 0.233, 0.082, 0.187, 0.032; the 5 zero rates ≤ 0.01; 83 s</td>
-<td>0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03; 0</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Results.</strong> - Naive-Pooled fit: 2 states, 0.582 / 1.126 (CV 9 %), −2LL 1595.43. - The rates from the data are already the maximum likelihood (1 iteration). - <strong>Markov VPC</strong> (Responses &gt; Markov &gt; Simulate: Markov VPC): the proportion of subjects in each state over time, observed vs the simulated median and 90 % band; 100 % inside for both datasets. Dropped-out subjects keep the dropout state for the remaining visits. - 4 states (11c): - The engine fit started from the pre-fit stayed where it started: −2LL 7796.2, with every non-zero rate on target. - The 5 rates that are truly 0 come back at about 0, with no standard error because they sit on their lower bound. - Freeze them at 0, or delete their arrows in the Flows tab. Here −2LL changed by only 0.09, and the 8 others got CVs of 6 to 16 %. - The 2→0 rate kept a CV of 78 %: the data do not support it (its truth is 0).</p>
+<ul>
+<li>The arguments are the micro-constants: elimination Cl/V, then distribution k12 = Cl2/V and k21 = Cl2/V2.</li>
+<li><code>first = (Aa = Ka)</code> is the first-order absorption depot.</li>
+</ul>
+<p><strong>When it qualifies.</strong> - <strong>Allowed:</strong> one central compartment with one linear elimination, up to 2 peripheral compartments, at most one depot, lag time, bioavailability, bolus or infusion. - <strong>Refused:</strong> Michaelis-Menten, a flow out of the PK part (urine, metabolite), an observed peripheral compartment, an initial amount, a transit statement or action code on the PK compartments.</p>
+<p><strong>Results.</strong> - 2 compartments, full fit: −1029.63 with <code>deriv()</code> (25 s) and with <code>cfMicro</code> (18 s), with identical estimates. - The live curve stays computed from the differential equations: it is the same model.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/11_markov_2states/">example 11_markov_2states</a>: <code>11_markov_2states_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_2state_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 1595.44.</p>
-<p><em>Steps, from <a href="../examples/11_markov_2states/steps.txt"><code>steps.txt</code> of example 11_markov_2states</a>:</em></p>
+<p>Folder <a href="../examples/10_closed_form/">example 10_closed_form</a>: <code>10_closed_form_test_steps.pptx</code>, <code>A_1cmt_cfMicro.mdl</code>, <code>A_1cmt_cfMicro.mmdl</code>, <code>B_2cmt_cfMicro.mdl</code>, <code>B_2cmt_cfMicro.mmdl</code>, <code>data.csv</code>, <code>data_2cmt.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_power_bql_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_1cmt_cfMicro -2LL -44.76; B_2cmt_cfMicro -2LL 2615.25.</p>
+<p><em>Steps, from <a href="../examples/10_closed_form/steps.txt"><code>steps.txt</code> of example 10_closed_form</a>:</em></p>
 <ol type="1">
-<li>Library: Start empty.</li>
-<li>Model builder, ‘Kind of model’ (top): Continuous-time Markov process.</li>
-<li>Data: id = ID, time = TIME.</li>
-<li>Responses &gt; Markov process: column STATE, start state 1 (proposed).</li>
-<li>Click ‘Create the state compartments + transitions both ways’ (S0, S1), then ‘Add / update the Markov response’ (initial rates from the data).</li>
-<li>Data tab: STATENow = STATE is mapped automatically. Method Naive-Pooled.</li>
-<li>Compare with A_fit.mdl and, button ‘PML of the simulation’, with A_fit_SIMULATION.pml.</li>
+<li>A: Library PK - 1 compartment, oral; data.csv; CObs = CONC_TRUE; Run tab: tick ‘Closed form (cfMicro)’.</li>
+<li>B: Library PK - 2 compartments, oral; data_2cmt.csv (Aa = Aa, CObs = CObs); tick ‘Closed form’.</li>
+<li>Compare with A_1cmt_cfMicro.mdl / B_2cmt_cfMicro.mdl; untick to get deriv() back (same fit).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/11_markov_2states/">the walkthrough of example 11_markov_2states</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/10_closed_form/">the walkthrough of example 10_closed_form</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_01.webp" /></p>
+<p><img loading="lazy" src="../img/10_closed_form_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_11</li>
+<li>Type a project name, e.g. demo_10</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/11_markov_2states_02.webp" /></p>
+<p><img loading="lazy" src="../img/10_closed_form_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_03.webp" /></p>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/10_closed_form_03.webp" /></p>
 <ol type="1">
-<li>Click Start empty</li>
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
 </ol>
-<p><strong>Kind of model: Markov</strong></p>
-<p>At the top of the Model builder: Kind of model = Continuous-time Markov process.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_04.webp" /></p>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/10_closed_form_04.webp" /></p>
 <ol type="1">
-<li>Choose Continuous-time Markov process</li>
+<li>Click Build the PK/PD model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_05.webp" /></p>
+<p><img loading="lazy" src="../img/10_closed_form_05.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/11_markov_2states_06.webp" /></p>
+<p><img loading="lazy" src="../img/10_closed_form_06.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT. Check it.</p>
+<p><img loading="lazy" src="../img/10_closed_form_07.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>The response: Markov process</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_08.webp" /></p>
+<p>Map the response CObs to CONC_TRUE.</p>
+<p><img loading="lazy" src="../img/10_closed_form_08.webp" /></p>
 <ol type="1">
-<li>Click the Responses tab</li>
+<li>CObs = CONC_TRUE</li>
 </ol>
-<p><img loading="lazy" src="../img/11_markov_2states_09.webp" /></p>
-<ol type="1">
-<li>Choose Markov process</li>
-</ol>
-<p>The state column STATE (start state proposed), then create the states and the transitions both ways, then add the Markov response (initial rates from the data).</p>
-<p><img loading="lazy" src="../img/11_markov_2states_10.webp" /></p>
-<ol type="1">
-<li>States in STATE</li>
-</ol>
-<p><img loading="lazy" src="../img/11_markov_2states_11.webp" /></p>
-<ol type="1">
-<li>Click Create the state compartments + transitions both ways</li>
-</ol>
-<p><img loading="lazy" src="../img/11_markov_2states_12.webp" /></p>
-<ol type="1">
-<li>Click Add / update the Markov response</li>
-</ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_13.webp" /></p>
-<ol type="1">
-<li>Compare the PML with A_fit.mdl</li>
-</ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/11_markov_2states_14.webp" /></p>
+<p><strong>Closed form</strong></p>
+<p>Run tab: tick “Closed form (cfMicro)”: the linear PK part is solved analytically (compare with A_1cmt_cfMicro.mdl; untick to get deriv() back, same fit).</p>
+<p><img loading="lazy" src="../img/10_closed_form_09.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/11_markov_2states_15.webp" /></p>
+<p><img loading="lazy" src="../img/10_closed_form_10.webp" /></p>
 <ol type="1">
-<li>Estimation method: Naive-Pooled</li>
-</ol>
-<p><img loading="lazy" src="../img/11_markov_2states_16.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<p>Folder <a href="../examples/11b_markov_dropout/">example 11b_markov_dropout</a>: <code>11b_markov_dropout_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_dropout_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 1679.51.</p>
-<p><em>Steps, from <a href="../examples/11b_markov_dropout/steps.txt"><code>steps.txt</code> of example 11b_markov_dropout</a>:</em></p>
-<ol type="1">
-<li>Model builder, ‘Kind of model’ (top): Continuous-time Markov process.</li>
-<li>As 11 with this data.csv: ‘Create the state compartments’ makes S2 ABSORBING (nobody leaves code 2 in the data: one-way flows into it).</li>
-<li>‘Add / update the Markov response’. Compare with A_fit.mdl / A_fit_SIMULATION.pml.</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/11b_markov_dropout/">the walkthrough of example 11b_markov_dropout</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_11</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Kind of model: Markov</strong></p>
-<p>At the top of the Model builder: Kind of model = Continuous-time Markov process.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_04.webp" /></p>
-<ol type="1">
-<li>Choose Continuous-time Markov process</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>The response: Markov process</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_08.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_09.webp" /></p>
-<ol type="1">
-<li>Choose Markov process</li>
-</ol>
-<p>The state column STATE (start state proposed), then create the states and the transitions both ways, S2 becomes ABSORBING (nobody leaves code 2: one-way flows into it); then add the Markov response (initial rates from the data).</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_10.webp" /></p>
-<ol type="1">
-<li>States in STATE</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_11.webp" /></p>
-<ol type="1">
-<li>Click Create the state compartments + transitions both ways</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_12.webp" /></p>
-<ol type="1">
-<li>Click Add / update the Markov response</li>
+<li>Tick Closed form (cfMicro)</li>
 </ol>
 <p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_13.webp" /></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_1cmt_cfMicro.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/10_closed_form_11.webp" /></p>
 <ol type="1">
-<li>Compare the PML with A_fit.mdl</li>
+<li>Compare the PML with A_1cmt_cfMicro.mdl</li>
 </ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/11b_markov_dropout_14.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_15.webp" /></p>
-<ol type="1">
-<li>Estimation method: Naive-Pooled</li>
-</ol>
-<p><img loading="lazy" src="../img/11b_markov_dropout_16.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<p>Folder <a href="../examples/11c_markov_4states/">example 11c_markov_4states</a>: <code>11c_markov_4states_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_4state_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 7808.31.</p>
-<p><em>Steps, from <a href="../examples/11c_markov_4states/steps.txt"><code>steps.txt</code> of example 11c_markov_4states</a>:</em></p>
-<ol type="1">
-<li>Model builder, ‘Kind of model’ (top): Continuous-time Markov process.</li>
-<li>As 11 with this data.csv: 4 states 0 1 2 3, all reversible (everybody leaves every state in the data): ‘Create the state compartments’ makes S0..S3 and 12 transitions (both ways between every pair).</li>
-<li>‘Add / update the Markov response’ (12 initial rates from the matrix logarithm of the observed transitions). Method Naive-Pooled.</li>
-<li>Truth per day: 0-&gt;1 0.20, 1-&gt;0 0.30, 1-&gt;2 0.15, 2-&gt;1 0.25, 2-&gt;3 0.10, 3-&gt;2 0.20, 0-&gt;2 0.03, the 5 other transitions 0.</li>
-<li>Compare with A_fit.mdl / A_fit_SIMULATION.pml.</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/11c_markov_4states/">the walkthrough of example 11c_markov_4states</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_11</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_03.webp" /></p>
-<ol type="1">
-<li>Click Start empty</li>
-</ol>
-<p><strong>Kind of model: Markov</strong></p>
-<p>At the top of the Model builder: Kind of model = Continuous-time Markov process.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_04.webp" /></p>
-<ol type="1">
-<li>Choose Continuous-time Markov process</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>The response: Markov process</strong></p>
-<p>Responses tab: choose the kind of response.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_08.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_09.webp" /></p>
-<ol type="1">
-<li>Choose Markov process</li>
-</ol>
-<p>The state column STATE (start state proposed), then create the states and the transitions both ways, 4 states S0..S3 and 12 transitions (everybody leaves every state); then add the Markov response (initial rates from the data).</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_10.webp" /></p>
-<ol type="1">
-<li>States in STATE</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_11.webp" /></p>
-<ol type="1">
-<li>Click Create the state compartments + transitions both ways</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_12.webp" /></p>
-<ol type="1">
-<li>Click Add / update the Markov response</li>
-</ol>
-<p><strong>Check the model (PML)</strong></p>
-<p>The model equations (PML) are shown under the diagram. Compare them with A_fit.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_13.webp" /></p>
-<ol type="1">
-<li>Compare the PML with A_fit.mdl</li>
-</ol>
-<p><strong>Run the fit</strong></p>
-<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/11c_markov_4states_14.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_15.webp" /></p>
-<ol type="1">
-<li>Estimation method: Naive-Pooled</li>
-</ol>
-<p><img loading="lazy" src="../img/11c_markov_4states_16.webp" /></p>
-<ol type="1">
-<li>Click Run from here</li>
-</ol>
-<div class="pn"><span><a href="ch28.html">&larr; 28. Closed form (cfMicro)</a></span><span><a href="ch30.html">30. Markov process with PK, drug effect and random effect &rarr;</a></span></div>
+<div class="pn"><span><a href="ch28.html">&larr; 28. Output tables</a></span><span><a href="ch30.html">30. Continuous-time Markov process &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
