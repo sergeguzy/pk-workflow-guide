@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab 10 Optimal sampling: D-optimal design of a clinical study - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Tab 9 Bioequivalence: modelling + simulation for BE studies - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,246 +14,193 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch10.html">10. What the Model builder is</a>
-<a href="../guide/ch11.html">11. A tour of the interface</a>
-<a href="../guide/ch12.html">12. The seven steps of a model</a>
-<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
-<a href="../guide/ch14.html">14. The model library</a>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch15.html">15. Ordered categorical response</a>
-<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
-<a href="../guide/ch17.html">17. Time to the first event</a>
-<a href="../guide/ch18.html">18. Repeated time to event</a>
-<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
-<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
-<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch26.html">26. Output tables</a>
-<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
-<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
-<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
-<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
-<a href="../guide/ch34.html">34. Automatic route: count data</a>
-<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch36.html">36. Automatic route: time to event</a>
-<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch45.html">45. More worked examples</a>
-<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch55.html" class="cur">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html" class="cur">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
-<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
-<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
-<a href="../guide/ch59.html">59. Words used in this guide</a>
-<a href="../guide/versions.html">60. Version history of this guide</a>
+<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>55. Tab 10 Optimal sampling: D-optimal design of a clinical study</h1>
-<p><strong>Question.</strong> We have a population model and a new regimen. The clinical study allows only a few samples per patient, at times the clinic can manage. <strong>When</strong> should the samples be taken, so that the model can be fitted to the new data with the best precision?</p>
-<p><strong>The picture.</strong> A sample taken at the peak tells a lot about the absorption and little about the elimination; a trough the opposite. The <strong>Fisher information matrix</strong> (FIM) adds up, for every sample of every patient, how much it tells about each parameter. Its inverse is the expected variance of the estimates (the squared standard errors), with no simulation and no fit. A <strong>D-optimal</strong> design is the set of times that makes the determinant of the FIM as large as possible: the smallest joint confidence region of all the parameters. Same method as PFIM and PopED (first-order approximation, block-diagonal FIM).</p>
-<p><strong>The constraints of the study</strong> (all in the sidebar): - <strong>Samples per patient</strong> and <strong>patients</strong>. - <strong>Time precision</strong>: times on a grid (1 h: the clinic samples at 2 h, not at 2 h 17). - <strong>Minimum time between 2 samples</strong> of a patient (logistics, blood volume). - <strong>Allowed windows</strong>: only these periods, e.g. <code>0.5-12; 144-156</code> = day 1 and day 7 in the clinic. - <strong>Times every patient has</strong>, e.g. the pre-dose of day 7 (counted in the samples per patient). - <strong>Sampling groups</strong>: the patients are split into 2-4 groups with different times. With 4 samples per patient, 2 groups give 8 different times in the study: a 2-compartment model needs more than 4. - <strong>LLOQ</strong>: no sample where the typical concentration is below the limit of quantification. - <strong>Own allowed times per group (strata)</strong>: tick “Each group has its own allowed times” and give one line per group, with times and/or windows: e.g. group 1 <code>1, 3, 5</code> (outpatients, only at the visits) and group 2 <code>4, 6, 8</code> or <code>2-12; 145-156</code> (inpatients). A group with as many allowed times as samples is <strong>fixed</strong> (only evaluated); a group with more is <strong>optimised</strong> within its own set, around the fixed groups. Each group can also have its own number of samples and of patients (empty = the values above). All groups fixed = your design is evaluated (RSE, efficiency).</p>
-<p><strong>More options.</strong> - <strong>Ds-optimal</strong>: only some parameters matter (e.g. CL and V for the dose). The others are still estimated, but the times are chosen for the parameters of interest. - <strong>Robust (ED-optimal)</strong>: the typical values are not known exactly. The design maximises the average criterion over parameter sets drawn with the uncertainty given (e.g. CV 30 %): good for every plausible value, not only for one. - <strong>Compare with</strong> a proposed design (the one of the protocol draft): RSE of every parameter for both, and the <strong>efficiency</strong>. Efficiency 1.5 = the proposed design needs 50 % more patients for the same precision. - <strong>Precision</strong>: the expected RSE of every parameter, and the number of patients for a target RSE (the RSE falls with the square root of the number of patients). - <strong>Sampling windows</strong>: a sample is never taken exactly on time. Each sample is moved at random within +/- the window (100 times) and the information kept is shown: choose the widest window that keeps about 90 %; write it in the protocol. - <strong>Dataset template</strong>: the design as a NONMEM-like dataset (doses + sampling records, GROUP), with simulated DV if wanted: load it in tab 2 to check the design by simulation and re-estimation, or give it to the clinical team.</p>
-<p><strong>How the search works.</strong> The FIM of each candidate time is computed once (the model’s predictions and their derivatives on the grid). A design only picks rows, so thousands of designs are evaluated per second. Exchange algorithm: start from a random design that respects the constraints, replace each sample by the best allowed time, repeat until nothing improves; several random starts, the best is kept.</p>
-<p><strong>Notes.</strong> - If no design can estimate all the parameters (the FIM is singular, e.g. fewer different times than parameters), the tab says so and proposes the solutions: sampling groups, more samples, wider windows, or Ds. - The FIM is an approximation (first order, large sample). Check the final design by simulation and re-estimation. - Pure R, no NLME engine: about 1 s for a 2-compartment model, 2 groups, 25 candidate times.</p>
-<p><strong>Example 74.</strong> 2-compartment oral model, 200 mg once a day for 7 days; 60 patients, 4 samples each, 1 h grid, &gt;= 2 h apart, day 1 (0.5-12 h) and day 7 (144-156 h), pre-dose of day 7 for all, LLOQ 0.05. One group: impossible (4 times for a 2-compartment model). Two groups of 30: group 1 at 0.5, 3.5, 5.5, 144 h, group 2 at 0.5, 9.5, 11.5, 144 h. RSE of V2 32 % instead of 56 % with the proposed design (1, 4, 144, 148 | 2, 8, 144, 152); efficiency 1.94 (the proposed design would need about 116 patients). Window +/- 0.5 h keeps 92 % of the information. Strata: group 1 at 1, 3, 5 h and group 2 at 4, 6, 8 h (+ 144 h) cannot estimate V2 (RSE 128 %, efficiency 0.84); if group 2 may sample anywhere in 2-12 h and 145-156 h, it is optimised around group 1 (2, 10, 12, 144 h): V2 29 %, efficiency 1.90, almost the 1.94 of the free design.</p>
-<p><em>Steps, from <a href="../examples/74_optimal_sampling_new_regimen/steps.txt"><code>steps.txt</code> of example 74_optimal_sampling_new_regimen</a>:</em></p>
-<p>Model from an earlier study (true_parameters.csv): 2 compartments oral, CL 4, V 40, Q 6, V2 120, KA 0.8; CV CL 30 %, V 25 %, V2 25 %, KA 40 %; additive 0.05, proportional 15 %. 1. Tab 10 Optimal sampling. “1 Model”: 2 compartments oral, type the values above (with a fit of the project: choose it, “Read the fit”). 2. “2 Regimen”: 200 mg every 24 h, 7 doses. 3. “3 Constraints”: windows 0.5-12; 144-156 (day 1 and day 7 in the clinic), time precision 1 h, at least 2 h between samples, 4 samples per patient, 60 patients, 1 group, times every patient has: 144 (pre-dose day 7), LLOQ 0.05. 4. “Find the optimal times”: message “No design of these constraints can estimate all the parameters”: 4 different times cannot estimate a 2-compartment model. 5. Sampling groups 2; “5 Compare with”: 1, 4, 144, 148 | 2, 8, 144, 152 -&gt; “Find the optimal times” (about 1 s). 6. Expected (A_optimal_design.csv): group 1 at 0.5, 3.5, 5.5, 144 h; group 2 at 0.5, 9.5, 11.5, 144 h (30 patients each). 7. Precision tab (A_rse.csv): RSE % CL 6.5, V 14.9, Q 14.1, V2 32.5, KA 17.2 (proposed design: 8.1, 15.5, 16.3, 56.4, 21.7). Efficiency 1.94: the proposed design needs about 116 patients for the same precision. 8. Sampling windows -&gt; Compute (A_windows.csv): +/- 0.25 h 96 %, +/- 0.5 h 92 %, +/- 1 h 88 %, +/- 2 h 82 % of the information on average. 9. Dataset template: the 60 patients (doses + sampling records, GROUP), with simulated DV if ticked -&gt; Download, load in tab 2 to check the design by simulation and re-estimation. 10. Strata (each group its own allowed times): Design tab; “3 Constraints”: tick “Each group has its own allowed times”; group 1: 1, 3, 5; group 2: 4, 6, 8 -&gt; “Find the optimal times”: both groups fixed (as many allowed times as samples with 144): only evaluated. Expected (A_strata.csv): RSE % CL 17.5, V 27.9, Q 33.8, V2 128.4, KA 35.0; efficiency vs the proposed design 0.84 (worse). 11. Group 2: 2-12; 145-156 (inpatients, any time) -&gt; “Find the optimal times”: group 1 stays at 1, 3, 5, 144 h, group 2 is optimised around it: 2, 10, 12, 144 h. RSE % CL 6.5, V 14.9, Q 15.5, V2 29.1, KA 21.2; efficiency vs proposed 1.90 (free optimal design: 1.94, so the fixed visits of group 1 cost almost nothing). 12. Each group can also have its own number of samples and of patients (boxes next to its allowed times); a group with fewer allowed times than samples -&gt; “Impossible: Group 1: 3 sample(s) to place but only 2 allowed time(s)”. 13. Variants to try: Ds-optimal on CL and V only (4 Criterion); robust design (parameter uncertainty 30 %, 10 parameter sets); 3 groups (efficiency vs 2 groups 1.02: little gain).</p>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/74_optimal_sampling_new_regimen/">the walkthrough of example 74_optimal_sampling_new_regimen</a>.</em></p>
+<h1>55. Tab 9 Bioequivalence: modelling + simulation for BE studies</h1>
+<p><strong>Question.</strong> A new formulation (test) must be shown bioequivalent to the reference: the 90 % confidence interval of the ratio test / reference of AUC and Cmax must lie inside 80-125 %. How many subjects? Which sampling times? What if only a few samples per subject are possible? And is the study we already have bioequivalent?</p>
+<p><strong>The picture.</strong> The classic sample size formula knows two numbers: a within-subject CV and an expected ratio. A population model fitted to earlier data knows much more: the shape of the profiles, the variability of each parameter between subjects and between periods, the residual error, and how a faster absorption of the test (higher KA) moves Cmax but not AUC. So we <strong>simulate the BE study from the model</strong> many times and analyse every simulated study exactly like the real one (NCA, then ANOVA on the logs, then the 90 % CI). The fraction of studies that pass is the power. It is like a flight simulator for the study: change the design, see the result, before any subject is dosed.</p>
+<p><strong>What the tab does.</strong> - <strong>Model.</strong> The population model of the reference: 1 or 2 compartments, oral (first-order absorption, optional lag time) or IV. Typical values, between-subject CV, residual error (additive + proportional). With a fit of the project, “Read the fit” fills the boxes (typical values, omegas as CV, residual error). - <strong>Test vs reference.</strong> The true ratios: F ratio (= AUC ratio, because AUC = F x dose / CL) and KA ratio (moves Cmax and Tmax). The <strong>within-subject CV</strong> (between-period variability) of CL, KA and F decides the power of a crossover: in a crossover each subject is their own control, so the between-subject variability cancels. - <strong>Study.</strong> 2x2 crossover (TR / RT), 4-period full replicate (TRTR / RTRT) or parallel groups; the regimen of each period; the rich sampling times of the protocol (for the NCA); the sparse times (for a population analysis); the numbers of subjects to try; BE limits; alpha; LLOQ. - <strong>Power (simulation).</strong> For each simulated study: subjects drawn from the model, concentrations with residual error (values below the LLOQ not used), NCA (AUC 0-tlast linear-up / log-down with a concentration 0 at the dose time, Cmax), the intra-subject contrast of the logs (equivalent to the ANOVA with sequence, subject, period and formulation), the 90 % CI. Power of AUC, of Cmax, and of both (the real criterion). The same simulated subjects are used for every number of subjects (common random numbers: the curve is smooth). - <strong>Model-based power.</strong> If the study is analysed by fitting the population model (with the formulation effects on F and KA) to all the concentrations, the precision of the ratio comes from the <strong>Fisher information matrix</strong> (see tab 10): the expected standard error of log(AUC ratio) is the SE of the formulation effect on F; for Cmax the delta method on the typical profiles. Instant, no simulation. It shows that 3 samples per period are enough for the model, while NCA with 3 samples is biased and loses power. - <strong>Assurance.</strong> The F ratio is not known exactly (it comes from a pilot study). With its uncertainty (SD of its log, e.g. the standard error of the formulation effect of the fit), every simulated study uses its own true ratio. The fraction of successful studies is then the <strong>probability of success</strong> (assurance), lower and more honest than the power. - <strong>BE test of data.</strong> The standard analysis of a real study (or of a simulated study downloaded from the Power tab): NCA per subject and period, ANOVA of the logs (sequence + subject + period + formulation for a crossover; formulation only for parallel groups), 90 % CI, within-subject CV, and the number of subjects of the next study for 80 and 90 % power. - <strong>Model-based BE (fit).</strong> Fit the model to test + reference data in tab 4 with the formulation as a covariate (e.g. F and KA depend on FORM). Choose the fit, map its parameters (CL, V, KA … and the effects of FORM). The tab draws 2000 parameter sets from the estimates and their covariance matrix and computes the AUC and Cmax ratios of each: the 5th and 95th percentiles are the 90 % CI. BE tested on the model: useful with sparse data, or to confirm NCA. “Use these ratios” copies the ratio and its uncertainty into the simulation (assurance of the next study). In example 73, <code>fit_be_formulation.R</code> (RsNLME, about 1 min) fits the data with F = exp(dFdFORMN x FORMN) and KA x exp(dKadFORMN x FORMN): the tab finds the parameters by itself and gives AUC 90.5 % (90 % CI 83.4-97.8 %), Cmax 94.5 % (87.9-101.4 %), close to the NCA result (AUC 90.6 %, 81.7-100.4 %).</p>
+<p><strong>A typical workflow.</strong> Pilot study (test and reference) -&gt; fit with FORM on F and KA (tab 4) -&gt; “Model-based BE (fit)” -&gt; “Use these ratios” -&gt; simulate the pivotal study (number of subjects, sampling times, LLOQ) -&gt; download one simulated study and run “BE test of data” on it (the analysis works) -&gt; write the protocol.</p>
+<p><strong>Notes.</strong> - The simulation uses the analytic solutions of the 1- and 2-compartment models (checked against a numerical integration: differences below 0.03 %). Pure R: no NLME engine needed, about 10 s for 500 studies x 5 sizes. - Simulation power vs the textbook formula: with the same within-subject CV the two agree within 1-2 %. The simulation also accounts for things the formula cannot: Cmax that depends on KA, LLOQ, sparse times, a 2-compartment model, the uncertainty of the ratio. - The model-based power is asymptotic (large sample). Confirm a final model-based design by simulation and re-estimation of the model (tab 3).</p>
+<p><strong>Example 73.</strong> 2x2 crossover, 24 subjects, 100 mg, true F ratio 93 %, KA ratio 130 %, within-subject CV of CL 15 %, KA 30 %, F 12 %. Power (AUC and Cmax together, NCA, rich sampling): 53 / 71 / <strong>86</strong> / 95 / 98 % for 12 / 18 / 24 / 36 / 48 subjects. With 3 samples per period, NCA: 79 % with 24 subjects; the population model on the same 3 samples: 95 %. The study data (data.csv): AUC 90.6 % (90 % CI 81.7-100.4 %), Cmax 92.9 % (87.1-99.2 %): bioequivalent; within-subject CV of AUC 21 %. With an uncertainty of 0.05 on the log of the F ratio, the assurance with 24 subjects is 76 % instead of 86 %.</p>
+<p><em>Steps, from <a href="../examples/73_bioequivalence_crossover/steps.txt"><code>steps.txt</code> of example 73_bioequivalence_crossover</a>:</em></p>
+<p>Data: 24 subjects, 2x2 crossover (TR / RT), 100 mg per period, wash-out 7 days, pre-dose + 13 samples per period (true model: true_parameters.csv). 1. Tab 9 Bioequivalence. “1 Model”: 1 compartment oral, CL 5, V 50, KA 1.2; CV 30 / 20 / 40 %; additive 0.01, proportional 10 % (the defaults; with a fit of the project: choose it, “Read the fit”). 2. “2 Test vs reference”: F ratio 93 %, KA ratio 130 %; within-subject CV: CL 15 %, KA 30 %, F 12 %. 3. Model tab: reference (blue) and test (orange) profiles; true ratios AUC 93.0 %, Cmax 96.6 %. 4. “3 Study”: 2x2 crossover, dose 100, rich times 0.25 … 48 h, sparse times 1, 4, 24 h, subjects 12, 18, 24, 36, 48, limits 80-125 %, alpha 0.05, LLOQ 0.01. 5. “4 Simulation”: 500 studies, seed 2024, “Also NCA with the sparse times” ticked -&gt; “Simulate the BE studies” (about 10 s). 6. Expected (A_power.csv): power of AUC and Cmax together (NCA, rich) 53 / 71 / 86 / 95 / 98 % for 12 / 18 / 24 / 36 / 48 subjects; NCA with the sparse times 47 / 70 / 79 / 94 / 98 %; population model on the sparse times (dashed): AUC 76 / 89 / 95 / 99 / 100 %. 7. Model-based power tab: SE of the log AUC ratio 0.0454 with 24 subjects (expected 90 % CI x/ 1.077), power 95 %; precision of every parameter. 8. BE test of data: path of data.csv -&gt; columns ID, TAD, DV, FORM (R / T), PERIOD, SEQ found -&gt; “Run the BE test”. 9. Expected (A_be_test.csv): AUClast 90.57 % (81.70 - 100.40 %), AUCinf 90.85 % (81.31 - 101.51 %), Cmax 92.93 % (87.09 - 99.15 %): bioequivalent. Within-subject CV AUC 21.0 %, Cmax 13.1 %. Next study: 38 subjects for 80 % power with the observed ratio, 22 with ratio 95 %. 10. Assurance: “2 Test vs reference” -&gt; uncertainty of the F ratio 0.05 -&gt; simulate again: both 49 / 67 / 76 / 88 / 91 % (lower than the power: the ratio itself is uncertain). 11. Optional (needs a fit, about 1 min): fit_be_formulation.R fits data.csv with A_be_formulation.mdl (1 cmt oral, FORMN on F = exp(dFdFORMN) and on KA = exp(dKadFORMN), BLQ records left out; set OUT = a run folder of the project). Expected: F ratio 90.5 % (KA ratio 141 %, true 93 / 130 %). 12. “Model-based BE (fit)”: choose the fit (or type its folder) -&gt; CL = tvCl, V = tvV, KA = tvKa, effect on F = dFdFORMN, on KA = dKadFORMN (found automatically), log ratio -&gt; “Compute the model-based ratios”. 13. Expected (A_model_based_be.csv): AUC 90.53 % (83.37 - 97.83 %), Cmax 94.46 % (87.86 - 101.36 %): bioequivalent, close to the NCA result of step 9. “Use these ratios” -&gt; F ratio 90.5 %, uncertainty 0.0492 in “2 Test vs reference” (simulate again for the assurance).</p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/73_bioequivalence_crossover/">the walkthrough of example 73_bioequivalence_crossover</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>Make a new project for the example (its files go into its folder).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_01.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_74</li>
+<li>Type a project name, e.g. demo_73</li>
 <li>Click Create and open</li>
 </ol>
-<p>Open tab 10 Optimal sampling.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_02.webp" /></p>
+<p>Open tab 9 Bioequivalence.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_02.webp" /></p>
 <ol type="1">
-<li>Click 10 Optimal sampling</li>
+<li>Click 9 Bioequivalence</li>
 </ol>
-<p><strong>1 - The model</strong></p>
-<p>The population model from an earlier study: 2 compartments, first-order absorption, CL 4 L/h, V 40 L, Q 6 L/h, V2 120 L, KA 0.8 /h; between-subject CV: CL 30 %, V 25 %, V2 25 %, KA 40 %; residual error: additive 0.05 mg/L, proportional 15 %. With a fit of the project, “Read the fit” fills the boxes.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_03.webp" /></p>
+<p><strong>1 - The model of the reference drug and of the test formulation</strong></p>
+<p>The population model of the reference drug (from a previous study; here typed: 1 compartment, first-order absorption, CL 5 L/h, V 50 L, KA 1.2 /h, between-subject CV 30 / 20 / 40 %, proportional error 10 %). With a fit of the project, “Read the fit” fills these boxes.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_03.webp" /></p>
 <ol type="1">
-<li>Open 1 Model</li>
+<li>A fit of the project (or type the values)</li>
+<li>Typical values</li>
+<li>Between-subject variability (CV %)</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_04.webp" /></p>
+<p>What changes with the TEST formulation: F x 0.93 (AUC ratio 93 %) and a faster absorption (KA x 1.30, Cmax goes up a little). The within-subject (between-period) variability decides the power of a crossover: CL 15 %, KA 30 %, F 12 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_04.webp" /></p>
 <ol type="1">
-<li>CL 4</li>
-<li>V 40</li>
-<li>KA 0.8</li>
-<li>Q 6</li>
-<li>V2 120</li>
+<li>F ratio test / reference: 93 %</li>
+<li>KA ratio: 130 %</li>
+<li>Within-subject CV of CL: 15 %</li>
+<li>of KA: 30 %</li>
+<li>of F: 12 %</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_05.webp" /></p>
+<p>The Model tab shows 300 virtual subjects with each formulation and the TRUE population ratios: AUC 93 %, Cmax 96.6 % (the faster absorption of the test partly compensates its lower F).</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_05.webp" /></p>
 <ol type="1">
-<li>CV of V: 25 %</li>
-<li>CV of V2: 25 %</li>
-<li>additive SD 0.05</li>
-<li>proportional 15 %</li>
+<li>Reference (blue) and test (orange)</li>
+<li>True ratios</li>
 </ol>
-<p><strong>2 - The new regimen and the constraints of the study</strong></p>
-<p>The new regimen: 200 mg once a day for 7 days. The clinic sees each patient on day 1 (0.5 to 12 h) and on day 7 (144 to 156 h); the pre-dose sample of day 7 (144 h) is mandatory. Times on a 1-hour grid, at least 2 h between two samples of a patient, 4 samples per patient, 60 patients, no sample below the LLOQ (0.05 mg/L).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_06.webp" /></p>
+<p><strong>2 - The study and the simulation</strong></p>
+<p>Open “3 Study”: 2x2 crossover, 100 mg once per period, the rich sampling times of the protocol (for the NCA), and the SPARSE times (3 per period) to compare with a population analysis. LLOQ 0.01 mg/L.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_06.webp" /></p>
 <ol type="1">
-<li>Dose 200 mg every 24 h, 7 doses</li>
-<li>Windows: day 1 and day 7</li>
-<li>At least 2 h between samples</li>
-<li>Time precision 1 h</li>
+<li>Open 3 Study</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_07.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_07.webp" /></p>
 <ol type="1">
-<li>4 samples per patient</li>
-<li>Pre-dose of day 7 for everyone</li>
-<li>LLOQ</li>
+<li>LLOQ 0.01</li>
+<li>Rich times (NCA)</li>
+<li>Sparse times (model)</li>
+<li>Numbers of subjects to try</li>
 </ol>
-<p>First with ONE sampling group (all patients have the same 4 times).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_08.webp" /></p>
+<p>500 simulated studies for each number of subjects; each one: subjects drawn from the model, concentrations with residual error, NCA, ANOVA, 90 % CI, BE or not.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_08.webp" /></p>
 <ol type="1">
-<li>Click Find the optimal times</li>
+<li>Click Simulate the BE studies</li>
 </ol>
-<p>Impossible: 4 different times cannot estimate the 5 typical values + the variances of a 2-compartment model. The message proposes the solutions: sampling groups (patients with different times), more samples, wider windows.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_09.webp" /></p>
+<p><strong>3 - Power</strong></p>
+<p>Power: about 86 % with 24 subjects for the classic NCA analysis with the rich sampling (AUC is the hard one: within-subject CV about 21 %). With only 3 samples per period, NCA loses power (grey); the population model fitted to the same 3 samples (dashed) keeps it: about 95 % with 24 subjects.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_09.webp" /></p>
 <ol type="1">
-<li>The message: why, and what to do</li>
+<li>Power vs number of subjects</li>
+<li>The numbers</li>
 </ol>
-<p><strong>3 - Two sampling groups</strong></p>
-<p>Two groups of 30 patients, each with 4 samples (8 different times in the study). Compare with the design first proposed by the team: 1, 4, 144, 148 h | 2, 8, 144, 152 h.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_10.webp" /></p>
+<p>Below: the 90 % CI of the first 60 simulated studies with the smallest number of subjects that gives 80 % power (24; green: bioequivalent, red: not). A downloaded simulated study can be analysed in “BE test of data”, or fitted in tab 3.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_10.webp" /></p>
 <ol type="1">
-<li>2 sampling groups</li>
-<li>Open 5 Compare with</li>
+<li>90 % CI of 60 studies</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_11.webp" /></p>
+<p><strong>4 - Model-based power (sparse sampling)</strong></p>
+<p>“Model-based power”: the expected standard error of the log ratio when the population model (with the formulation effects on F and KA) is fitted to all the concentrations, from the Fisher information matrix (no simulation). The expected precision of every parameter is below.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_11.webp" /></p>
 <ol type="1">
-<li>The proposed design (groups separated by |)</li>
-<li>Click Find the optimal times</li>
+<li>Click Model-based power</li>
 </ol>
-<p>Optimal: group 1 at 0.5, 3.5, 5.5 and 144 h; group 2 at 0.5, 9.5, 11.5 and 144 h (the absorption, the distribution and the elimination are all covered). Found in about 1 second.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_12.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_12.webp" /></p>
 <ol type="1">
-<li>The profile and the optimal times</li>
-<li>The times per group</li>
+<li>SE, expected CI width and power</li>
 </ol>
-<p><strong>4 - Precision and number of patients</strong></p>
-<p>Expected RSE of every parameter: the optimal design is better for all the typical values (V2: 32 % instead of 56 %). Efficiency 1.94: the proposed design would need about 116 patients to be as precise as the optimal one with 60. Below: the patients needed for a target RSE.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_13.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_13.webp" /></p>
 <ol type="1">
-<li>Click Precision</li>
+<li>Precision of every parameter</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_14.webp" /></p>
+<p><strong>5 - The BE test of the study data</strong></p>
+<p>“BE test of data”: the standard analysis of a real study (here the simulated study data.csv of this example, 24 subjects). Type its path; the columns are found (TAD = time after the dose of the period).</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_14.webp" /></p>
 <ol type="1">
-<li>RSE % optimal vs proposed</li>
-<li>Efficiency</li>
+<li>Click BE test of data</li>
 </ol>
-<p><strong>5 - Sampling windows for the protocol</strong></p>
-<p>A sample is never taken exactly on time. +/- 0.5 h keeps 92 % of the information on average, +/- 1 h 88 %: write +/- 30 min in the protocol.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_15.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_15.webp" /></p>
 <ol type="1">
-<li>Click Sampling windows</li>
+<li>Type the path of data.csv</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_16.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_16.webp" /></p>
 <ol type="1">
-<li>Click Compute</li>
+<li>Time after the dose: TAD</li>
+<li>Formulation (R / T)</li>
+<li>Click Run the BE test</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_17.webp" /></p>
+<p>Bioequivalent: AUC 90.6 % (90 % CI 81.7 - 100.4 %), Cmax 92.9 % (87.1 - 99.2 %). Within-subject CV of AUC 21 %: the next study needs about 38 subjects for 80 % power if the true ratio is 90.6 %, 22 if it is 95 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_17.webp" /></p>
 <ol type="1">
-<li>Efficiency vs window</li>
+<li>Ratios, 90 % CI, CV, next study</li>
 </ol>
-<p><strong>6 - The dataset of the design</strong></p>
-<p>The design as a NONMEM-like dataset (doses + sampling times of the 60 patients, GROUP column), with simulated concentrations if wanted: load it in tab 2 to simulate and fit the model (check of the design by simulation and re-estimation).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_18.webp" /></p>
+<p><strong>6 - Assurance: the ratio is not known exactly</strong></p>
+<p>The F ratio comes from a pilot study, with an uncertainty (SD of its log, e.g. the standard error of the formulation effect of the fit: 0.05). Each simulated study then uses its own true ratio: the probability of success (“assurance”) is lower than the power: about 76 % with 24 subjects instead of 86 %.</p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_18.webp" /></p>
 <ol type="1">
-<li>Click Dataset template</li>
+<li>Uncertainty of the F ratio: 0.05</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_19.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_19.webp" /></p>
 <ol type="1">
-<li>Tick: simulated DV</li>
+<li>Simulate again</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_20.webp" /></p>
+<p><img loading="lazy" src="../img/73_bioequivalence_crossover_20.webp" /></p>
 <ol type="1">
-<li>The first rows</li>
+<li>Power with the uncertainty</li>
 </ol>
-<p><strong>7 - Strata: each group has its own allowed times</strong></p>
-<p>Often the groups cannot sample at any time: e.g. outpatients only at the visits 1, 3 and 5 h, other patients at 4, 6 and 8 h. Tick “Each group has its own allowed times” and give one line per group. A group with as many allowed times as samples is fixed (here with the pre-dose of day 7: 4 times, 4 samples).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_21.webp" /></p>
-<ol type="1">
-<li>Click Design</li>
-<li>Tick: each group has its own allowed times</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_22.webp" /></p>
-<ol type="1">
-<li>Group 1: 1, 3, 5 h</li>
-<li>Group 2: 4, 6, 8 h</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_23.webp" /></p>
-<ol type="1">
-<li>Click Find the optimal times</li>
-</ol>
-<p>Both groups are fixed: the design is only evaluated. Precision tab: V2 cannot be estimated (RSE 128 %): no sample on day 1 after 8 h shows the distribution phase. Efficiency 0.84: worse than the proposed design.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_24.webp" /></p>
-<ol type="1">
-<li>Both groups fixed</li>
-<li>Only evaluated</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_25.webp" /></p>
-<ol type="1">
-<li>Click Precision</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_26.webp" /></p>
-<ol type="1">
-<li>RSE % of the fixed strata</li>
-<li>Efficiency vs the proposed design</li>
-</ol>
-<p>Now group 2 (inpatients) can be sampled any time in 2-12 h and 145-156 h. Group 1 keeps its visits; the times of group 2 are chosen to complement them: 2, 10, 12 and 144 h. Efficiency 1.90, almost the 1.94 of the free optimal design: the fixed visits of group 1 cost almost nothing.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_27.webp" /></p>
-<ol type="1">
-<li>Click Design</li>
-<li>Group 2: its windows</li>
-<li>Click Find the optimal times</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_28.webp" /></p>
-<ol type="1">
-<li>Group 1 fixed, group 2 optimised</li>
-<li>Allowed times of each group (ticks) and the chosen times</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_29.webp" /></p>
-<ol type="1">
-<li>Click Precision</li>
-</ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_30.webp" /></p>
-<ol type="1">
-<li>RSE %: V2 29 % again</li>
-<li>Efficiency 1.90</li>
-</ol>
-<p>Folder <a href="../examples/74_optimal_sampling_new_regimen/">example 74_optimal_sampling_new_regimen</a>: <code>A_optimal_design.csv</code>, <code>A_rse.csv</code>, <code>A_strata.csv</code>, <code>A_windows.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
-<div class="pn"><span><a href="ch54.html">&larr; 54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a></span><span><a href="ch56.html">56. Testing and regenerating the examples &rarr;</a></span></div>
+<p>Folder <a href="../examples/73_bioequivalence_crossover/">example 73_bioequivalence_crossover</a>: <code>A_be_formulation.mdl</code>, <code>A_be_test.csv</code>, <code>A_model_based_be.csv</code>, <code>A_power.csv</code>, <code>data.csv</code>, <code>fit_be_formulation.R</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
+<div class="pn"><span><a href="ch54.html">&larr; 54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a></span><span><a href="ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

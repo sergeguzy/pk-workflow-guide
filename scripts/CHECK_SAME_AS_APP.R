@@ -67,7 +67,8 @@ local({
          "25_bioequivalence_and_sampling_design.R" = "08_be_design/pk_design_engine.R",
          "26_report.R" = "06_shiny_app/pk_report.R",
          "27_submission_package.R" = "06_shiny_app/pk_submission.R",
-         "28_data_tools.R" = "06_shiny_app/data_tools.R")
+         "28_data_tools.R" = "06_shiny_app/data_tools.R",
+         "29_trial_simulation.R" = "06_shiny_app/trial_sim.R")
   for (f in names(W)) { l <- rd(file.path(here, f)); a <- grep("^#>>> QC whole file", l)[1]; b <- utils::tail(grep("^#<<< QC whole file", l), 1)
     res <- rbind(res, data.frame(script = f, same = identical(l[seq_len(b - a - 1L) + a], orig(W[[f]])))) }
   print(res, right = FALSE, row.names = FALSE)

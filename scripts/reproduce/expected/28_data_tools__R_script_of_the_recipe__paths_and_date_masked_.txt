@@ -64,7 +64,7 @@ dt_match <- function(x, op, value, tol = 0, case = FALSE) {
 dt_filter <- function(d, rules = NULL, custom = "", custom_action = "include", tol = 1e-9, case = FALSE) {
   if (is.list(rules) && !is.data.frame(rules)) rules <- as.data.frame(rules, stringsAsFactors = FALSE)
   n0 <- nrow(d); keep <- rep(TRUE, n0); out <- d
-  if (nzchar(trimws(custom %||% ""))) { r <- dt_eval(d, custom, "condition"); r <- !is.na(r) & as.logical(r)
+  if (nzchar(trimws(custom %dt_or% ""))) { r <- dt_eval(d, custom, "condition"); r <- !is.na(r) & as.logical(r)
     keep <- keep & (if (custom_action == "include") r else !r) }
   if (!is.null(rules) && nrow(rules)) for (i in seq_len(nrow(rules))) { R <- rules[i, ]
     cols <- if (R$col == "(any)") names(d) else R$col; if (!all(cols %in% names(d))) stop("no column ", R$col, call. = FALSE)
@@ -131,10 +131,10 @@ dt_props <- function(d, cols = NULL, drop = character(0), order = character(0), 
   out <- d; u <- dt_units(d); ren <- character(0); if (is.list(cols) && !is.data.frame(cols)) cols <- as.data.frame(cols, stringsAsFactors = FALSE)
   if (!is.null(cols) && nrow(cols)) for (i in seq_len(nrow(cols))) { R <- cols[i, ]; k <- R$col; if (!k %in% names(out)) stop("no column ", k, call. = FALSE)
     if (identical(R$type, "num")) out[[k]] <- dt_num(out[[k]]) else if (identical(R$type, "text")) out[[k]] <- ifelse(is.na(out[[k]]), NA, as.character(out[[k]]))
-    if (nzchar(R$unit %||% "")) { if (identical(R$action, "convert")) { if (!nzchar(u[k] %||% "") || is.na(u[k])) stop(k, " has no unit yet: give it one first ('label only')", call. = FALSE)
+    if (nzchar(R$unit %dt_or% "")) { if (identical(R$action, "convert")) { if (!nzchar(u[k] %dt_or% "") || is.na(u[k])) stop(k, " has no unit yet: give it one first ('label only')", call. = FALSE)
         out[[k]] <- dt_num(out[[k]]) * dt_unit_factor(u[[k]], R$unit, mw) }
       u[k] <- R$unit }
-    if (nzchar(R$new %||% "") && R$new != k) { if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", R$new)) stop("not a simple name: ", R$new, call. = FALSE)
+    if (nzchar(R$new %dt_or% "") && R$new != k) { if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", R$new)) stop("not a simple name: ", R$new, call. = FALSE)
       if (R$new %in% names(out)) stop(R$new, " is already a column", call. = FALSE)
       names(out)[names(out) == k] <- R$new; ren[k] <- R$new; if (k %in% names(u)) names(u)[names(u) == k] <- R$new } }
   nn <- function(x) { x <- as.character(x); i <- x %in% names(ren); x[i] <- ren[x[i]]; x }   # drop / order / sort may use the names before the renaming
@@ -149,7 +149,7 @@ dt_props <- function(d, cols = NULL, drop = character(0), order = character(0), 
 # ---- APPEND: the rows of several datasets one under the other; columns matched by name (a column missing in one = empty);
 #   source = name of a column holding the name of the dataset each row comes from ("" = none)
 dt_append <- function(ds, source = "") {
-  if (length(ds) < 2L) stop("choose at least 2 datasets", call. = FALSE); nm <- names(ds) %||% paste0("d", seq_along(ds))
+  if (length(ds) < 2L) stop("choose at least 2 datasets", call. = FALSE); nm <- names(ds) %dt_or% paste0("d", seq_along(ds))
   cols <- unique(unlist(lapply(ds, names))); u <- unlist(unname(lapply(ds, dt_units))); u <- u[!duplicated(names(u))]
   parts <- lapply(seq_along(ds), function(i) { x <- ds[[i]]; for (k in setdiff(cols, names(x))) x[[k]] <- rep(NA, nrow(x)); x <- x[, cols, drop = FALSE]
     if (nzchar(source)) x[[source]] <- rep(nm[i], nrow(x)); x })
@@ -472,7 +472,7 @@ dt_distinct <- function(d, cols = character(0)) { k <- if (length(cols)) cols el
 # ---- DATA CHECKS: one row per finding (CHECK, LEVEL, ID, ROW, COLUMN, VALUE, MESSAGE); at most `most` rows per check
 #   ranges: allowed values, as text "WT 40 150; AGE 18 90" (column, lowest, highest)
 dt_checks <- function(d, id = "", time = "", dv = "", evid = "", amt = "", ranges = "", most = 200L) {
-  lo <- list(); for (p in trimws(strsplit(ranges %||% "", ";")[[1]])) { if (!nzchar(p)) next; w <- strsplit(p, "[[:space:]]+")[[1]]
+  lo <- list(); for (p in trimws(strsplit(ranges %dt_or% "", ";")[[1]])) { if (!nzchar(p)) next; w <- strsplit(p, "[[:space:]]+")[[1]]
     if (length(w) != 3L || anyNA(suppressWarnings(as.numeric(w[2:3])))) stop("a range is: column lowest highest (e.g. WT 40 150), not: ", p, call. = FALSE)
     if (!w[1] %in% names(d)) stop("no column ", w[1], call. = FALSE); lo[[w[1]]] <- as.numeric(w[2:3]) }
   R <- list(); n <- nrow(d); add <- function(check, level, rows, col, msg) { if (!length(rows)) return(); tot <- length(rows); rows <- utils::head(rows, most)
@@ -509,15 +509,15 @@ DT_STEP_FUN <- c(filter = "dt_filter", transform = "dt_transform", props = "dt_p
                  table = "dt_table", ratios = "dt_ratios", datetime = "dt_datetime", nlmeds = "dt_nlmeds", fill = "dt_fill", derive = "dt_derive", recode = "dt_recode",
                  bin = "dt_bin", exclude = "dt_exclude", distinct = "dt_distinct", checks = "dt_checks")
 dt_step_call <- function(st, D) { a <- st$args
-  switch(st$op, append = dt_append(D[st$inputs], source = a$source %||% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
-         join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %||% "left", a$cols_b %||% character(0)),
-         merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %||% character(0), a$cols_b %||% character(0), isTRUE(a$carry)),
+  switch(st$op, append = dt_append(D[st$inputs], source = a$source %dt_or% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
+         join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %dt_or% "left", a$cols_b %dt_or% character(0)),
+         merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %dt_or% character(0), a$cols_b %dt_or% character(0), isTRUE(a$carry)),
          do.call(DT_STEP_FUN[[st$op]], c(list(D[[st$inputs[1]]]), a))) }
 dt_run <- function(recipe, read = dt_read, memo = NULL) {
   K <- list(); used <- character(0); on.exit(if (!is.null(memo)) rm(list = setdiff(ls(memo, all.names = TRUE), used), envir = memo))   # memory: only the results of the current steps are kept
   hk <- function(x) unname(tools::md5sum(bytes = serialize(x, NULL)))
   D <- list(); log <- character(0)
-  for (s in recipe$sources) { D[[s$name]] <- dt_set_units(read(s$path), unlist(s$units %||% list())); K[[s$name]] <- hk(list(s, file.mtime(s$path), file.size(s$path))); log <- c(log, sprintf("%s: read %s (%d rows, %d columns)", s$name, basename(s$path), nrow(D[[s$name]]), ncol(D[[s$name]]))) }
+  for (s in recipe$sources) { D[[s$name]] <- dt_set_units(read(s$path), unlist(s$units %dt_or% list())); K[[s$name]] <- hk(list(s, file.mtime(s$path), file.size(s$path))); log <- c(log, sprintf("%s: read %s (%d rows, %d columns)", s$name, basename(s$path), nrow(D[[s$name]]), ncol(D[[s$name]]))) }
   for (st in recipe$steps) { miss <- setdiff(st$inputs, names(D)); if (length(miss)) stop(sprintf("step %s: no dataset %s", st$out, miss[1]), call. = FALSE)
     key <- hk(list(st$op, st$args, K[st$inputs])); used <- c(used, key); x <- if (!is.null(memo)) memo[[key]]
     if (is.null(x)) { x <- tryCatch(dt_step_call(st, D), error = function(e) stop(sprintf("step %s (%s): %s", st$out, st$op, conditionMessage(e)), call. = FALSE)); if (!is.null(memo)) memo[[key]] <- x }
@@ -527,7 +527,7 @@ dt_run <- function(recipe, read = dt_read, memo = NULL) {
     D[[st$out]] <- x
     log <- c(log, sprintf("%s = %s(%s): %d rows, %d columns", st$out, st$op, paste(st$inputs, collapse = ", "), nrow(D[[st$out]]), ncol(D[[st$out]]))) }
   list(data = D, log = log) }
-`%||%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a
+`%dt_or%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a
 
 # ---- the source files
 conc <- dt_read("<data>/dt_conc.csv")   # the file used when the recipe was saved

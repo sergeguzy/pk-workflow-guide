@@ -19,7 +19,7 @@
 #             dt_stats, dt_table, dt_ratios, dt_dupl, dt_gmin, dt_gndist,
 #             dt_parse_datetime, dt_datetime, dt_nlmeds, dt_fill_vec, dt_fill, dt_derive,
 #             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
-#             %||%, dt_script, dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
+#             %dt_or%, dt_script, dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #>>> QC whole file
@@ -100,7 +100,7 @@ dt_match <- function(x, op, value, tol = 0, case = FALSE) {
 dt_filter <- function(d, rules = NULL, custom = "", custom_action = "include", tol = 1e-9, case = FALSE) {
   if (is.list(rules) && !is.data.frame(rules)) rules <- as.data.frame(rules, stringsAsFactors = FALSE)
   n0 <- nrow(d); keep <- rep(TRUE, n0); out <- d
-  if (nzchar(trimws(custom %||% ""))) { r <- dt_eval(d, custom, "condition"); r <- !is.na(r) & as.logical(r)
+  if (nzchar(trimws(custom %dt_or% ""))) { r <- dt_eval(d, custom, "condition"); r <- !is.na(r) & as.logical(r)
     keep <- keep & (if (custom_action == "include") r else !r) }
   if (!is.null(rules) && nrow(rules)) for (i in seq_len(nrow(rules))) { R <- rules[i, ]
     cols <- if (R$col == "(any)") names(d) else R$col; if (!all(cols %in% names(d))) stop("no column ", R$col, call. = FALSE)
@@ -167,10 +167,10 @@ dt_props <- function(d, cols = NULL, drop = character(0), order = character(0), 
   out <- d; u <- dt_units(d); ren <- character(0); if (is.list(cols) && !is.data.frame(cols)) cols <- as.data.frame(cols, stringsAsFactors = FALSE)
   if (!is.null(cols) && nrow(cols)) for (i in seq_len(nrow(cols))) { R <- cols[i, ]; k <- R$col; if (!k %in% names(out)) stop("no column ", k, call. = FALSE)
     if (identical(R$type, "num")) out[[k]] <- dt_num(out[[k]]) else if (identical(R$type, "text")) out[[k]] <- ifelse(is.na(out[[k]]), NA, as.character(out[[k]]))
-    if (nzchar(R$unit %||% "")) { if (identical(R$action, "convert")) { if (!nzchar(u[k] %||% "") || is.na(u[k])) stop(k, " has no unit yet: give it one first ('label only')", call. = FALSE)
+    if (nzchar(R$unit %dt_or% "")) { if (identical(R$action, "convert")) { if (!nzchar(u[k] %dt_or% "") || is.na(u[k])) stop(k, " has no unit yet: give it one first ('label only')", call. = FALSE)
         out[[k]] <- dt_num(out[[k]]) * dt_unit_factor(u[[k]], R$unit, mw) }
       u[k] <- R$unit }
-    if (nzchar(R$new %||% "") && R$new != k) { if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", R$new)) stop("not a simple name: ", R$new, call. = FALSE)
+    if (nzchar(R$new %dt_or% "") && R$new != k) { if (!grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", R$new)) stop("not a simple name: ", R$new, call. = FALSE)
       if (R$new %in% names(out)) stop(R$new, " is already a column", call. = FALSE)
       names(out)[names(out) == k] <- R$new; ren[k] <- R$new; if (k %in% names(u)) names(u)[names(u) == k] <- R$new } }
   nn <- function(x) { x <- as.character(x); i <- x %in% names(ren); x[i] <- ren[x[i]]; x }   # drop / order / sort may use the names before the renaming
@@ -185,7 +185,7 @@ dt_props <- function(d, cols = NULL, drop = character(0), order = character(0), 
 # ---- APPEND: the rows of several datasets one under the other; columns matched by name (a column missing in one = empty);
 #   source = name of a column holding the name of the dataset each row comes from ("" = none)
 dt_append <- function(ds, source = "") {
-  if (length(ds) < 2L) stop("choose at least 2 datasets", call. = FALSE); nm <- names(ds) %||% paste0("d", seq_along(ds))
+  if (length(ds) < 2L) stop("choose at least 2 datasets", call. = FALSE); nm <- names(ds) %dt_or% paste0("d", seq_along(ds))
   cols <- unique(unlist(lapply(ds, names))); u <- unlist(unname(lapply(ds, dt_units))); u <- u[!duplicated(names(u))]
   parts <- lapply(seq_along(ds), function(i) { x <- ds[[i]]; for (k in setdiff(cols, names(x))) x[[k]] <- rep(NA, nrow(x)); x <- x[, cols, drop = FALSE]
     if (nzchar(source)) x[[source]] <- rep(nm[i], nrow(x)); x })
@@ -508,7 +508,7 @@ dt_distinct <- function(d, cols = character(0)) { k <- if (length(cols)) cols el
 # ---- DATA CHECKS: one row per finding (CHECK, LEVEL, ID, ROW, COLUMN, VALUE, MESSAGE); at most `most` rows per check
 #   ranges: allowed values, as text "WT 40 150; AGE 18 90" (column, lowest, highest)
 dt_checks <- function(d, id = "", time = "", dv = "", evid = "", amt = "", ranges = "", most = 200L) {
-  lo <- list(); for (p in trimws(strsplit(ranges %||% "", ";")[[1]])) { if (!nzchar(p)) next; w <- strsplit(p, "[[:space:]]+")[[1]]
+  lo <- list(); for (p in trimws(strsplit(ranges %dt_or% "", ";")[[1]])) { if (!nzchar(p)) next; w <- strsplit(p, "[[:space:]]+")[[1]]
     if (length(w) != 3L || anyNA(suppressWarnings(as.numeric(w[2:3])))) stop("a range is: column lowest highest (e.g. WT 40 150), not: ", p, call. = FALSE)
     if (!w[1] %in% names(d)) stop("no column ", w[1], call. = FALSE); lo[[w[1]]] <- as.numeric(w[2:3]) }
   R <- list(); n <- nrow(d); add <- function(check, level, rows, col, msg) { if (!length(rows)) return(); tot <- length(rows); rows <- utils::head(rows, most)
@@ -545,15 +545,15 @@ DT_STEP_FUN <- c(filter = "dt_filter", transform = "dt_transform", props = "dt_p
                  table = "dt_table", ratios = "dt_ratios", datetime = "dt_datetime", nlmeds = "dt_nlmeds", fill = "dt_fill", derive = "dt_derive", recode = "dt_recode",
                  bin = "dt_bin", exclude = "dt_exclude", distinct = "dt_distinct", checks = "dt_checks")
 dt_step_call <- function(st, D) { a <- st$args
-  switch(st$op, append = dt_append(D[st$inputs], source = a$source %||% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
-         join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %||% "left", a$cols_b %||% character(0)),
-         merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %||% character(0), a$cols_b %||% character(0), isTRUE(a$carry)),
+  switch(st$op, append = dt_append(D[st$inputs], source = a$source %dt_or% ""), cross = dt_cross(D[[st$inputs[1]]], D[[st$inputs[2]]]), nlmeds = do.call(dt_nlmeds, c(list(D[[st$inputs[1]]], D[[st$inputs[2]]]), a)),
+         join = dt_join(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$how %dt_or% "left", a$cols_b %dt_or% character(0)),
+         merge = dt_merge(D[[st$inputs[1]]], D[[st$inputs[2]]], a$key_a, a$key_b, a$cols_a %dt_or% character(0), a$cols_b %dt_or% character(0), isTRUE(a$carry)),
          do.call(DT_STEP_FUN[[st$op]], c(list(D[[st$inputs[1]]]), a))) }
 dt_run <- function(recipe, read = dt_read, memo = NULL) {
   K <- list(); used <- character(0); on.exit(if (!is.null(memo)) rm(list = setdiff(ls(memo, all.names = TRUE), used), envir = memo))   # memory: only the results of the current steps are kept
   hk <- function(x) unname(tools::md5sum(bytes = serialize(x, NULL)))
   D <- list(); log <- character(0)
-  for (s in recipe$sources) { D[[s$name]] <- dt_set_units(read(s$path), unlist(s$units %||% list())); K[[s$name]] <- hk(list(s, file.mtime(s$path), file.size(s$path))); log <- c(log, sprintf("%s: read %s (%d rows, %d columns)", s$name, basename(s$path), nrow(D[[s$name]]), ncol(D[[s$name]]))) }
+  for (s in recipe$sources) { D[[s$name]] <- dt_set_units(read(s$path), unlist(s$units %dt_or% list())); K[[s$name]] <- hk(list(s, file.mtime(s$path), file.size(s$path))); log <- c(log, sprintf("%s: read %s (%d rows, %d columns)", s$name, basename(s$path), nrow(D[[s$name]]), ncol(D[[s$name]]))) }
   for (st in recipe$steps) { miss <- setdiff(st$inputs, names(D)); if (length(miss)) stop(sprintf("step %s: no dataset %s", st$out, miss[1]), call. = FALSE)
     key <- hk(list(st$op, st$args, K[st$inputs])); used <- c(used, key); x <- if (!is.null(memo)) memo[[key]]
     if (is.null(x)) { x <- tryCatch(dt_step_call(st, D), error = function(e) stop(sprintf("step %s (%s): %s", st$out, st$op, conditionMessage(e)), call. = FALSE)); if (!is.null(memo)) memo[[key]] <- x }
@@ -563,7 +563,7 @@ dt_run <- function(recipe, read = dt_read, memo = NULL) {
     D[[st$out]] <- x
     log <- c(log, sprintf("%s = %s(%s): %d rows, %d columns", st$out, st$op, paste(st$inputs, collapse = ", "), nrow(D[[st$out]]), ncol(D[[st$out]]))) }
   list(data = D, log = log) }
-`%||%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a
+`%dt_or%` <- function(a, b) if (is.null(a) || (length(a) == 1L && is.na(a))) b else a
 #<<< DT CORE
 
 # the R script of a recipe: the functions above, then the same steps one by one, then the datasets written
@@ -573,31 +573,31 @@ dt_script <- function(recipe, core_file, out_dir = ".") {
                    else paste(deparse(x, width.cutoff = 500L, control = c("keepNA", "niceNames")), collapse = " ")
   st <- unlist(lapply(recipe$steps, function(s) {
     call <- switch(s$op, cross = sprintf("dt_cross(%s, %s)", s$inputs[1], s$inputs[2]),
-      nlmeds = sprintf("dt_nlmeds(%s, %s%s)", s$inputs[1], s$inputs[2], paste0(vapply(names(s$args), function(k) sprintf(", %s = %s", k, q(s$args[[k]])), ""), collapse = "")), append = sprintf("dt_append(list(%s), source = %s)", paste(sprintf("%s = %s", s$inputs, s$inputs), collapse = ", "), q(s$args$source %||% "")),
-      join = sprintf("dt_join(%s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$how %||% "left"), q(s$args$cols_b %||% character(0))),
-      merge = sprintf("dt_merge(%s, %s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$cols_a %||% character(0)), q(s$args$cols_b %||% character(0)), q(isTRUE(s$args$carry))),
+      nlmeds = sprintf("dt_nlmeds(%s, %s%s)", s$inputs[1], s$inputs[2], paste0(vapply(names(s$args), function(k) sprintf(", %s = %s", k, q(s$args[[k]])), ""), collapse = "")), append = sprintf("dt_append(list(%s), source = %s)", paste(sprintf("%s = %s", s$inputs, s$inputs), collapse = ", "), q(s$args$source %dt_or% "")),
+      join = sprintf("dt_join(%s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$how %dt_or% "left"), q(s$args$cols_b %dt_or% character(0))),
+      merge = sprintf("dt_merge(%s, %s, %s, %s, %s, %s, %s)", s$inputs[1], s$inputs[2], q(s$args$key_a), q(s$args$key_b), q(s$args$cols_a %dt_or% character(0)), q(s$args$cols_b %dt_or% character(0)), q(isTRUE(s$args$carry))),
       sprintf("%s(%s%s)", DT_STEP_FUN[[s$op]], s$inputs[1], paste0(vapply(names(s$args), function(k) sprintf(", %s = %s", k, q(s$args[[k]])), ""), collapse = "")))
-    if (s$op == "split") return(c(sprintf("# %s", s$note %||% s$op), sprintf("parts <- %s", call),
+    if (s$op == "split") return(c(sprintf("# %s", s$note %dt_or% s$op), sprintf("parts <- %s", call),
       sprintf("for (k in names(parts)) { assign(paste0(%s, '_', k), parts[[k]]); cat(sprintf('%%-14s %%6d rows %%3d columns\\n', paste0(%s, '_', k), nrow(parts[[k]]), ncol(parts[[k]]))) }", q(s$out), q(s$out)), ""))
-    c(sprintf("# %s", s$note %||% s$op), sprintf("%s <- %s", s$out, call),
+    c(sprintf("# %s", s$note %dt_or% s$op), sprintf("%s <- %s", s$out, call),
       sprintf("cat(sprintf('%%-14s %%6d rows %%3d columns\\n', %s, nrow(%s), ncol(%s)))", q(s$out), s$out, s$out), "") }))
   src <- unlist(lapply(recipe$sources, function(s) c(sprintf("%s <- dt_read(%s)   # the file used when the recipe was saved", s$name, q(s$path)),
     if (length(s$units)) sprintf("%s <- dt_set_units(%s, %s)", s$name, s$name, q(unlist(s$units)))))); ns <- Filter(function(s) s$op != "split", recipe$steps); last <- if (length(ns)) ns[[length(ns)]]$out else recipe$sources[[1]]$name
   c("# ============================================================================",
-    sprintf("# Data preparation: recipe %s, written by the PK workflow app (tab 11 Data tools) on %s", recipe$name %||% "", format(Sys.time(), "%Y-%m-%d %H:%M")),
+    sprintf("# Data preparation: recipe %s, written by the PK workflow app (tab 11 Data tools) on %s", recipe$name %dt_or% "", format(Sys.time(), "%Y-%m-%d %H:%M")),
     "# Run it with R (Source): it reads the files, does the same steps as the app, and writes the result.",
     "# The functions are those of the app, word for word (data_tools.R). To check: compare the result with the one of the app.",
     "# ============================================================================", "", core, "", "# ---- the source files", src, "",
     "# ---- the steps, in order", st,
-    sprintf("dt_write(%s, file.path(%s, %s))", last, q(out_dir), q(paste0(recipe$name %||% "recipe", "_", last, ".csv"))), sprintf("cat('Written: %s\\n')", paste0(recipe$name %||% "recipe", "_", last, ".csv"))) }
+    sprintf("dt_write(%s, file.path(%s, %s))", last, q(out_dir), q(paste0(recipe$name %dt_or% "recipe", "_", last, ".csv"))), sprintf("cat('Written: %s\\n')", paste0(recipe$name %dt_or% "recipe", "_", last, ".csv"))) }
 dt_save <- function(recipe, dir) { dir.create(dir, recursive = TRUE, showWarnings = FALSE); f <- file.path(dir, paste0(recipe$name, ".json"))
   writeLines(jsonlite::toJSON(recipe, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "string"), f, useBytes = TRUE); f }
 dt_load <- function(f) { r <- jsonlite::fromJSON(f, simplifyVector = FALSE)
   fix <- function(x) if (is.list(x) && !is.null(names(x)) && !length(setdiff(names(x), c("action", "col", "op", "value", "repl")))) x else x
   for (i in seq_along(r$steps)) { a <- r$steps[[i]]$args; r$steps[[i]]$inputs <- unlist(r$steps[[i]]$inputs)
     for (k in names(a)) { v <- a[[k]]
-      if (k %in% c("rules", "cols") && is.list(v) && (!length(v) || all(vapply(v, is.list, TRUE))) && !identical(r$steps[[i]]$op, "stack")) a[[k]] <- if (length(v)) do.call(rbind, lapply(v, function(z) as.data.frame(lapply(z, function(q) q %||% ""), stringsAsFactors = FALSE))) else NULL
-      else if (is.list(v)) a[[k]] <- unlist(v) %||% character(0) }
+      if (k %in% c("rules", "cols") && is.list(v) && (!length(v) || all(vapply(v, is.list, TRUE))) && !identical(r$steps[[i]]$op, "stack")) a[[k]] <- if (length(v)) do.call(rbind, lapply(v, function(z) as.data.frame(lapply(z, function(q) q %dt_or% ""), stringsAsFactors = FALSE))) else NULL
+      else if (is.list(v)) a[[k]] <- unlist(v) %dt_or% character(0) }
     r$steps[[i]]$args <- a }
   r }
 
@@ -666,11 +666,11 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     cu <- isolate(input$use_ds); updateSelectInput(session, "use_ds", choices = n, selected = if (isTRUE(cu %in% n)) cu else utils::tail(n, 1)) })
   # ---- files
   observeEvent(input$browse, { if (!exists("native_pick")) { showNotification("Type or paste the full path.", type = "message"); return() }
-    later::later(function() withReactiveDomain(session, { p <- native_pick("file", isolate(input$path) %||% "", "Select a data file")
+    later::later(function() withReactiveDomain(session, { p <- native_pick("file", isolate(input$path) %dt_or% "", "Select a data file")
       if (!is.na(p) && nzchar(p)) updateTextInput(session, "path", value = p) }), delay = 0.3) })
-  observeEvent(input$add_src, { p <- gsub('^"|"$', "", trimws(input$path %||% "")); if (!file.exists(p)) { showNotification("No such file.", type = "error"); return() }
+  observeEvent(input$add_src, { p <- gsub('^"|"$', "", trimws(input$path %dt_or% "")); if (!file.exists(p)) { showNotification("No such file.", type = "error"); return() }
     d <- tryCatch(read_c(p), error = function(e) conditionMessage(e)); if (is.character(d)) { showNotification(d, type = "error", duration = 8); return() }
-    nm <- trimws(input$sname %||% ""); if (!nzchar(nm)) nm <- make.names(tolower(sub("\\.[^.]*$", "", basename(p))))
+    nm <- trimws(input$sname %dt_or% ""); if (!nzchar(nm)) nm <- make.names(tolower(sub("\\.[^.]*$", "", basename(p))))
     if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", nm)) { showNotification("The name: letters, digits, _ or . (starting with a letter).", type = "error"); return() }
     if (nm %in% dsn()) { showNotification(paste(nm, "is already a dataset of the recipe."), type = "error"); return() }
     r <- rv$recipe; r$sources[[length(r$sources) + 1L]] <- list(name = nm, path = normalizePath(p, winslash = "/")); rv$recipe <- r
@@ -685,7 +685,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     gone <- k; keep <- list(); for (st in r$steps) if (any(st$inputs %in% gone)) gone <- c(gone, st$out) else keep[[length(keep) + 1L]] <- st
     r$steps <- keep; rv$recipe <- r; if (length(gone) > 1) showNotification(paste("Also removed the steps:", paste(gone[-1], collapse = ", ")), type = "warning") })
   # ---- the options of each operation
-  dsel <- function(id, lab, sel = NULL, multiple = FALSE) { n <- dsn(); selectInput(ns(id), lab, n, if (multiple) (sel %||% n) else (sel %||% utils::tail(n, 1)), multiple = multiple, width = "100%") }
+  dsel <- function(id, lab, sel = NULL, multiple = FALSE) { n <- dsn(); selectInput(ns(id), lab, n, if (multiple) (sel %dt_or% n) else (sel %dt_or% utils::tail(n, 1)), multiple = multiple, width = "100%") }
   output$op_ui <- renderUI({ op <- input$op; n <- dsn(); if (!length(n)) return(dt_note("Add a file first (panel 1)."))
     switch(op,
       filter = tagList(dsel("in1", "Dataset"),
@@ -713,14 +713,14 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
       nlmeds = tagList(dt_row(dsel("in1", "Doses", n[1]), dsel("in2", "Observations", utils::tail(n, 1))), uiOutput(ns("n_ui"))),
       tagList(dsel("in1", "Dataset"), uiOutput(ns("g_ui")))) })
   output$n_ui <- renderUI({ a <- cols_of(input$in1); b <- cols_of(input$in2); k <- intersect(a, b); fz <- function(x, ch) intersect(x, ch)[1]
-    pk <- function(id, lab, ch, sel = NULL, none = FALSE, multiple = FALSE) selectInput(ns(id), lab, if (none) c("(none)" = "", ch) else ch, sel %||% (if (none) "" else NULL), multiple = multiple, width = "100%")
+    pk <- function(id, lab, ch, sel = NULL, none = FALSE, multiple = FALSE) selectInput(ns(id), lab, if (none) c("(none)" = "", ch) else ch, sel %dt_or% (if (none) "" else NULL), multiple = multiple, width = "100%")
     tagList(dt_row(pk("n_id", "Subject (in both)", k, fz(c("ID", "SUBJ", "USUBJID", "Subject"), k)), pk("n_time", "Time (in both, same scale)", k, fz(c("TIME", "Time", "TAFD", "ELAPSED"), k))),
       dt_row(pk("n_amt", "Dose amount", a, fz(c("AMT", "DOSE", "Amount"), a)), pk("n_dv", "Observed value", b, fz(c("DV", "CONC", "Conc", "CObs", "VALUE"), b))),
       radioButtons(ns("n_layout"), "Layout", c("NONMEM: ID TIME AMT DV EVID MDV CMT" = "nonmem", "RsNLME: one column per dosepoint and per response" = "rsnlme"), "nonmem"),
       dt_row(pk("n_dby", "Route / dosepoint column (several)", a, none = TRUE), textInput(ns("n_dname"), "or one dosepoint for all", "1")),
       dt_row(pk("n_oby", "Analyte / response column (several)", b, none = TRUE), textInput(ns("n_oname"), "or one response for all", "2")),
       conditionalPanel("input.n_layout == 'nonmem'", ns = ns, textInput(ns("n_map"), "CMT of each route / analyte (text values), e.g. ORAL=1; IV=2; PARENT=2; METAB=3", "", width = "100%")),
-      dt_row(pk("n_addl", "ADDL (additional doses)", a, fz(c("ADDL"), a) %||% "", none = TRUE), pk("n_ii", "II (dosing interval)", a, fz(c("II"), a) %||% "", none = TRUE)),
+      dt_row(pk("n_addl", "ADDL (additional doses)", a, fz(c("ADDL"), a) %dt_or% "", none = TRUE), pk("n_ii", "II (dosing interval)", a, fz(c("II"), a) %dt_or% "", none = TRUE)),
       radioButtons(ns("n_ties"), "A dose and a sample at the same time", c("Dose first" = "dose", "Sample first (trough)" = "obs"), "dose", inline = TRUE),
       pk("n_fill", "Covariates to carry to every row of the subject (last value, then next)", setdiff(union(a, b), k), multiple = TRUE),
       dt_row(checkboxInput(ns("n_tafd"), "TAFD (time after the first dose)", TRUE), checkboxInput(ns("n_tad"), "TAD (time after the last dose)", TRUE)),
@@ -758,8 +758,8 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
       ratios = tagList(dt_row(pick("ra_x", "Value", intersect(c("AUC", "AUClast", "AUCINF", "Cmax", "CMAX"), cl)[1]), pick("ra_id", "Subject", idc)),
         dt_row(pick("ra_f", "Treatment column", intersect(c("TRT", "FORM", "Treatment", "PERIOD"), cl)[1]), textInput(ns("ra_ref"), "Reference value of it", "")),
         pick("ra_keys", "Also matched on (optional)", NULL, TRUE)),
-      checks = tagList(dt_row(pick("ck_id", "Subject", idc %||% "", ch = c("(none)" = "", cl)), pick("ck_time", "Time", tc %||% "", ch = c("(none)" = "", cl)), pick("ck_dv", "Observed value", intersect(c("DV", "CONC", "CObs"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
-        dt_row(pick("ck_evid", "EVID", intersect("EVID", cl)[1] %||% "", ch = c("(none)" = "", cl)), pick("ck_amt", "or the dose amount", intersect(c("AMT", "DOSE"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
+      checks = tagList(dt_row(pick("ck_id", "Subject", idc %dt_or% "", ch = c("(none)" = "", cl)), pick("ck_time", "Time", tc %dt_or% "", ch = c("(none)" = "", cl)), pick("ck_dv", "Observed value", intersect(c("DV", "CONC", "CObs"), cl)[1] %dt_or% "", ch = c("(none)" = "", cl))),
+        dt_row(pick("ck_evid", "EVID", intersect("EVID", cl)[1] %dt_or% "", ch = c("(none)" = "", cl)), pick("ck_amt", "or the dose amount", intersect(c("AMT", "DOSE"), cl)[1] %dt_or% "", ch = c("(none)" = "", cl))),
         textInput(ns("ck_ranges"), "Allowed values (optional): column lowest highest; ... e.g. WT 30 200; AGE 18 90", "", width = "100%"),
         numericInput(ns("ck_most"), "At most this many rows per kind of problem", 200, min = 1),
         dt_note("The result is a dataset: one row per problem (errors first), with the row number in the dataset checked. Use it with Exclusions or Filter.")),
@@ -769,14 +769,14 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
         dt_row(textInput(ns("ex_flag"), "Flag column", "EXCL"), textInput(ns("ex_rcol"), "Reason column", "EXCL_REASON")),
         dt_note("Several exclusion steps add their reasons. The list of the excluded rows: Filter EXCL = 1.")),
       distinct = tagList(pick("ds_cols", "Rows are duplicates when these columns are equal (blank = all columns)", NULL, TRUE), dt_note("The first row is kept.")),
-      datetime = tagList(dt_row(pick("dtm_date", "Date (or date and time)", intersect(c("DATE", "DATETIME", "DTM", "ADTM", "SAMPDATE", "DOSEDATE"), cl)[1]), pick("dtm_clock", "Clock time (if separate)", intersect(c("TIME", "CLOCK", "HOUR"), cl)[1] %||% "", ch = c("(none)" = "", cl))),
+      datetime = tagList(dt_row(pick("dtm_date", "Date (or date and time)", intersect(c("DATE", "DATETIME", "DTM", "ADTM", "SAMPDATE", "DOSEDATE"), cl)[1]), pick("dtm_clock", "Clock time (if separate)", intersect(c("TIME", "CLOCK", "HOUR"), cl)[1] %dt_or% "", ch = c("(none)" = "", cl))),
         radioButtons(ns("dtm_origin"), "Result", c("Time from the first value of each subject" = "first", "Time from a fixed date and time" = "fixed", "The date and time as text (yyyy-mm-dd hh:mm:ss)" = "none"), "first"),
         dt_row(pick("dtm_by", "Subject", idc, multiple = TRUE), textInput(ns("dtm_ref"), "Fixed date and time", "", placeholder = "2024-01-31 08:00"), selectInput(ns("dtm_unit"), "Unit", c("hours" = "h", "minutes" = "min", "days" = "d"))),
         dt_row(textInput(ns("dtm_new"), "New column", "ELAPSED"), checkboxInput(ns("dtm_day"), "01/02/2024 = 1 February (day first)", TRUE)),
         dt_note("Read by themselves: 2024-01-31 08:30, 31/01/2024, 31JAN2024:08:30:00, Excel day numbers ... Time from the first dose: make the dataset of the model (it computes TAFD and TAD).")),
-      fill = tagList(pick("fl_cols", "Columns to fill", NULL, TRUE), dt_row(pick("fl_by", "Within each", idc, TRUE), pick("fl_time", "In the order of", tc %||% "", ch = c("(row order)" = "", cl))),
+      fill = tagList(pick("fl_cols", "Columns to fill", NULL, TRUE), dt_row(pick("fl_by", "Within each", idc, TRUE), pick("fl_time", "In the order of", tc %dt_or% "", ch = c("(row order)" = "", cl))),
         selectInput(ns("fl_how"), "How", c("Last value, then the next one for the first rows" = "locf_nocb", "Last value forward only (LOCF)" = "locf", "Next value back only (NOCB)" = "nocb", "The first value (baseline) on every row" = "baseline"), width = "100%")),
-      derive = { o <- function(x) intersect(x, cl)[1] %||% ""; tagList(
+      derive = { o <- function(x) intersect(x, cl)[1] %dt_or% ""; tagList(
         selectInput(ns("dv_what"), "Covariate", c("BMI = WT / (HT/100)^2" = "BMI", "BSA (Mosteller) = sqrt(HT x WT / 3600)" = "BSA", "BSA (DuBois)" = "BSA_DUBOIS",
                                                   "Creatinine clearance (Cockcroft-Gault, mL/min)" = "CRCL", "eGFR (CKD-EPI 2021, mL/min/1.73m2)" = "EGFR", "Ideal body weight (Devine)" = "IBW"), width = "100%"),
         dt_row(pick("dv_wt", "Weight (kg)", o(c("WT", "WEIGHT", "BW")), ch = c("(none)" = "", cl)), pick("dv_ht", "Height (cm)", o(c("HT", "HEIGHT")), ch = c("(none)" = "", cl)), pick("dv_age", "Age (y)", o(c("AGE")), ch = c("(none)" = "", cl))),
@@ -794,7 +794,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   observeEvent(list(input$op, input$in1, input$in2, input$ins), { n <- length(rv$recipe$steps) + 1L
     updateTextInput(session, "out", value = paste0(c(filter = "filtered", transform = "transformed", props = "props", append = "appended", join = "joined", merge = "merged", bql = "bql",
       stack = "stacked", pivot = "pivoted", split = "part", enumerate = "coded", rank = "ranked", cross = "crossed", stats = "stats", table = "table", ratios = "ratios",
-      nlmeds = "model_data", checks = "checks", exclude = "excl", distinct = "distinct", datetime = "timed", fill = "filled", derive = "derived", recode = "recoded", bin = "classes")[[input$op %||% "filter"]], n)) })
+      nlmeds = "model_data", checks = "checks", exclude = "excl", distinct = "distinct", datetime = "timed", fill = "filled", derive = "derived", recode = "recoded", bin = "classes")[[input$op %dt_or% "filter"]], n)) })
   # filter rules
   output$f_rule_ui <- renderUI({ cl <- cols_of(input$in1); tagList(
     dt_row(selectInput(ns("r_act"), "Action", c("Remove the rows" = "exclude", "Keep only the rows" = "include", "Replace the value" = "replace")),
@@ -802,14 +802,14 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     dt_row(selectInput(ns("r_op"), "is", DT_OPS, "="), textInput(ns("r_val"), "value", ""),
            conditionalPanel("input.r_act == 'replace'", ns = ns, textInput(ns("r_rep"), "by (blank = missing)", ""))),
     div(class = "pk-btns", actionButton(ns("r_add"), "Add the rule", class = "btn-outline-primary btn-sm", icon = icon("plus")))) })
-  observeEvent(input$r_add, { rv$rules <- rbind(rv$rules, data.frame(action = input$r_act, col = input$r_col, op = input$r_op, value = input$r_val %||% "", repl = input$r_rep %||% "", stringsAsFactors = FALSE)) })
+  observeEvent(input$r_add, { rv$rules <- rbind(rv$rules, data.frame(action = input$r_act, col = input$r_col, op = input$r_op, value = input$r_val %dt_or% "", repl = input$r_rep %dt_or% "", stringsAsFactors = FALSE)) })
   rule_txt <- function(R) sprintf("%s %s %s %s%s", c(exclude = "remove rows where", include = "keep rows where", replace = "replace")[[R$action]], if (R$col == "(any)") "any column" else R$col,
                                   R$op, if (R$op %in% c("is missing", "is not missing")) "" else sQuote(R$value, FALSE), if (R$action == "replace") paste(" by", if (nzchar(R$repl)) sQuote(R$repl, FALSE) else "missing") else "")
   output$f_rules <- renderUI({ R <- rv$rules; if (is.null(R) || !nrow(R)) return(dt_note("No rule yet (applied in this order)."))
     tags$ol(class = "small", lapply(seq_len(nrow(R)), function(i) tags$li(rule_txt(R[i, ]), " ", tags$a(href = "#", onclick = sprintf("Shiny.setInputValue('%s', %d, {priority: 'event'}); return false;", ns("r_rm"), i), icon("xmark"))))) })
   observeEvent(input$r_rm, { R <- rv$rules; rv$rules <- R[-input$r_rm, , drop = FALSE] })
   # transformation
-  output$t_ui <- renderUI({ cl <- cols_of(input$in1); nu <- cl; ty <- input$t_type %||% "arith"
+  output$t_ui <- renderUI({ cl <- cols_of(input$in1); nu <- cl; ty <- input$t_type %dt_or% "arith"
     switch(ty,
       arith = tagList(selectInput(ns("t_op"), "Operation", DT_ARITH, "x - y"), dt_row(selectInput(ns("t_x"), "x", nu), selectInput(ns("t_y"), "y", nu, nu[min(2, length(nu))]), numericInput(ns("t_n"), "n", 1))),
       fun = dt_row(selectInput(ns("t_fun"), "Function", DT_FUNS1), selectInput(ns("t_x"), "x", nu), numericInput(ns("t_n"), "n (digits of round / signif)", 3)),
@@ -830,8 +830,8 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     selectizeInput(ns("p_drop"), "Delete the columns", cl, multiple = TRUE, width = "100%"),
     selectizeInput(ns("p_order"), "Put first, in this order", cl, multiple = TRUE, width = "100%"),
     dt_row(selectizeInput(ns("p_sort"), "Sort the rows by", cl, multiple = TRUE), checkboxInput(ns("p_desc"), "descending", FALSE))) })
-  observeEvent(input$p_add, { if (!nzchar(input$p_new %||% "") && !nzchar(input$p_type %||% "") && !nzchar(input$p_unit %||% "")) { showNotification("Nothing to change for this column.", type = "warning"); return() }
-    rv$pcols <- rbind(rv$pcols, data.frame(col = input$p_col, new = trimws(input$p_new %||% ""), type = input$p_type %||% "", unit = trimws(input$p_unit %||% ""), action = input$p_act %||% "label", stringsAsFactors = FALSE)) })
+  observeEvent(input$p_add, { if (!nzchar(input$p_new %dt_or% "") && !nzchar(input$p_type %dt_or% "") && !nzchar(input$p_unit %dt_or% "")) { showNotification("Nothing to change for this column.", type = "warning"); return() }
+    rv$pcols <- rbind(rv$pcols, data.frame(col = input$p_col, new = trimws(input$p_new %dt_or% ""), type = input$p_type %dt_or% "", unit = trimws(input$p_unit %dt_or% ""), action = input$p_act %dt_or% "label", stringsAsFactors = FALSE)) })
   output$p_list <- renderUI({ P <- rv$pcols; if (is.null(P) || !nrow(P)) return(NULL)
     tags$ol(class = "small", lapply(seq_len(nrow(P)), function(i) tags$li(sprintf("%s%s%s%s", P$col[i], if (nzchar(P$new[i])) paste(" -> renamed", P$new[i]) else "",
       if (nzchar(P$type[i])) paste(", type", P$type[i]) else "", if (nzchar(P$unit[i])) sprintf(", unit %s (%s)", P$unit[i], if (P$action[i] == "convert") "values converted" else "label only") else ""), " ",
@@ -839,59 +839,59 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   observeEvent(input$p_rm, { P <- rv$pcols; rv$pcols <- P[-input$p_rm, , drop = FALSE] })
   # join / merge keys
   output$j_ui <- renderUI({ a <- cols_of(input$in1); b <- cols_of(input$in2); k <- intersect(a, b); mg <- identical(input$op, "merge")
-    tagList(dt_row(selectInput(ns("j_ka"), "Keys of the first", a, intersect(c("ID", "Subject", "SUBJ"), k)[1] %||% k[1], multiple = TRUE),
-                   selectInput(ns("j_kb"), "Matching keys of the second (same order)", b, intersect(c("ID", "Subject", "SUBJ"), k)[1] %||% k[1], multiple = TRUE)),
+    tagList(dt_row(selectInput(ns("j_ka"), "Keys of the first", a, intersect(c("ID", "Subject", "SUBJ"), k)[1] %dt_or% k[1], multiple = TRUE),
+                   selectInput(ns("j_kb"), "Matching keys of the second (same order)", b, intersect(c("ID", "Subject", "SUBJ"), k)[1] %dt_or% k[1], multiple = TRUE)),
       if (mg) selectizeInput(ns("m_ca"), "Columns of the first (blank = all)", a, multiple = TRUE, width = "100%"),
       selectizeInput(ns("j_cb"), "Columns of the second to add (blank = all)", b, multiple = TRUE, width = "100%")) })
   # ---- the step from the form
-  form_step <- function() { op <- input$op; out <- trimws(input$out %||% "")
+  form_step <- function() { op <- input$op; out <- trimws(input$out %dt_or% "")
     if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", out)) stop("the new dataset needs a simple name (letters, digits, _ or .)", call. = FALSE)
     if (out %in% dsn()) stop(out, " is already a dataset: give another name", call. = FALSE)
     nz <- function(x) if (is.null(x)) character(0) else x
     st <- switch(op,
-      filter = { if (identical(input$f_mode, "custom")) list(inputs = input$in1, args = list(custom = input$f_expr %||% "", custom_action = input$f_cact %||% "include", case = isTRUE(input$f_case)))
+      filter = { if (identical(input$f_mode, "custom")) list(inputs = input$in1, args = list(custom = input$f_expr %dt_or% "", custom_action = input$f_cact %dt_or% "include", case = isTRUE(input$f_case)))
                  else { if (is.null(rv$rules) || !nrow(rv$rules)) stop("add at least one rule", call. = FALSE); list(inputs = input$in1, args = list(rules = rv$rules, case = isTRUE(input$f_case))) } },
-      transform = { ty <- input$t_type; a <- list(type = ty, new = trimws(input$t_new %||% ""), where = input$t_where %||% "end", unit = trimws(input$t_unit %||% ""))
-        a <- c(a, switch(ty, arith = list(x = input$t_x, y = input$t_y, n = input$t_n %||% 0, op = input$t_op), fun = list(x = input$t_x, fun = input$t_fun, n = input$t_n %||% 0),
-                         baseline = list(x = input$t_x, base = input$t_base, by = nz(input$t_by), time = input$t_time, start = input$t_start, t0 = input$t_t0 %||% 0), custom = list(expr = input$t_expr %||% "")))
+      transform = { ty <- input$t_type; a <- list(type = ty, new = trimws(input$t_new %dt_or% ""), where = input$t_where %dt_or% "end", unit = trimws(input$t_unit %dt_or% ""))
+        a <- c(a, switch(ty, arith = list(x = input$t_x, y = input$t_y, n = input$t_n %dt_or% 0, op = input$t_op), fun = list(x = input$t_x, fun = input$t_fun, n = input$t_n %dt_or% 0),
+                         baseline = list(x = input$t_x, base = input$t_base, by = nz(input$t_by), time = input$t_time, start = input$t_start, t0 = input$t_t0 %dt_or% 0), custom = list(expr = input$t_expr %dt_or% "")))
         list(inputs = input$in1, args = a) },
-      props = list(inputs = input$in1, args = list(cols = rv$pcols, drop = nz(input$p_drop), order = nz(input$p_order), sort = nz(input$p_sort), desc = isTRUE(input$p_desc), mw = input$p_mw %||% NA)),
-      append = { if (length(input$ins) < 2) stop("choose at least 2 datasets", call. = FALSE); list(inputs = input$ins, args = list(source = trimws(input$a_src %||% ""))) },
-      join = list(inputs = c(input$in1, input$in2), args = list(key_a = nz(input$j_ka), key_b = nz(input$j_kb), how = input$j_how %||% "left", cols_b = nz(input$j_cb))),
+      props = list(inputs = input$in1, args = list(cols = rv$pcols, drop = nz(input$p_drop), order = nz(input$p_order), sort = nz(input$p_sort), desc = isTRUE(input$p_desc), mw = input$p_mw %dt_or% NA)),
+      append = { if (length(input$ins) < 2) stop("choose at least 2 datasets", call. = FALSE); list(inputs = input$ins, args = list(source = trimws(input$a_src %dt_or% ""))) },
+      join = list(inputs = c(input$in1, input$in2), args = list(key_a = nz(input$j_ka), key_b = nz(input$j_kb), how = input$j_how %dt_or% "left", cols_b = nz(input$j_cb))),
       merge = list(inputs = c(input$in1, input$in2), args = list(key_a = nz(input$j_ka), key_b = nz(input$j_kb), cols_a = nz(input$m_ca), cols_b = nz(input$j_cb), carry = isTRUE(input$m_carry))),
-      bql = list(inputs = input$in1, args = list(conc = input$b_conc, id = input$b_id %||% "", time = input$b_time %||% "", lloq = input$b_lloq %||% NA, lloq_col = input$b_lcol %||% "",
-                                                 before = input$b_before, after = input$b_after, flag = trimws(input$b_flag %||% ""), where = input$b_where %||% "tmax")),
+      bql = list(inputs = input$in1, args = list(conc = input$b_conc, id = input$b_id %dt_or% "", time = input$b_time %dt_or% "", lloq = input$b_lloq %dt_or% NA, lloq_col = input$b_lcol %dt_or% "",
+                                                 before = input$b_before, after = input$b_after, flag = trimws(input$b_flag %dt_or% ""), where = input$b_where %dt_or% "tmax")),
       stack = list(inputs = input$in1, args = list(cols = nz(input$s_cols), name_col = trimws(input$s_name), value_col = trimws(input$s_val))),
-      pivot = list(inputs = input$in1, args = list(id_cols = nz(input$v_id), names_from = input$v_names, values_from = input$v_vals, fun = input$v_fun, prefix = trimws(input$v_pre %||% ""))),
+      pivot = list(inputs = input$in1, args = list(id_cols = nz(input$v_id), names_from = input$v_names, values_from = input$v_vals, fun = input$v_fun, prefix = trimws(input$v_pre %dt_or% ""))),
       split = list(inputs = input$in1, args = list(by = nz(input$sp_by))),
       enumerate = list(inputs = input$in1, args = list(col = input$e_col, new = trimws(input$e_new), order = input$e_ord, start = as.numeric(input$e_start))),
       rank = list(inputs = input$in1, args = list(col = input$k_col, new = trimws(input$k_new), by = nz(input$k_by), desc = isTRUE(input$k_desc))),
       cross = list(inputs = c(input$in1, input$in2), args = list()),
-      stats = list(inputs = input$in1, args = list(vars = nz(input$st_vars), by = nz(input$st_by), stats = nz(input$st_stats), level = input$st_level %||% 0.95)),
-      table = list(inputs = input$in1, args = list(vars = nz(input$tb_vars), by = nz(input$tb_by), format = input$tb_fmt, digits = input$tb_dig %||% 3)),
-      ratios = list(inputs = input$in1, args = list(x = input$ra_x, id = input$ra_id, factor = input$ra_f, ref = trimws(input$ra_ref %||% ""), keys = nz(input$ra_keys))),
-      nlmeds = list(inputs = c(input$in1, input$in2), args = list(id = input$n_id, time = input$n_time, amt = input$n_amt, dv = input$n_dv, layout = input$n_layout %||% "nonmem",
-        dose_by = input$n_dby %||% "", obs_by = input$n_oby %||% "", dose_name = trimws(input$n_dname %||% "1"), obs_name = trimws(input$n_oname %||% "2"),
-        cmt_map = if (identical(input$n_layout, "rsnlme")) "" else trimws(input$n_map %||% ""), addl = input$n_addl %||% "", ii = input$n_ii %||% "", ties = input$n_ties %||% "dose",
+      stats = list(inputs = input$in1, args = list(vars = nz(input$st_vars), by = nz(input$st_by), stats = nz(input$st_stats), level = input$st_level %dt_or% 0.95)),
+      table = list(inputs = input$in1, args = list(vars = nz(input$tb_vars), by = nz(input$tb_by), format = input$tb_fmt, digits = input$tb_dig %dt_or% 3)),
+      ratios = list(inputs = input$in1, args = list(x = input$ra_x, id = input$ra_id, factor = input$ra_f, ref = trimws(input$ra_ref %dt_or% ""), keys = nz(input$ra_keys))),
+      nlmeds = list(inputs = c(input$in1, input$in2), args = list(id = input$n_id, time = input$n_time, amt = input$n_amt, dv = input$n_dv, layout = input$n_layout %dt_or% "nonmem",
+        dose_by = input$n_dby %dt_or% "", obs_by = input$n_oby %dt_or% "", dose_name = trimws(input$n_dname %dt_or% "1"), obs_name = trimws(input$n_oname %dt_or% "2"),
+        cmt_map = if (identical(input$n_layout, "rsnlme")) "" else trimws(input$n_map %dt_or% ""), addl = input$n_addl %dt_or% "", ii = input$n_ii %dt_or% "", ties = input$n_ties %dt_or% "dose",
         fill = nz(input$n_fill), tafd = isTRUE(input$n_tafd), tad = isTRUE(input$n_tad))),
-      checks = list(inputs = input$in1, args = list(id = input$ck_id %||% "", time = input$ck_time %||% "", dv = input$ck_dv %||% "", evid = input$ck_evid %||% "", amt = input$ck_amt %||% "",
-        ranges = trimws(input$ck_ranges %||% ""), most = as.integer(input$ck_most %||% 200))),
-      exclude = list(inputs = input$in1, args = list(cond = input$ex_cond %||% "", reason = trimws(input$ex_reason %||% ""), action = input$ex_act %||% "flag",
-        flag = trimws(input$ex_flag %||% "EXCL"), rcol = trimws(input$ex_rcol %||% "EXCL_REASON"))),
+      checks = list(inputs = input$in1, args = list(id = input$ck_id %dt_or% "", time = input$ck_time %dt_or% "", dv = input$ck_dv %dt_or% "", evid = input$ck_evid %dt_or% "", amt = input$ck_amt %dt_or% "",
+        ranges = trimws(input$ck_ranges %dt_or% ""), most = as.integer(input$ck_most %dt_or% 200))),
+      exclude = list(inputs = input$in1, args = list(cond = input$ex_cond %dt_or% "", reason = trimws(input$ex_reason %dt_or% ""), action = input$ex_act %dt_or% "flag",
+        flag = trimws(input$ex_flag %dt_or% "EXCL"), rcol = trimws(input$ex_rcol %dt_or% "EXCL_REASON"))),
       distinct = list(inputs = input$in1, args = list(cols = nz(input$ds_cols))),
-      datetime = list(inputs = input$in1, args = list(date = input$dtm_date, time = input$dtm_clock %||% "", new = trimws(input$dtm_new %||% "ELAPSED"), by = nz(input$dtm_by),
-        origin = input$dtm_origin %||% "first", unit = input$dtm_unit %||% "h", day_first = isTRUE(input$dtm_day), ref = trimws(input$dtm_ref %||% ""))),
-      fill = list(inputs = input$in1, args = list(cols = nz(input$fl_cols), by = nz(input$fl_by), how = input$fl_how %||% "locf_nocb", time = input$fl_time %||% "")),
-      derive = list(inputs = input$in1, args = list(what = input$dv_what, wt = input$dv_wt %||% "", ht = input$dv_ht %||% "", age = input$dv_age %||% "", sex = input$dv_sex %||% "",
-        scr = input$dv_scr %||% "", female = trimws(input$dv_fem %||% "F"), scr_unit = input$dv_scru %||% "mg/dL", new = trimws(input$dv_new %||% ""))),
-      recode = { l <- trimws(strsplit(input$rc_map %||% "", "\n")[[1]]); l <- l[nzchar(l)]; if (!length(l) || !all(grepl("=", l, fixed = TRUE))) stop("the lookup table: one 'from = to' per line", call. = FALSE)
-        list(inputs = input$in1, args = list(col = input$rc_col, from = trimws(sub("=.*$", "", l)), to = trimws(sub("^[^=]*=", "", l)), new = trimws(input$rc_new %||% ""),
-          other = if (identical(input$rc_other, "value")) trimws(input$rc_oval %||% "") else input$rc_other %||% "keep")) },
-      bin = { br <- trimws(strsplit(input$bn_br %||% "", "[,;[:space:]]+")[[1]]); br <- br[nzchar(br)]; if (!length(br)) stop("give the limits of the classes", call. = FALSE)
-        lb <- trimws(strsplit(input$bn_lab %||% "", ",")[[1]]); lb <- lb[nzchar(lb)]
-        list(inputs = input$in1, args = list(col = input$bn_col, breaks = br, labels = lb, new = trimws(input$bn_new %||% ""), right = identical(input$bn_right, "TRUE"))) })
+      datetime = list(inputs = input$in1, args = list(date = input$dtm_date, time = input$dtm_clock %dt_or% "", new = trimws(input$dtm_new %dt_or% "ELAPSED"), by = nz(input$dtm_by),
+        origin = input$dtm_origin %dt_or% "first", unit = input$dtm_unit %dt_or% "h", day_first = isTRUE(input$dtm_day), ref = trimws(input$dtm_ref %dt_or% ""))),
+      fill = list(inputs = input$in1, args = list(cols = nz(input$fl_cols), by = nz(input$fl_by), how = input$fl_how %dt_or% "locf_nocb", time = input$fl_time %dt_or% "")),
+      derive = list(inputs = input$in1, args = list(what = input$dv_what, wt = input$dv_wt %dt_or% "", ht = input$dv_ht %dt_or% "", age = input$dv_age %dt_or% "", sex = input$dv_sex %dt_or% "",
+        scr = input$dv_scr %dt_or% "", female = trimws(input$dv_fem %dt_or% "F"), scr_unit = input$dv_scru %dt_or% "mg/dL", new = trimws(input$dv_new %dt_or% ""))),
+      recode = { l <- trimws(strsplit(input$rc_map %dt_or% "", "\n")[[1]]); l <- l[nzchar(l)]; if (!length(l) || !all(grepl("=", l, fixed = TRUE))) stop("the lookup table: one 'from = to' per line", call. = FALSE)
+        list(inputs = input$in1, args = list(col = input$rc_col, from = trimws(sub("=.*$", "", l)), to = trimws(sub("^[^=]*=", "", l)), new = trimws(input$rc_new %dt_or% ""),
+          other = if (identical(input$rc_other, "value")) trimws(input$rc_oval %dt_or% "") else input$rc_other %dt_or% "keep")) },
+      bin = { br <- trimws(strsplit(input$bn_br %dt_or% "", "[,;[:space:]]+")[[1]]); br <- br[nzchar(br)]; if (!length(br)) stop("give the limits of the classes", call. = FALSE)
+        lb <- trimws(strsplit(input$bn_lab %dt_or% "", ",")[[1]]); lb <- lb[nzchar(lb)]
+        list(inputs = input$in1, args = list(col = input$bn_col, breaks = br, labels = lb, new = trimws(input$bn_new %dt_or% ""), right = identical(input$bn_right, "TRUE"))) })
 
-    c(list(op = op, out = out, note = trimws(input$note %||% "")), st) }
+    c(list(op = op, out = out, note = trimws(input$note %dt_or% "")), st) }
   try_step <- function() tryCatch({ st <- form_step(); list(st = st, d = dt_step_call(st, res()$data)) }, error = function(e) conditionMessage(e))
   observeEvent(input$preview, { r <- try_step(); if (is.character(r)) { showNotification(r, type = "error", duration = 8); return() }
     rv$preview <- if (is.data.frame(r$d)) r$d else r$d[[1]]; updateSelectInput(session, "view", selected = ".preview") })
@@ -903,26 +903,26 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   observeEvent(input$op, rv$preview <- NULL, ignoreInit = TRUE)
   # ---- the list of steps
   step_txt <- function(st) { a <- st$args
-    det <- switch(st$op, filter = if (nzchar(a$custom %||% "")) paste(if (identical(a$custom_action, "exclude")) "remove rows where" else "keep rows where", a$custom) else paste(vapply(seq_len(nrow(a$rules)), function(i) rule_txt(a$rules[i, ]), ""), collapse = "; "),
+    det <- switch(st$op, filter = if (nzchar(a$custom %dt_or% "")) paste(if (identical(a$custom_action, "exclude")) "remove rows where" else "keep rows where", a$custom) else paste(vapply(seq_len(nrow(a$rules)), function(i) rule_txt(a$rules[i, ]), ""), collapse = "; "),
       transform = paste(a$new, "=", switch(a$type, arith = sub("n", a$n, sub("y", a$y, sub("x", a$x, a$op, fixed = TRUE), fixed = TRUE), fixed = TRUE), fun = paste0(a$fun, "(", a$x, ")"),
                                            baseline = paste(a$base, "of", a$x, "per", paste(a$by, collapse = "+")), custom = a$expr)),
       props = paste(c(if (!is.null(a$cols) && nrow(a$cols)) paste(nrow(a$cols), "column(s) changed"), if (length(a$drop)) paste("delete", paste(a$drop, collapse = ", ")),
                       if (length(a$sort)) paste("sort by", paste(a$sort, collapse = ", "))), collapse = "; "),
       append = paste(st$inputs, collapse = " + "), join = sprintf("%s by %s", a$how, paste(a$key_a, collapse = ", ")), merge = paste("by", paste(a$key_a, collapse = ", "), if (isTRUE(a$carry)) "(carry along)" else ""),
-      bql = sprintf("%s: before Tmax %s, after %s%s", a$conc, a$before, a$after, if (nzchar(a$flag %||% "")) paste(", flag", a$flag) else ""), stack = paste(paste(a$cols, collapse = ", "), "->", a$name_col, "/", a$value_col),
+      bql = sprintf("%s: before Tmax %s, after %s%s", a$conc, a$before, a$after, if (nzchar(a$flag %dt_or% "")) paste(", flag", a$flag) else ""), stack = paste(paste(a$cols, collapse = ", "), "->", a$name_col, "/", a$value_col),
       pivot = sprintf("one row per %s, one column per %s", paste(a$id_cols, collapse = "+"), a$names_from), split = paste("by", paste(a$by, collapse = ", ")),
       enumerate = paste(a$new, "= code of", a$col), rank = paste(a$new, "= rank of", a$col, if (length(a$by)) paste("within", paste(a$by, collapse = "+")) else ""),
       cross = paste(st$inputs, collapse = " x "), stats = paste(paste(a$vars, collapse = ", "), if (length(a$by)) paste("per", paste(a$by, collapse = "+")) else ""),
       table = paste(a$format, "of", paste(a$vars, collapse = ", ")), ratios = sprintf("%s: each %s vs %s", a$x, a$factor, a$ref),
       nlmeds = sprintf("%s layout, doses %s + observations %s", toupper(a$layout), st$inputs[1], st$inputs[2]), checks = "data checks",
       exclude = sprintf("%s rows where %s (%s)", if (identical(a$action, "remove")) "remove" else "flag", a$cond, a$reason), distinct = paste("remove duplicates", if (length(a$cols)) paste("on", paste(a$cols, collapse = ", ")) else ""),
-      datetime = sprintf("%s from %s%s", a$new, a$date, if (nzchar(a$time %||% "")) paste(" +", a$time) else ""), fill = sprintf("%s: %s", paste(a$cols, collapse = ", "), a$how),
-      derive = paste(a$new %||% "", a$what), recode = sprintf("%s: %d values recoded", a$col, length(a$from)), bin = sprintf("%s in classes at %s", a$col, paste(a$breaks, collapse = ", ")))
+      datetime = sprintf("%s from %s%s", a$new, a$date, if (nzchar(a$time %dt_or% "")) paste(" +", a$time) else ""), fill = sprintf("%s: %s", paste(a$cols, collapse = ", "), a$how),
+      derive = paste(a$new %dt_or% "", a$what), recode = sprintf("%s: %d values recoded", a$col, length(a$from)), bin = sprintf("%s in classes at %s", a$col, paste(a$breaks, collapse = ", ")))
 
     sprintf("%s = %s(%s): %s", st$out, st$op, paste(st$inputs, collapse = ", "), det) }
   output$steps <- renderUI({ S <- rv$recipe$steps; if (!length(S)) return(dt_note("No step yet."))
     btn <- function(i, act, ic, ti) tags$a(href = "#", title = ti, class = "ms-1", onclick = sprintf("Shiny.setInputValue('%s', {i: %d, a: '%s'}, {priority: 'event'}); return false;", ns("st_act"), i, act), icon(ic))
-    tags$ol(class = "small", lapply(seq_along(S), function(i) tags$li(step_txt(S[[i]]), if (nzchar(S[[i]]$note %||% "")) tags$em(paste0(" (", S[[i]]$note, ")")),
+    tags$ol(class = "small", lapply(seq_along(S), function(i) tags$li(step_txt(S[[i]]), if (nzchar(S[[i]]$note %dt_or% "")) tags$em(paste0(" (", S[[i]]$note, ")")),
       btn(i, "up", "arrow-up", "move up"), btn(i, "down", "arrow-down", "move down"), btn(i, "del", "xmark", "delete this step (and the steps that use it)")))) })
   observeEvent(input$st_act, { a <- input$st_act; r <- rv$recipe; S <- r$steps; i <- a$i
     if (a$a == "del") { gone <- S[[i]]$out; keep <- list(); for (j in seq_along(S)) { if (j == i) next; if (any(S[[j]]$inputs %in% gone)) gone <- c(gone, S[[j]]$out) else keep[[length(keep) + 1L]] <- S[[j]] }
@@ -932,7 +932,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     r$steps <- S; rv$recipe <- r })
   output$log <- renderText(paste(res()$log, collapse = "\n"))
   # ---- the dataset shown
-  shown <- reactive({ v <- input$view; if (identical(v, ".preview")) rv$preview else res()$data[[v %||% ""]] })
+  shown <- reactive({ v <- input$view; if (identical(v, ".preview")) rv$preview else res()$data[[v %dt_or% ""]] })
   output$view_head <- renderUI({ d <- shown(); if (is.null(d)) return(dt_note("Add a file (panel 1)."))
     div(class = "small mb-2", sprintf("%d rows, %d columns", nrow(d), ncol(d)), if (identical(input$view, ".preview")) tags$b(class = "text-warning", " - preview: click 'Add the step' to keep it")) })
   output$tbl <- DT::renderDT({ d <- shown(); req(d); u <- dt_units(d); for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 6)   # shown rounded, kept in full
@@ -947,13 +947,13 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   # ---- save / open
   observe({ f <- list.files(folder(), "\\.json$", full.names = TRUE); rv$saved_n
     updateSelectInput(session, "open_r", choices = stats::setNames(f, sub("\\.json$", "", basename(f)))) })
-  observeEvent(input$save, { r <- rv$recipe; nm <- trimws(input$rname %||% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { showNotification("The recipe name: letters, digits, _ . -", type = "error"); return() }
+  observeEvent(input$save, { r <- rv$recipe; nm <- trimws(input$rname %dt_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { showNotification("The recipe name: letters, digits, _ . -", type = "error"); return() }
     if (!length(r$steps) && !length(r$sources)) { showNotification("Nothing to save yet.", type = "warning"); return() }
     if (!is.null(res()$err)) { showNotification(paste("The recipe has an error:", res()$err), type = "error"); return() }
     r$name <- nm; fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); jf <- dt_save(r, fd)
     sf <- file.path(fd, paste0(nm, ".R")); writeLines(dt_script(r, DT_FILE, fd), sf, useBytes = TRUE)
     D <- res()$data; outs <- setdiff(names(D), vapply(r$sources, `[[`, "", "name")); for (k in outs) dt_write(D[[k]], file.path(fd, paste0(nm, "_", k, ".csv")))
-    rv$recipe <- r; rv$saved_n <- (rv$saved_n %||% 0) + 1
+    rv$recipe <- r; rv$saved_n <- (rv$saved_n %dt_or% 0) + 1
     output$saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(tags$li(basename(jf), " (the recipe)"), tags$li(basename(sf), " (the R script: Source it to redo every step)"),
                                                                                   lapply(outs, function(k) tags$li(paste0(nm, "_", k, ".csv")))))) })
   observeEvent(input$open_go, { f <- input$open_r; if (!length(f) || !file.exists(f)) return()
@@ -961,8 +961,8 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     miss <- Filter(function(s) !file.exists(s$path), r$sources); rv$recipe <- r; rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL; updateTextInput(session, "rname", value = r$name)
     if (length(miss)) showNotification(paste("File not found:", paste(vapply(miss, `[[`, "", "path"), collapse = ", "), "- remove it and add the new file under the same name."), type = "warning", duration = 12) })
   observeEvent(input$clear, { rv$recipe <- list(name = "my_data", sources = list(), steps = list()); rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL })
-  observeEvent(input$use_mb, { k <- input$use_ds; D <- res()$data; if (is.null(D[[k %||% ""]])) return()
-    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); f <- file.path(fd, paste0(rv$recipe$name %||% "my_data", "_", k, ".csv")); dt_write(D[[k]], f)
+  observeEvent(input$use_mb, { k <- input$use_ds; D <- res()$data; if (is.null(D[[k %dt_or% ""]])) return()
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); f <- file.path(fd, paste0(rv$recipe$name %dt_or% "my_data", "_", k, ".csv")); dt_write(D[[k]], f)
     if (is.null(data_req)) { showNotification(paste("Written:", f), type = "message"); return() }
     data_req(normalizePath(f, winslash = "/")); showNotification(paste("Written and loaded in the Model builder:", basename(f)), type = "message") })
 })

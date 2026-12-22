@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How this guide is kept up to date - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Testing and regenerating the examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,119 +14,635 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch10.html">10. What the Model builder is</a>
-<a href="../guide/ch11.html">11. A tour of the interface</a>
-<a href="../guide/ch12.html">12. The seven steps of a model</a>
-<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
-<a href="../guide/ch14.html">14. The model library</a>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch15.html">15. Ordered categorical response</a>
-<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
-<a href="../guide/ch17.html">17. Time to the first event</a>
-<a href="../guide/ch18.html">18. Repeated time to event</a>
-<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
-<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
-<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch26.html">26. Output tables</a>
-<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
-<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
-<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
-<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
-<a href="../guide/ch34.html">34. Automatic route: count data</a>
-<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch36.html">36. Automatic route: time to event</a>
-<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch45.html">45. More worked examples</a>
-<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
-<a href="../guide/ch57.html" class="cur">57. How this guide is kept up to date</a>
-<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
-<a href="../guide/ch59.html">59. Words used in this guide</a>
-<a href="../guide/versions.html">60. Version history of this guide</a>
+<a href="../guide/ch57.html" class="cur">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>57. How this guide is kept up to date</h1>
-<p>The guide is built from parts, so that it follows the app:</p>
+<h1>57. Testing and regenerating the examples</h1>
+<p>Every worked example of this guide is a folder of <code>testing_shiny/</code>. The table is read from the folder at each build of the guide:</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
 </colgroup>
 <thead>
 <tr>
-<th>Part</th>
-<th>Where</th>
-<th>Updated</th>
+<th>Folder</th>
+<th>Variant</th>
+<th>Method</th>
+<th>-2LL at the initial values</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The text</td>
-<td><code>user_guide/chapters/*.md</code>, one file per chapter, in file-name order</td>
-<td>by hand, with each new feature</td>
+<td><code>00_tutorial_pk</code></td>
+<td>A_1cmt_oral</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
 </tr>
 <tr>
-<td>The model library</td>
-<td>read from <code>06_shiny_app/model_graph.R</code> and <code>model_builder.R</code></td>
-<td>automatically</td>
+<td><code>00_tutorial_pk</code></td>
+<td>B_2cmt_tlag</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
 </tr>
 <tr>
-<td>The examples: files, clicks, expected −2LL</td>
-<td>read from <code>testing_shiny/</code></td>
-<td>automatically</td>
+<td><code>00_tutorial_pk</code></td>
+<td>C_final_WT_SEX_on_Cl</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
 </tr>
 <tr>
-<td>Chapter numbers, contents, cross-references</td>
-<td>computed</td>
-<td>automatically</td>
+<td><code>01_categorical_3levels</code></td>
+<td>A_multi</td>
+<td>Laplacian</td>
+<td>1802.14</td>
 </tr>
 <tr>
-<td>Version number and history</td>
-<td><code>user_guide/guide_versions.csv</code></td>
-<td>automatically, when anything above changed</td>
+<td><code>01_categorical_3levels</code></td>
+<td>B_LL</td>
+<td>Laplacian</td>
+<td>1802.14</td>
+</tr>
+<tr>
+<td><code>02_count</code></td>
+<td>A_count_poisson</td>
+<td>Laplacian</td>
+<td>9556.75</td>
+</tr>
+<tr>
+<td><code>02_count</code></td>
+<td>B_LL_poisson</td>
+<td>Laplacian</td>
+<td>9556.75</td>
+</tr>
+<tr>
+<td><code>02_count</code></td>
+<td>C_count_negbin</td>
+<td>Laplacian</td>
+<td>9456.14</td>
+</tr>
+<tr>
+<td><code>02b_count_cumulative</code></td>
+<td>A_count_noreset</td>
+<td>Laplacian</td>
+<td>14846.46</td>
+</tr>
+<tr>
+<td><code>03_tte_first_event</code></td>
+<td>A_event</td>
+<td>Laplacian</td>
+<td>3346.27</td>
+</tr>
+<tr>
+<td><code>03_tte_first_event</code></td>
+<td>B_LL</td>
+<td>Laplacian</td>
+<td>3346.27</td>
+</tr>
+<tr>
+<td><code>04_repeated_tte</code></td>
+<td>A_rtte_event</td>
+<td>Laplacian</td>
+<td>6002.70</td>
+</tr>
+<tr>
+<td><code>05_joint_pk_cat_count_tte</code></td>
+<td>A_joint</td>
+<td>Laplacian</td>
+<td>29125.14</td>
+</tr>
+<tr>
+<td><code>06_power_error_bql</code></td>
+<td>A_pow_fixed_flag</td>
+<td>Laplacian</td>
+<td>284.48</td>
+</tr>
+<tr>
+<td><code>06_power_error_bql</code></td>
+<td>B_pow_est_flag</td>
+<td>Laplacian</td>
+<td>284.48</td>
+</tr>
+<tr>
+<td><code>06_power_error_bql</code></td>
+<td>C_pow_est_lloq</td>
+<td>Laplacian</td>
+<td>284.48</td>
+</tr>
+<tr>
+<td><code>07_reset_sort</code></td>
+<td>A_reset</td>
+<td>FOCE-ELS</td>
+<td>-288.32</td>
+</tr>
+<tr>
+<td><code>08_dobefore_doafter</code></td>
+<td>A_urine_counter</td>
+<td>FOCE-ELS</td>
+<td>3385.36</td>
+</tr>
+<tr>
+<td><code>09_output_tables</code></td>
+<td>A_tables</td>
+<td>FOCE-ELS</td>
+<td>3385.36</td>
+</tr>
+<tr>
+<td><code>10_closed_form</code></td>
+<td>A_1cmt_cfMicro</td>
+<td>FOCE-ELS</td>
+<td>-44.76</td>
+</tr>
+<tr>
+<td><code>10_closed_form</code></td>
+<td>B_2cmt_cfMicro</td>
+<td>FOCE-ELS</td>
+<td>2615.25</td>
+</tr>
+<tr>
+<td><code>11_markov_2states</code></td>
+<td>A_fit</td>
+<td>Naive-Pooled</td>
+<td>1595.44</td>
+</tr>
+<tr>
+<td><code>11b_markov_dropout</code></td>
+<td>A_fit</td>
+<td>Naive-Pooled</td>
+<td>1679.51</td>
+</tr>
+<tr>
+<td><code>11c_markov_4states</code></td>
+<td>A_fit</td>
+<td>Naive-Pooled</td>
+<td>7808.31</td>
+</tr>
+<tr>
+<td><code>12_markov_pk_drug_eta</code></td>
+<td>A_fit</td>
+<td>Laplacian</td>
+<td>3625.13</td>
+</tr>
+<tr>
+<td><code>13_irt_3items</code></td>
+<td>A_irt</td>
+<td>Laplacian</td>
+<td>25359.09</td>
+</tr>
+<tr>
+<td><code>13b_irt_demo_pk_drug</code></td>
+<td>A_irt_pk_drug</td>
+<td>Laplacian</td>
+<td>86108.46</td>
+</tr>
+<tr>
+<td><code>14_tte_severity</code></td>
+<td>A_graded_event</td>
+<td>Laplacian</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>15_bootstrap</code></td>
+<td>A_1cmt_oral</td>
+<td>FOCE-ELS</td>
+<td>997.13</td>
+</tr>
+<tr>
+<td><code>16_cov_scenarios</code></td>
+<td>A_base</td>
+<td>FOCE-ELS</td>
+<td>4444.05</td>
+</tr>
+<tr>
+<td><code>16_cov_scenarios</code></td>
+<td>B_S2_WT_CRCL</td>
+<td>FOCE-ELS</td>
+<td>4422.21</td>
+</tr>
+<tr>
+<td><code>17_initial_condition</code></td>
+<td>A_init_CPRE</td>
+<td>FOCE-ELS</td>
+<td>1180.78</td>
+</tr>
+<tr>
+<td><code>18_nca_offer</code></td>
+<td>A_1cmt_oral_from_NCA</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>18_nca_offer</code></td>
+<td>B_2cmt_oral_from_NCA</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>19_scm_sign</code></td>
+<td>A_base</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>19_scm_sign</code></td>
+<td>B_scm_result</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>20_transit_absorption</code></td>
+<td>A_transit</td>
+<td>FOCE-ELS</td>
+<td>3785.72</td>
+</tr>
+<tr>
+<td><code>21_transit_multiple_dose</code></td>
+<td>A_transit_md</td>
+<td>FOCE-ELS</td>
+<td>8916.43</td>
+</tr>
+<tr>
+<td><code>22_double_weibull</code></td>
+<td>A_double_weibull</td>
+<td>FOCE-ELS</td>
+<td>6327.07</td>
+</tr>
+<tr>
+<td><code>23_triple_weibull</code></td>
+<td>A_triple_weibull</td>
+<td>FOCE-ELS</td>
+<td>6886.88</td>
+</tr>
+<tr>
+<td><code>24_split_absorption</code></td>
+<td>A_split_absorption</td>
+<td>FOCE-ELS</td>
+<td>3510.06</td>
+</tr>
+<tr>
+<td><code>25_linear_mm_iv_oral</code></td>
+<td>A_lin_mm</td>
+<td>FOCE-ELS</td>
+<td>1434.60</td>
+</tr>
+<tr>
+<td><code>25_linear_mm_iv_oral</code></td>
+<td>B_lin_mm_WT_SEX</td>
+<td>FOCE-ELS</td>
+<td>1442.24</td>
+</tr>
+<tr>
+<td><code>26_parent_metabolite</code></td>
+<td>A_parent_metabolite</td>
+<td>FOCE-ELS</td>
+<td>941.28</td>
+</tr>
+<tr>
+<td><code>27_parent_2met_parallel</code></td>
+<td>A_parent_2met_parallel</td>
+<td>FOCE-ELS</td>
+<td>-21.53</td>
+</tr>
+<tr>
+<td><code>28_parent_2met_series</code></td>
+<td>A_parent_2met_series</td>
+<td>FOCE-ELS</td>
+<td>-764.32</td>
+</tr>
+<tr>
+<td><code>29_occasions_iov</code></td>
+<td>A_parent_met_covs</td>
+<td>FOCE-ELS</td>
+<td>952.11</td>
+</tr>
+<tr>
+<td><code>29_occasions_iov</code></td>
+<td>B_WT_SEX_IOV</td>
+<td>FOCE-ELS</td>
+<td>844.33</td>
+</tr>
+<tr>
+<td><code>30_pkpd_indirect_response</code></td>
+<td>A_pk_idr1</td>
+<td>FOCE-ELS</td>
+<td>6898221.90</td>
+</tr>
+<tr>
+<td><code>31_pkpd_logistic_kill</code></td>
+<td>A_pk_logistic_kill</td>
+<td>FOCE-ELS</td>
+<td>10153.62</td>
+</tr>
+<tr>
+<td><code>32_zero_order_absorption</code></td>
+<td>A_zero_order</td>
+<td>FOCE-ELS</td>
+<td>2371.01</td>
+</tr>
+<tr>
+<td><code>33_iv_infusion</code></td>
+<td>A_iv_infusion</td>
+<td>FOCE-ELS</td>
+<td>2200.02</td>
+</tr>
+<tr>
+<td><code>34_pkpd_effect_compartment</code></td>
+<td>A_pk_ecomp_emax</td>
+<td>FOCE-ELS</td>
+<td>2516770.70</td>
+</tr>
+<tr>
+<td><code>35_weibull_release_md</code></td>
+<td>A_weibull_release</td>
+<td>FOCE-ELS</td>
+<td>3151.67</td>
+</tr>
+<tr>
+<td><code>36_ctmc_pk_severity_q3w</code></td>
+<td>A_ctmc_q3w</td>
+<td>Laplacian</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>37_markov_replace_rate</code></td>
+<td>A_fit</td>
+<td>Laplacian</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>38_markov_drawn_first</code></td>
+<td>A_fit</td>
+<td>Naive-Pooled</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>39_auto_iv_bolus_doses</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>63.37</td>
+</tr>
+<tr>
+<td><code>40_auto_iv_infusion</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>350.85</td>
+</tr>
+<tr>
+<td><code>41_auto_oral_actual_times</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>25.44</td>
+</tr>
+<tr>
+<td><code>42_auto_oral_multiple_dose</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>-96.18</td>
+</tr>
+<tr>
+<td><code>43_auto_oral_infusion</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>301.22</td>
+</tr>
+<tr>
+<td><code>44_auto_iv_oral_crossover</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>-646.76</td>
+</tr>
+<tr>
+<td><code>45_auto_cat_pk_emax</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>2778.53</td>
+</tr>
+<tr>
+<td><code>46_auto_cat_dose_inhibition</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>1769.91</td>
+</tr>
+<tr>
+<td><code>47_auto_cat_pk_hill</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>1744.93</td>
+</tr>
+<tr>
+<td><code>48_auto_count_pk_poisson</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>4304.59</td>
+</tr>
+<tr>
+<td><code>49_auto_count_dose_nb</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>2697.88</td>
+</tr>
+<tr>
+<td><code>50_auto_count_pk_zip</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>3172.19</td>
+</tr>
+<tr>
+<td><code>51_auto_markov_4states</code></td>
+<td>A_expected</td>
+<td>Naive-Pooled</td>
+<td>7802.50</td>
+</tr>
+<tr>
+<td><code>52_auto_markov_pk_drug</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>2810.51</td>
+</tr>
+<tr>
+<td><code>53_auto_markov_dose</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>2161.89</td>
+</tr>
+<tr>
+<td><code>54_auto_tte_dose_weibull</code></td>
+<td>A_expected</td>
+<td>Naive-Pooled</td>
+<td>2222.91</td>
+</tr>
+<tr>
+<td><code>55_auto_tte_pk_first_event</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>1963.00</td>
+</tr>
+<tr>
+<td><code>56_auto_rtte_pk</code></td>
+<td>A_expected</td>
+<td>Laplacian</td>
+<td>4481.76</td>
+</tr>
+<tr>
+<td><code>57_auto_pkpd_indirect</code></td>
+<td>A_expected</td>
+<td>FOCE-ELS</td>
+<td>10564.77</td>
+</tr>
+<tr>
+<td><code>58_auto_pkpd_effect_cmt</code></td>
+<td>A_expected</td>
+<td>FOCE-ELS</td>
+<td>2568.13</td>
+</tr>
+<tr>
+<td><code>59_auto_pkpd_2cmt_sigmoid</code></td>
+<td>A_expected</td>
+<td>FOCE-ELS</td>
+<td>2745.81</td>
+</tr>
+<tr>
+<td><code>68_likelihood_profile</code></td>
+<td>A_1cmt_oral</td>
+<td>FOCE-ELS</td>
+<td>997.13</td>
+</tr>
+<tr>
+<td><code>69_nonparametric_two_clearances</code></td>
+<td>A_1cmt_oral_nonparametric</td>
+<td>FOCE-ELS</td>
+<td>1174.95</td>
+</tr>
+<tr>
+<td><code>70_secondary_and_simulation</code></td>
+<td>A_1cmt_oral_secondary</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>71_procedure_meals</code></td>
+<td>A_meals</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>72_tafd_negative_times</code></td>
+<td>A_selected</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><code>75_split_first_zero_order</code></td>
+<td>A_split_fo_zo</td>
+<td>FOCE-ELS</td>
+<td>not run</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><code>06_shiny_app/build_single_file.R</code> runs <code>user_guide/build_user_guide.R</code> at the end of every app build.</li>
-<li>The guide is written as <code>user_guide/USER_GUIDE.md</code>, <code>.docx</code> and <code>.html</code>, with copies in <code>06_shiny_app/</code> and in the consultant kit.</li>
-<li>The version goes up (1.0 → 1.1 → …) only when the text changed. The history names the chapters that changed and the notes of <code>user_guide/CHANGES_PENDING.md</code>; that file is then emptied. Older versions are kept in <code>user_guide/versions/</code>.</li>
-</ul>
-<p><strong>The R scripts for quality control.</strong> The folder <code>QC_step_scripts/</code> holds one separate R script per step and per part of the app, in the order of the workflow. Its README lists for each script what it does, its input, its output, what to check and when its code last changed. The same scripts are pages of the online guide (menu <strong>R scripts for QC</strong>), with a zip file of all of them. - Every build of the app writes the scripts again from the code of the app: a new, changed or removed part follows by itself. - The build then compares the scripts with the app. If one differs, the build stops: the scripts are always those of the app.</p>
-<p>To document a new feature: 1. Edit the chapter it belongs to, or add a file in <code>chapters/</code> (its number in the file name sets its place). 2. Add one line per change in <code>CHANGES_PENDING.md</code>, starting with <code>-</code>. 3. If the feature has a test dataset, add its folder to <code>testing_shiny/</code> and refer to it with <code>{{EXAMPLE_FILES:&lt;folder&gt;}}</code> and <code>{{EXAMPLE_STEPS:&lt;folder&gt;}}</code>. 4. Rebuild the app, or run the guide alone:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Rscript user_guide\build_user_guide<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
-<p>To refer to another chapter, write two opening square brackets, <code>ch:</code>, the file name without <code>.md</code>, and two closing square brackets; it becomes “chapter N” with the right number.</p>
-<div class="pn"><span><a href="ch56.html">&larr; 56. Testing and regenerating the examples</a></span><span><a href="ch58.html">58. Troubleshooting and known limits &rarr;</a></span></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>testing_shiny/README.md</code></td>
+<td>How to test each case</td>
+</tr>
+<tr>
+<td><code>&lt;case&gt;/steps.txt</code></td>
+<td>The clicks (copied into the example chapters of this guide)</td>
+</tr>
+<tr>
+<td><code>&lt;case&gt;/*.mdl</code>, <code>*.mmdl</code></td>
+<td>The expected model (builder defaults, before the initial estimates)</td>
+</tr>
+<tr>
+<td><code>make_testing_cases.R</code></td>
+<td>Rebuilds every case from the builder’s own functions</td>
+</tr>
+<tr>
+<td><code>validate_cases.R</code></td>
+<td>Runs every expected <code>.mmdl</code> at its initial values and writes <code>validate_results.csv</code></td>
+</tr>
+<tr>
+<td><code>data_nonmem/TESTING_GUIDE_categorical_count_tte_joint.md</code></td>
+<td>The true values and the fit results of each dataset</td>
+</tr>
+</tbody>
+</table>
+<p>To compare your saved model with the expected one in PowerShell, leaving out the diagram line:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Compare-Object</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">.</span>\A_multi<span class="op">.</span><span class="fu">mdl</span><span class="op">)</span> <span class="op">((</span><span class="fu">Get-Content</span> <span class="st">&quot;&lt;your saved model&gt;.mdl&quot;</span><span class="op">)</span> <span class="op">-notmatch</span> <span class="st">&#39;# mg_model &#39;</span><span class="op">)</span></span></code></pre></div>
+<p>After a change of the builder, regenerate the cases, then validate them:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\make_testing_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Rscript testing_shiny\validate_cases<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
+<div class="pn"><span><a href="ch56.html">&larr; 56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a></span><span><a href="ch58.html">58. How this guide is kept up to date &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 19:50, R 4.5.2, x86_64-w64-mingw32. 1100 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 20:24, R 4.5.2, x86_64-w64-mingw32. 1136 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -616,6 +616,42 @@
 <tr><td>28_data_tools</td><td>script csv = app csv (byte for byte)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>28_data_tools</td><td>script units csv = app units csv</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>28_data_tools</td><td>json round trip: same final dataset</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>hand: log(80)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>hand: logit of 30 between 18 and 80 = log(12 / 50)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>hand: Box-Cox lambda 0.5 of 9 = (3 - 1) / 0.5 = 4</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>hand: Box-Cox lambda 0 = log</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>back-transformation gives the value again: log </td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>back-transformation gives the value again: logit </td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>back-transformation gives the value again: boxcox -1.3</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>1.5e-14</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>back-transformation gives the value again: boxcox 0.5</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>the specification passes its checks</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>100,000 subjects</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>probability of SEX = F (0.45) within 5 SE</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.4491</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>REGION 0.5 / 0.3 / 0.2 within 5 SE</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.4998 / 0.2995 / 0.2007</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>every value inside its limits</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=M: means of log(WT), HT, logit(AGE) within 5 SE</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>4.3832 / 175.99 / -0.002777</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=M: SDs within 5 SE (truncation at the limits allowed: 2 %)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.1796 / 6.987 / 1.005</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=M: correlations WT-HT, WT-AGE, HT-AGE within 0.02</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.597 / -0.195 / 0.005</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=F: means of log(WT), HT, logit(AGE) within 5 SE</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>4.1743 / 162.94 / 0.31045</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=F: SDs within 5 SE (truncation at the limits allowed: 2 %)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.1991 / 6.506 / 1.096</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>SEX=F: correlations WT-HT, WT-AGE, HT-AGE within 0.02</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.401 / 0.105 / -0.006</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>REGION independent of SEX: ASIA among women 0.2 (within 0.01)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>narrow limits 75-85 kg: drawn again until inside</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>1 decimal</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>same seed, same subjects</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>impossible limits stop with a message</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>probabilities that do not add up to 1 are refused</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>impossible correlations (0.9, -0.9, 0.9) are refused</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>the repaired correlations are valid</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>joint table: each combination at its probability (within 0.01), F-US never drawn</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>estimated, women: means of log(WT) and HT</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.00021</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>estimated, women: mean of logit(AGE) 0.3 within 0.03</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>0.31</td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>estimated, men: correlation WT-HT 0.6</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.007</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>estimated: probability of SEX = F</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.0072</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>Box-Cox lambda by maximum likelihood: 0.5</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>0.038</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>json round trip: the same subjects</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>the R script (fresh R process) writes the file</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_covariates</td><td>script csv = csv of the functions (byte for byte)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>30_builder_model_description</td><td>06 power 0.7 fixed, BQL flag</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 <tr><td>30_builder_model_description</td><td>06 power 0.7 fixed, BQL flag = testing_shiny A_pow_fixed_flag.mdl</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>06_power_error_bql/A_pow_fixed_flag.mdl, 21 lines</td></tr>
 <tr><td>30_builder_model_description</td><td>06 power estimated, BQL flag</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>

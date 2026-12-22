@@ -15,7 +15,7 @@ Free and open to everyone: no account, no login, no Certara access needed. It wo
   and a walkthrough with pictures of the app. The red arrows are numbered in the order of the clicks. Each example
   can be downloaded as a zip.
 - **Demo movies** of the app at work.
-- **The R scripts of the steps** (46), for quality control. All rights reserved: to read and check, not to copy or redistribute.
+- **The R scripts of the steps** (47), for quality control. All rights reserved: to read and check, not to copy or redistribute.
 
 ## How to get there
 
@@ -35,4 +35,4 @@ Open it in RStudio and click **Source**: it installs what it needs and opens in 
 It needs R, RStudio, and the Certara NLME engine with Certara.RsNLME (your own Certara licence).
 
 This repository holds the pages of the guide, the example files (simulated data) and the step scripts for QC. The guide is rebuilt
-from the app at every new version. This is guide version 1.59.
+from the app at every new version. This is guide version 1.60.

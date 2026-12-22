@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automatic route: a categorical score - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Automatic route: let the app find the best PK model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,395 +14,587 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch10.html">10. What the Model builder is</a>
-<a href="../guide/ch11.html">11. A tour of the interface</a>
-<a href="../guide/ch12.html">12. The seven steps of a model</a>
-<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
-<a href="../guide/ch14.html">14. The model library</a>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch15.html">15. Ordered categorical response</a>
-<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
-<a href="../guide/ch17.html">17. Time to the first event</a>
-<a href="../guide/ch18.html">18. Repeated time to event</a>
-<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
-<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
-<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch26.html">26. Output tables</a>
-<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
-<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
-<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
-<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch33.html" class="cur">33. Automatic route: a categorical score</a>
-<a href="../guide/ch34.html">34. Automatic route: count data</a>
-<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch36.html">36. Automatic route: time to event</a>
-<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html" class="cur">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch45.html">45. More worked examples</a>
-<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
-<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
-<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
-<a href="../guide/ch59.html">59. Words used in this guide</a>
-<a href="../guide/versions.html">60. Version history of this guide</a>
+<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>33. Automatic route: a categorical score</h1>
-<p><strong>What it does.</strong> Your data have a score with a few ordered levels: 0/1/2, or none/mild/moderate/severe coded 1/2/3/4. The app builds the model of that score, finds good starting values by itself, fits it, checks it with a VPC and writes the report. You answer five questions.</p>
-<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>A categorical score</strong>.</p>
-<h3 id="the-idea-in-plain-words">The idea in plain words</h3>
-<p>A score cannot be fitted like a concentration: it jumps between levels. But the <em>proportion</em> of patients at a level or above changes smoothly with the drug. The app uses this, in four steps:</p>
-<ol type="1">
-<li><strong>From scores to numbers.</strong> For each group (for example each dose) and each time, it counts the patients at level 1 or above, at level 2 or above, and so on. Each proportion p becomes a <em>logit</em>, log(p / (1 - p)), a number that can go from minus to plus infinity. (With a small correction, log((y + 0.5) / (n - y + 0.5)), so 0 % and 100 % still give a number.) These <em>empirical logits</em> are an approximate continuous response.</li>
-<li><strong>A quick continuous fit.</strong> It fits a smooth model to these logits: logit P(top level) = a + drug effect; each lower level adds a positive shift (d, then d + e …), so the levels stay in order. When there is a PK model, the PK is fitted first and then kept fixed (<strong>the average PK</strong>: see the time-to-event chapter).</li>
-<li><strong>The true categorical model.</strong> The values of step 2 are the starting values of the real model of the score (PML <code>multi()</code>, the probability of each observed level), fitted in NLME.</li>
-<li><strong>Check and report.</strong> A categorical VPC: for each level, the observed fraction of patients against what the model simulates, per group. Then the Word and HTML report.</li>
-</ol>
-<p>Why both steps 2 and 3? Step 2 is fast and needs no starting values, but it works on averages: it underestimates the size of the effects when patients differ. Step 3 is the correct model but needs good starting values. Step 2 gives them.</p>
-<h3 id="the-questions">The questions</h3>
-<ol type="1">
-<li><strong>Which column holds the score?</strong> The app lists the columns with 2 to 10 whole-number values. Levels that are not 0, 1, 2 … (for example 1, 2, 3) are recoded for the fit and reported back with their own names.</li>
-<li><strong>What drives the score?</strong>
+<h1>33. Automatic route: let the app find the best PK model</h1>
+<p><strong>What it does.</strong> You give the app a PK dataset. The app finds a good population model by itself: how many compartments, whether a lag time is needed, which covariates matter. Then it makes the plots and writes the report. You answer a few questions; the app does the rest.</p>
+<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong>.</p>
+<h3 id="the-questions-in-order">The questions, in order</h3>
+<p><strong>Question 1 - The PK model.</strong></p>
 <ul>
-<li><em>The concentration of the PK model in the builder</em>: the PK model stays; its concentrations (if mapped) are fitted together with the score. Tip: first find the PK model with the PK automatic route.</li>
-<li><em>A column of the dataset</em>: for example <code>DOSE</code> or an exposure like <code>AUC</code>.</li>
-<li><em>Nothing</em>: the score changes with time and between patients only (placebo, disease).</li>
-</ul></li>
-<li><strong>Shape of the drug effect</strong> (on the logit):
-<ul>
-<li><em>Emax, raises the score</em>: more drug, more of the high levels; the effect levels off (saturates).</li>
-<li><em>Emax, lowers the score (inhibition)</em>.</li>
-<li><em>Sigmoid Emax (Hill)</em>, raising or lowering: an S-shaped curve, steeper than Emax.</li>
-<li><em>Linear</em>.</li>
+<li><em>Let the app find the best PK model</em>: the app tries several models and keeps the best one.</li>
+<li><em>I choose the PK model myself</em>: you pick one model (for example “2 compartments”). The app fits only that model, then does the covariates, the plots and the report.</li>
 </ul>
-Starting values: Emax = 1, EC50 = the middle (median) of the exposure in the data, Hill coefficient = 1.</li>
-<li><strong>Strata</strong>: one set of logits per value of the column (the dose group is proposed). The same strata split the VPC. Times: the nominal times when the patients share them, else automatic time bins (at most 25 per stratum).</li>
-<li><strong>Random effect on the baseline</strong>: ticked = patients differ in their baseline score (method Laplacian); unticked = no random effect (Naive-Pooled).</li>
-</ol>
-<p>Click <strong>Run the categorical score automatically</strong>. When the model is fitted, tab 3 asks how to split the VPC and how many replicates to simulate (untick the last box to use the defaults).</p>
-<h3 id="what-you-get-run-folder-auto_cat_date">What you get (run folder <code>auto_cat_&lt;date&gt;</code>)</h3>
+<p><strong>Question 2 - How is the drug given?</strong></p>
 <ul>
-<li><code>LOGIT_FIT/logit_fit.png</code>: the empirical logits (points, size = number of patients) and the fitted continuous model (line), one panel per stratum and level. <code>logit_fit_estimates.csv</code>: start and estimate of each parameter.</li>
-<li><code>auto_logit_vs_categorical.csv</code>: the starting values (from the logits) next to the estimates of the categorical model.</li>
-<li><code>VPC_*/VPC_&lt;score&gt;_categorical.png</code>: the categorical VPC; <code>CATEGORY_MAP.csv</code>: data level and model code.</li>
-<li><code>FINAL_MODEL</code> and the report (<code>REPORT_*</code>).</li>
+<li><strong>IV bolus</strong>: the whole dose goes into the blood at once.</li>
+<li><strong>IV infusion</strong>: the dose goes into the blood over some time. The duration is a column of your dataset (map it to <code>Dur</code>).</li>
+<li><strong>Oral</strong>: the dose is swallowed and absorbed (absorption rate <code>Ka</code>).</li>
+<li><strong>Oral infusion</strong>: the dose enters the gut at a constant rate over some time (column <code>Dur</code>), then is absorbed.</li>
+<li><strong>IV and oral in the same study</strong>: some doses are IV, some oral (for example a crossover). You also say whether the IV doses and the oral doses are bolus or infusion.</li>
 </ul>
-<h3 id="three-examples">Three examples</h3>
-<p>The data are simulated, so the true values are known (<code>true_parameters.csv</code> in each folder).</p>
-<p><strong>Example 45 - PK and a score 0/1/2, the drug raises the score.</strong> 120 patients, doses 0, 25, 50, 100, PK and score at the same nominal times.</p>
+<p>Then click <strong>Use this route: start from the 1-compartment model</strong>. The diagram now shows the simplest model of that route. With IV and oral together it has two dose points: <code>A1</code> for the IV doses and <code>Aa</code> for the oral doses.</p>
+<p><strong>Question 3 (only when the app searches) - How strict is the search?</strong></p>
+<p>The app compares each new model with the best one so far using the <strong>likelihood ratio test (LRT)</strong>. A bigger model always fits a bit better; the LRT says whether the improvement is larger than chance. Keep the default p &lt; 0.05.</p>
+<p>Optional: tick <strong>Also check the precision</strong> to make the search stricter. The app then also rejects a bigger model when one of its new parameters is badly estimated: its relative standard error (RSE) is above the limit (50 % by default). An RSE of 150 % means the data cannot really tell the value of that parameter.</p>
+<p><strong>Question 4 - What do you want to see at the end?</strong> Leave the box <strong>When the model is found, ask me</strong> ticked. When the search is done, tab 3 asks you:</p>
+<ul>
+<li><em>Goodness-of-fit plots</em>: the standard set, or the standard set plus one panel per group (for example per dose).</li>
+<li><em>Which VPC</em>: a normal <strong>VPC</strong> (visual predictive check: does the model reproduce the spread of the data?), a <strong>pcVPC</strong> (prediction-corrected: best when doses or covariates differ inside a time window), both, or none.</li>
+<li><em>Split the VPC by</em>: a column such as <code>DOSE</code> (blank = all subjects in one plot), the y axis (linear, log, both) and the number of simulated replicates.</li>
+</ul>
+<h3 id="what-the-app-does-before-the-first-fit-the-quick-nca">What the app does before the first fit (the quick NCA)</h3>
+<p>To start, the app needs rough values of the clearance (CL), the volume (V) and, for oral doses, <code>Ka</code>. If no earlier NCA or fit exists, it computes them from the data and shows them in a window:</p>
 <ol type="1">
-<li>Library: <em>PK - 1 compartment, oral</em> (or the result of the PK automatic route).</li>
-<li>Data tab: <a href="../examples/45_auto_cat_pk_emax/data.csv"><code>data.csv</code> of example 45_auto_cat_pk_emax</a> &gt; <strong>Load</strong>. Map <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
-<li>Automatic tab: <em>A categorical score</em>. Score column <code>SCORE</code>; driven by <em>the concentration of the PK model</em> (<code>C</code>); shape <em>Emax, raises the score</em>; strata <code>DOSE</code>; random effect ticked.</li>
-<li><strong>Run the categorical score automatically</strong>. In tab 3: VPC split by <code>DOSE</code>, 200 replicates.</li>
-<li>What you should see: in <code>logit_fit.png</code> the logits rise and fall with the concentration at the higher doses and stay flat at dose 0. Estimates: a -2.33, Emax 4.84, EC50 4.6, d 1.52, random effect variance 0.98 (truth -2.5, 4, 3, 1.5, 1). The logit fit gave a = -1.66 (flatter, as explained above), and the categorical model corrected it. VPC: 94 % of the observed fractions inside the simulated 90 % interval.</li>
+<li><strong>First dose.</strong> It uses the concentrations after the first dose, also when the doses repeat.</li>
+<li><strong>Groups (strata).</strong> It proposes the dose or arm column, so that each dose group gets its own mean curve. You can remove it, add another column, and click <strong>Recompute with these strata</strong>. With no group, all subjects are pooled.</li>
+<li><strong>Same scale.</strong> Within a group, each concentration is scaled to the group’s median dose, so different doses can be averaged.</li>
+<li><strong>Mean curve.</strong> If most subjects were sampled at the same times (nominal times), the app takes the mean at each time. If everyone has different times, it first puts the times into bins (the column <em>Times</em> says “binned”).</li>
+<li><strong>The values.</strong> CL = dose / AUC (area under the curve); V = CL / terminal slope; <code>Ka</code> from the time of the peak; a lag time if the first samples are near zero. <strong>IV and oral together:</strong> CL and V come from the IV curves, and the bioavailability is F = CL(IV) / CL/F(oral), the fraction of an oral dose that reaches the blood.</li>
 </ol>
-<p><strong>Example 46 - no PK: the dose lowers the score 0/1/2/3.</strong> 125 patients, doses 0 to 300, scores once a week.</p>
+<p>Rough values are enough: each next model starts from the results of the best model so far. Click <strong>Use these values and run</strong>. Tab 3 shows the progress.</p>
+<h3 id="the-six-examples-one-per-way-of-giving-the-drug">The six examples (one per way of giving the drug)</h3>
+<p>Each example is a folder <code>testing_shiny/39_...</code> to <code>44_...</code> with the dataset <code>data.csv</code>, the steps <code>steps.txt</code>, the model the app should find (<code>A_selected.mdl</code>) and the true values (<code>true_parameters.csv</code>). The data are simulated, so the right answer is known.</p>
+<p><strong>Example 39 - IV bolus, three dose groups.</strong></p>
 <ol type="1">
-<li>Start empty (no PK model needed). Data tab: <code>46_auto_cat_dose_inhibition/data.csv</code> &gt; <strong>Load</strong> (ID and TIME map by themselves).</li>
-<li>Automatic tab: <em>A categorical score</em>. Score column <code>SCORE</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; shape <em>Emax, lowers the score (inhibition)</em>; strata <code>DOSE</code>.</li>
-<li><strong>Run the categorical score automatically</strong>.</li>
-<li>Expected: a 0.82, Emax 3.28, ED50 59, d 1.19, e 1.59, random effect variance 0.79 (truth 1, 3, 40, 1.2, 1.5, 0.8). ED50 is the least precise: with doses 0, 10, 30, 100, 300 the curve is well defined only around its middle.</li>
+<li>Automatic tab: <em>Let the app find the best PK model</em>. How is the drug given: <em>IV bolus</em>. Click <strong>Use this route</strong>.</li>
+<li>Data tab: give the path of <a href="../examples/39_auto_iv_bolus_doses/data.csv"><code>data.csv</code> of example 39_auto_iv_bolus_doses</a> and click <strong>Load</strong>. <code>A1</code> and <code>CObs</code> map by themselves.</li>
+<li>Automatic tab: click <strong>Run everything automatically</strong>.</li>
+<li>The window shows three rows, one per dose group (<code>DOSE</code> = 25, 50, 100), with “nominal times”. CL is about 2. Click <strong>Use these values and run</strong>.</li>
+<li>Tab 3: answer the GOF and VPC questions (for example <em>VPC</em>, split by <code>DOSE</code>).</li>
+<li>What you should get: <strong>2 compartments</strong>. With the LRT alone, a 3rd compartment is also accepted (p = 0.0099 in our run) although its new parameters are badly estimated. Run it again with <strong>Also check the precision</strong> ticked: the table of the models tried then says “LRT significant but V3 RSE 180 %, Cl3 RSE 122 % &gt; 50 %” and keeps 2 compartments.</li>
+<li>In our run we answered <em>Standard GOF plots + by stratum</em> (DOSE) and <em>VPC and pcVPC</em> (DOSE). The run folder then holds one GOF panel per dose, the VPC and the pcVPC (files <code>VPC_CObs.png</code>, <code>pcVPC_CObs.png</code>, and <code>_log</code> versions).</li>
 </ol>
-<p><strong>Example 47 - PK and a score 1/2/3, sigmoid (Hill), every patient at different times.</strong> 120 patients, doses 20, 40, 80, 8 samples per patient at random times.</p>
+<p><strong>Example 40 - IV infusion.</strong></p>
 <ol type="1">
-<li>Library: <em>PK - 1 compartment, oral</em>. Data: <code>47_auto_cat_pk_hill/data.csv</code>; <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
-<li>Automatic tab: score <code>SCORE</code> (levels 1, 2, 3: recoded 0, 1, 2 for the fit); driven by <code>C</code>; shape <em>Sigmoid Emax (Hill), raises</em>; strata <code>DOSE</code>.</li>
-<li><strong>Run</strong>. The times differ between patients: the app puts them in time bins for the logits (step 2).</li>
-<li>Expected: a -3.10, Emax 6.58, Hill 2.10, EC50 4.76, d 1.97, random effect variance 0.50 (truth -3, 5, 3, 4, 2, 0.5). The logit fit started them at a -2.11, Emax 2.97, Hill 2.59, EC50 3.13. VPC: 98 % inside.</li>
+<li><em>Let the app find</em>, <em>IV infusion</em>, <strong>Use this route</strong>.</li>
+<li>Data: <code>40_auto_iv_infusion/data.csv</code>; map <code>Dur</code> to the column <code>DUR</code> (the infusion duration), <code>A1</code> and <code>CObs</code> map by themselves.</li>
+<li><strong>Run everything automatically</strong>. The window shows three dose groups. <strong>Use these values and run</strong>.</li>
+<li>Expected: <strong>2 compartments</strong>; V 20.7, V2 40.3, Cl 2.99 (true values 20, 40, 3).</li>
 </ol>
-<p><strong>Note (examples 45 and 47): no standard errors.</strong> The PK model of the library has an additive + proportional error. These simulated data have a proportional error only, so the additive part goes to zero and the covariance step fails. Remove the additive error (Responses tab: proportional error) and run again to get the standard errors. This comes from the PK part, not from the score.</p>
-<p><strong>Note (example 46): no PK model.</strong> The app adds a clock (<code>deriv(Tclock = 1)</code>) to the model. Without anything that changes with time, the engine treats the model as time-free, and the VPC would lose the time axis. The clock changes nothing in the fit.</p>
+<p><strong>Example 41 - Oral, every subject sampled at different times.</strong></p>
+<ol type="1">
+<li><em>Let the app find</em>, <em>Oral</em>, <strong>Use this route</strong>.</li>
+<li>Data: <code>41_auto_oral_actual_times/data.csv</code> (<code>Aa</code>, <code>CObs</code> map by themselves).</li>
+<li><strong>Run everything automatically</strong>. The window shows one row “all subjects” (one dose level, no group), <em>Times</em> = “binned: 6 bins” (the times differ between subjects), and an absorption delay (lag) of about 0.5 h.</li>
+<li>Expected: <strong>1 compartment + lag time</strong>; Ka 0.80, Cl 3.10, Tlag 0.50 (true 0.8, 3, 0.5).</li>
+</ol>
+<p><strong>Example 42 - Oral, 7 daily doses.</strong></p>
+<ol type="1">
+<li><em>Let the app find</em>, <em>Oral</em>, <strong>Use this route</strong>.</li>
+<li>Data: <code>42_auto_oral_multiple_dose/data.csv</code>. The 7 doses are written on one row: map <code>ADDL</code> (number of additional doses) and <code>II</code> (interval between doses).</li>
+<li><strong>Run everything automatically</strong>. The window shows two dose groups; the values come from the <strong>first dose</strong>.</li>
+<li>Expected: <strong>2 compartments, no lag time</strong>; V 15.0, V2 25.3, Cl 2.52 (true 15, 25, 2.5).</li>
+</ol>
+<p><strong>Example 43 - Oral infusion.</strong></p>
+<ol type="1">
+<li><em>Let the app find</em>, <em>Oral infusion</em>, <strong>Use this route</strong>.</li>
+<li>Data: <code>43_auto_oral_infusion/data.csv</code>; <code>Dur</code> (the input duration, 2 or 4 h) maps by itself.</li>
+<li><strong>Run everything automatically</strong>. Note: <code>Ka</code> from the NCA is too low here (the slow input delays the peak). That is fine: the fit corrects it.</li>
+<li>Expected: <strong>1 compartment</strong>; V 24.3, Ka 1.48, Cl 2.03 (true 25, 1.5, 2).</li>
+</ol>
+<p><strong>Example 44 - IV and oral in the same subjects (crossover).</strong></p>
+<ol type="1">
+<li><em>Let the app find</em>, <em>IV and oral in the same study</em>, IV given as <em>bolus</em>, oral given as <em>bolus</em>. <strong>Use this route</strong>.</li>
+<li>Data: <code>44_auto_iv_oral_crossover/data.csv</code>; <code>A1</code> (IV doses), <code>Aa</code> (oral doses) and <code>CObs</code> map by themselves.</li>
+<li><strong>Run everything automatically</strong>. The window has two rows: <em>IV (reference)</em> with CL about 3, and <em>oral</em> with CL/F about 4.9, so F = 0.61.</li>
+<li>Expected: <strong>2 compartments + lag time</strong>; Cl 3.06, Ka 1.11, F 0.60 (true 3, 1.2, 0.6). In the model, <code>Fbio = ilogit(logitF)</code> keeps F between 0 and 1.</li>
+</ol>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/45_auto_cat_pk_emax/">example 45_auto_cat_pk_emax</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_pk_emax_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2778.53.</p>
-<p><em>Steps, from <a href="../examples/45_auto_cat_pk_emax/steps.txt"><code>steps.txt</code> of example 45_auto_cat_pk_emax</a>:</em></p>
+<p>Folder <a href="../examples/39_auto_iv_bolus_doses/">example 39_auto_iv_bolus_doses</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_iv_bolus_doses_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL 63.37.</p>
+<p><em>Steps, from <a href="../examples/39_auto_iv_bolus_doses/steps.txt"><code>steps.txt</code> of example 39_auto_iv_bolus_doses</a>:</em></p>
 <ol type="1">
-<li>Library: PK - 1 compartment, oral (or the final model of the PK automatic route).</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE; ‘What drives the score?’ the concentration of the PK model (C); shape ‘Emax: the drug raises the score’; strata DOSE; random effect on a ticked.</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
-<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
-<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
-<li>Expected: logits flat at dose 0, rising and falling with C at 25 / 50 / 100. Logit fit a -1.66, b 4.50, ec50 7.28, d 1.14 (PK pre-fit V 10.5, Ka 1.01, Cl 1.14); categorical model (Laplacian) a -2.33, b 4.84, ec50 4.62, d 1.52, omega(a) 0.98 (truth -2.5, 4, 3, 1.5, 1); VPC 94 % of bins x levels inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: IV bolus -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. A1 = A1, CObs = CObs (same names).</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: strata DOSE proposed (3 dose levels), nominal times (12), first dose, CL about 2. Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments. With the LRT alone a 3rd compartment is also accepted (p = 0.0099) although V3 / Cl3 are poorly estimated. Run again with ‘Also check the precision’ ticked (RSE limit 50 %): the 3rd compartment is REJECTED (V3 RSE 180 %, Cl3 RSE 122 %) and 2 compartments are kept. Tab 3 then asks: GOF ‘Standard GOF plots + by stratum’ -&gt; DOSE; VPC ‘VPC and pcVPC’ -&gt; DOSE; y axis Both; replicates 100: the run folder gets GOF_by_DOSE_panel.png, VPC_CObs<em>.png and pcVPC_CObs</em>.png (one panel per dose).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/45_auto_cat_pk_emax/">the walkthrough of example 45_auto_cat_pk_emax</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/39_auto_iv_bolus_doses/">the walkthrough of example 39_auto_iv_bolus_doses</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_01.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_45</li>
+<li>Type a project name, e.g. demo_39</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_02.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_03.webp" /></p>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: IV bolus.</p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_03.webp" /></p>
 <ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
+<li>Click the Automatic tab</li>
 </ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_04.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_04.webp" /></p>
 <ol type="1">
-<li>Click Build the PK/PD model</li>
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: IV bolus</li>
+</ol>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_05.webp" /></p>
+<ol type="1">
+<li>Click Use this route: start from the 1-compartment model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_05.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_06.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_06.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_07.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_07.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1 (the doses), CObs = CObs (same names). Check it.</p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_08.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_08.webp" /></p>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again. Tick “Also check the precision” (RSE limit 50 %) to reject a 3rd compartment whose new parameters are poorly estimated.</p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_09.webp" /></p>
 <ol type="1">
 <li>Click the Automatic tab</li>
 </ol>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_09.webp" /></p>
-<ol type="1">
-<li><p>Choose A categorical score</p></li>
-<li><p>The score column; 2. what drives the score.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_10.webp" /></p>
-<ol type="1">
-<li><p>Question 1: The score is in SCORE</p></li>
-<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
-<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_11.webp" /></p>
-<ol type="1">
-<li>Question 3: Emax: the drug raises the score</li>
-<li>Question 4: Strata: DOSE</li>
-<li>Random effect on a: ticked</li>
-</ol>
 <p><strong>Step 4 - Run</strong></p>
 <p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/45_auto_cat_pk_emax_12.webp" /></p>
+<p><img loading="lazy" src="../img/39_auto_iv_bolus_doses_10.webp" /></p>
 <ol type="1">
 <li>Cores (optional)</li>
-<li>Click Run the categorical score automatically</li>
+<li>Click Run everything automatically</li>
 </ol>
-<p>Folder <a href="../examples/46_auto_cat_dose_inhibition/">example 46_auto_cat_dose_inhibition</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_dose_inhib_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 1769.91.</p>
-<p><em>Steps, from <a href="../examples/46_auto_cat_dose_inhibition/steps.txt"><code>steps.txt</code> of example 46_auto_cat_dose_inhibition</a>:</em></p>
+<p>Folder <a href="../examples/40_auto_iv_infusion/">example 40_auto_iv_infusion</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_2cmt_iv_infusion_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL 350.85.</p>
+<p><em>Steps, from <a href="../examples/40_auto_iv_infusion/steps.txt"><code>steps.txt</code> of example 40_auto_iv_infusion</a>:</em></p>
 <ol type="1">
-<li>Start empty: no PK model.</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE; ‘What drives the score?’ a column of the dataset: DOSE; shape ‘Emax: the drug lowers the score (inhibition)’; strata DOSE; random effect on a ticked.</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
-<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
-<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
-<li>Expected: the model gets a clock state Tclock (deriv = 1) so that the engine keeps the time course in the VPC. Logit fit a 0.60, b 2.56, ec50 66.7, d 0.91, e 1.20; categorical model a 0.82, b 3.28, ec50 59.0, d 1.19, e 1.59, omega(a) 0.79 (truth 1, 3, 40, 1.2, 1.5, 0.8).</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: IV infusion -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. A1 = A1, Dur = DUR (infusion duration), CObs = CObs.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: strata DOSE (50 / 100 / 200), nominal times, CL about 3. Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments (3 compartments rejected, p = 0.078): V 20.7, V2 40.3, Cl 2.99, Cl2 5.08 (truth 20, 40, 3, 5).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/46_auto_cat_dose_inhibition/">the walkthrough of example 46_auto_cat_dose_inhibition</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/40_auto_iv_infusion/">the walkthrough of example 40_auto_iv_infusion</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_01.webp" /></p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_46</li>
+<li>Type a project name, e.g. demo_40</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_02.webp" /></p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>Step 1 - Start empty (no PK model)</strong></p>
-<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_03.webp" /></p>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: IV infusion.</p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_03.webp" /></p>
 <ol type="1">
-<li>Click Start empty</li>
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_04.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: IV infusion</li>
+</ol>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_05.webp" /></p>
+<ol type="1">
+<li>Click Use this route: start from the 1-compartment model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_04.webp" /></p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_06.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_05.webp" /></p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_07.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_06.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1, Dur = DUR (infusion duration), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_08.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_07.webp" /></p>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again.</p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_09.webp" /></p>
 <ol type="1">
 <li>Click the Automatic tab</li>
 </ol>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_08.webp" /></p>
-<ol type="1">
-<li><p>Choose A categorical score</p></li>
-<li><p>The score column; 2. what drives the score.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_09.webp" /></p>
-<ol type="1">
-<li><p>Question 1: The score is in SCORE</p></li>
-<li><p>Question 2: Driven by a column of the dataset</p></li>
-<li><p>Exposure column: DOSE</p></li>
-<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_10.webp" /></p>
-<ol type="1">
-<li>Question 3: Emax: the drug lowers the score (inhibition)</li>
-<li>Question 4: Strata: DOSE</li>
-<li>Random effect on a: ticked</li>
-</ol>
 <p><strong>Step 4 - Run</strong></p>
 <p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/46_auto_cat_dose_inhibition_11.webp" /></p>
+<p><img loading="lazy" src="../img/40_auto_iv_infusion_10.webp" /></p>
 <ol type="1">
 <li>Cores (optional)</li>
-<li>Click Run the categorical score automatically</li>
+<li>Click Run everything automatically</li>
 </ol>
-<p>Folder <a href="../examples/47_auto_cat_pk_hill/">example 47_auto_cat_pk_hill</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>data_recoded.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_cat_pk_hill_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 1744.93.</p>
-<p><em>Steps, from <a href="../examples/47_auto_cat_pk_hill/steps.txt"><code>steps.txt</code> of example 47_auto_cat_pk_hill</a>:</em></p>
+<p>Folder <a href="../examples/41_auto_oral_actual_times/">example 41_auto_oral_actual_times</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_oral_actual_times_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL 25.44.</p>
+<p><em>Steps, from <a href="../examples/41_auto_oral_actual_times/steps.txt"><code>steps.txt</code> of example 41_auto_oral_actual_times</a>:</em></p>
 <ol type="1">
-<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’ (the data have a proportional error only; the expected model uses it).</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A categorical score. Score column SCORE (levels 1, 2, 3: recoded 0, 1, 2 for the fit, CATEGORY_MAP.csv); driven by C; shape ‘Sigmoid Emax (Hill): raises the score’; strata DOSE; random effect on a ticked.</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the categorical score automatically’.</li>
-<li>Tab 3: step 2 shows the fit of the empirical logits (LOGIT_FIT/logit_fit.png: points = empirical logits per stratum x time, line = fitted); step 3 fits multi() from those values.</li>
-<li>When asked: VPC ‘VPC’, stratify by DOSE, 200 replicates.</li>
-<li>Expected: times binned (25 bins per dose, 150 logit points). Logit fit a -2.11, b 2.97, gam 2.59, ec50 3.13, d 1.33 (PK pre-fit V 9.95, Ka 1.10, Cl 1.08); categorical model a -3.10, b 6.58, gam 2.10, ec50 4.76, d 1.97, omega(a) 0.50 (truth -3, 5, 3, 4, 2, 0.5); VPC 98 % inside. No standard errors: the additive error CEps of the PK goes to ~0 (the data have a proportional error only) - remove it (proportional error) to get them.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (same model, true values) and auto_logit_vs_categorical.csv (logit fit vs categorical estimates).</li>
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: Oral -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. Aa = Aa, CObs = CObs.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: no strata (one dose level): ‘all subjects together’; times differ between subjects -&gt; ‘binned: 6 bins’; absorption delay seen (Tlag about 0.5). Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 1 compartment + lag time (2 compartments rejected): V 27.0, Ka 0.80, Cl 3.10, Tlag 0.50 (truth 30, 0.8, 3, 0.5).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/47_auto_cat_pk_hill/">the walkthrough of example 47_auto_cat_pk_hill</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/41_auto_oral_actual_times/">the walkthrough of example 41_auto_oral_actual_times</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_01.webp" /></p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_47</li>
+<li>Type a project name, e.g. demo_41</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_02.webp" /></p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_03.webp" /></p>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: Oral.</p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_03.webp" /></p>
 <ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
+<li>Click the Automatic tab</li>
 </ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_04.webp" /></p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_04.webp" /></p>
 <ol type="1">
-<li>Click Build the PK/PD model</li>
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: Oral</li>
 </ol>
-<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_05.webp" /></p>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_05.webp" /></p>
 <ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_06.webp" /></p>
-<ol type="1">
-<li>Click the pencil of CObs (edit)</li>
-</ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_07.webp" /></p>
-<ol type="1">
-<li>Residual error: choose Proportional</li>
-<li>Click Update</li>
+<li>Click Use this route: start from the 1-compartment model</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_08.webp" /></p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_06.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_09.webp" /></p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_07.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_10.webp" /></p>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_08.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Step 3 - Automatic tab: A categorical score</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_11.webp" /></p>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again.</p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_09.webp" /></p>
 <ol type="1">
 <li>Click the Automatic tab</li>
 </ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_12.webp" /></p>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/41_auto_oral_actual_times_10.webp" /></p>
 <ol type="1">
-<li><p>Choose A categorical score</p></li>
-<li><p>The score column; 2. what drives the score.</p></li>
+<li>Cores (optional)</li>
+<li>Click Run everything automatically</li>
 </ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_13.webp" /></p>
+<p>Folder <a href="../examples/42_auto_oral_multiple_dose/">example 42_auto_oral_multiple_dose</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_oral_md_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL -96.18.</p>
+<p><em>Steps, from <a href="../examples/42_auto_oral_multiple_dose/steps.txt"><code>steps.txt</code> of example 42_auto_oral_multiple_dose</a>:</em></p>
 <ol type="1">
-<li><p>Question 1: The score is in SCORE</p></li>
-<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
-<li><p>The shape of the drug effect on the logit; 4. the strata; a random effect on the baseline a.</p></li>
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: Oral -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (7 daily doses written on one row).</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: strata DOSE (50 / 100), nominal times (9) of the FIRST dose, AUCinf 20 - 23 % extrapolated. Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments without lag time: V 15.0, V2 25.3, Ka 0.95, Cl 2.52, Cl2 3.14 (truth 15, 25, 1, 2.5, 3).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
 </ol>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_14.webp" /></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/42_auto_oral_multiple_dose/">the walkthrough of example 42_auto_oral_multiple_dose</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_01.webp" /></p>
 <ol type="1">
-<li>Question 3: Sigmoid Emax (Hill): raises the score</li>
-<li>Question 4: Strata: DOSE</li>
-<li>Random effect on a: ticked</li>
+<li>Type a project name, e.g. demo_42</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: Oral.</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_03.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_04.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: Oral</li>
+</ol>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_05.webp" /></p>
+<ol type="1">
+<li>Click Use this route: start from the 1-compartment model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_06.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_07.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, CObs = CObs, ADDL = ADDL, II = II (7 daily doses written on one row). Check it.</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_08.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again.</p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_09.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
 </ol>
 <p><strong>Step 4 - Run</strong></p>
 <p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/47_auto_cat_pk_hill_15.webp" /></p>
+<p><img loading="lazy" src="../img/42_auto_oral_multiple_dose_10.webp" /></p>
 <ol type="1">
 <li>Cores (optional)</li>
-<li>Click Run the categorical score automatically</li>
+<li>Click Run everything automatically</li>
 </ol>
-<div class="pn"><span><a href="ch32.html">&larr; 32. Automatic route: let the app find the best PK model</a></span><span><a href="ch34.html">34. Automatic route: count data &rarr;</a></span></div>
+<p>Folder <a href="../examples/43_auto_oral_infusion/">example 43_auto_oral_infusion</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_oral_infusion_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL 301.22.</p>
+<p><em>Steps, from <a href="../examples/43_auto_oral_infusion/steps.txt"><code>steps.txt</code> of example 43_auto_oral_infusion</a>:</em></p>
+<ol type="1">
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: Oral infusion (zero-order input) -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. Aa = Aa, Dur = Dur (duration of the zero-order input, 2 or 4 h), CObs = CObs.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: all subjects together, nominal times (11); Ka from Tmax is too low (the input duration delays Tmax): rough values are fine. Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 1 compartment (lag time and 2 compartments rejected): V 24.3, Ka 1.48, Cl 2.03 (truth 25, 1.5, 2).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/43_auto_oral_infusion/">the walkthrough of example 43_auto_oral_infusion</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_43</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: Oral infusion (zero-order input).</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_03.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_04.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: Oral infusion (zero-order input)</li>
+</ol>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_05.webp" /></p>
+<ol type="1">
+<li>Click Use this route: start from the 1-compartment model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_06.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_07.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Aa = Aa, Dur = Dur (duration of the zero-order input), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_08.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again.</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_09.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/43_auto_oral_infusion_10.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything automatically</li>
+</ol>
+<p>Folder <a href="../examples/44_auto_iv_oral_crossover/">example 44_auto_iv_oral_crossover</a>: <code>A_selected.mdl</code>, <code>A_selected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_2cmt_ivpo_crossover_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_selected -2LL -646.76.</p>
+<p><em>Steps, from <a href="../examples/44_auto_iv_oral_crossover/steps.txt"><code>steps.txt</code> of example 44_auto_iv_oral_crossover</a>:</em></p>
+<ol type="1">
+<li>Model builder &gt; tab Automatic. ‘The PK model’: Let the app find the best PK model.</li>
+<li>‘How is the drug given?’: IV and oral in the same study; IV given as bolus, oral given as bolus -&gt; ‘Use this route: start from the 1-compartment model’ (the builder now holds that model).</li>
+<li>Data tab: data.csv -&gt; Load. A1 = A1 (IV doses), Aa = Aa (oral doses), CObs = CObs.</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run everything automatically’.</li>
+<li>The window ‘Initial estimates found for you (quick NCA of the data)’ shows the descriptive statistics: two rows: IV (reference) CL 2.99, oral CL/F 4.94 -&gt; F = 0.61; each profile ends at the next dose of the other route (crossover, washout 72 h). Try the Strata box: remove / add a stratum -&gt; ‘Recompute with these strata’. Then ‘Use these values and run’.</li>
+<li>Tab 3 runs the structural models, then covariates, final run (GOF, VPC) and the Word + HTML report. Expected: 2 compartments + lag time: V 19.3, V2 40.4, Ka 1.11, Cl 3.06, Cl2 5.12, Tlag 0.40, logitF 0.418 = F 0.60 (truth 20, 40, 1.2, 3, 5, 0.4, F 0.6).</li>
+<li>Compare the final model (FINAL_MODEL folder) with A_selected.mdl: same structure; estimates near the truth (true_parameters.csv).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/44_auto_iv_oral_crossover/">the walkthrough of example 44_auto_iv_oral_crossover</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_44</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Automatic tab: the PK route</strong></p>
+<p>Open the Automatic tab. “The PK model”: let the app find the best PK model. “How is the drug given?”: IV and oral in the same study.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_03.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_04.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+<li>How is the drug given: IV and oral in the same study</li>
+</ol>
+<p>Both routes are given as a bolus.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_05.webp" /></p>
+<ol type="1">
+<li>IV given as: bolus</li>
+<li>Oral given as: bolus</li>
+</ol>
+<p>“Use this route” puts the 1-compartment model of that route in the builder (the starting point of the search).</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_06.webp" /></p>
+<ol type="1">
+<li>Click Use this route: start from the 1-compartment model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_07.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_08.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1 (IV doses), Aa = Aa (oral doses), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_09.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Back to the Automatic tab</strong></p>
+<p>Open the Automatic tab again.</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_10.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/44_auto_iv_oral_crossover_11.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything automatically</li>
+</ol>
+<h3 id="where-the-results-are">Where the results are</h3>
+<p>At the top of the Automatic tab, and in the file <code>READ_ME_RESULTS.txt</code> of the run folder: the table of the models tried (<code>auto_structural_models.csv</code>: each model, the test, the p-value and the decision), the final model (<code>FINAL_MODEL</code> folder), the plots (<code>GOF_*</code>, <code>VPC_*</code>) and the report (Word and HTML).</p>
+<div class="pn"><span><a href="ch32.html">&larr; 32. Initial value of a compartment (sequence)</a></span><span><a href="ch34.html">34. Automatic route: a categorical score &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

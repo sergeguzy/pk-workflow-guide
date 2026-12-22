@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automatic route: time to event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Automatic route: continuous-time Markov process - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,506 +14,436 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch10.html">10. What the Model builder is</a>
-<a href="../guide/ch11.html">11. A tour of the interface</a>
-<a href="../guide/ch12.html">12. The seven steps of a model</a>
-<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
-<a href="../guide/ch14.html">14. The model library</a>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch15.html">15. Ordered categorical response</a>
-<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
-<a href="../guide/ch17.html">17. Time to the first event</a>
-<a href="../guide/ch18.html">18. Repeated time to event</a>
-<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
-<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
-<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch26.html">26. Output tables</a>
-<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
-<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
-<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
-<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
-<a href="../guide/ch34.html">34. Automatic route: count data</a>
-<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch36.html" class="cur">36. Automatic route: time to event</a>
-<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html" class="cur">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch45.html">45. More worked examples</a>
-<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch52.html">52. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
-<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
-<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
-<a href="../guide/ch59.html">59. Words used in this guide</a>
-<a href="../guide/versions.html">60. Version history of this guide</a>
+<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>36. Automatic route: time to event</h1>
-<p><strong>What it does.</strong> Your data record when something happens: death, relapse, a seizure, an adverse event. Some patients have it once, some several times, some never (they are <em>censored</em>). The app builds the hazard model, <strong>searches the starting values for you</strong> (the job you would do by hand with the sliders of the Kaplan-Meier plot), fits the model, tests the time factor and the drug effect, checks the model with a Kaplan-Meier VPC and writes the report.</p>
-<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>Time to event</strong>.</p>
+<h1>36. Automatic route: continuous-time Markov process</h1>
+<p><strong>What it does.</strong> Your data record a state at each visit: non-responder / responder / dropped out, or a severity grade 0 to 3. Patients move between the states over time. The app builds the Markov model, finds the starting values from the data, fits it, removes the transitions that do not happen, tests the drug effect, checks the model with a VPC and writes the report.</p>
+<p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>A continuous-time Markov process</strong>.</p>
 <h3 id="the-idea-in-plain-words">The idea in plain words</h3>
-<p>The <strong>hazard</strong> is the speed at which events happen: events per patient per unit of time. It works like a rate constant in PK. The <strong>survival</strong> S(t) is the chance of no event yet at time t. A higher hazard makes the survival fall faster: S(t) = exp(- cumulative hazard). The observed survival is the <strong>Kaplan-Meier</strong> curve: a step down at each event, counted among the patients still followed at that time.</p>
-<p>The model is: hazard = h0 × time factor × drug factor.</p>
-<ul>
-<li><strong>h0</strong>: the baseline hazard.</li>
-<li><strong>Time factor</strong> (optional): the hazard changes with time. <em>Weibull</em> means it rises or falls as a power of t. <em>Gompertz</em> means it changes exponentially. You can also type your own, for example <code>exp(-kt * t)</code>.</li>
-<li><strong>Drug factor</strong>: the drug raises (Emax) or lowers (Imax) the hazard. It follows the concentration of the PK model or a column such as <code>DOSE</code>.</li>
-</ul>
-<p>The app works in four steps:</p>
+<p>A <strong>transition rate</strong> is like a rate constant in PK: the higher it is, the faster patients leave one state for another. With these rates, the model predicts, for a patient in state i today, the chance of being in each state at the next visit. The app compares these predictions with the data in four steps:</p>
 <ol type="1">
-<li><strong>The model and its first values.</strong>
+<li><strong>The model from the data.</strong>
 <ul>
-<li>h0 starts at the crude event rate: events / total follow-up time.</li>
-<li>EC50 / IC50 start at the median exposure.</li>
-<li>With a PK model, the <strong>average PK</strong> comes first (see below).</li>
+<li>One state per value of the column, with transitions both ways between the states.</li>
+<li>A state that nobody leaves in the data (dropout) becomes <strong>absorbing</strong>: arrows go into it, none come out.</li>
+<li>If the patients start in different states, the likelihood starts from each patient’s first observed state.</li>
+<li>Starting rates come from the observed transition matrix (its matrix logarithm), like the builder’s own starting values.</li>
 </ul></li>
-<li><strong>The Kaplan-Meier search.</strong> For every group (for example every dose), the app draws the predicted survival over the observed Kaplan-Meier, like the <em>Initial estimates</em> tab. Then it moves the parameters for you:
+<li><strong>The population transition proportions.</strong> For each group (for example each dose), each state and each visit interval, the app counts the patients who were in state i at one visit and are in state j at the next. That gives the observed fraction, for example “15 % of the non-responders at week 3 were responders at week 4”. The model predicts the same fraction for the typical patient; with a drug effect, the rate follows that patient’s concentration. The app fits the rates (and the drug effect) so that the predicted fractions match the observed ones. This is the “B. Fit the transition proportions” button of the builder, run automatically. With a PK model, the PK is fitted first and then held fixed (<strong>the average PK</strong>: see the time-to-event chapter).</li>
+<li><strong>The Markov model in NLME.</strong> The fitted values start the real model. Then:
 <ul>
-<li>each hazard parameter is tried at its value × 0.001, 0.01 … 100, 1000, one after the other, twice;</li>
-<li>then a local fit polishes the best point.</li>
-<li>The <strong>distance</strong> is the root mean square difference between the predicted and the observed survival. 0.05 means the curves differ by about 5 % on average.</li>
-<li><strong>Distance ≤ 0.08: GOOD REGION FOUND.</strong> These values start the NLME fit.</li>
-<li><strong>Distance &gt; 0.08: NO GOOD REGION FOUND - play yourself with the initial estimates.</strong> Open <em>Initial estimates</em> in the builder and move the sliders until the red curve follows the Kaplan-Meier. The route still goes on from the best values it found, but check the fit and the VPC carefully.</li>
+<li><strong>Very small rates</strong> (below 5 % of the largest rate out of the same state) are removed if the likelihood ratio test allows it. These are usually transitions that do not exist, for example a direct jump from grade 0 to grade 3. Rates into an absorbing state (dropout) are never removed: dropout is small by nature but real.</li>
+<li>The <strong>drug effect</strong> is tested: the same model without it. If the fit is not significantly worse, it is removed.</li>
 </ul></li>
-<li><strong>The model in NLME.</strong> The searched values start the real model (<code>event()</code> statement). Then:
-<ul>
-<li>the <strong>time factor</strong> is tested: the same model with a constant hazard. If it is not significantly worse (likelihood ratio test), the time factor is removed;</li>
-<li>the <strong>drug effect</strong> is tested the same way.</li>
-</ul></li>
-<li><strong>Check and report.</strong> The Kaplan-Meier VPC: the model simulates the study 100 times, and the observed Kaplan-Meier is compared with the 90 % band of the simulated ones, for every event number with repeated events. Then the Word and HTML report.</li>
+<li><strong>Check and report.</strong> The Markov VPC: for each group and each state, the observed proportion of patients against what the model simulates (the NLME engine runs the simulation version of the model). Then the Word and HTML report.</li>
 </ol>
-<h3 id="the-average-pk-every-automatic-response-route">The average PK (every automatic response route)</h3>
-<p>When the model has a PK part and the concentrations are mapped, the app needs a good PK before it looks at the response. It uses the same algorithm as the automatic PK route, for every way of giving the drug (IV, oral, IV + oral, infusions):</p>
-<ol type="1">
-<li><strong>Quick NCA.</strong> Per group (for example per dose), the concentrations after the first dose are averaged (dose-normalised). Then:
-<ul>
-<li>CL = dose / AUC;</li>
-<li>V = CL / λz (λz = the terminal slope);</li>
-<li>Ka from Tmax;</li>
-<li>a lag time if the first samples are near zero;</li>
-<li>with IV + oral, F = CL(IV) / CL/F(oral).</li>
-</ul>
-These become the PK starting values. The log shows the NCA table.</li>
-<li><strong>The typical curve of each group</strong> is fitted to the concentrations, then <strong>fixed</strong>. The response part (categorical, count, Markov, time to event, PK/PD: <a href="ch37.html">chapter 37</a>) is then fitted against that average exposure.</li>
-</ol>
-<p>If the NCA is not possible, the PK values of the model are kept and step 2 still refines them. This happens, for example, with sparse sampling: fewer than 3 samples after Tmax in a profile, so no terminal slope. The log says why. Tip: find the PK model first with the PK automatic route, then start the response route from it.</p>
 <h3 id="the-questions">The questions</h3>
 <ol type="1">
-<li><strong>Which column holds the events?</strong>
-<ul>
-<li>1 = event at that time;</li>
-<li>0 = no event (censored) at that time;</li>
-<li>2 = an event since the previous record;</li>
-<li>-n = n events since the previous record.</li>
-</ul>
-The app sees by itself whether there is one event per patient or repeated events.</li>
-<li><strong>What drives the hazard?</strong> The concentration of the PK model in the builder, a column of the dataset (for example <code>DOSE</code>), or nothing.</li>
+<li><strong>Which column holds the state?</strong> Whole numbers, 2 to 10 values.</li>
+<li><strong>What drives the transitions?</strong> The concentration of the PK model in the builder, a column of the dataset (for example <code>DOSE</code>), or nothing.</li>
 <li><strong>Drug effect</strong>:
 <ul>
-<li><em>Emax with baseline</em>: 1 + Emax·X/(X + EC50);</li>
-<li><em>Inhibition</em>: 1 - Imax·X/(X + IC50);</li>
-<li><em>Proportional hazards</em>: exp(Beta·X);</li>
+<li><em>Emax (increase)</em>: 1 + Emax·X/(EC50 + X).</li>
+<li><em>Inhibition (decrease)</em>: 1 - Imax·X/(IC50 + X).</li>
+<li><em>Exponential</em>: exp(Beta·X).</li>
 <li><em>Linear</em>: 1 + Slope·X.</li>
 </ul>
-Leave <strong>Test the drug effect</strong> ticked.</li>
-<li><strong>Does the hazard change with time?</strong> Constant, Weibull, Gompertz or your expression. Leave <strong>Test the time factor</strong> ticked.</li>
-<li><strong>Strata</strong>: one Kaplan-Meier per value (the dose group is proposed). The same strata split the VPC.</li>
-<li><strong>Random effect on h0</strong> (patients differ: <em>frailty</em>). <em>Let the app decide</em>:
-<ul>
-<li>with repeated events, yes (Laplacian);</li>
-<li>with one event per patient, no (Naive-Pooled). One event per patient hardly tells how patients differ.</li>
-</ul></li>
+Then choose <strong>on which transitions</strong>, for example <code>0-&gt;1</code> (non-responder to responder). Leave <strong>Test the drug effect</strong> ticked.</li>
+<li><strong>Strata</strong>: one set of proportions per value (the dose group is proposed). The same strata split the VPC.</li>
 </ol>
-<p>Click <strong>Run the time to event automatically</strong>. When the model is found, tab 3 asks how to split the VPC.</p>
-<h3 id="what-you-get-run-folder-auto_tte_date">What you get (run folder <code>auto_tte_&lt;date&gt;</code>)</h3>
+<p>Also: - <strong>Remove the very small rates</strong>: ticked by default. - <strong>Subjects differ</strong>: a random effect on the rate with the drug effect, or else on the first rate out of the start state. The method is then Laplacian; without it, Naive-Pooled.</p>
+<p>Click <strong>Run the Markov process automatically</strong>. When the model is found, tab 3 asks how to split the VPC.</p>
+<h3 id="what-you-get-run-folder-auto_mkv_date">What you get (run folder <code>auto_mkv_&lt;date&gt;</code>)</h3>
 <ul>
-<li><code>KM_FIT/km_fit.png</code>: one panel per group. Black = observed Kaplan-Meier, red = predicted survival with the searched values. The subtitle gives the distance and <em>good region found</em> or <em>play yourself</em>.</li>
-<li><code>KM_FIT/km_fit_estimates.csv</code>: for every parameter, the start, the value after the scan and after the local fit. <code>km_fit_quality.txt</code>: the distances.</li>
-<li><code>auto_structural_models.csv</code>: the models compared (time factor and drug effect tested).</li>
-<li><code>auto_km_search_vs_nlme.csv</code>: the searched values next to the NLME estimates.</li>
-<li><code>VPC_*_KM/</code>: the Kaplan-Meier VPC of every event number and the number of events per patient.</li>
+<li><code>TRANSITION_FIT/transition_fit.png</code>: one panel per group and starting state. Points = observed fraction of patients in each state at the next visit; lines = predicted with the fitted rates.</li>
+<li><code>TRANSITION_FIT/transition_fit_estimates.csv</code>: start and estimate of each rate.</li>
+<li><code>auto_structural_models.csv</code>: the Markov models compared (rates removed, drug effect tested).</li>
+<li><code>auto_transition_vs_markov.csv</code>: the values of step 2 next to the NLME estimates.</li>
+<li><code>VPC_*_markov/</code>: the VPC plot, the proportions, and the observed against simulated transition tables.</li>
 <li><code>FINAL_MODEL</code> and the report.</li>
 </ul>
-<p><strong>Note.</strong> In the VPC, a patient whose last record is an event (first-event data stop at the event) is simulated until the end of the study: the longest follow-up of the group. A censored patient is simulated until their own censoring time. Otherwise the simulated survival would level off too high.</p>
 <h3 id="three-examples">Three examples</h3>
-<p><strong>Example 54 - no PK: the dose lowers a Weibull hazard.</strong> 250 patients, doses 0, 25, 50, 100, 200 (50 each), first event, follow-up 180 days, some dropouts (censored).</p>
+<p><strong>Example 51 - four severity grades, no drug, which transitions exist?</strong> 200 patients observed every day for 28 days. Severity 0 to 3, everybody can move both ways, patients start in different grades. In the truth, only 7 of the 12 possible transitions exist.</p>
 <ol type="1">
-<li>Start empty (no PK model). Data tab: <a href="../examples/54_auto_tte_dose_weibull/data.csv"><code>data.csv</code> of example 54_auto_tte_dose_weibull</a> &gt; <strong>Load</strong> (ID, TIME).</li>
-<li>Automatic tab: <em>Time to event</em>. Event column <code>EVENT</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; <em>Inhibition</em>; test the drug effect; time factor <em>Weibull</em>; test the time factor; strata <code>DOSE</code>; random effect <em>Let the app decide</em>.</li>
-<li><strong>Run</strong>. The log says 241 events, at most one per patient, so there is no random effect (Naive-Pooled). The crude rate is 0.023 per day.</li>
+<li>Start empty. Data tab: <a href="../examples/51_auto_markov_4states/data.csv"><code>data.csv</code> of example 51_auto_markov_4states</a> &gt; <strong>Load</strong>.</li>
+<li>Automatic tab: <em>A continuous-time Markov process</em>. State column <code>STATE</code>; drives the transitions: <em>Nothing</em>; remove the very small rates ticked; no strata; untick <em>Subjects differ</em>.</li>
+<li><strong>Run</strong>. The app makes 4 states and 12 transitions. Everybody leaves every state, so none is absorbing. The patients start in different states, so each likelihood starts from the patient’s first observed state.</li>
 <li>Expected:
 <ul>
-<li><strong>Search</strong>: the distance goes from 0.101 to 0.063, <em>good region found</em>. Values: h0 0.0054, gam 1.52, Imax 0.78, IC50 30.</li>
-<li><strong>Weibull needed</strong>: with a constant hazard, -2LL rises by 60.7 (p = 7e-15).</li>
-<li><strong>Drug effect needed</strong>: without it, -2LL rises by 30.8 (p = 2e-7).</li>
-<li><strong>Estimates</strong>: h0 0.0048, gam 1.55, Imax 0.77, IC50 33 (truth 0.005, 1.5, 0.7, 50).</li>
-<li><strong>VPC</strong>: the observed Kaplan-Meier is inside the band at 91 % of the times.</li>
+<li>The fit of the proportions brings 96 % of the cells within 2 binomial SE.</li>
+<li>Five rates are very small: 0-&gt;3, 1-&gt;3, 2-&gt;0, 3-&gt;0, 3-&gt;1. Removing them changes -2LL by only 1.9 (p = 0.86), so they are removed.</li>
+<li>The 7 rates left: 0-&gt;1 0.195, 1-&gt;0 0.288, 1-&gt;2 0.138, 2-&gt;1 0.246, 2-&gt;3 0.084, 3-&gt;2 0.190, 0-&gt;2 0.032 (truth 0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03).</li>
 </ul></li>
 </ol>
-<p><strong>Example 55 - PK and a first event, the concentration raises the hazard.</strong> 150 patients, 5 oral dose levels (ADDL / II), PK samples and one event at most.</p>
+<p><strong>Example 52 - PK + response with dropout, the drug drives the response.</strong> 100 patients, 100 mg at 0, 24 and 48 h, the state every 4 h: NonResp (0), Resp (1), Drop (2). The concentration raises NonResp -&gt; Resp (Emax).</p>
 <ol type="1">
-<li>Library: <em>PK - 1 compartment, oral</em>; Responses tab: CObs error <em>proportional</em>. Data: <code>55_auto_tte_pk_first_event/data.csv</code>; <code>Aa</code> = AMT, <code>ADDL</code>, <code>II</code>, <code>CObs</code> = CONC.</li>
-<li>Automatic tab: <em>Time to event</em>. Event column <code>EVENT</code>; driven by <code>C</code>; <em>Emax with baseline</em>; test the drug effect; <em>Constant hazard</em>; strata <code>DOSE</code>; random effect <em>Let the app decide</em>.</li>
-<li><strong>Run</strong>. The <strong>average PK</strong> first:
-<ul>
-<li>quick NCA by dose: Cl 1.92, V 20.7, Ka 1.48;</li>
-<li>then the typical curves: V 18.9, Ka 0.98, Cl 2.07, fixed for the search.</li>
-</ul></li>
+<li>Library: <em>PK - 1 compartment, oral</em>; Responses tab: CObs error <em>proportional</em>. Data: <code>52_auto_markov_pk_drug/data.csv</code>; <code>Aa</code> = AMT, <code>CObs</code> = CONC.</li>
+<li>Automatic tab: <em>A continuous-time Markov process</em>. State <code>STATE</code>; driven by the concentration <code>C</code>; <em>Emax (increase)</em> on <code>0-&gt;1</code>; test the drug effect; remove the very small rates; no strata; <em>Subjects differ</em> ticked.</li>
+<li><strong>Run</strong>. State 2 is absorbing (dropout).</li>
 <li>Expected:
 <ul>
-<li><strong>Search</strong>: 0.085 to 0.052, <em>good region found</em>.</li>
-<li><strong>Drug effect needed</strong>: without it, -2LL rises by 17.0 (p = 2e-4).</li>
-<li><strong>Estimates</strong>: V 19.3, Ka 1.01, Cl 1.94, h0 0.00108, Emax 1.82, EC50 0.46 (truth 20, 1, 2, 0.001, 3, 2). With 103 events only, Emax and EC50 are poorly defined (RSE 50 % and 120 %), but the curves fit.</li>
-<li><strong>VPC</strong>: 99 % inside.</li>
+<li>The fit of the proportions brings 96 % of the cells within 2 binomial SE (91 % at the start).</li>
+<li>No rate is removed. The dropout from Resp (0.0017) is small, but it goes into the absorbing state, so it is kept.</li>
+<li>The drug effect is needed: without it, -2LL rises by 26.5 (p = 2e-6).</li>
+<li>Estimates:
+<ul>
+<li>PK: V 20.8, Ka 1.04, Cl 1.99 (truth 20, 1, 2).</li>
+<li>Rates: Resp -&gt; NonResp 0.161 (0.15); dropout 0.0027 and 0.0017 (0.004 and 0.002).</li>
+<li>NonResp -&gt; Resp: baseline 0.030 (0.03), Emax 11.6, EC50 11.0 (truth 5 and 3).</li>
+</ul></li>
+<li>With one dose level, Emax and EC50 trade off: only their ratio is well defined (11.6 / 11.0 = 1.06; truth 5 / 3 = 1.7, at concentrations of a few mg/L).</li>
+<li>VPC: 93 % of the points inside.</li>
 </ul></li>
 </ol>
-<p><strong>Example 56 - PK and repeated events, the hazard falls with time.</strong> 150 patients, follow-up 672 h, 317 events (up to 8 per patient).</p>
+<p><strong>Example 53 - the dose drives the response, five dose groups, dropout.</strong> 200 patients, doses 0, 25, 50, 100 and 200, one visit a week for 16 weeks.</p>
 <ol type="1">
-<li>As example 55 with <code>56_auto_rtte_pk/data.csv</code>.</li>
-<li>Automatic tab: as 55, but time factor <em>Your expression</em>: <code>exp(-kt * t)</code>, and test the time factor.</li>
-<li><strong>Run</strong>. Repeated events, so the app puts a random effect on h0 (Laplacian). Average PK: NCA Cl 2.02, V 21, Ka 1.46.</li>
+<li>Start empty. Data: <code>53_auto_markov_dose/data.csv</code>.</li>
+<li>Automatic tab: <em>A continuous-time Markov process</em>. State <code>STATE</code>; driven by <em>a column of the dataset</em>: <code>DOSE</code>; <em>Emax (increase)</em> on <code>0-&gt;1</code>; test the drug effect; remove the very small rates; strata <code>DOSE</code>; <em>Subjects differ</em> ticked.</li>
+<li><strong>Run</strong>.</li>
 <li>Expected:
 <ul>
-<li><strong>Search</strong>: 0.186 to 0.054, <em>good region found</em>.</li>
-<li><strong>Time factor needed</strong>: with a constant hazard, -2LL rises by 127.7 (p = 1e-29).</li>
-<li><strong>Drug effect needed</strong>: without it, -2LL rises by 52.5 (p = 4e-12).</li>
-<li><strong>Estimates</strong>: V 20.0, Ka 1.02, Cl 2.05, h0 0.0052, kt 0.0035, Emax 2.93, EC50 3.3 (truth 20, 1, 2, 0.004, 0.003, 3, 2).</li>
-<li><strong>VPC</strong>: events 1 to 8, 89 to 100 % inside.</li>
+<li>The drug effect is needed: without it, -2LL rises by 22.5 (p = 1e-5). No rate is very small.</li>
+<li>Estimates: baseline 0-&gt;1 0.053, Emax 2.35, ED50 6.8; 1-&gt;0 0.088; dropout 0.015 and 0.0045 (truth 0.05, 4, 50; 0.10; 0.02 and 0.005).</li>
+<li>Emax and ED50 trade off, because the doses mostly sit on the plateau of the curve. The rate on the plateau is right: 0.053 × (1 + 2.35) = 0.18 (truth 0.18 at dose 100).</li>
+<li>VPC: observed proportion inside the simulated interval in 97 % of the points.</li>
 </ul></li>
 </ol>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/54_auto_tte_dose_weibull/">example 54_auto_tte_dose_weibull</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_tte_dose_weib_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2222.91.</p>
-<p><em>Steps, from <a href="../examples/54_auto_tte_dose_weibull/steps.txt"><code>steps.txt</code> of example 54_auto_tte_dose_weibull</a>:</em></p>
+<p>Folder <a href="../examples/51_auto_markov_4states/">example 51_auto_markov_4states</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_4state_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 7802.50.</p>
+<p><em>Steps, from <a href="../examples/51_auto_markov_4states/steps.txt"><code>steps.txt</code> of example 51_auto_markov_4states</a>:</em></p>
 <ol type="1">
 <li>Start empty (no PK model).</li>
 <li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Time to event. Event column EVENT; drives the hazard: a column of the dataset, DOSE; drug effect ‘Inhibition’; test the drug effect; time factor ‘Weibull’; test the time factor; strata DOSE; random effect ‘Let the app decide’ (one event per subject -&gt; none, Naive-Pooled).</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the time to event automatically’.</li>
-<li>Tab 3, step 1: 250 subjects, 241 events (one per subject), median follow-up 33.5 days, crude rate 0.023 / day; hazard h0 * gam * t^(gam - 1) * (1 - Imax * DOSE / (DOSE + IC50)).</li>
-<li>Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; drives the transitions: Nothing; remove the very small rates ticked; no strata; untick ‘Subjects differ’ (Naive-Pooled).</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
+<li>Tab 3, step 1: 4 states S0 - S3, 12 transitions, none absorbing; start = the first observed state (the subjects start in different states).</li>
+<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
 <li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: search: distance to the Kaplan-Meier 0.101 -&gt; 0.063, GOOD REGION (h0 0.0054, gam 1.52, Imax 0.78, IC50 30). Weibull needed (constant hazard: -2LL + 60.7, p = 7e-15); drug effect needed (-2LL + 30.8, p = 2e-7). Estimates h0 0.0048, gam 1.55, Imax 0.77, IC50 33 (truth 0.005, 1.5, 0.7, 50). Kaplan-Meier VPC: 91 % of the times inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).</li>
+<li>Expected: proportions fitted 97 % -&gt; 96 % of the cells within 2 SE; rates 0-&gt;3, 1-&gt;3, 2-&gt;0, 3-&gt;0, 3-&gt;1 very small and removed (-2LL + 1.9, p = 0.86). Rates 0-&gt;1 0.195, 1-&gt;0 0.288, 1-&gt;2 0.138, 2-&gt;1 0.246, 2-&gt;3 0.084, 3-&gt;2 0.190, 0-&gt;2 0.032 (truth 0.20, 0.30, 0.15, 0.25, 0.10, 0.20, 0.03).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/54_auto_tte_dose_weibull/">the walkthrough of example 54_auto_tte_dose_weibull</a>.</em></p>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/51_auto_markov_4states/">the walkthrough of example 51_auto_markov_4states</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_01.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_01.webp" /></p>
 <ol type="1">
-<li>Type a project name, e.g. demo_54</li>
+<li>Type a project name, e.g. demo_51</li>
 <li>Click Create and open</li>
 </ol>
 <p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_02.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_02.webp" /></p>
 <ol type="1">
 <li>Click 4 Model builder</li>
 </ol>
 <p><strong>Step 1 - Start empty (no PK model)</strong></p>
 <p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_03.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_03.webp" /></p>
 <ol type="1">
 <li>Click Start empty</li>
 </ol>
 <p><strong>Step 2 - The dataset</strong></p>
 <p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_04.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_04.webp" /></p>
 <ol type="1">
 <li>Click the Data tab</li>
 </ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_05.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_05.webp" /></p>
 <ol type="1">
 <li>Type the path of data.csv (or Browse …)</li>
 <li>Click Load</li>
 </ol>
 <p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_06.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_06.webp" /></p>
 <ol type="1">
 <li>Check the mapping</li>
 </ol>
-<p><strong>Step 3 - Automatic tab: Time to event</strong></p>
+<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
 <p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_07.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_07.webp" /></p>
 <ol type="1">
 <li>Click the Automatic tab</li>
 </ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_08.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_08.webp" /></p>
 <ol type="1">
-<li><p>Choose Time to event</p></li>
-<li><p>The event column; 2. what drives the hazard.</p></li>
+<li><p>Choose A continuous-time Markov process</p></li>
+<li><p>The state column; 2. what drives the transitions.</p></li>
 </ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_09.webp" /></p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_09.webp" /></p>
 <ol type="1">
-<li><p>Question 1: The events are in EVENT</p></li>
-<li><p>Question 2: Driven by a column of the dataset</p></li>
+<li>Question 1: The states are in STATE</li>
+<li>Question 2: Nothing drives the transitions (no drug effect)</li>
+</ol>
+<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_10.webp" /></p>
+<ol type="1">
+<li>Remove the very small rates: ticked</li>
+<li>Question 4: Strata: none (all subjects together)</li>
+<li>Subjects differ: unticked (Naive-Pooled)</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/51_auto_markov_4states_11.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the Markov process automatically</li>
+</ol>
+<p>Folder <a href="../examples/52_auto_markov_pk_drug/">example 52_auto_markov_pk_drug</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_pk_drug_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2810.51.</p>
+<p><em>Steps, from <a href="../examples/52_auto_markov_pk_drug/steps.txt"><code>steps.txt</code> of example 52_auto_markov_pk_drug</a>:</em></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; driven by C; drug effect ‘Emax (increase)’ on 0-&gt;1; test the drug effect; remove the very small rates; no strata; ‘Subjects differ’ ticked (Laplacian).</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
+<li>Tab 3, step 1: 3 states, S2 absorbing (dropout: one-way flows into it); everybody starts in S0.</li>
+<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
+<li>Expected: proportions 91 % -&gt; 96 % of the cells within 2 SE; no rate removed (rates into the absorbing state are kept); drug effect needed (-2LL + 26.5, p = 2e-6). V 20.8, Ka 1.04, Cl 1.99; Resp-&gt;NonResp 0.161; dropout 0.0027 / 0.0017; NonResp-&gt;Resp baseline 0.030, Emax 11.6, EC50 11.0 (truth 20, 1, 2; 0.15; 0.004 / 0.002; 0.03, 5, 3: one dose level, Emax and EC50 trade off). VPC 93 % of the points inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/52_auto_markov_pk_drug/">the walkthrough of example 52_auto_markov_pk_drug</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_52</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - 1 compartment, oral</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_05.webp" /></p>
+<ol type="1">
+<li>Click the Responses tab</li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_06.webp" /></p>
+<ol type="1">
+<li>Click the pencil of CObs (edit)</li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_07.webp" /></p>
+<ol type="1">
+<li>Residual error: choose Proportional</li>
+<li>Click Update</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_08.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_09.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, response CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_10.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_11.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_12.webp" /></p>
+<ol type="1">
+<li><p>Choose A continuous-time Markov process</p></li>
+<li><p>The state column; 2. what drives the transitions.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_13.webp" /></p>
+<ol type="1">
+<li><p>Question 1: The states are in STATE</p></li>
+<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
+<li><p>The drug effect and the transitions it acts on; test it at the end.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_14.webp" /></p>
+<ol type="1">
+<li>Question 3: Emax (increase)</li>
+<li>On the transition 0-&gt;1</li>
+<li>Test the drug effect: ticked</li>
+</ol>
+<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_15.webp" /></p>
+<ol type="1">
+<li>Remove the very small rates: ticked</li>
+<li>Question 4: Strata: none (all subjects together)</li>
+<li>Subjects differ: ticked (Laplacian)</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/52_auto_markov_pk_drug_16.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run the Markov process automatically</li>
+</ol>
+<p>Folder <a href="../examples/53_auto_markov_dose/">example 53_auto_markov_dose</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_mkv_dose_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 2161.89.</p>
+<p><em>Steps, from <a href="../examples/53_auto_markov_dose/steps.txt"><code>steps.txt</code> of example 53_auto_markov_dose</a>:</em></p>
+<ol type="1">
+<li>Start empty (no PK model).</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME.</li>
+<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: A continuous-time Markov process. State column STATE; driven by a column of the dataset: DOSE; drug effect ‘Emax (increase)’ on 0-&gt;1; test the drug effect; remove the very small rates; strata DOSE; ‘Subjects differ’ ticked (Laplacian).</li>
+<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the Markov process automatically’.</li>
+<li>Tab 3, step 1: 3 states, S2 absorbing (dropout); everybody starts in S0; proportions per DOSE.</li>
+<li>Step 2: TRANSITION_FIT/transition_fit.png (points = observed fraction of the subjects in each state at the next record, lines = predicted with the fitted rates). Step 3: auto_structural_models.csv.</li>
+<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
+<li>Expected: drug effect needed (-2LL + 22.5 without it, p = 1e-5); no very small rate. Estimates: baseline 0-&gt;1 0.053, Emax 2.35, ED50 6.8; 1-&gt;0 0.088; dropout 0.015 / 0.0045 (truth 0.05, 4, 50; 0.10; 0.02 / 0.005). Emax and ED50 trade off (the doses sit on the plateau): the plateau rate 0.053 x 3.35 = 0.18 is right. VPC 97 % of the points inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_transition_vs_markov.csv (proportion fit vs NLME estimates).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/53_auto_markov_dose/">the walkthrough of example 53_auto_markov_dose</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_53</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Start empty (no PK model)</strong></p>
+<p>The response is driven by a column of the dataset (or by nothing): no PK model is needed. Click Start empty.</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_03.webp" /></p>
+<ol type="1">
+<li>Click Start empty</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_04.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_05.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME. Check it.</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_06.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: A continuous-time Markov process</strong></p>
+<p>Open the Automatic tab and say what the app should do automatically.</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_07.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_08.webp" /></p>
+<ol type="1">
+<li><p>Choose A continuous-time Markov process</p></li>
+<li><p>The state column; 2. what drives the transitions.</p></li>
+</ol>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_09.webp" /></p>
+<ol type="1">
+<li>Question 1: The states are in STATE</li>
+<li>Question 2: Driven by a column of the dataset</li>
+</ol>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_10.webp" /></p>
+<ol type="1">
 <li><p>Exposure column: DOSE</p></li>
-<li><p>The drug effect on the hazard (tested at the end); 4. does the hazard change with time?</p></li>
+<li><p>The drug effect and the transitions it acts on; test it at the end.</p></li>
 </ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_10.webp" /></p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_11.webp" /></p>
 <ol type="1">
-<li>Question 3: Inhibition</li>
+<li>Question 3: Emax (increase)</li>
+<li>On the transition 0-&gt;1</li>
 <li>Test the drug effect: ticked</li>
-<li>Question 4: Weibull</li>
 </ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_11.webp" /></p>
+<p>Remove the very small rates; 4. the strata; do the subjects differ?</p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_12.webp" /></p>
 <ol type="1">
-<li><p>Test the time factor: ticked</p></li>
-<li><p>The strata (one Kaplan-Meier per value); 6. the random effect on h0: the app decides (yes with repeated events, no with one event per subject).</p></li>
-</ol>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_12.webp" /></p>
-<ol type="1">
-<li>Question 5: Strata: DOSE</li>
-<li>Question 6: Let the app decide</li>
+<li>Remove the very small rates: ticked</li>
+<li>Question 4: Strata: DOSE</li>
+<li>Subjects differ: ticked (Laplacian)</li>
 </ol>
 <p><strong>Step 4 - Run</strong></p>
 <p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/54_auto_tte_dose_weibull_13.webp" /></p>
+<p><img loading="lazy" src="../img/53_auto_markov_dose_13.webp" /></p>
 <ol type="1">
 <li>Cores (optional)</li>
-<li>Click Run the time to event automatically</li>
+<li>Click Run the Markov process automatically</li>
 </ol>
-<p>Folder <a href="../examples/55_auto_tte_pk_first_event/">example 55_auto_tte_pk_first_event</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_tte_emax_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 1963.00.</p>
-<p><em>Steps, from <a href="../examples/55_auto_tte_pk_first_event/steps.txt"><code>steps.txt</code> of example 55_auto_tte_pk_first_event</a>:</em></p>
-<ol type="1">
-<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’.</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Time to event. Event column EVENT; driven by C; drug effect ‘Emax with baseline’; test the drug effect; time factor ‘Constant hazard’; strata DOSE; random effect ‘Let the app decide’.</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the time to event automatically’.</li>
-<li>Tab 3, step 1: 150 subjects, one event at most; AVERAGE PK: quick NCA by DOSE -&gt; Cl 1.92, V 20.7, Ka 1.48, then the PK pre-fit V 18.9, Ka 0.98, Cl 2.07 (fixed for the search).</li>
-<li>Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.</li>
-<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: search 0.085 -&gt; 0.052, GOOD REGION (h0 0.0011, Emax 1.68, EC50 0.45). Drug effect needed (-2LL + 17.0, p = 2e-4). Estimates V 19.3, Ka 1.01, Cl 1.94, h0 0.00108, Emax 1.82, EC50 0.46 (truth 20, 1, 2, 0.001, 3, 2: 103 events only, Emax and EC50 poorly defined, RSE 50 % / 120 %). Kaplan-Meier VPC: 99 % inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/55_auto_tte_pk_first_event/">the walkthrough of example 55_auto_tte_pk_first_event</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_55</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_05.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_06.webp" /></p>
-<ol type="1">
-<li>Click the pencil of CObs (edit)</li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_07.webp" /></p>
-<ol type="1">
-<li>Residual error: choose Proportional</li>
-<li>Click Update</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_08.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_09.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_10.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Step 3 - Automatic tab: Time to event</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_11.webp" /></p>
-<ol type="1">
-<li>Click the Automatic tab</li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_12.webp" /></p>
-<ol type="1">
-<li><p>Choose Time to event</p></li>
-<li><p>The event column; 2. what drives the hazard.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_13.webp" /></p>
-<ol type="1">
-<li><p>Question 1: The events are in EVENT</p></li>
-<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
-<li><p>The drug effect on the hazard (tested at the end); 4. does the hazard change with time?</p></li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_14.webp" /></p>
-<ol type="1">
-<li><p>Question 3: Emax with baseline</p></li>
-<li><p>Test the drug effect: ticked</p></li>
-<li><p>Question 4: Constant hazard</p></li>
-<li><p>The strata (one Kaplan-Meier per value); 6. the random effect on h0: the app decides (yes with repeated events, no with one event per subject).</p></li>
-</ol>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_15.webp" /></p>
-<ol type="1">
-<li>Question 5: Strata: DOSE</li>
-<li>Question 6: Let the app decide</li>
-</ol>
-<p><strong>Step 4 - Run</strong></p>
-<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/55_auto_tte_pk_first_event_16.webp" /></p>
-<ol type="1">
-<li>Cores (optional)</li>
-<li>Click Run the time to event automatically</li>
-</ol>
-<p>Folder <a href="../examples/56_auto_rtte_pk/">example 56_auto_rtte_pk</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_rtte_emax_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 4481.76.</p>
-<p><em>Steps, from <a href="../examples/56_auto_rtte_pk/steps.txt"><code>steps.txt</code> of example 56_auto_rtte_pk</a>:</em></p>
-<ol type="1">
-<li>Library: PK - 1 compartment, oral; Responses tab: CObs error ‘proportional’.</li>
-<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC.</li>
-<li>Model builder &gt; tab Automatic &gt; ‘What do you want the app to do automatically?’: Time to event. Event column EVENT; driven by C; drug effect ‘Emax with baseline’; test the drug effect; time factor ‘Your expression’: exp(-kt * t); test the time factor; strata DOSE; random effect ‘Let the app decide’ (repeated events -&gt; on h0, Laplacian).</li>
-<li>Run tab: Cores 4 (optional). Automatic tab: ‘Run the time to event automatically’.</li>
-<li>Tab 3, step 1: 150 subjects, 317 events (up to 8 per subject), follow-up 672 h; average PK: NCA Cl 2.02, V 21, Ka 1.46 -&gt; pre-fit V 19.7, Ka 0.99, Cl 2.18.</li>
-<li>Step 2: KM_FIT/km_fit.png (black = observed Kaplan-Meier, red = predicted survival with the searched values) and the line GOOD REGION FOUND / NO GOOD REGION FOUND. Step 3: auto_structural_models.csv.</li>
-<li>When asked: VPC ‘VPC’, stratification as proposed, 100 replicates.</li>
-<li>Expected: search 0.186 -&gt; 0.054, GOOD REGION. Time factor needed (constant hazard: -2LL + 127.7, p = 1e-29); drug effect needed (-2LL + 52.5, p = 4e-12). Estimates V 20.0, Ka 1.02, Cl 2.05, h0 0.0052, kt 0.0035, Emax 2.93, EC50 3.3 (truth 20, 1, 2, 0.004, 0.003, 3, 2). Kaplan-Meier VPC events 1 - 8: 89 - 100 % inside.</li>
-<li>Compare FINAL_MODEL with A_expected.mdl (true model and values) and auto_km_search_vs_nlme.csv (Kaplan-Meier search vs NLME estimates).</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/56_auto_rtte_pk/">the walkthrough of example 56_auto_rtte_pk</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_56</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p>The data have a proportional error only: open the Responses tab and edit CObs (pencil).</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_05.webp" /></p>
-<ol type="1">
-<li>Click the Responses tab</li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_06.webp" /></p>
-<ol type="1">
-<li>Click the pencil of CObs (edit)</li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_07.webp" /></p>
-<ol type="1">
-<li>Residual error: choose Proportional</li>
-<li>Click Update</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_08.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_09.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, dose point Aa = AMT, ADDL = ADDL, II = II, response CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_10.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Step 3 - Automatic tab: Time to event</strong></p>
-<p>Open the Automatic tab and say what the app should do automatically.</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_11.webp" /></p>
-<ol type="1">
-<li>Click the Automatic tab</li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_12.webp" /></p>
-<ol type="1">
-<li><p>Choose Time to event</p></li>
-<li><p>The event column; 2. what drives the hazard.</p></li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_13.webp" /></p>
-<ol type="1">
-<li><p>Question 1: The events are in EVENT</p></li>
-<li><p>Question 2: Driven by the concentration C of the PK model</p></li>
-<li><p>The drug effect on the hazard (tested at the end); 4. does the hazard change with time?</p></li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_14.webp" /></p>
-<ol type="1">
-<li>Question 3: Emax with baseline</li>
-<li>Test the drug effect: ticked</li>
-<li>Question 4: Your expression</li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_15.webp" /></p>
-<ol type="1">
-<li><p>Time factor: exp(-kt * t)</p></li>
-<li><p>Test the time factor: ticked</p></li>
-<li><p>The strata (one Kaplan-Meier per value); 6. the random effect on h0: the app decides (yes with repeated events, no with one event per subject).</p></li>
-</ol>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_16.webp" /></p>
-<ol type="1">
-<li>Question 5: Strata: DOSE</li>
-<li>Question 6: Let the app decide</li>
-</ol>
-<p><strong>Step 4 - Run</strong></p>
-<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
-<p><img loading="lazy" src="../img/56_auto_rtte_pk_17.webp" /></p>
-<ol type="1">
-<li>Cores (optional)</li>
-<li>Click Run the time to event automatically</li>
-</ol>
-<div class="pn"><span><a href="ch35.html">&larr; 35. Automatic route: continuous-time Markov process</a></span><span><a href="ch37.html">37. Automatic route: PK/PD (Emax and indirect response) &rarr;</a></span></div>
+<div class="pn"><span><a href="ch35.html">&larr; 35. Automatic route: count data</a></span><span><a href="ch37.html">37. Automatic route: time to event &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

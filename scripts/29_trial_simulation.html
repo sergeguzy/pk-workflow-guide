@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 29 Trial simulation, step 1: the covariates of the simulated subjects - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 29. Trial simulation, step 1: the covariates of the simulated subjects</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>Joint distribution of the covariates (tab 12): each continuous covariate transformed to normal (log, logit between limits, Box-Cox), means, SDs and correlations per stratum of the categorical covariates, probabilities of the categories (or of their combinations), limits redrawn; estimation from a dataset. Each saved simulation also writes its own R script with these functions. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>A specification (typed, or estimated from a dataset with one or more rows per subject)</td></tr><tr><th>Output</th><td>The simulated subjects (csv), the specification (json) and the R script</td></tr><tr><th>To check</th><td>Run the R script of the simulation and compare its csv with the one of the app</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<p><a href="29_trial_simulation.R" download>Download 29_trial_simulation.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/29_trial_simulation_covariates.R" download>29_trial_simulation_covariates.R</a> (<a href="index.html#reproduce">how</a>)</p>
+<pre>
+###############################################################################################
+#  QC STEP 29 - Trial simulation, step 1: the covariates of the simulated subjects
+#
+#  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
+#             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
+#             correlations per stratum of the categorical covariates, probabilities of the
+#             categories (or of their combinations), limits redrawn; estimation from a
+#             dataset. Each saved simulation also writes its own R script with these
+#             functions. The end of the file is the app screen.
+#  Input:     A specification (typed, or estimated from a dataset with one or more rows per
+#             subject)
+#  Output:    The simulated subjects (csv), the specification (json) and the R script
+#  Check:     Run the R script of the simulation and compare its csv with the one of the
+#             app
+#
+#  Source:    06_shiny_app/trial_sim.R (copied word for word; do not edit here)
+#
+#  Functions: %ts_or%, ts_tr, ts_itr, ts_domain_ok, ts_key, ts_par, ts_cells, ts_check,
+#             ts_fix_cor, ts_simulate, ts_boxcox_lambda, ts_estimate, ts_summary,
+#             ts_cat_summary, ts_save, ts_load, ts_script, ts_cats_text, ts_parse_cats,
+#             ts_strata_keys, ts_example, ts_ui, ts_server
+###############################################################################################
+
+#&gt;&gt;&gt; QC whole file
+# =============================================================================
+# TRIAL SIMULATION (tab 12). Step 1: the COVARIATES of the simulated subjects, drawn from their joint distribution.
+#   The picture: every continuous covariate is changed by a transformation into a normal variable (log for a weight,
+#   logit between two limits for a value bounded on both sides, Box-Cox with an exponent lambda, or none). Together the
+#   transformed covariates are one multivariate normal: means, SDs and correlations. The categorical covariates (SEX,
+#   REGION ...) cut the population into STRATA; each stratum has its probability and may have its own means, SDs and
+#   correlations (e.g. women lighter and smaller than men, with another weight-height correlation).
+#   A subject = draw its categories (stratum), draw the normal values of its stratum, transform them back, redraw if a
+#   value is outside its limits, round.
+#   A SPEC (list, saved as json) holds it all; ts_estimate makes one from a dataset; ts_simulate draws the subjects;
+#   ts_script writes the R script that does the same (QC).
+# Functions ts_*: no Shiny needed (ts_ui / ts_server at the end are the app tab).
+# =============================================================================
+#&gt;&gt;&gt; TS CORE (copied into the R script of every simulation)
+TS_TRANS &lt;- c("normal (none)" = "normal", "log (log-normal)" = "log", "logit between two limits" = "logit", "Box-Cox (exponent lambda)" = "boxcox")
+`%ts_or%` &lt;- function(a, b) if (is.null(a) || (length(a) == 1L &amp;&amp; is.na(a))) b else a
+# transformation of a continuous covariate (cv = its settings: trans, lambda, a, b) and back
+ts_tr &lt;- function(x, cv) switch(cv$trans, normal = x, log = log(x), logit = { a &lt;- cv$a; b &lt;- cv$b; log((x - a) / (b - x)) },
+  boxcox = { l &lt;- cv$lambda %ts_or% 1; if (abs(l) &lt; 1e-8) log(x) else (x^l - 1) / l }, stop("unknown transformation ", cv$trans, call. = FALSE))
+ts_itr &lt;- function(z, cv) switch(cv$trans, normal = z, log = exp(z), logit = cv$a + (cv$b - cv$a) * stats::plogis(z),
+  boxcox = { l &lt;- cv$lambda %ts_or% 1; if (abs(l) &lt; 1e-8) exp(z) else { u &lt;- l * z + 1; ifelse(u &gt; 0, u^(1 / l), NA_real_) } })
+# where the transformation is defined (a value outside cannot be transformed)
+ts_domain_ok &lt;- function(x, cv) switch(cv$trans, normal = is.finite(x), log = is.finite(x) &amp; x &gt; 0, logit = is.finite(x) &amp; x &gt; cv$a &amp; x &lt; cv$b,
+  boxcox = is.finite(x) &amp; x &gt; 0)
+# the strata key of each row: "SEX=F|REGION=EU" (the categorical covariates that define strata, in their order); "(all)" when none
+ts_key &lt;- function(d, by) if (!length(by)) rep("(all)", nrow(d)) else do.call(paste, c(lapply(by, function(k) paste0(k, "=", d[[k]])), sep = "|"))
+# the parameters of a stratum (its own, else those of "(all)"); cor as a matrix with the names of the continuous covariates
+ts_par &lt;- function(spec, key) { P &lt;- spec$params; p &lt;- P[[key]] %ts_or% P[["(all)"]]; if (is.null(p)) stop("no parameters for ", key, " and none for (all)", call. = FALSE)
+  nm &lt;- vapply(spec$conts, `[[`, "", "name"); m &lt;- stats::setNames(as.numeric(unlist(p$mean))[seq_along(nm)], nm); s &lt;- stats::setNames(as.numeric(unlist(p$sd))[seq_along(nm)], nm)
+  R &lt;- p$cor; R &lt;- if (is.null(R) || !length(R)) diag(length(nm)) else if (is.matrix(R)) R else do.call(rbind, lapply(R, function(r) as.numeric(unlist(r))))
+  R &lt;- matrix(as.numeric(R), length(nm), dimnames = list(nm, nm)); list(mean = m, sd = s, cor = R) }
+# the probability of every combination of the categorical covariates: the joint table if given, else the product of the margins
+ts_cells &lt;- function(spec) { C &lt;- spec$cats; if (!length(C)) return(data.frame(.p = 1))
+  if (!is.null(spec$joint) &amp;&amp; length(spec$joint)) { J &lt;- as.data.frame(spec$joint, stringsAsFactors = FALSE); J$.p &lt;- as.numeric(J$prob); J$prob &lt;- NULL
+    for (k in vapply(C, `[[`, "", "name")) J[[k]] &lt;- as.character(J[[k]]); return(J) }
+  G &lt;- expand.grid(lapply(stats::setNames(C, vapply(C, `[[`, "", "name")), function(c) as.character(unlist(c$levels))), stringsAsFactors = FALSE)
+  pr &lt;- lapply(C, function(c) stats::setNames(as.numeric(unlist(c$prob)), as.character(unlist(c$levels))))
+  G$.p &lt;- Reduce(`*`, lapply(seq_along(C), function(i) pr[[i]][G[[C[[i]]$name]]])); G }
+# checks of a spec: probabilities, SDs, correlations (symmetric, between -1 and 1, positive definite), limits, lambda
+ts_check &lt;- function(spec) { e &lt;- character(0)
+  for (c in spec$cats) { p &lt;- as.numeric(unlist(c$prob)); if (length(p) != length(unlist(c$levels))) e &lt;- c(e, sprintf("%s: one probability per level", c$name))
+    else if (any(!is.finite(p) | p &lt; 0) || abs(sum(p) - 1) &gt; 1e-6) e &lt;- c(e, sprintf("%s: the probabilities must be &gt;= 0 and add up to 1 (now %g)", c$name, sum(p))) }
+  if (!is.null(spec$joint) &amp;&amp; length(spec$joint)) { p &lt;- as.numeric(spec$joint$prob); if (any(!is.finite(p) | p &lt; 0) || abs(sum(p) - 1) &gt; 1e-6) e &lt;- c(e, sprintf("joint table: the probabilities must add up to 1 (now %g)", sum(p))) }
+  for (c in spec$conts) { if (c$trans == "logit" &amp;&amp; !(is.finite(c$a %ts_or% NA) &amp;&amp; is.finite(c$b %ts_or% NA) &amp;&amp; c$a &lt; c$b)) e &lt;- c(e, sprintf("%s: logit needs a lower limit below the upper limit", c$name))
+    if (c$trans == "boxcox" &amp;&amp; !is.finite(c$lambda %ts_or% NA)) e &lt;- c(e, sprintf("%s: Box-Cox needs lambda", c$name))
+    if (is.finite(c$min %ts_or% NA) &amp;&amp; is.finite(c$max %ts_or% NA) &amp;&amp; c$min &gt;= c$max) e &lt;- c(e, sprintf("%s: the minimum must be below the maximum", c$name)) }
+  if (length(spec$conts)) for (k in names(spec$params)) { p &lt;- tryCatch(ts_par(spec, k), error = function(x) NULL); if (is.null(p)) { e &lt;- c(e, paste(k, ": parameters missing")); next }
+    if (anyNA(p$mean) || any(!is.finite(p$sd) | p$sd &lt;= 0)) e &lt;- c(e, sprintf("%s: every covariate needs a mean and an SD &gt; 0", k))
+    R &lt;- p$cor; if (anyNA(R) || max(abs(R - t(R))) &gt; 1e-8 || any(abs(R) &gt; 1 + 1e-8) || any(abs(diag(R) - 1) &gt; 1e-8)) e &lt;- c(e, sprintf("%s: the correlations must be symmetric, between -1 and 1, with 1 on the diagonal", k))
+    else { ev &lt;- min(eigen(R, symmetric = TRUE, only.values = TRUE)$values); if (ev &lt;= 1e-10) e &lt;- c(e, sprintf("%s: these correlations are impossible together (smallest eigenvalue %.3g); 'Make the correlations possible' fixes them", k, ev)) } }
+  e }
+# the nearest possible correlation matrix (eigenvalues below eps raised, then back to 1 on the diagonal)
+ts_fix_cor &lt;- function(R, eps = 1e-4) { e &lt;- eigen((R + t(R)) / 2, symmetric = TRUE); M &lt;- e$vectors %*% diag(pmax(e$values, eps)) %*% t(e$vectors); d &lt;- sqrt(diag(M)); M &lt;- M / outer(d, d); M &lt;- (M + t(M)) / 2; diag(M) &lt;- 1; dimnames(M) &lt;- dimnames(R); M }
+# draw n subjects. Each stratum: Z = mean + chol(Sigma) x N(0, 1); back-transformed; rows outside the limits (min, max) or
+# outside the domain of the transformation are drawn again (at most `tries` times)
+ts_simulate &lt;- function(spec, n = spec$n %ts_or% 100, seed = spec$seed %ts_or% 1, tries = 200L) {
+  e &lt;- ts_check(spec); if (length(e)) stop(paste(e, collapse = "\n"), call. = FALSE)
+  set.seed(seed); G &lt;- ts_cells(spec); j &lt;- sample.int(nrow(G), n, replace = TRUE, prob = G$.p)
+  out &lt;- data.frame(ID = seq_len(n)); for (k in setdiff(names(G), ".p")) out[[k]] &lt;- G[[k]][j]
+  CV &lt;- spec$conts; nm &lt;- vapply(CV, `[[`, "", "name"); if (!length(nm)) return(out)
+  by &lt;- unlist(spec$strata_by %ts_or% character(0)); key &lt;- ts_key(out, by); X &lt;- matrix(NA_real_, n, length(nm), dimnames = list(NULL, nm))
+  for (s in unique(key)) { w &lt;- which(key == s); p &lt;- ts_par(spec, s); L &lt;- chol(diag(p$sd, length(nm)) %*% p$cor %*% diag(p$sd, length(nm)))
+    todo &lt;- w; for (it in seq_len(tries)) { m &lt;- length(todo); Z &lt;- matrix(stats::rnorm(m * length(nm)), m) %*% L + rep(p$mean, each = m)
+      Y &lt;- vapply(seq_along(nm), function(i) ts_itr(Z[, i], CV[[i]]), numeric(m)); if (m == 1L) Y &lt;- matrix(Y, 1L)
+      ok &lt;- rep(TRUE, m); for (i in seq_along(nm)) { y &lt;- Y[, i]; ok &lt;- ok &amp; is.finite(y) &amp; (y &gt;= (CV[[i]]$min %ts_or% -Inf)) &amp; (y &lt;= (CV[[i]]$max %ts_or% Inf)) }
+      X[todo[ok], ] &lt;- Y[ok, , drop = FALSE]; todo &lt;- todo[!ok]; if (!length(todo)) break }
+    if (length(todo)) stop(sprintf("stratum %s: %d subject(s) still outside the limits after %d draws - the limits are too narrow for these means and SDs", s, length(todo), tries), call. = FALSE) }
+  for (i in seq_along(nm)) { dg &lt;- CV[[i]]$digits %ts_or% NA; out[[nm[i]]] &lt;- if (is.finite(dg)) round(X[, i], dg) else X[, i] }
+  out }
+# Box-Cox lambda by maximum likelihood (normal on the transformed scale, with the Jacobian), between -3 and 3
+ts_boxcox_lambda &lt;- function(x) { x &lt;- x[is.finite(x) &amp; x &gt; 0]; if (length(x) &lt; 3) stop("Box-Cox needs at least 3 positive values", call. = FALSE); lx &lt;- log(x); n &lt;- length(x)
+  ll &lt;- function(l) { z &lt;- if (abs(l) &lt; 1e-8) lx else (x^l - 1) / l; -n / 2 * log(mean((z - mean(z))^2)) + (l - 1) * sum(lx) }
+  stats::optimize(ll, c(-3, 3), maximum = TRUE, tol = 1e-6)$maximum }
+# a spec from a dataset (one row per subject): probabilities of the categories (and of their combinations), transformation
+# of each continuous covariate (Box-Cox lambda by maximum likelihood, logit limits given or the range widened by 5 %),
+# means, SDs and correlations of the transformed values for every stratum and for all ("(all)")
+ts_estimate &lt;- function(d, cats = character(0), conts = character(0), trans = character(0), strata_by = character(0), joint = FALSE,
+                        id = "", limits = list(), digits = integer(0), n = 1000L, seed = 1L) {
+  miss &lt;- setdiff(c(cats, conts, if (nzchar(id)) id), names(d)); if (length(miss)) stop("no column ", miss[1], call. = FALSE)
+  opt &lt;- function(v, k) if (!is.null(names(v)) &amp;&amp; k %in% names(v)) v[[k]] else NULL          # the setting of covariate k, if given
+  if (nzchar(id)) d &lt;- d[!duplicated(d[[id]]), , drop = FALSE]                       # one row per subject (the first)
+  C &lt;- lapply(cats, function(k) { x &lt;- as.character(d[[k]]); x &lt;- x[!is.na(x) &amp; nzchar(trimws(x))]; t &lt;- table(x) / length(x)
+    list(name = k, levels = names(t), prob = as.numeric(round(t, 6)) + c(rep(0, length(t) - 1L), 1 - sum(round(t, 6)))) })
+  V &lt;- lapply(conts, function(k) { x &lt;- suppressWarnings(as.numeric(d[[k]])); tr &lt;- opt(trans, k) %ts_or% (if (all(x[is.finite(x)] &gt; 0)) "log" else "normal")
+    cv &lt;- list(name = k, trans = tr, lambda = NA, a = NA, b = NA, min = min(x, na.rm = TRUE), max = max(x, na.rm = TRUE),
+               digits = if (!is.null(opt(digits, k))) opt(digits, k) else { v &lt;- x[is.finite(x)]; dg &lt;- 0; while (dg &lt; 4 &amp;&amp; any(abs(v * 10^dg - round(v * 10^dg)) &gt; 1e-8)) dg &lt;- dg + 1; dg })
+    if (tr == "boxcox") cv$lambda &lt;- signif(ts_boxcox_lambda(x), 4)
+    if (tr == "logit") { lm &lt;- opt(limits, k); r &lt;- diff(range(x, na.rm = TRUE)); cv$a &lt;- lm[1] %ts_or% (min(x, na.rm = TRUE) - 0.05 * r); cv$b &lt;- lm[2] %ts_or% (max(x, na.rm = TRUE) + 0.05 * r) }
+    cv })
+  nm &lt;- conts; Z &lt;- if (length(nm)) vapply(seq_along(nm), function(i) { x &lt;- suppressWarnings(as.numeric(d[[nm[i]]])); z &lt;- rep(NA_real_, length(x)); ok &lt;- ts_domain_ok(x, V[[i]]); z[ok] &lt;- ts_tr(x[ok], V[[i]]); z }, numeric(nrow(d))) else NULL
+  if (!is.null(Z)) { Z &lt;- matrix(Z, nrow(d)); colnames(Z) &lt;- nm }
+  pars &lt;- function(w) { if (!length(nm)) return(list(mean = list(), sd = list(), cor = list())); z &lt;- Z[w, , drop = FALSE]
+    if (nrow(z) &lt; 3) stop("a stratum has fewer than 3 subjects: choose fewer strata", call. = FALSE)
+    R &lt;- if (length(nm) &gt; 1) suppressWarnings(stats::cor(z, use = "pairwise.complete.obs")) else matrix(1, 1, 1); R[is.na(R)] &lt;- 0; diag(R) &lt;- 1
+    if (min(eigen(R, symmetric = TRUE, only.values = TRUE)$values) &lt;= 1e-10) R &lt;- ts_fix_cor(R)
+    list(mean = unname(signif(colMeans(z, na.rm = TRUE), 6)), sd = unname(signif(apply(z, 2, stats::sd, na.rm = TRUE), 6)), cor = unname(round(R, 4))) }
+  P &lt;- list("(all)" = pars(seq_len(nrow(d))))
+  if (length(strata_by)) { key &lt;- ts_key(d, strata_by); ok &lt;- !Reduce(`|`, lapply(strata_by, function(k) is.na(d[[k]])))
+    for (s in sort(unique(key[ok]))) P[[s]] &lt;- pars(which(key == s)) }
+  J &lt;- NULL; if (joint &amp;&amp; length(cats)) { k &lt;- !Reduce(`|`, lapply(cats, function(c) is.na(d[[c]]))); t &lt;- as.data.frame(table(d[k, cats, drop = FALSE]), stringsAsFactors = FALSE)
+    t &lt;- t[t$Freq &gt; 0, , drop = FALSE]; t$prob &lt;- round(t$Freq / sum(t$Freq), 6); t$prob[nrow(t)] &lt;- 1 - sum(t$prob[-nrow(t)]); t$Freq &lt;- NULL; rownames(t) &lt;- NULL; J &lt;- t }
+  list(n = n, seed = seed, cats = C, joint = J, strata_by = strata_by, conts = V, params = P) }
+# target vs simulated, per stratum and covariate: mean and SD of the transformed values; median, 5th and 95th percentiles
+ts_summary &lt;- function(sim, spec) { by &lt;- unlist(spec$strata_by %ts_or% character(0)); key &lt;- ts_key(sim, by); CV &lt;- spec$conts; out &lt;- list()
+  for (s in c("(all)", if (length(by)) sort(unique(key)))) { w &lt;- if (s == "(all)") seq_len(nrow(sim)) else which(key == s); if (!length(w)) next
+    p &lt;- if (s == "(all)" &amp;&amp; length(by)) NULL else ts_par(spec, s)
+    for (i in seq_along(CV)) { x &lt;- sim[[CV[[i]]$name]][w]; dok &lt;- ts_domain_ok(x, CV[[i]]); z &lt;- ts_tr(x[dok], CV[[i]])   # a value rounded onto a logit limit cannot be transformed
+      out[[length(out) + 1L]] &lt;- data.frame(Stratum = s, Covariate = CV[[i]]$name, N = length(w), Transformation = CV[[i]]$trans,
+        `Target mean (transformed)` = if (is.null(p)) NA else unname(p$mean[i]), `Simulated mean` = mean(z), `Target SD` = if (is.null(p)) NA else unname(p$sd[i]), `Simulated SD` = stats::sd(z),
+        Median = stats::median(x), P5 = unname(stats::quantile(x, 0.05)), P95 = unname(stats::quantile(x, 0.95)), Min = min(x), Max = max(x),
+        `On a limit after rounding` = sum(!dok), check.names = FALSE, stringsAsFactors = FALSE) } }
+  r &lt;- do.call(rbind, out); rownames(r) &lt;- NULL; r }
+ts_cat_summary &lt;- function(sim, spec) { G &lt;- ts_cells(spec); k &lt;- setdiff(names(G), ".p"); if (!length(k)) return(NULL)
+  got &lt;- table(do.call(paste, c(lapply(k, function(c) sim[[c]]), sep = " | "))) / nrow(sim); lab &lt;- do.call(paste, c(lapply(k, function(c) G[[c]]), sep = " | "))
+  data.frame(Combination = lab, Target = G$.p, Simulated = as.numeric(got[lab] %ts_or% 0), check.names = FALSE, stringsAsFactors = FALSE) }
+# a spec as json and back (matrices as rows)
+ts_save &lt;- function(spec, f) { dir.create(dirname(f), recursive = TRUE, showWarnings = FALSE)
+  for (k in names(spec$params)) spec$params[[k]]$cor &lt;- lapply(seq_len(nrow(as.matrix(spec$params[[k]]$cor))), function(i) as.matrix(spec$params[[k]]$cor)[i, ])
+  writeLines(jsonlite::toJSON(spec, auto_unbox = TRUE, pretty = TRUE, digits = NA, null = "null", na = "null"), f, useBytes = TRUE); f }
+ts_load &lt;- function(f) { s &lt;- jsonlite::fromJSON(f, simplifyVector = FALSE); num &lt;- function(x) as.numeric(unlist(lapply(x, function(v) v %ts_or% NA)))
+  s$cats &lt;- lapply(s$cats, function(c) list(name = c$name, levels = as.character(unlist(c$levels)), prob = num(c$prob)))
+  s$conts &lt;- lapply(s$conts, function(c) { for (k in c("lambda", "a", "b", "min", "max", "digits")) c[[k]] &lt;- c[[k]] %ts_or% NA; c[c("lambda", "a", "b", "min", "max", "digits")] &lt;- lapply(c[c("lambda", "a", "b", "min", "max", "digits")], as.numeric); c })
+  s$strata_by &lt;- as.character(unlist(s$strata_by)); if (!is.null(s$joint) &amp;&amp; length(s$joint)) s$joint &lt;- do.call(rbind, lapply(s$joint, as.data.frame, stringsAsFactors = FALSE)) else s$joint &lt;- NULL
+  for (k in names(s$params)) { p &lt;- s$params[[k]]; s$params[[k]] &lt;- list(mean = num(p$mean), sd = num(p$sd), cor = if (length(p$cor)) do.call(rbind, lapply(p$cor, num)) else matrix(numeric(0), 0, 0)) }
+  s$n &lt;- as.integer(s$n); s$seed &lt;- as.integer(s$seed); s }
+#&lt;&lt;&lt; TS CORE
+
+# the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
+ts_script &lt;- function(spec, core_file, out_csv) {
+  L &lt;- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core &lt;- L[(grep("^#&gt;&gt;&gt; TS CORE", L) + 1L):(grep("^#&lt;&lt;&lt; TS CORE", L) - 1L)]
+  c("# ============================================================================",
+    sprintf("# Simulated covariates: %s, written by the PK workflow app (tab 12 Trial simulation) on %s", spec$name %ts_or% "", format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# Run it with R (Source): it draws the same subjects as the app (same seed) and writes them. The functions are those",
+    "# of the app, word for word (trial_sim.R). To check: compare the csv with the one of the app.",
+    "# ============================================================================", "", core, "",
+    "# ---- the specification (categorical covariates, continuous covariates and their transformation, parameters per stratum)",
+    paste0("spec &lt;- ", paste(deparse(spec, width.cutoff = 500L, control = c("keepNA", "niceNames", "showAttributes")), collapse = "\n")), "",
+    "sim &lt;- ts_simulate(spec)",
+    "print(ts_summary(sim, spec), digits = 4)",
+    sprintf("utils::write.csv(sim, %s, row.names = FALSE)", deparse(out_csv)),
+    sprintf("cat('Written: %s (', nrow(sim), 'subjects)\\n')", basename(out_csv))) }
+
+# =============================================================================
+# THE TAB (12 Trial simulation, step 1: covariates)
+# =============================================================================
+# categorical covariates as text, one per line: "SEX: M = 0.55, F = 0.45"
+ts_cats_text &lt;- function(C) paste(vapply(C, function(c) sprintf("%s: %s", c$name, paste(sprintf("%s = %s", unlist(c$levels), format(as.numeric(unlist(c$prob)), digits = 6, trim = TRUE)), collapse = ", ")), ""), collapse = "\n")
+ts_parse_cats &lt;- function(txt) { l &lt;- trimws(strsplit(txt %ts_or% "", "\n")[[1]]); l &lt;- l[nzchar(l)]
+  lapply(l, function(x) { if (!grepl(":", x, fixed = TRUE)) stop("a line is: NAME: level = probability, level = probability (", x, ")", call. = FALSE)
+    nm &lt;- trimws(sub(":.*$", "", x)); p &lt;- trimws(strsplit(sub("^[^:]*:", "", x), ",")[[1]]); p &lt;- p[nzchar(p)]
+    if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", nm)) stop("the name ", nm, ": letters, digits, _ or .", call. = FALSE)
+    if (!length(p) || !all(grepl("=", p, fixed = TRUE))) stop(nm, ": each level needs '= probability'", call. = FALSE)
+    pr &lt;- suppressWarnings(as.numeric(sub("^[^=]*=", "", p))); if (anyNA(pr)) stop(nm, ": a probability is not a number", call. = FALSE)
+    list(name = nm, levels = trimws(sub("=.*$", "", p)), prob = pr) }) }
+# every stratum key of the strata_by covariates (all combinations of their levels)
+ts_strata_keys &lt;- function(spec) { by &lt;- unlist(spec$strata_by %ts_or% character(0)); if (!length(by)) return(character(0))
+  C &lt;- Filter(function(c) c$name %in% by, spec$cats); C &lt;- C[match(by, vapply(C, `[[`, "", "name"))]
+  G &lt;- expand.grid(lapply(stats::setNames(C, by), function(c) unlist(c$levels)), stringsAsFactors = FALSE); ts_key(G, by) }
+# an example to start from scratch
+ts_example &lt;- function() list(n = 500L, seed = 1L, name = "example",
+  cats = list(list(name = "SEX", levels = c("M", "F"), prob = c(0.5, 0.5)), list(name = "REGION", levels = c("EU", "US", "ASIA"), prob = c(0.5, 0.3, 0.2))), joint = NULL, strata_by = "SEX",
+  conts = list(list(name = "WT", trans = "log", lambda = NA, a = NA, b = NA, min = 40, max = 160, digits = 1), list(name = "AGE", trans = "logit", lambda = NA, a = 18, b = 80, min = NA, max = NA, digits = 0),
+               list(name = "CRCL", trans = "log", lambda = NA, a = NA, b = NA, min = 15, max = 250, digits = 0)),
+  params = list("(all)" = list(mean = c(log(80), 0, log(100)), sd = c(0.18, 1, 0.3), cor = matrix(c(1, 0, 0.3, 0, 1, -0.5, 0.3, -0.5, 1), 3)),
+                "SEX=F" = list(mean = c(log(66), 0, log(88)), sd = c(0.2, 1, 0.3), cor = matrix(c(1, 0, 0.3, 0, 1, -0.5, 0.3, -0.5, 1), 3))))
+ts_ui &lt;- function(id) { ns &lt;- NS(id)
+  bslib::layout_sidebar(
+    sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 1 Covariates of the simulated subjects",
+      div(class = "small text-muted mb-2", "Each continuous covariate is changed into a normal one (log, logit, Box-Cox ...); together they are one multivariate normal with ",
+          "means, SDs and correlations. The categorical covariates cut the population into strata, each with its own probability, and if you wish its own ",
+          "means, SDs and correlations. Start from a dataset (everything estimated) or from scratch, change anything, simulate, save (with the R script)."),
+      bslib::accordion(id = ns("acc"), open = "1 Start",
+        bslib::accordion_panel("1 Start",
+          radioButtons(ns("start"), NULL, c("From a dataset: estimate everything from it" = "data", "From scratch (an example to change)" = "scratch"), "data"),
+          conditionalPanel("input.start == 'data'", ns = ns,
+            div(class = "d-flex gap-2 align-items-end", div(style = "flex: 1", textInput(ns("path"), "Dataset (.csv, .xlsx, .xpt ...): one or more rows per subject", "", width = "100%")),
+                actionButton(ns("browse"), "Browse ...", class = "btn-outline-primary btn-sm mb-3", icon = icon("folder-open"))),
+            uiOutput(ns("est_ui"))),
+          conditionalPanel("input.start == 'scratch'", ns = ns, actionButton(ns("new"), "Start from the example (SEX, REGION, WT, AGE, CRCL)", class = "btn-primary btn-sm", icon = icon("file")))),
+        bslib::accordion_panel("2 Categorical covariates",
+          textAreaInput(ns("cats"), "One per line:  NAME: level = probability, level = probability", "", rows = 4, width = "100%", placeholder = "SEX: M = 0.5, F = 0.5\nREGION: EU = 0.5, US = 0.3, ASIA = 0.2"),
+          checkboxInput(ns("joint_on"), "Give the probability of each combination instead (e.g. region depends on sex)", FALSE),
+          conditionalPanel("input.joint_on", ns = ns, DT::DTOutput(ns("joint"))),
+          actionButton(ns("cats_go"), "Apply", class = "btn-primary btn-sm", icon = icon("check"))),
+        bslib::accordion_panel("3 Continuous covariates",
+          div(class = "small text-muted mb-1", "Double-click a cell to change it. Transformation: normal, log, logit, boxcox. Logit: the value is between the lower and upper limit. ",
+              "Minimum / maximum: a subject outside is drawn again. Decimals: rounding."),
+          DT::DTOutput(ns("conts")),
+          div(class = "d-flex gap-2 align-items-end mt-2", textInput(ns("c_new"), "New covariate", "", width = "150px"),
+              selectInput(ns("c_tr"), "Transformation", TS_TRANS, "log", width = "190px"), actionButton(ns("c_add"), "Add", class = "btn-outline-primary btn-sm mb-3", icon = icon("plus")),
+              actionButton(ns("c_rm"), "Remove the selected", class = "btn-outline-secondary btn-sm mb-3", icon = icon("xmark")))),
+        bslib::accordion_panel("4 Strata and parameters",
+          uiOutput(ns("by_ui")),
+          uiOutput(ns("stratum_ui")),
+          div(class = "small text-muted mb-1", "Mean and SD on the transformed scale (log, logit ...). Or type the typical value (natural scale): the mean follows. 90 % of the subjects fall between P5 and P95."),
+          DT::DTOutput(ns("pars")),
+          div(class = "small fw-bold mt-2", "Correlations (transformed scale)"), DT::DTOutput(ns("cor")),
+          div(class = "pk-btns mt-2", actionButton(ns("own"), "Give this stratum its own parameters", class = "btn-outline-primary btn-sm", icon = icon("code-branch")),
+              actionButton(ns("same"), "Same as all subjects", class = "btn-outline-secondary btn-sm", icon = icon("equals")),
+              actionButton(ns("fixcor"), "Make the correlations possible", class = "btn-outline-secondary btn-sm", icon = icon("wrench")))),
+        bslib::accordion_panel("5 Simulate and save",
+          div(class = "d-flex gap-2", numericInput(ns("n"), "Subjects", 500, min = 1, step = 100), numericInput(ns("seed"), "Seed", 1, min = 1)),
+          actionButton(ns("sim"), "Simulate", class = "btn-success btn-sm", icon = icon("play")), tags$hr(),
+          textInput(ns("name"), "Name", "covariates_1"),
+          actionButton(ns("save"), "Save: specification, R script and simulated subjects", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("saved")),
+          selectInput(ns("open_f"), "Open a saved specification", NULL, width = "100%"),
+          actionButton(ns("open"), "Open", class = "btn-outline-primary btn-sm", icon = icon("folder-open"))))),
+    div(uiOutput(ns("msg")),
+        bslib::navset_card_tab(id = ns("vtab"),
+          bslib::nav_panel("Summary", div(class = "small text-muted", "Target (what you asked) against simulated, per stratum. Means and SDs on the transformed scale."),
+                           DT::DTOutput(ns("sum_c")), DT::DTOutput(ns("sum_k"))),
+          bslib::nav_panel("Plots", selectInput(ns("p_cov"), "Covariate", NULL), plotOutput(ns("p_hist"), height = "320px"), plotOutput(ns("p_pairs"), height = "520px")),
+          bslib::nav_panel("Subjects", DT::DTOutput(ns("subj"))),
+          bslib::nav_panel("Specification", verbatimTextOutput(ns("spec_txt"))))))
+}
+ts_server &lt;- function(id, project_dir = function() NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
+  rv &lt;- reactiveValues(spec = NULL, sim = NULL, data = NULL, stratum = "(all)", saved_n = 0)
+  folder &lt;- reactive({ p &lt;- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "trial_simulation_no_project") else p, "trial_simulation") })
+  note &lt;- function(m, type = "error") showNotification(m, type = type, duration = if (type == "error") 10 else 5)
+  cnames &lt;- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
+  set_spec &lt;- function(s) { rv$spec &lt;- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) &amp;&amp; length(s$joint) &gt; 0)
+    updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim &lt;- NULL
+    if (!rv$stratum %in% c("(all)", ts_strata_keys(s))) rv$stratum &lt;- "(all)" }
+  # ---- 1 start
+  observeEvent(input$browse, { if (!exists("native_pick")) { note("Type or paste the full path.", "message"); return() }
+    later::later(function() withReactiveDomain(session, { p &lt;- native_pick("file", isolate(input$path) %ts_or% "", "Select a dataset"); if (!is.na(p) &amp;&amp; nzchar(p)) updateTextInput(session, "path", value = p) }), delay = 0.3) })
+  observeEvent(input$path, { p &lt;- gsub('^"|"$', "", trimws(input$path %ts_or% "")); rv$data &lt;- NULL; if (!nzchar(p) || !file.exists(p)) return()
+    rd &lt;- if (exists("dt_read")) dt_read else function(f) utils::read.csv(f, na.strings = c(".", "", "NA"), stringsAsFactors = FALSE, check.names = FALSE)
+    d &lt;- tryCatch(rd(p), error = function(e) conditionMessage(e)); if (is.character(d)) { note(d); return() }; rv$data &lt;- d })
+  output$est_ui &lt;- renderUI({ d &lt;- rv$data; if (is.null(d)) return(div(class = "small text-muted", "Choose a dataset."))
+    nm &lt;- names(d); nu &lt;- vapply(d, function(v) length(unique(v[!is.na(v)])), 0L); isn &lt;- vapply(d, function(v) is.numeric(v) || !anyNA(suppressWarnings(as.numeric(v[!is.na(v)]))), TRUE)
+    idc &lt;- intersect(c("ID", "SUBJ", "USUBJID", "Subject"), nm)[1] %ts_or% ""; skip &lt;- c(idc, "TIME", "DV", "AMT", "EVID", "MDV", "CMT", "TAD", "TAFD", "CObs", "CONC")
+    catg &lt;- setdiff(nm[!isn | nu &lt;= 6], skip); cont &lt;- setdiff(nm[isn &amp; nu &gt; 6], skip)
+    tagList(div(class = "small", sprintf("%d rows, %d columns.", nrow(d), ncol(d))),
+      selectInput(ns("e_id"), "Subject column (one row per subject is kept)", c("(one row = one subject)" = "", nm), idc, width = "100%"),
+      selectizeInput(ns("e_cat"), "Categorical covariates", nm, catg, multiple = TRUE, width = "100%"),
+      selectizeInput(ns("e_con"), "Continuous covariates", nm, cont, multiple = TRUE, width = "100%"),
+      selectizeInput(ns("e_by"), "Strata with their own means, SDs and correlations (categorical)", nm, intersect("SEX", catg), multiple = TRUE, width = "100%"),
+      checkboxInput(ns("e_joint"), "Probabilities of the combinations of the categories (keeps how they go together)", TRUE),
+      radioButtons(ns("e_tr"), "Transformation of the continuous covariates", c("log when all values are &gt; 0, else none" = "auto", "Box-Cox (lambda estimated for each)" = "boxcox", "none (normal)" = "normal"), "auto"),
+      actionButton(ns("est"), "Estimate", class = "btn-primary btn-sm", icon = icon("calculator"))) })
+  observeEvent(input$est, { d &lt;- rv$data; req(d); con &lt;- input$e_con %ts_or% character(0); cat &lt;- input$e_cat %ts_or% character(0)
+    if (length(intersect(con, cat))) { note(paste("A covariate cannot be both categorical and continuous:", paste(intersect(con, cat), collapse = ", "))); return() }
+    tr &lt;- if (input$e_tr == "auto") character(0) else stats::setNames(rep(input$e_tr, length(con)), con)
+    s &lt;- tryCatch(ts_estimate(d, cats = cat, conts = con, trans = tr, strata_by = intersect(input$e_by %ts_or% character(0), cat), joint = isTRUE(input$e_joint), id = input$e_id %ts_or% "", n = input$n %ts_or% 500, seed = input$seed %ts_or% 1),
+                  error = function(e) conditionMessage(e)); if (is.character(s)) { note(s); return() }
+    s$name &lt;- sub("\\.[^.]*$", "", basename(input$path)); set_spec(s); note(sprintf("Estimated from %d subjects: %d categorical, %d continuous, %d strata.", if (nzchar(input$e_id %ts_or% "")) length(unique(d[[input$e_id]])) else nrow(d),
+      length(cat), length(con), length(s$params) - 1L), "message"); bslib::accordion_panel_open("acc", "4 Strata and parameters") })
+  observeEvent(input$new, { set_spec(ts_example()); bslib::accordion_panel_open("acc", "2 Categorical covariates") })
+  # ---- 2 categorical
+  joint_df &lt;- reactive({ s &lt;- rv$spec; if (is.null(s)) return(NULL); if (!is.null(s$joint) &amp;&amp; length(s$joint)) return(as.data.frame(s$joint, stringsAsFactors = FALSE))
+    G &lt;- ts_cells(s); if (!length(s$cats)) return(NULL); names(G)[names(G) == ".p"] &lt;- "prob"; G$prob &lt;- signif(G$prob, 6); G })
+  output$joint &lt;- DT::renderDT({ J &lt;- joint_df(); req(J); DT::datatable(J, rownames = FALSE, selection = "none", options = list(dom = "t", pageLength = 100),
+    editable = list(target = "cell", disable = list(columns = which(names(J) != "prob") - 1L))) })
+  observeEvent(input$joint_cell_edit, { J &lt;- joint_df(); e &lt;- input$joint_cell_edit; J[e$row, e$col + 1L] &lt;- suppressWarnings(as.numeric(e$value)); s &lt;- rv$spec; s$joint &lt;- J; rv$spec &lt;- s })
+  observeEvent(input$cats_go, { s &lt;- rv$spec %ts_or% list(n = input$n, seed = input$seed, cats = list(), conts = list(), strata_by = character(0), params = list("(all)" = list(mean = numeric(0), sd = numeric(0), cor = matrix(numeric(0), 0, 0))))
+    C &lt;- tryCatch(ts_parse_cats(input$cats), error = function(e) conditionMessage(e)); if (is.character(C)) { note(C); return() }
+    old &lt;- vapply(s$cats, function(c) paste(c$name, paste(unlist(c$levels), collapse = ",")), ""); s$cats &lt;- C
+    if (!isTRUE(input$joint_on)) s$joint &lt;- NULL else if (is.null(s$joint) || !identical(old, vapply(C, function(c) paste(c$name, paste(unlist(c$levels), collapse = ",")), ""))) { G &lt;- ts_cells(modifyList(s, list(joint = NULL))); names(G)[names(G) == ".p"] &lt;- "prob"; s$joint &lt;- G }
+    s$strata_by &lt;- intersect(unlist(s$strata_by), vapply(C, `[[`, "", "name")); keep &lt;- c("(all)", ts_strata_keys(s)); s$params &lt;- s$params[intersect(names(s$params), keep)]
+    rv$spec &lt;- s; rv$sim &lt;- NULL; e &lt;- ts_check(s); if (length(e)) note(paste(e, collapse = "\n"), "warning") else note("Categorical covariates applied.", "message") })
+  # ---- 3 continuous
+  cont_df &lt;- reactive({ C &lt;- rv$spec$conts; if (!length(C)) return(data.frame(Name = character(0)))
+    g &lt;- function(k) vapply(C, function(c) as.numeric(c[[k]] %ts_or% NA), 0)
+    data.frame(Name = vapply(C, `[[`, "", "name"), Transformation = vapply(C, `[[`, "", "trans"), lambda = g("lambda"), `Lower limit (logit)` = g("a"), `Upper limit (logit)` = g("b"),
+               Minimum = g("min"), Maximum = g("max"), Decimals = g("digits"), check.names = FALSE, stringsAsFactors = FALSE) })
+  output$conts &lt;- DT::renderDT(DT::datatable(cont_df(), rownames = FALSE, selection = "single", options = list(dom = "t", pageLength = 50, scrollX = TRUE),
+    editable = list(target = "cell", disable = list(columns = 0L))))
+  observeEvent(input$conts_cell_edit, { e &lt;- input$conts_cell_edit; s &lt;- rv$spec; i &lt;- e$row; k &lt;- c("name", "trans", "lambda", "a", "b", "min", "max", "digits")[e$col + 1L]; v &lt;- trimws(e$value)
+    if (k == "trans") { if (!v %in% TS_TRANS) { note("Transformation: normal, log, logit or boxcox."); rv$spec &lt;- s; return() }; s$conts[[i]]$trans &lt;- v
+      if (v == "boxcox" &amp;&amp; !is.finite(s$conts[[i]]$lambda %ts_or% NA)) s$conts[[i]]$lambda &lt;- 1 }
+    else s$conts[[i]][[k]] &lt;- if (nzchar(v)) suppressWarnings(as.numeric(v)) else NA
+    rv$spec &lt;- s; rv$sim &lt;- NULL })
+  resize &lt;- function(s, keep, add = 0L) { for (k in names(s$params)) { p &lt;- ts_par_raw(s$params[[k]], length(keep) - add)
+      m &lt;- c(p$mean[keep[keep &gt; 0]], rep(0, add)); sd &lt;- c(p$sd[keep[keep &gt; 0]], rep(1, add)); R &lt;- diag(length(m)); kk &lt;- keep[keep &gt; 0]; if (length(kk)) R[seq_along(kk), seq_along(kk)] &lt;- p$cor[kk, kk]
+      s$params[[k]] &lt;- list(mean = m, sd = sd, cor = R) }; s }
+  ts_par_raw &lt;- function(p, k) list(mean = as.numeric(unlist(p$mean))[seq_len(k)], sd = as.numeric(unlist(p$sd))[seq_len(k)],
+                                   cor = if (k) matrix(as.numeric(if (is.matrix(p$cor)) p$cor else unlist(p$cor)), k) else matrix(numeric(0), 0, 0))
+  observeEvent(input$c_add, { s &lt;- rv$spec %ts_or% list(n = input$n, seed = input$seed, cats = list(), conts = list(), strata_by = character(0), params = list("(all)" = list(mean = numeric(0), sd = numeric(0), cor = matrix(numeric(0), 0, 0))))
+    nm &lt;- trimws(input$c_new %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", nm)) { note("The name: letters, digits, _ or . (starting with a letter)."); return() }
+    if (nm %in% c(cnames(), vapply(s$cats, `[[`, "", "name"))) { note(paste(nm, "is already a covariate.")); return() }
+    tr &lt;- input$c_tr; k &lt;- length(s$conts); s$conts[[k + 1L]] &lt;- list(name = nm, trans = tr, lambda = if (tr == "boxcox") 1 else NA, a = if (tr == "logit") 0 else NA, b = if (tr == "logit") 1 else NA, min = NA, max = NA, digits = NA)
+    s &lt;- resize(s, seq_len(k), 1L); rv$spec &lt;- s; rv$sim &lt;- NULL; updateTextInput(session, "c_new", value = "")
+    note(sprintf("%s added: set its mean and SD (panel 4)%s.", nm, if (tr == "logit") " and its logit limits" else ""), "message") })
+  observeEvent(input$c_rm, { i &lt;- input$conts_rows_selected; s &lt;- rv$spec; if (!length(i) || is.null(s)) { note("Select a row first.", "message"); return() }
+    k &lt;- length(s$conts); s$conts &lt;- s$conts[-i]; s &lt;- resize(s, setdiff(seq_len(k), i)); rv$spec &lt;- s; rv$sim &lt;- NULL })
+  # ---- 4 strata and parameters
+  output$by_ui &lt;- renderUI({ s &lt;- rv$spec; ch &lt;- vapply(s$cats %ts_or% list(), `[[`, "", "name")
+    selectizeInput(ns("by"), "Strata with their own parameters: the categorical covariates that change the continuous ones", ch, unlist(s$strata_by), multiple = TRUE, width = "100%") })
+  observeEvent(input$by, ignoreNULL = FALSE, ignoreInit = TRUE, { s &lt;- rv$spec; req(s); b &lt;- input$by %ts_or% character(0); if (identical(b, unlist(s$strata_by) %ts_or% character(0))) return()
+    s$strata_by &lt;- b; keep &lt;- c("(all)", ts_strata_keys(s)); gone &lt;- setdiff(names(s$params), keep); s$params &lt;- s$params[intersect(names(s$params), keep)]
+    if (length(gone)) note(paste("Parameters dropped for:", paste(gone, collapse = ", ")), "warning"); rv$spec &lt;- s; rv$sim &lt;- NULL })
+  output$stratum_ui &lt;- renderUI({ s &lt;- rv$spec; req(s); k &lt;- ts_strata_keys(s); lab &lt;- ifelse(k %in% names(s$params), paste(k, "(own parameters)"), paste(k, "(same as all)"))
+    selectInput(ns("stratum"), "Show the parameters of", c("All subjects (and every stratum without its own)" = "(all)", stats::setNames(k, lab)), rv$stratum, width = "100%") })
+  observeEvent(input$stratum, rv$stratum &lt;- input$stratum)
+  cur &lt;- reactive({ s &lt;- rv$spec; req(s, length(s$conts)); k &lt;- rv$stratum; list(key = if (k %in% names(s$params)) k else "(all)", own = k %in% names(s$params), p = ts_par(s, if (k %in% names(s$params)) k else "(all)")) })
+  output$pars &lt;- DT::renderDT({ x &lt;- cur(); C &lt;- rv$spec$conts
+    q &lt;- function(z) vapply(seq_along(C), function(i) ts_itr(z[i], C[[i]]), 0)
+    d &lt;- data.frame(Covariate = names(x$p$mean), `Mean (transformed)` = signif(x$p$mean, 6), `SD (transformed)` = signif(x$p$sd, 6), `Typical value` = signif(q(x$p$mean), 4),
+                    P5 = signif(q(x$p$mean - 1.6449 * x$p$sd), 4), P95 = signif(q(x$p$mean + 1.6449 * x$p$sd), 4), check.names = FALSE)
+    DT::datatable(d, rownames = FALSE, selection = "none", caption = if (!x$own &amp;&amp; rv$stratum != "(all)") "This stratum uses the parameters of all subjects: click 'Give this stratum its own parameters' to change them.",
+      options = list(dom = "t", pageLength = 50), editable = if (x$own) list(target = "cell", disable = list(columns = c(0L, 4L, 5L))) else FALSE) })
+  observeEvent(input$pars_cell_edit, { e &lt;- input$pars_cell_edit; s &lt;- rv$spec; k &lt;- cur()$key; v &lt;- suppressWarnings(as.numeric(e$value)); i &lt;- e$row
+    if (is.na(v)) { note("A number, please."); rv$spec &lt;- s; return() }; p &lt;- ts_par(s, k)
+    if (e$col == 1L) p$mean[i] &lt;- v else if (e$col == 2L) { if (v &lt;= 0) { note("The SD must be &gt; 0."); rv$spec &lt;- s; return() }; p$sd[i] &lt;- v }
+    else if (e$col == 3L) { cv &lt;- s$conts[[i]]; if (!ts_domain_ok(v, cv)) { note("This value is outside the range of the transformation."); rv$spec &lt;- s; return() }; p$mean[i] &lt;- ts_tr(v, cv) }
+    s$params[[k]] &lt;- list(mean = unname(p$mean), sd = unname(p$sd), cor = unname(p$cor)); rv$spec &lt;- s; rv$sim &lt;- NULL })
+  output$cor &lt;- DT::renderDT({ x &lt;- cur(); R &lt;- round(x$p$cor, 4); d &lt;- data.frame(Covariate = rownames(R), R, check.names = FALSE)
+    DT::datatable(d, rownames = FALSE, selection = "none", options = list(dom = "t", pageLength = 50, scrollX = TRUE), editable = if (x$own) list(target = "cell", disable = list(columns = 0L)) else FALSE) })
+  observeEvent(input$cor_cell_edit, { e &lt;- input$cor_cell_edit; s &lt;- rv$spec; k &lt;- cur()$key; v &lt;- suppressWarnings(as.numeric(e$value)); i &lt;- e$row; j &lt;- e$col
+    if (is.na(v) || abs(v) &gt; 1 || (i == j &amp;&amp; v != 1)) { note("A correlation is between -1 and 1 (1 on the diagonal)."); rv$spec &lt;- s; return() }
+    p &lt;- ts_par(s, k); p$cor[i, j] &lt;- p$cor[j, i] &lt;- v; s$params[[k]] &lt;- list(mean = unname(p$mean), sd = unname(p$sd), cor = unname(p$cor)); rv$spec &lt;- s; rv$sim &lt;- NULL })
+  observeEvent(input$own, { s &lt;- rv$spec; k &lt;- rv$stratum; if (is.null(s) || k == "(all)") { note("Choose a stratum first (above).", "message"); return() }
+    p &lt;- ts_par(s, "(all)"); s$params[[k]] &lt;- list(mean = unname(p$mean), sd = unname(p$sd), cor = unname(p$cor)); rv$spec &lt;- s; note(paste(k, "now has its own parameters (a copy of those of all subjects): change them."), "message") })
+  observeEvent(input$same, { s &lt;- rv$spec; k &lt;- rv$stratum; if (is.null(s) || k == "(all)") return(); s$params[[k]] &lt;- NULL; rv$spec &lt;- s; rv$sim &lt;- NULL })
+  observeEvent(input$fixcor, { s &lt;- rv$spec; req(s); for (k in names(s$params)) { p &lt;- ts_par(s, k); s$params[[k]]$cor &lt;- unname(round(ts_fix_cor(p$cor), 4)) }; rv$spec &lt;- s
+    e &lt;- ts_check(s); note(if (length(e)) paste(e, collapse = "\n") else "The correlations are now possible (the nearest possible ones).", if (length(e)) "warning" else "message") })
+  # ---- 5 simulate, save, open
+  observeEvent(input$sim, { s &lt;- rv$spec; if (is.null(s)) { note("Start from a dataset or from the example first (panel 1)."); return() }
+    s$n &lt;- as.integer(input$n %ts_or% 500); s$seed &lt;- as.integer(input$seed %ts_or% 1); rv$spec &lt;- s
+    t0 &lt;- Sys.time(); x &lt;- tryCatch(ts_simulate(s), error = function(e) conditionMessage(e)); if (is.character(x)) { note(x); return() }
+    rv$sim &lt;- x; note(sprintf("%d subjects simulated in %.1f s.", nrow(x), as.numeric(difftime(Sys.time(), t0, units = "secs"))), "message"); bslib::nav_select("vtab", "Summary") })
+  observe({ f &lt;- list.files(folder(), "\\.json$", full.names = TRUE); rv$saved_n; updateSelectInput(session, "open_f", choices = stats::setNames(f, sub("\\.json$", "", basename(f)))) })
+  observeEvent(input$save, { s &lt;- rv$spec; nm &lt;- trimws(input$name %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    if (is.null(s)) { note("Nothing to save yet."); return() }; s$name &lt;- nm; s$n &lt;- as.integer(input$n %ts_or% 500); s$seed &lt;- as.integer(input$seed %ts_or% 1)
+    x &lt;- tryCatch(ts_simulate(s), error = function(e) conditionMessage(e)); if (is.character(x)) { note(x); return() }
+    fd &lt;- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); jf &lt;- ts_save(s, file.path(fd, paste0(nm, ".json"))); cf &lt;- file.path(fd, paste0(nm, ".csv")); utils::write.csv(x, cf, row.names = FALSE)
+    sf &lt;- file.path(fd, paste0(nm, ".R")); writeLines(ts_script(ts_load(jf), TS_FILE, cf), sf, useBytes = TRUE); rv$spec &lt;- s; rv$sim &lt;- x; rv$saved_n &lt;- rv$saved_n + 1
+    output$saved &lt;- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(tags$li(basename(jf), " (the specification)"), tags$li(basename(sf), " (the R script: Source it to draw the same subjects)"),
+                                                                                tags$li(basename(cf), sprintf(" (%d simulated subjects)", nrow(x)))))) })
+  observeEvent(input$open, { f &lt;- input$open_f; if (!length(f) || !file.exists(f)) return(); s &lt;- tryCatch(ts_load(f), error = function(e) conditionMessage(e)); if (is.character(s)) { note(s); return() }
+    set_spec(s); updateTextInput(session, "name", value = s$name %ts_or% sub("\\.json$", "", basename(f))); note(paste("Opened", basename(f)), "message") })
+  # ---- the right side
+  output$msg &lt;- renderUI({ s &lt;- rv$spec; if (is.null(s)) return(div(class = "alert alert-info small", "Start in panel 1: from a dataset, or from the example."))
+    e &lt;- ts_check(s); if (length(e)) div(class = "alert alert-danger small", tags$b("To fix before simulating:"), tags$ul(lapply(e, tags$li)))
+    else div(class = "alert alert-success small py-2", sprintf("%d categorical, %d continuous covariates; %d strata with their own parameters. Ready to simulate.", length(s$cats), length(s$conts), length(s$params) - 1L)) })
+  output$sum_c &lt;- DT::renderDT({ x &lt;- rv$sim; req(x); r &lt;- ts_summary(x, rv$spec); for (k in names(r)) if (is.numeric(r[[k]])) r[[k]] &lt;- signif(r[[k]], 4)
+    DT::datatable(r, rownames = FALSE, options = list(dom = "t", pageLength = 200, scrollX = TRUE)) })
+  output$sum_k &lt;- DT::renderDT({ x &lt;- rv$sim; req(x); r &lt;- ts_cat_summary(x, rv$spec); req(r); r$Target &lt;- signif(r$Target, 4); r$Simulated &lt;- signif(r$Simulated, 4)
+    DT::datatable(r, rownames = FALSE, caption = "Categories: probability of each combination", options = list(dom = "t", pageLength = 200)) })
+  observe(updateSelectInput(session, "p_cov", choices = cnames()))
+  output$p_hist &lt;- renderPlot({ x &lt;- rv$sim; k &lt;- input$p_cov; req(x, k %in% names(x)); by &lt;- unlist(rv$spec$strata_by); g &lt;- if (length(by)) ts_key(x, by) else rep("all", nrow(x))
+    u &lt;- sort(unique(g)); cl &lt;- grDevices::hcl.colors(max(2, length(u)), "Dark 3")[seq_along(u)]; br &lt;- pretty(range(x[[k]]), 40)
+    graphics::par(mar = c(4, 4, 1, 1)); h &lt;- lapply(u, function(v) graphics::hist(x[[k]][g == v], breaks = br, plot = FALSE))
+    graphics::plot(NA, xlim = range(br), ylim = c(0, max(vapply(h, function(z) max(z$density), 0))), xlab = k, ylab = "Density")
+    for (i in seq_along(u)) graphics::lines(h[[i]]$mids, h[[i]]$density, type = "s", col = cl[i], lwd = 2); graphics::legend("topright", u, col = cl, lwd = 2, bty = "n") })
+  output$p_pairs &lt;- renderPlot({ x &lt;- rv$sim; nm &lt;- cnames(); req(x, length(nm) &gt;= 2); w &lt;- if (nrow(x) &gt; 3000) sample(nrow(x), 3000) else seq_len(nrow(x))
+    by &lt;- unlist(rv$spec$strata_by); g &lt;- if (length(by)) ts_key(x, by) else rep("all", nrow(x)); u &lt;- sort(unique(g)); cl &lt;- grDevices::hcl.colors(max(2, length(u)), "Dark 3")[seq_along(u)]
+    graphics::pairs(x[w, nm], col = grDevices::adjustcolor(cl[match(g[w], u)], 0.5), pch = 16, cex = 0.5, gap = 0.3) })
+  output$subj &lt;- DT::renderDT({ x &lt;- rv$sim; req(x); DT::datatable(x, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
+  output$spec_txt &lt;- renderText({ s &lt;- rv$spec; req(s); paste(utils::capture.output(utils::str(s, give.attr = FALSE, vec.len = 6)), collapse = "\n") })
+})
+TS_FILE &lt;- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
+#&lt;&lt;&lt; QC whole file
+</pre>
+<div class="pn"><span><a href="28_data_tools.html">&larr; 28. Data tools: from raw files to the dataset of the model</a></span><span><a href="30_builder_model_description.html">30. Model builder: how a drawn model is stored &rarr;</a></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

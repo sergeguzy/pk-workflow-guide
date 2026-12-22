@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NONMEM &lt;-&gt; RsNLME translator - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.59</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>The scripts of steps 1 to 5, without the app - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,71 +14,69 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
-<a href="../guide/ch10.html">10. What the Model builder is</a>
-<a href="../guide/ch11.html">11. A tour of the interface</a>
-<a href="../guide/ch12.html">12. The seven steps of a model</a>
-<a href="../guide/ch13.html">13. Initial estimates: one method per type of data</a>
-<a href="../guide/ch14.html">14. The model library</a>
+<a href="../guide/ch11.html">11. What the Model builder is</a>
+<a href="../guide/ch12.html">12. A tour of the interface</a>
+<a href="../guide/ch13.html">13. The seven steps of a model</a>
+<a href="../guide/ch14.html">14. Initial estimates: one method per type of data</a>
+<a href="../guide/ch15.html">15. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch15.html">15. Ordered categorical response</a>
-<a href="../guide/ch16.html">16. Count response, and the cumulative count</a>
-<a href="../guide/ch17.html">17. Time to the first event</a>
-<a href="../guide/ch18.html">18. Repeated time to event</a>
-<a href="../guide/ch19.html">19. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch20.html">20. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch21.html">21. Power residual error and BQL data</a>
-<a href="../guide/ch22.html">22. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch23.html">23. Action code: dobefore and doafter</a>
-<a href="../guide/ch24.html">24. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch16.html">16. Ordered categorical response</a>
+<a href="../guide/ch17.html">17. Count response, and the cumulative count</a>
+<a href="../guide/ch18.html">18. Time to the first event</a>
+<a href="../guide/ch19.html">19. Repeated time to event</a>
+<a href="../guide/ch20.html">20. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch21.html">21. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch22.html">22. Power residual error and BQL data</a>
+<a href="../guide/ch23.html">23. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch24.html">24. Action code: dobefore and doafter</a>
+<a href="../guide/ch25.html">25. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch25.html">25. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch26.html">26. Output tables</a>
-<a href="../guide/ch27.html">27. Closed form (cfMicro)</a>
-<a href="../guide/ch28.html">28. Continuous-time Markov process</a>
-<a href="../guide/ch29.html">29. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch30.html">30. Item response theory (IRT)</a>
-<a href="../guide/ch31.html">31. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch32.html">32. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch33.html">33. Automatic route: a categorical score</a>
-<a href="../guide/ch34.html">34. Automatic route: count data</a>
-<a href="../guide/ch35.html">35. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch36.html">36. Automatic route: time to event</a>
-<a href="../guide/ch37.html">37. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch26.html">26. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch27.html">27. Output tables</a>
+<a href="../guide/ch28.html">28. Closed form (cfMicro)</a>
+<a href="../guide/ch29.html">29. Continuous-time Markov process</a>
+<a href="../guide/ch30.html">30. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch31.html">31. Item response theory (IRT)</a>
+<a href="../guide/ch32.html">32. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch33.html">33. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch34.html">34. Automatic route: a categorical score</a>
+<a href="../guide/ch35.html">35. Automatic route: count data</a>
+<a href="../guide/ch36.html">36. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch37.html">37. Automatic route: time to event</a>
+<a href="../guide/ch38.html">38. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch38.html">38. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch39.html">39. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch40.html">40. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch41.html">41. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch42.html">42. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch43.html">43. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch44.html">44. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch45.html">45. More worked examples</a>
-<a href="../guide/ch46.html">46. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch47.html">47. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch48.html">48. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch50.html">50. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch51.html">51. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch52.html" class="cur">52. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch54.html">54. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch55.html">55. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch39.html">39. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch40.html">40. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch41.html">41. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch42.html">42. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch43.html">43. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch44.html">44. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch45.html">45. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch46.html">46. More worked examples</a>
+<a href="../guide/ch47.html">47. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch48.html">48. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch49.html">49. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch51.html">51. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch52.html" class="cur">52. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch53.html">53. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch54.html">54. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch55.html">55. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch56.html">56. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch56.html">56. Testing and regenerating the examples</a>
-<a href="../guide/ch57.html">57. How this guide is kept up to date</a>
-<a href="../guide/ch58.html">58. Troubleshooting and known limits</a>
-<a href="../guide/ch59.html">59. Words used in this guide</a>
-<a href="../guide/versions.html">60. Version history of this guide</a>
+<a href="../guide/ch57.html">57. Testing and regenerating the examples</a>
+<a href="../guide/ch58.html">58. How this guide is kept up to date</a>
+<a href="../guide/ch59.html">59. Troubleshooting and known limits</a>
+<a href="../guide/ch60.html">60. Words used in this guide</a>
+<a href="../guide/versions.html">61. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<h1>52. NONMEM &lt;-&gt; RsNLME translator</h1>
-<p><strong>Question.</strong> You have a NONMEM model (a control stream, <code>.ctl</code> / <code>.mod</code>) and its dataset, and you want to fit it with RsNLME. Or the other way: your final RsNLME model must also be given as a NONMEM control stream (a sponsor, a reviewer, a colleague who uses NONMEM). Step 3 (tab 3 of the app, or <code>make_mmdl()</code> in RStudio) translates in both directions.</p>
-<p><strong>At the start (NONMEM -&gt; RsNLME).</strong> 1. “Do you already have a model file (.mdl)?” = <strong>No</strong>. 2. “Do you have a NONMEM control stream (.ctl / .mod) you want to translate into RsNLME?” = <strong>Yes</strong>, select it. 3. The PML model and the <strong>translation report</strong> are shown (codes below). If the control stream uses a feature RsNLME does not have (an <strong>E</strong> code), step 3 asks whether to continue with the translated model (default No). 4. “Translate the NONMEM dataset into an RsNLME dataset?” = Yes (the file of <code>$DATA</code> is proposed). The dataset gets one column per dose point (the compartments that receive doses: DEFDOSE and every CMT of the dose records) and one column per observation (one per value of DVID / CMT when the <code>$ERROR</code> code has <code>IF (DVID.EQ.1)</code> …), MDV, SS / II / ADDL, the BLQ flag (<code>&lt;Obs&gt;BQL</code>) and the covariates the model uses. 5. Everything is written in the folder <code>&lt;name&gt;_RsNLME/</code> (in the app: in the project folder; in RStudio: next to the control stream): <code>&lt;name&gt;.mdl</code>, <code>&lt;name&gt;_rsnlme.csv</code> (+ its mapping), <code>&lt;name&gt;_translation_report.txt</code>. 6. “What do you want to do with the translated model?” - <strong>Full workflow</strong> (recommended): exploration of the translated dataset (plots, NCA), then THIS model: the mapping (found by itself), its initial estimates with the sliders (the curve is drawn with the translated model), the parameter settings (frozen values, bounds, random effects, omega structure), the fit, the GOF plots, the parameter table and the VPC. Example 67 below shows every step. - <strong>Run it as it is</strong>: the usual questions of a model you already have (mapping, settings, fit), with the estimation method of <code>$ESTIMATION</code> proposed (METHOD=1 INTER -&gt; FOCE-ELS, LAPLACIAN -&gt; Laplacian, METHOD=0 -&gt; FO, SAEM / IMP -&gt; QRPEM, ITS -&gt; IT2S-EM; <code>$COVARIANCE</code> -&gt; Sandwich, MATRIX=R -&gt; Hessian, MATRIX=S -&gt; Fisher-Score).</p>
-<p><strong>At the end (RsNLME -&gt; NONMEM).</strong> Once step 3 has written a <code>.mmdl</code> (and run it, or not): 1. “Do you want to translate the final model (.mdl) into a NONMEM control stream?” = Yes. 2. After a fit: “Use the final estimates of the fit …?” = Yes puts the estimates (theta, sigma, omega) as the initial values of the control stream. 3. “Do you want to translate the RsNLME dataset into a NONMEM dataset?” = Yes. The CMT of the dose records is the number of the dose point compartment in <code>$MODEL</code>, observations get EVID 0 / MDV 0 (and DVID when there are several responses), doses EVID 1 / MDV 1, infusions RATE (or -1 / -2 when the model sets the rate / duration). 4. Written in the folder <code>NONMEM/</code> next to the <code>.mmdl</code>: <code>&lt;name&gt;.ctl</code>, <code>&lt;name&gt;_nonmem.csv</code>, <code>&lt;name&gt;_translation_report.txt</code>.</p>
-<p><strong>The codes of the report.</strong></p>
+<h1>52. The scripts of steps 1 to 5, without the app</h1>
+<p>Each script is run with <strong>Source</strong> in RStudio (or Ctrl+A then Run). Its questions appear in the Console: Enter takes the default; in step 3, <code>b</code> goes back one question.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -87,282 +85,42 @@
 </colgroup>
 <thead>
 <tr>
-<th>Code</th>
-<th>Meaning</th>
-<th>Examples</th>
+<th>Step</th>
+<th>Script</th>
+<th>Input → output</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>E-RSNLME-nn</strong></td>
-<td>the NONMEM feature does not exist in RsNLME</td>
-<td>verbatim Fortran, <code>$MIX</code> (mixture), <code>$PRIOR</code>, BAYES / NUTS, <code>$LEVEL</code>, DAE (ADVAN9/15), MIXNUM / COMRES / NEWIND</td>
+<td>1</td>
+<td><code>01_install_tools/step1_INSTALL_mmdl_tools.bat</code> (double-click)</td>
+<td>→ the tools in <code>%LOCALAPPDATA%/mmdl_tools</code>, an <code>.Rprofile</code> entry, <code>make_mmdl.Rproj</code></td>
 </tr>
 <tr>
-<td><strong>E-NONMEM-nn</strong></td>
-<td>the RsNLME feature does not exist in NONMEM</td>
-<td>distributed delays (<code>delay</code>, <code>gammaDelay</code>, <code>delayInfCpt</code>), <code>interpolate()</code>, <code>sequence</code> with <code>sleep</code></td>
+<td>2</td>
+<td><code>02_nonmem_to_rsnlme/step2_nonmem_to_rsnlme_dataset.R</code></td>
+<td>NONMEM csv → RsNLME csv + <code>_mapping.rds</code> + <code>_QC_log.txt</code> (<a href="ch07.html">chapter 7</a>)</td>
 </tr>
 <tr>
-<td><strong>U-…</strong></td>
-<td>both programs have it, the translator does not write it: do it by hand</td>
-<td><code>DO</code> loops, <code>ordinal()</code>, <code>dosepoint2</code>, negative binomial with power other than 1</td>
+<td>3</td>
+<td><code>03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R</code> (<code>make_mmdl()</code>)</td>
+<td>→ <code>.mmdl</code> + <code>RUN_&lt;name&gt;.bat</code>, or the <code>eda_*</code> and <code>models_*</code> folders (<a href="ch10.html">chapter 10</a>)</td>
 </tr>
 <tr>
-<td><strong>W-nn</strong></td>
-<td>translated, but check</td>
-<td>exponential error (NONMEM linearises it, RsNLME fits on the log scale), SAEM -&gt; QRPEM, transit with overlapping doses, BLQ M3, several observations, <code>$NONPARAMETRIC</code> (W-20)</td>
+<td>4</td>
+<td><code>04_run_mmdl/step4_run_mmdl.R</code></td>
+<td>A <code>.mmdl</code> (fit or simulation, read from the file) → R or Pirana; the cores; writes <code>&lt;name&gt;_run_rsnlme.R</code> (re-runnable without questions); “Run it now” → <code>fitmodel_&lt;name&gt;_NN/</code> + <code>run_summary.txt</code></td>
 </tr>
 <tr>
-<td><strong>I-nn</strong></td>
-<td>information</td>
-<td>ADVAN / TRANS written as differential equations (same model)</td>
+<td>5</td>
+<td><code>05_gof_vpc/step5_gof_vpc.R</code></td>
+<td>A <code>fitmodel_*</code> folder → GOF and VPC (200 replicates, seed 1234, percentiles 5/50/95, up to 3 stratification covariates) → <code>diagnostics_&lt;name&gt;_NN/</code> with <code>GOF/</code>, <code>VPC/</code>, <code>diagnostics_summary.txt</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>What is translated.</strong> - NONMEM -&gt; RsNLME: ADVAN1-4, 11, 12 (all TRANS) and ADVAN6/13 <code>$DES</code>; <code>$PRED</code> models; IF / ELSE IF / ELSE blocks (as conditional expressions); ALAG / F / R / D of a compartment (tlag, bioavail, rate, duration); <code>A_0</code> (initial values in a <code>sequence</code> block); THETA bounds and FIX; OMEGA DIAG / BLOCK / SAME (inter-occasion variability), SD / CORR / CHOLESKY; additive, proportional, combined (two EPS or W = SQRT(…)) and exponential errors; M3 (F_FLAG + PHI); <code>-2LL</code> and likelihood (F_FLAG = 1/2) models; several responses (DVID). - RsNLME -&gt; NONMEM: <code>deriv</code>, closed forms (<code>cfMicro</code>), <code>transit()</code> (Savic gamma input in <code>$DES</code>), dose points with tlag / bioavail / rate / duration and their <code>dobefore</code> / <code>doafter</code> code, <code>sequence</code>, <code>observe</code> (all error forms, <code>bql</code>), <code>LL</code>, <code>multi</code> (ordered categories), <code>count</code> (Poisson, negative binomial, zero-inflated, cumulative), <code>event</code> (time to event, repeated), Markov models (the state reset after each observation: records EVID = 2 with CMT = -k then k, then AMT = 1 into the observed state), <code>stparm</code>, <code>fixef</code>, <code>ranef</code> (diag / block / same), <code>covariate</code> / <code>fcovariate</code>.</p>
-<p><strong>Checks.</strong> Every expected model of the examples (68 models) translates to NONMEM. Models translated RsNLME -&gt; NONMEM -&gt; RsNLME, with their datasets, give the same -2LL in the NLME engine as the originals (1-compartment oral, IV infusion, parent-metabolite with occasions and doses into 2 compartments, categorical, BLQ M3).</p>
-<p><strong>Example 65.</strong> <code>run1.ctl</code>: 1 compartment oral (ADVAN2 TRANS2), weight on CL with the exponent fixed at 0.75, proportional + additive error, FOCE-I, <code>$COVARIANCE</code>; <code>data.csv</code> is the simulated tutorial data in NONMEM format. The translation is <code>A_run1.mdl</code> (report: I-01 only); the way back gives <code>A_run1_back.ctl</code> and <code>A_run1_nonmem.csv</code>. <code>run2_not_in_rsnlme.ctl</code> shows the E codes ($MIX, $PRIOR, BAYES, Fortran, MIXNUM).</p>
-<p><strong>Notes.</strong> - NONMEM -&gt; RsNLME: a translated model is a starting point. Read the report, and check the names: THETA / ETA names come from the comments of <code>$THETA</code> / <code>$OMEGA</code> (e.g. <code>; CL</code> -&gt; <code>tvCL</code>), else from the variable they define. - RsNLME -&gt; NONMEM: NONMEM reads the dataset by position, so the dataset written by the translator has exactly the columns of <code>$INPUT</code>, in that order. - Population mixtures (<code>$MIX</code>) are an E code: RsNLME has no mixture for general models. Tab 8 fits them in R (<a href="ch53.html">chapter 53</a>). - <code>$NONPARAMETRIC</code> is translated (W-20): both programs run a nonparametric step <strong>after</strong> the parametric fit. It becomes <code>numIterNonParametric=500</code> in RsNLME, and a model with that setting is written back with <code>$NONPARAMETRIC UNCONDITIONAL</code>. The two methods are close but not identical: NONMEM puts the support points at the subjects’ random effects, Phoenix starts from them and adjusts the probabilities by EM (NPEM). The parametric estimates are the same. See chapter 42.</p>
-<p>Folder <a href="../examples/65_nonmem_translation/">example 65_nonmem_translation</a>: <code>A_run1.mdl</code>, <code>A_run1_back.ctl</code>, <code>A_run1_nonmem.csv</code>, <code>A_run1_rsnlme.csv</code>, <code>A_run1_translation_report.txt</code>, <code>A_run2_translation_report.txt</code>, <code>data.csv</code>, <code>README.md</code>, <code>run1.ctl</code>, <code>run2_not_in_rsnlme.ctl</code>, <code>steps.txt</code>.</p>
-<h3 id="demo-from-a-nonmem-control-stream-and-dataset-to-an-rsnlme-fit-gof-and-vpc-example-67">Demo: from a NONMEM control stream and dataset to an RsNLME fit, GOF and VPC (example 67)</h3>
-<p>The simplest case, every click: <code>run1.ctl</code> (1 compartment oral, ADVAN2 TRANS2, weight on CL with the exponent fixed at 0.75, proportional + additive error, FOCE-I) and its NONMEM dataset <code>data.csv</code> (ID TIME AMT CMT EVID MDV DV WT SEX AGE). Step 3 translates both, explores the data, runs an NCA, takes the translated model through the sliders, the parameter settings and the fit, then shows the GOF plots, the parameter table and the VPC. At the end it offers the way back: the final model as a NONMEM control stream, with a NONMEM dataset that matches it.</p>
-<p><em>Steps, from <a href="../examples/67_nonmem_full_workflow/steps.txt"><code>steps.txt</code> of example 67_nonmem_full_workflow</a>:</em></p>
-<p>Data: the simulated tutorial data in NONMEM format (ID TIME AMT CMT EVID MDV DV WT SEX AGE); run1.ctl: 1 compartment oral (ADVAN2 TRANS2), WT on CL (exponent fixed 0.75), proportional + additive error, FOCE-I. The data come from a 2-compartment model with a lag time (true_parameters.csv): run1 (1 compartment) is a simple first model, and its VPC shows the misfit (5th percentile). 1. Tab 3 (step 3), Start: “Do you already have a model file (.mdl)?” = No. 2. “Do you have a NONMEM control stream you want to translate into RsNLME?” = Yes, then run1.ctl of this folder. 3. The PML model and the translation report appear in the Console (I-01 only: ADVAN2 TRANS2 written as differential equations). 4. “Translate the NONMEM dataset into an RsNLME dataset?” = Yes; “Use the dataset of $DATA: data.csv?” = Yes. 5. “What do you want to do with the translated model?” = Full workflow. 6. Mapping of the translated dataset: proposed (ID, TIME, CObs; dose point Aa): Answer / Yes; results next to the dataset = Yes; Model builder = No. 7. EDA = Plots only (no strata, Y axis Both, individual profiles Yes); NCA = Yes (first dose, Aa extravascular): CL/F 3.4, V/F 95. 8. “Build a model now?” = Yes; “How do you want to build the model?” = Use the model translated from NONMEM (run1.mdl). 9. “Start tvV and tvCl from the NCA?” = Yes; sliders = Yes: tvV 60, tvKA 2 (the peaks follow the data), Accept. 10. Fit settings: FOCE-ELS (proposed from $ESTIMATION), defaults for the rest. 11. “Parameter settings … Change them?” = Yes: tvCL_WT is frozen at 0.75 (0.75 FIX of the control stream); Apply and fit. 12. After the fit: edit the code = No; all GOF plots = Yes; parameter estimates with SE = Yes; VPC = Yes (no strata). 13. Covariate analysis = No (the model fits every response: no other response is asked). 14. “Translate the final model (.mdl) into a NONMEM control stream?” = Yes (final estimates); the RsNLME dataset into a NONMEM dataset = Yes.</p>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/67_nonmem_full_workflow/">the walkthrough of example 67_nonmem_full_workflow</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_67</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Tab 3 - start from a NONMEM control stream</strong></p>
-<p>We start from NONMEM: a control stream (run1.ctl) and its NONMEM dataset (data.csv, columns ID TIME AMT CMT EVID MDV DV WT SEX AGE). Open tab 3 and click Start.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_03.webp" /></p>
-<ol type="1">
-<li>Click the tab 3 Model</li>
-</ol>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_04.webp" /></p>
-<ol type="1">
-<li>Click Start</li>
-</ol>
-<p>No RsNLME model (.mdl) yet: No.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_05.webp" /></p>
-<ol type="1">
-<li>Click No</li>
-</ol>
-<p>A NONMEM control stream to translate into RsNLME: Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_06.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The file: run1.ctl of the example folder (type the full path, or Browse …).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_07.webp" /></p>
-<ol type="1">
-<li>Type the path of run1.ctl</li>
-<li>Click Use this file</li>
-</ol>
-<p><strong>The translation: PML model and report</strong></p>
-<p>The control stream is translated: the PML model and the translation report are in the Console (right). Report: I-01 only (ADVAN2 TRANS2 written as differential equations); no E code. Now the dataset of $DATA: translate it into an RsNLME dataset (one column per dose point and per observation): Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_08.webp" /></p>
-<ol type="1">
-<li>Open the Console: the PML and the report</li>
-</ol>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_09.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The dataset named in $DATA (data.csv, next to the control stream): Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_10.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p><strong>What next: the full workflow</strong></p>
-<p>Full workflow: exploration (EDA, NCA), then THIS model with the mapping, the initial estimates (sliders), the parameter settings, the fit, GOF and VPC.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_11.webp" /></p>
-<ol type="1">
-<li>Choose Full workflow</li>
-<li>Click Answer</li>
-</ol>
-<p><strong>Exploration (EDA) of the translated dataset</strong></p>
-<p>The dataset translated from NONMEM is used (no question). Its columns are proposed: ID, TIME, the response CObs. Answer for each.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_12.webp" /></p>
-<ol type="1">
-<li>The proposed column (ID)</li>
-<li>Click Answer (the same for TIME and CObs)</li>
-</ol>
-<p>The dose points come from the translation (Aa = the oral doses of CMT 1): keep them.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_13.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The covariates are found by themselves (WT, AGE, SEX). Save the results next to the dataset (in the project folder): Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_14.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>Not the Model builder: the translated model is used here, step by step. No.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_15.webp" /></p>
-<ol type="1">
-<li>Click No</li>
-</ol>
-<p><strong>Exploration: plots</strong></p>
-<p>The exploration of CObs: plots only (statistics are also possible).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_16.webp" /></p>
-<ol type="1">
-<li>Choose Plots only</li>
-<li>Click Answer</li>
-</ol>
-<p>No stratification of the plots: No more.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_17.webp" /></p>
-<ol type="1">
-<li>Click No more</li>
-</ol>
-<p>Y axis: linear and log (Both).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_18.webp" /></p>
-<ol type="1">
-<li>Click Answer</li>
-</ol>
-<p>The individual profiles (one panel per subject): Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_19.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p><strong>NCA: the starting values</strong></p>
-<p>The plots are in the Plots tab. Now an NCA: its Cl and V are proposed as starting values of the translated model. Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_20.webp" /></p>
-<ol type="1">
-<li>The exploration plots</li>
-<li>Click Yes</li>
-</ol>
-<p>No stratification of the NCA: No more.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_21.webp" /></p>
-<ol type="1">
-<li>Click No more</li>
-</ol>
-<p>Aa is an oral (extravascular) dose.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_22.webp" /></p>
-<ol type="1">
-<li>Choose Extravascular</li>
-<li>Click Answer</li>
-</ol>
-<p>The NCA (first dose): CL/F 3.4 L/h and V/F 95 L (geometric means). Build a model now: Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_23.webp" /></p>
-<ol type="1">
-<li>The NCA values</li>
-<li>Click Yes</li>
-</ol>
-<p><strong>The model translated from NONMEM</strong></p>
-<p>The model translated from NONMEM (run1.mdl) is proposed: sliders, parameter settings, fit, GOF, VPC.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_24.webp" /></p>
-<ol type="1">
-<li>Choose the model translated from NONMEM</li>
-<li>Click Answer</li>
-</ol>
-<p>The mapping is found by itself (ID, TIME, Aa = the doses, CObs, the covariate WT, MDV). Start tvV and tvCL from the NCA: Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_25.webp" /></p>
-<ol type="1">
-<li>The automatic mapping</li>
-<li>Click Yes</li>
-</ol>
-<p><strong>Initial estimates with the sliders</strong></p>
-<p>Sliders: Yes. The curve is drawn by the NLME engine with the translated model.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_26.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The curve (right, Initial estimates tab) is drawn at the NCA values: the peaks are too low. V/F of the NCA (95 L) is too large for this model: move the tvV slider down to about 60 L and tvKA up to about 2 (or type the values).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_27.webp" /></p>
-<ol type="1">
-<li>The curve at the NCA values: peaks too low</li>
-<li>tvV = 60</li>
-<li>tvKA = 2</li>
-</ol>
-<p>The curve now follows the data: accept the new estimates (they become the initial estimates of the fit).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_28.webp" /></p>
-<ol type="1">
-<li>The curve follows the data</li>
-<li>Click Accept the new estimates</li>
-</ol>
-<p><strong>Fit settings</strong></p>
-<p>Estimation method: FOCE-ELS (NONMEM METHOD=1 INTER). Answer.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_29.webp" /></p>
-<ol type="1">
-<li>Click Answer</li>
-</ol>
-<p>Then the defaults (Answer): 1000 iterations, the ODE solver, fast optimization, the standard errors, 1 core.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_30.webp" /></p>
-<ol type="1">
-<li>Click Answer (the same for the next settings)</li>
-</ol>
-<p><strong>Parameter settings</strong></p>
-<p>Before the fit: the parameter settings (freeze fixed effects, bounds, which parameters have a random effect, omega diagonal / full / blocks). Yes, to see them.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_31.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The table comes from the translated model: tvCL_WT (the WT exponent) is frozen at 0.75 as in the control stream (0.75 FIX), the other values are those of the sliders; random effects on CL, V, KA; diagonal omega. Keep them: Apply and fit.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_32.webp" /></p>
-<ol type="1">
-<li>tvCL_WT frozen at 0.75 (0.75 FIX in the control stream)</li>
-</ol>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_33.webp" /></p>
-<ol type="1">
-<li>Click Apply and fit</li>
-</ol>
-<p><strong>The fit and the GOF plots</strong></p>
-<p>The fit runs (the Console shows the iterations), then the GOF plots appear in the Plots tab.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_34.webp" /></p>
-<ol type="1">
-<li>The fit runs</li>
-</ol>
-<p>Fit done. “Edit the code of this model and fit it again?”: No (keep the translated model as it is).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_35.webp" /></p>
-<ol type="1">
-<li>Click No</li>
-</ol>
-<p>The GOF plots of the fit are in the Plots tab. All GOF plots of the final model: Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_36.webp" /></p>
-<ol type="1">
-<li>The GOF plots</li>
-<li>Click Yes</li>
-</ol>
-<p>Parameter estimates with standard errors (SE, RSE%, 95% CI, omegas, shrinkage): Yes.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_37.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p><strong>VPC</strong></p>
-<p>A VPC of the fitted model: Yes (no strata).</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_38.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The VPC is in the Plots tab (and the FINAL_MODEL folder is written: model, dataset, GOF, VPC, parameter table). No covariate analysis in this demo: No.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_39.webp" /></p>
-<ol type="1">
-<li>The VPC</li>
-<li>Click No</li>
-</ol>
-<p><strong>Back to NONMEM</strong></p>
-<p>The way back: the final model as a NONMEM control stream (with the final estimates), and a NONMEM dataset that matches it.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_40.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>Finished. The Console lists the NONMEM files written: the control stream with the final estimates (THETA, OMEGA, SIGMA) and its NONMEM dataset (CMT, EVID, MDV), next to the final model.</p>
-<p><img loading="lazy" src="../img/67_nonmem_full_workflow_41.webp" /></p>
-<ol type="1">
-<li>The files written for NONMEM</li>
-</ol>
-<p>Folder <a href="../examples/67_nonmem_full_workflow/">example 67_nonmem_full_workflow</a>: <code>A_final_run1.mmdl</code>, <code>A_run1.mdl</code>, <code>A_run1_back.ctl</code>, <code>A_run1_nonmem.csv</code>, <code>A_run1_rsnlme.csv</code>, <code>A_run1_translation_report.txt</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>reference_fit.csv</code>, <code>run1.ctl</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
-<div class="pn"><span><a href="ch51.html">&larr; 51. The scripts of steps 1 to 5, without the app</a></span><span><a href="ch53.html">53. Tab 8 Mixture: population mixture models (EM algorithm in R) &rarr;</a></span></div>
+<p><strong>Replaying.</strong> Step 2 replays from its mapping: <code>nm_to_rsnlme(answers = readRDS("&lt;name&gt;_mapping.rds")$answers)</code>. Step 3 writes <code>step3_rerun_all_answers.R</code> at the end of each session.</p>
+<p><strong>Naming.</strong> <code>NN</code> is a two-digit counter: a new run never overwrites an older one (<code>fitmodel_&lt;name&gt;_01</code>, <code>_02</code> …).</p>
+<div class="pn"><span><a href="ch51.html">&larr; 51. Tab 7 Categorical data: ordered levels on the logit scale</a></span><span><a href="ch53.html">53. NONMEM &lt;-&gt; RsNLME translator &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
