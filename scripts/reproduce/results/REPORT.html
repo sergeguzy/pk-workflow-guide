@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 23:13, R 4.5.2, x86_64-w64-mingw32. 1177 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 23:31, R 4.5.2, x86_64-w64-mingw32. 1199 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -667,6 +667,28 @@
 <tr><td>29_trial_simulation_design</td><td>a typed template is used as it is (2 subjects x 3 rows, dose 50, occasion 1)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_design</td><td>an impossible entry condition stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_design</td><td>json round trip: the same rows of the trial</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: value at 2 h</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: Cmax, Tmax, Cmin</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: Cmax between 2 and 8 h</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: AUC 0-8 by trapezoids</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: AUC 1-4</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: mean and last sample</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: change and percent change 0 -> 8 h</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>a subject without the sample is missing (24 subject-replicates kept)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>responder Cmax >= 12 = 0/1</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>the endpoint of each subject (AUC)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: N, mean, SD, geometric mean of A (replicate 1)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>a missing endpoint is counted</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>t.test: two-sided difference (estimate, 95% CI, p)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>t.test: one-sided above the bound 1 (p, lower 95% bound)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>success = p < alpha</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>t.test: one-sided below 0 (p)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>log t.test: ratio of geometric means and its 90% CI</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>equivalence: success = 90% CI inside 0.8-1.25</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>hand: difference of proportions and its Wald 95% lower limit</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>target: success = cohort mean above 12</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>probability of success = successes / replicates; exact CI = binom.test</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_endpoint</td><td>json round trip: the same decisions</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: values 50, 5, 0.2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>omega block: var nV 0.1, cov 0.02, var nCl 0.09</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>

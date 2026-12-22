@@ -8,3 +8,5 @@
 
 2026-12-21 23:13  new or changed: 29_trial_simulation_design__the_rows_of_one_subject__template_.txt
 
+2026-12-21 23:31  new or changed: 29_trial_simulation_endpoint__the_endpoint_of_each_subject__AUC_.txt
+

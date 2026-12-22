@@ -664,6 +664,28 @@
 "29_trial_simulation_design","a typed template is used as it is (2 subjects x 3 rows, dose 50, occasion 1)","PASS",0,NA
 "29_trial_simulation_design","an impossible entry condition stops","PASS",0,NA
 "29_trial_simulation_design","json round trip: the same rows of the trial","PASS",0,NA
+"29_trial_simulation_endpoint","hand: value at 2 h","PASS",0,NA
+"29_trial_simulation_endpoint","hand: Cmax, Tmax, Cmin","PASS",0,NA
+"29_trial_simulation_endpoint","hand: Cmax between 2 and 8 h","PASS",0,NA
+"29_trial_simulation_endpoint","hand: AUC 0-8 by trapezoids","PASS",0,NA
+"29_trial_simulation_endpoint","hand: AUC 1-4","PASS",0,NA
+"29_trial_simulation_endpoint","hand: mean and last sample","PASS",0,NA
+"29_trial_simulation_endpoint","hand: change and percent change 0 -> 8 h","PASS",0,NA
+"29_trial_simulation_endpoint","a subject without the sample is missing (24 subject-replicates kept)","PASS",0,NA
+"29_trial_simulation_endpoint","responder Cmax >= 12 = 0/1","PASS",0,NA
+"29_trial_simulation_endpoint","the endpoint of each subject (AUC)","PASS",NA,NA
+"29_trial_simulation_endpoint","hand: N, mean, SD, geometric mean of A (replicate 1)","PASS",0,NA
+"29_trial_simulation_endpoint","a missing endpoint is counted","PASS",0,NA
+"29_trial_simulation_endpoint","t.test: two-sided difference (estimate, 95% CI, p)","PASS",0,NA
+"29_trial_simulation_endpoint","t.test: one-sided above the bound 1 (p, lower 95% bound)","PASS",0,NA
+"29_trial_simulation_endpoint","success = p < alpha","PASS",0,NA
+"29_trial_simulation_endpoint","t.test: one-sided below 0 (p)","PASS",0,NA
+"29_trial_simulation_endpoint","log t.test: ratio of geometric means and its 90% CI","PASS",0,NA
+"29_trial_simulation_endpoint","equivalence: success = 90% CI inside 0.8-1.25","PASS",0,NA
+"29_trial_simulation_endpoint","hand: difference of proportions and its Wald 95% lower limit","PASS",0,NA
+"29_trial_simulation_endpoint","target: success = cohort mean above 12","PASS",0,NA
+"29_trial_simulation_endpoint","probability of success = successes / replicates; exact CI = binom.test","PASS",0,NA
+"29_trial_simulation_endpoint","json round trip: the same decisions","PASS",0,NA
 "29_trial_simulation_model","fixed effects: values 50, 5, 0.2","PASS",0,NA
 "29_trial_simulation_model","fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen","PASS",0,NA
 "29_trial_simulation_model","omega block: var nV 0.1, cov 0.02, var nCl 0.09","PASS",0,NA

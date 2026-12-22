@@ -1,5 +1,5 @@
 ###############################################################################################
-#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3)
+#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4)
 #
 #  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
 #             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
@@ -11,9 +11,13 @@
 #             to step 1, a test simulation by the NLME engine. Step 3: cohorts (entry
 #             condition, doses as numbers or expressions of the covariates, sampling times,
 #             or the rows of a subject as a template), occasions, the whole trial simulated
-#             by the engine with replicates, the dataset of a replicate. Each saved
-#             simulation also writes its own R script with these functions. The end of the
-#             file is the app screen.
+#             by the engine with replicates, the dataset of a replicate. Step 4: the
+#             endpoint of each subject (value at a time, Cmax, Tmax, Cmin, mean, AUC,
+#             change, responder), the decision of each replicate (Welch t-test as a
+#             difference or a ratio of geometric means, one-sided with a bound,
+#             equivalence, proportions, or a target value) and the probability of success.
+#             Each saved simulation also writes its own R script with these functions. The
+#             end of the file is the app screen.
 #  Input:     A specification (typed, or estimated from a dataset with one or more rows per
 #             subject)
 #  Output:    The simulated subjects (csv), the specification (json) and the R script
@@ -29,10 +33,13 @@
 #             ts_model_from_fit, ts_engine_sim, ts_codes, ts_test_design, ts_bands,
 #             ts_as_model, ts_num_list, ts_dose_times, ts_sample_times, ts_cohort_subjects,
 #             ts_cohort_template, ts_trial_rows, ts_trial_sim, ts_trial_dataset,
-#             ts_design_save, ts_design_load, ts_script, ts_cats_text, ts_parse_cats,
+#             ts_design_save, ts_design_load, ts_endpoint_subjects, ts_ep_binary,
+#             ts_endpoint_cohorts, ts_endpoint_decide, ts_endpoint_power, ts_endpoint_save,
+#             ts_endpoint_load, ts_read_trial, ts_script, ts_cats_text, ts_parse_cats,
 #             ts_strata_keys, ts_example, ts_cov_ui, ts_server, ts_ui, ts_model_ui,
 #             ts_model_logic, ts_same_block, ts_model_script, ts_cohort_new, ts_design_ui,
-#             ts_design_logic, ts_design_script
+#             ts_design_logic, ts_design_script, ts_endpoint_ui, ts_endpoint_logic,
+#             ts_endpoint_script
 ###############################################################################################
 
 #>>> QC whole file
@@ -431,6 +438,67 @@ ts_design_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALS
   s$cohorts <- lapply(s$cohorts, function(c) { c$doses <- df(c$doses); c$doses$amt <- as.character(c$doses$amt); c$doses$dose_to <- as.character(c$doses$dose_to)
     c$template <- if (!is.null(c$template)) df(c$template) else NULL; c$n <- as.integer(c$n); for (k in c("who", "times", "after")) c[[k]] <- c[[k]] %ts_or% ""; c })
   s$reps <- as.integer(s$reps %ts_or% 1); s$seed <- as.integer(s$seed %ts_or% 1); s }
+# ---- step 4: the clinical endpoint (pure R, from the simulated trial of step 3)
+TS_EP_KINDS <- c(at = "Value at a time", cmax = "Highest value (Cmax)", tmax = "Time of the highest value (Tmax)", cmin = "Lowest value (Cmin, trough)",
+  mean = "Mean of the samples", auc = "Area under the curve (trapezoids between the samples)", last = "Last sample", change = "Change: value at time 2 - value at time 1",
+  pct = "Percent change from time 1 to time 2")
+# the endpoint of each subject: ep = list(var, kind, t1, t2, resp_op, resp_value)  ->  REP, ID, COHORT, Y (one row per subject and replicate)
+ts_endpoint_subjects <- function(sim, ep) { v <- ep$var; if (!v %in% names(sim)) stop("no response ", v, " in the simulated trial", call. = FALSE)
+  k <- ep$kind %ts_or% "at"; t1 <- suppressWarnings(as.numeric(ep$t1 %ts_or% NA)); t2 <- suppressWarnings(as.numeric(ep$t2 %ts_or% NA))
+  if (k %in% c("at", "change", "pct") && !is.finite(t1)) stop("the endpoint needs time 1", call. = FALSE)
+  if (k %in% c("change", "pct") && !is.finite(t2)) stop("the endpoint needs time 2", call. = FALSE)
+  s <- sim[is.finite(sim[[v]]), c("REP", "ID", "COHORT", "TIME", v)]; names(s)[5] <- "y"; s <- s[order(s$REP, s$ID, s$TIME), ]
+  at <- function(t, y, x) { i <- which(abs(t - x) < 1e-9); if (length(i)) y[i[1]] else NA_real_ }
+  win <- function(t) (!is.finite(t1) | t >= t1 - 1e-9) & (!is.finite(t2) | t <= t2 + 1e-9)
+  f <- function(t, y) { if (!k %in% c("at", "change", "pct")) { w <- win(t); t <- t[w]; y <- y[w]; if (!length(y)) return(NA_real_) }
+    switch(k, at = at(t, y, t1), cmax = max(y), cmin = min(y), tmax = t[which.max(y)], mean = mean(y), last = y[length(y)],
+      auc = if (length(y) < 2) NA_real_ else sum(diff(t) * (y[-1] + y[-length(y)]) / 2),
+      change = at(t, y, t2) - at(t, y, t1), pct = { a <- at(t, y, t1); if (is.finite(a) && a != 0) 100 * (at(t, y, t2) - a) / a else NA_real_ },
+      stop("unknown endpoint ", k, call. = FALSE)) }
+  g <- split(s, list(s$REP, s$ID), drop = TRUE)
+  out <- do.call(rbind, lapply(g, function(x) data.frame(REP = x$REP[1], ID = x$ID[1], COHORT = x$COHORT[1], Y = f(x$TIME, x$y), stringsAsFactors = FALSE)))
+  op <- ep$resp_op %ts_or% ""; if (nzchar(op)) { b <- as.numeric(ep$resp_value); if (!is.finite(b)) stop("the responder threshold must be a number", call. = FALSE)
+    out$Y <- ifelse(is.na(out$Y), NA, as.numeric(match.fun(op)(out$Y, b))) }
+  out <- out[order(out$REP, out$ID), ]; rownames(out) <- NULL; out }
+ts_ep_binary <- function(ep) nzchar(ep$resp_op %ts_or% "")
+# per cohort and replicate: subjects, missing, mean, SD, median, geometric mean (all > 0), proportion of responders (binary)
+ts_endpoint_cohorts <- function(es, ep) { bin <- ts_ep_binary(ep)
+  out <- do.call(rbind, lapply(split(es, list(es$REP, es$COHORT), drop = TRUE), function(x) { y <- x$Y[is.finite(x$Y)]
+    data.frame(REP = x$REP[1], COHORT = x$COHORT[1], N = length(y), Missing = sum(!is.finite(x$Y)), Mean = if (length(y)) mean(y) else NA, SD = if (length(y) > 1) stats::sd(y) else NA,
+      Median = if (length(y)) stats::median(y) else NA, GeoMean = if (length(y) && all(y > 0)) exp(mean(log(y))) else NA, Proportion = if (bin && length(y)) mean(y) else NA, stringsAsFactors = FALSE) }))
+  out <- out[order(out$REP, out$COHORT), ]; rownames(out) <- NULL; out }
+# the decision of each replicate. cmp = list(type = "ref" | "target", ref, scale = "diff" | "ratio", hyp = "two_sided" | "greater" | "less" | "equiv",
+#   bound (H1: estimate > bound or < bound; ratio scale: a ratio), lower, upper (equivalence limits), alpha)
+#   "ref": each other cohort against the reference cohort - Welch t (diff of means, or of log means = ratio of geometric means),
+#          normal approximation for a difference of proportions (binary endpoint); one-sided tests and equivalence use the (1 - 2 alpha) interval
+#   "target": no test - success when the statistic of the cohort (mean, geometric mean on the ratio scale, proportion) is above (greater) / below (less) the bound
+ts_endpoint_decide <- function(es, ep, cmp) { bin <- ts_ep_binary(ep); a <- as.numeric(cmp$alpha %ts_or% 0.05); hyp <- cmp$hyp %ts_or% "two_sided"
+  rat <- identical(cmp$scale, "ratio"); if (rat && bin) stop("a responder endpoint is compared as a difference of proportions", call. = FALSE)
+  if (rat && any(es$Y[is.finite(es$Y)] <= 0)) stop("the ratio scale needs endpoint values > 0", call. = FALSE)
+  tr <- function(y) if (rat) log(y) else y; bt <- function(x) if (rat) exp(x) else x; bnd <- as.numeric(cmp$bound %ts_or% if (rat) 1 else 0)
+  co <- unique(es$COHORT); res <- list()
+  if (identical(cmp$type, "target")) { for (r in sort(unique(es$REP))) for (k in co) { y <- tr(es$Y[es$REP == r & es$COHORT == k]); y <- y[is.finite(y)]; e <- if (length(y)) bt(mean(y)) else NA
+      res[[length(res) + 1L]] <- data.frame(REP = r, Comparison = k, Estimate = e, Lower = NA, Upper = NA, P = NA,
+        Success = is.finite(e) && if (hyp == "less") e < bnd else e > bnd, stringsAsFactors = FALSE) }
+  } else { ref <- cmp$ref %ts_or% co[1]; if (!ref %in% co) stop("no cohort ", ref, " in the simulated trial", call. = FALSE)
+    for (r in sort(unique(es$REP))) { y0 <- tr(es$Y[es$REP == r & es$COHORT == ref]); y0 <- y0[is.finite(y0)]
+      for (k in setdiff(co, ref)) { y1 <- tr(es$Y[es$REP == r & es$COHORT == k]); y1 <- y1[is.finite(y1)]; n0 <- length(y0); n1 <- length(y1)
+        if (bin) { est <- mean(y1) - mean(y0); se <- sqrt(mean(y1) * (1 - mean(y1)) / n1 + mean(y0) * (1 - mean(y0)) / n0); df <- Inf }
+        else { v0 <- stats::var(y0) / n0; v1 <- stats::var(y1) / n1; est <- mean(y1) - mean(y0); se <- sqrt(v0 + v1); df <- (v0 + v1)^2 / (v0^2 / (n0 - 1) + v1^2 / (n1 - 1)) }
+        lvl <- if (hyp == "two_sided") 1 - a else 1 - 2 * a; q <- stats::qt(1 - (1 - lvl) / 2, df); lo <- est - q * se; hi <- est + q * se
+        b <- tr(bnd); p <- switch(hyp, two_sided = 2 * stats::pt(-abs((est - b) / se), df), greater = stats::pt(-(est - b) / se, df), less = stats::pt((est - b) / se, df),
+          equiv = max(stats::pt(-(est - tr(as.numeric(cmp$lower))) / se, df), stats::pt((est - tr(as.numeric(cmp$upper))) / se, df)))
+        ok <- if (hyp == "equiv") is.finite(lo) && lo > tr(as.numeric(cmp$lower)) && hi < tr(as.numeric(cmp$upper)) else is.finite(p) && p < a
+        res[[length(res) + 1L]] <- data.frame(REP = r, Comparison = paste(k, "vs", ref), Estimate = bt(est), Lower = bt(lo), Upper = bt(hi), P = p, Success = ok, stringsAsFactors = FALSE) } } }
+  out <- do.call(rbind, res); rownames(out) <- NULL; out }
+# the probability of success over the replicates, with its exact (Clopper-Pearson) 95% interval
+ts_endpoint_power <- function(dec) do.call(rbind, lapply(split(dec, factor(dec$Comparison, unique(dec$Comparison))), function(x) { s <- sum(x$Success); n <- nrow(x)
+  ci <- if (n) stats::binom.test(s, n)$conf.int else c(NA, NA)
+  data.frame(Comparison = x$Comparison[1], Replicates = n, Successes = s, `Probability of success` = s / n, Lower95 = ci[1], Upper95 = ci[2],
+    `Median estimate` = stats::median(x$Estimate, na.rm = TRUE), check.names = FALSE, stringsAsFactors = FALSE) }))
+ts_endpoint_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
+ts_endpoint_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = TRUE); s }
+ts_read_trial <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, check.names = FALSE, na.strings = c(".", "NA", ""))
 #<<< TS CORE
 
 # the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
@@ -526,7 +594,8 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   folder <- reactive({ p <- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "trial_simulation_no_project") else p, "trial_simulation") })
   note <- function(m, type = "error") showNotification(m, type = type, duration = if (type == "error") 10 else 5)
   mdl <- ts_model_logic(input, output, session, rv, folder, note)                            # step 2: the model
-  ts_design_logic(input, output, session, rv, folder, note, mdl)                             # step 3: the design
+  des <- ts_design_logic(input, output, session, rv, folder, note, mdl)                      # step 3: the design
+  ts_endpoint_logic(input, output, session, rv, folder, note, des)                           # step 4: the clinical endpoint
   cnames <- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
   set_spec <- function(s) { rv$spec <- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) && length(s$joint) > 0)
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
@@ -666,7 +735,8 @@ ts_ui <- function(id) { ns <- NS(id)
   bslib::navset_underline(id = ns("step"),
     bslib::nav_panel("1  Covariates", ts_cov_ui(ns)),
     bslib::nav_panel("2  Model", ts_model_ui(ns)),
-    bslib::nav_panel("3  Design", ts_design_ui(ns))) }
+    bslib::nav_panel("3  Design", ts_design_ui(ns)),
+    bslib::nav_panel("4  Endpoint", ts_endpoint_ui(ns))) }
 ts_model_ui <- function(ns) bslib::layout_sidebar(
   sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 2 The model used for the simulation",
     div(class = "small text-muted mb-2", "The model that will generate the responses of the simulated subjects: its structure, fixed effects, random effects ",
@@ -965,6 +1035,7 @@ ts_design_logic <- function(input, output, session, rv, folder, note, mdl) { ns 
     dv$cos <- st$cohorts; show_co(1L); updateRadioButtons(session, "d_occ", selected = st$occ %ts_or% "dose"); updateTextInput(session, "d_occ_t", value = st$occ_times %ts_or% "")
     updateNumericInput(session, "d_reps", value = st$reps %ts_or% 1); updateNumericInput(session, "d_seed", value = st$seed %ts_or% 1); updateTextInput(session, "d_sname", value = st$name %ts_or% "")
     note(paste("Opened", basename(f), "(the model and the covariates of steps 1-2 are those on the screen; the saved ones are next to it)."), "message") })
+  list(sim = reactive(dv$sim), obs = reactive({ p <- mdl$pml(); if (is.null(p)) character(0) else tryCatch(ts_model_read(p)$obs$name, error = function(e) character(0)) }))   # for step 4
 }
 # the R script of a saved design: the functions of the app + the saved files -> the same simulated trial
 ts_design_script <- function(nm, fd, core_file) {
@@ -981,5 +1052,103 @@ ts_design_script <- function(nm, fd, core_file) {
     "sim <- ts_trial_sim(pml, rows, wd = file.path(tempdir(), 'ts_trial'), reps = design$reps, seed = design$seed, iiv = isTRUE(design$iiv))",
     sprintf("utils::write.csv(sim, %s, row.names = FALSE, na = '.')", q("_trial_script.csv")),
     "cat('Simulated:', length(unique(sim$ID)), 'subjects x', length(unique(sim$REP)), 'replicate(s)\\n')") }
+# ---- step 4: the clinical endpoint (screen)
+ts_endpoint_ui <- function(ns) bslib::layout_sidebar(
+  sidebar = bslib::sidebar(width = 480, title = "Trial simulation - 4 The clinical endpoint",
+    div(class = "small text-muted mb-2", "What the trial measures in each subject (the endpoint), how the cohorts are compared, and when the trial is a success. ",
+        "Computed in every replicate of the simulated trial: the share of replicates that succeed is the probability of success (the power of the design)."),
+    bslib::accordion(id = ns("eacc"), open = c("A The simulated trial", "B The endpoint of each subject", "C The decision"),
+      bslib::accordion_panel("A The simulated trial",
+        radioButtons(ns("e_src"), NULL, c("The trial simulated in step 3" = "screen", "A saved trial" = "file"), "screen", inline = TRUE),
+        conditionalPanel("input.e_src == 'file'", ns = ns, selectInput(ns("e_file"), NULL, NULL, width = "100%")), uiOutput(ns("e_src_msg"))),
+      bslib::accordion_panel("B The endpoint of each subject",
+        div(class = "d-flex gap-2", selectInput(ns("e_var"), "Response", NULL, width = "160px"), selectInput(ns("e_kind"), "Endpoint", stats::setNames(names(TS_EP_KINDS), TS_EP_KINDS), "cmax", width = "100%")),
+        div(class = "d-flex gap-2", textInput(ns("e_t1"), "Time 1 (or from)", "", width = "140px"), textInput(ns("e_t2"), "Time 2 (or to)", "", width = "140px")),
+        div(class = "small text-muted mb-2", "Blank = all the samples. Value at a time, change and percent change use the samples at exactly these times."),
+        checkboxInput(ns("e_resp"), "Responder (yes / no): the endpoint compared with a threshold", FALSE),
+        conditionalPanel("input.e_resp", ns = ns, div(class = "d-flex gap-2", selectInput(ns("e_op"), NULL, c(">=", ">", "<=", "<"), ">=", width = "90px"), textInput(ns("e_thr"), NULL, "", width = "140px", placeholder = "threshold")))),
+      bslib::accordion_panel("C The decision",
+        radioButtons(ns("e_type"), NULL, c("Each cohort against a reference cohort (a test)" = "ref", "Each cohort against a target value (no test)" = "target"), "ref"),
+        conditionalPanel("input.e_type == 'ref'", ns = ns, div(class = "d-flex gap-2", selectInput(ns("e_ref"), "Reference cohort", NULL, width = "220px"),
+          selectInput(ns("e_scale"), "Compared as", c("a difference" = "diff", "a ratio of geometric means" = "ratio"), "diff", width = "220px"))),
+        selectInput(ns("e_hyp"), "Success when", c("the difference is significant (two-sided)" = "two_sided", "it is above the bound (one-sided)" = "greater",
+          "it is below the bound (one-sided)" = "less", "the interval is inside the limits (equivalence)" = "equiv"), "greater", width = "100%"),
+        conditionalPanel("input.e_hyp != 'equiv'", ns = ns, textInput(ns("e_bound"), "Bound (difference: 0 = superiority, -margin = non-inferiority; ratio: 1; target: the value)", "0", width = "100%")),
+        conditionalPanel("input.e_hyp == 'equiv'", ns = ns, div(class = "d-flex gap-2", textInput(ns("e_lo"), "Lower limit", "0.8", width = "140px"), textInput(ns("e_hi"), "Upper limit", "1.25", width = "140px"))),
+        conditionalPanel("input.e_type == 'ref'", ns = ns, numericInput(ns("e_alpha"), "Alpha", 0.05, min = 0.001, max = 0.5, step = 0.005, width = "140px"),
+          div(class = "small text-muted", "Welch t-test (normal approximation for proportions). One-sided tests and equivalence use the (1 - 2 alpha) interval.")),
+        actionButton(ns("e_run"), "Compute the endpoint and the decisions", class = "btn-success btn-sm mt-2", icon = icon("calculator"))),
+      bslib::accordion_panel("D Save",
+        textInput(ns("e_sname"), "Name", "endpoint_1"),
+        actionButton(ns("e_save"), "Save: endpoint, results, R script", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("e_saved"))))),
+  bslib::navset_card_tab(id = ns("etab"),
+    bslib::nav_panel("Probability of success", div(DT::DTOutput(ns("e_pow"))), plotOutput(ns("e_pplot"), height = "380px"),
+      div(class = "small text-muted", "Each replicate: the estimate and its interval (green = success, red = failure); dashed = the bound or the limits.")),
+    bslib::nav_panel("Per cohort", div(DT::DTOutput(ns("e_coh"))), plotOutput(ns("e_cplot"), height = "360px"),
+      div(class = "small text-muted", "Table: the median over the replicates of each statistic of the cohort. Plot: the endpoint of the subjects of replicate 1.")),
+    bslib::nav_panel("Each replicate", DT::DTOutput(ns("e_dec"))),
+    bslib::nav_panel("Each subject", DT::DTOutput(ns("e_sub")))))
+
+ts_endpoint_logic <- function(input, output, session, rv, folder, note, des) { ns <- session$ns
+  ev <- reactiveValues(es = NULL, dec = NULL, ep = NULL, cmp = NULL, n_saved = 0)
+  observe({ ev$n_saved; f <- list.files(folder(), "_trial\\.csv$", full.names = TRUE); updateSelectInput(session, "e_file", choices = stats::setNames(f, basename(f))) })
+  trial <- reactive({ if (identical(input$e_src, "file")) { f <- input$e_file; req(length(f) == 1, file.exists(f)); ts_read_trial(f) } else des$sim() })
+  observe({ s <- trial(); if (is.null(s)) return(); num <- names(s)[vapply(s, is.numeric, TRUE)]; v <- setdiff(num, c("REP", "ID", "TIME", "MDV", "OCC", "COHORT"))
+    o <- des$obs(); first <- intersect(o, v); updateSelectInput(session, "e_var", choices = v, selected = if (isolate(input$e_var) %in% v) isolate(input$e_var) else (first[1] %ts_or% v[1]))
+    co <- unique(s$COHORT); updateSelectInput(session, "e_ref", choices = co, selected = if (isolate(input$e_ref) %in% co) isolate(input$e_ref) else co[1]) })
+  output$e_src_msg <- renderUI({ s <- tryCatch(trial(), error = function(e) NULL)
+    if (is.null(s)) return(div(class = "small text-warning", if (identical(input$e_src, "file")) "No saved trial in the trial_simulation folder (step 3, panel D)." else "Simulate the trial first (step 3, panel C)."))
+    div(class = "small text-success", sprintf("%d replicate(s), %d cohort(s): %s; %d subjects per replicate.", length(unique(s$REP)), length(unique(s$COHORT)), paste(unique(s$COHORT), collapse = ", "),
+      length(unique(s$ID)))) })
+  spec_ep <- reactive(list(var = input$e_var, kind = input$e_kind, t1 = input$e_t1, t2 = input$e_t2, resp_op = if (isTRUE(input$e_resp)) input$e_op else "", resp_value = input$e_thr))
+  spec_cmp <- reactive(list(type = input$e_type, ref = input$e_ref, scale = if (input$e_type == "ref") input$e_scale else "diff",
+    hyp = input$e_hyp, bound = suppressWarnings(as.numeric(input$e_bound)), lower = suppressWarnings(as.numeric(input$e_lo)), upper = suppressWarnings(as.numeric(input$e_hi)), alpha = input$e_alpha))
+  observeEvent(input$e_run, { s <- tryCatch(trial(), error = function(e) NULL); if (is.null(s)) { note("No simulated trial: simulate it in step 3, or choose a saved trial."); return() }
+    ep <- spec_ep(); cmp <- spec_cmp(); if (identical(cmp$type, "target") && cmp$hyp %in% c("two_sided", "equiv")) { note("Against a target value: choose 'above the bound' or 'below the bound'."); return() }
+    if (cmp$hyp != "equiv" && !is.finite(cmp$bound)) { note("The bound must be a number."); return() }
+    if (cmp$hyp == "equiv" && !(is.finite(cmp$lower) && is.finite(cmp$upper) && cmp$lower < cmp$upper)) { note("The limits: two numbers, lower < upper."); return() }
+    if (cmp$type == "ref" && length(unique(s$COHORT)) < 2) { note("A comparison needs at least 2 cohorts."); return() }
+    r <- tryCatch({ es <- ts_endpoint_subjects(s, ep); list(es = es, dec = ts_endpoint_decide(es, ep, cmp)) }, error = function(e) conditionMessage(e)); if (is.character(r)) { note(r); return() }
+    ev$es <- r$es; ev$dec <- r$dec; ev$ep <- ep; ev$cmp <- cmp; ev$trial <- s; bslib::nav_select("etab", "Probability of success")
+    nm <- sum(!is.finite(r$es$Y)); note(sprintf("Endpoint of %d subject(s) x %d replicate(s)%s.", length(unique(r$es$ID)), length(unique(r$es$REP)), if (nm) sprintf("; %d missing (no sample at the time asked)", nm) else ""), "message") })
+  sig <- function(d) { for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4); d }
+  output$e_pow <- DT::renderDT({ req(ev$dec); DT::datatable(sig(ts_endpoint_power(ev$dec)), rownames = FALSE, options = list(dom = "t")) })
+  output$e_pplot <- renderPlot({ d <- ev$dec; req(d); cmp <- ev$cmp; cs <- unique(d$Comparison); graphics::par(mfrow = c(1, length(cs)), mar = c(4, 4.5, 2.4, 1))
+    for (k in cs) { x <- d[d$Comparison == k, ]; yl <- range(c(x$Estimate, x$Lower, x$Upper, if (cmp$hyp == "equiv") c(cmp$lower, cmp$upper) else cmp$bound), na.rm = TRUE)
+      graphics::plot(x$REP, x$Estimate, ylim = yl, pch = 16, col = ifelse(x$Success, "#1a9850", "#d73027"), xlab = "Replicate", ylab = "Estimate", log = if (identical(cmp$scale, "ratio") && all(yl > 0)) "y" else "",
+        main = sprintf("%s: %.0f%% success", k, 100 * mean(x$Success)), cex.main = 1)
+      ok <- is.finite(x$Lower); if (any(ok)) graphics::segments(x$REP[ok], x$Lower[ok], x$REP[ok], x$Upper[ok], col = ifelse(x$Success[ok], "#1a9850", "#d73027"))
+      graphics::abline(h = if (cmp$hyp == "equiv") c(cmp$lower, cmp$upper) else cmp$bound, lty = 2) } })
+  output$e_coh <- DT::renderDT({ req(ev$es); C <- ts_endpoint_cohorts(ev$es, ev$ep); keep <- c("N", "Missing", "Mean", "SD", "Median", "GeoMean", if (ts_ep_binary(ev$ep)) "Proportion")
+    a <- stats::aggregate(C[, keep], list(Cohort = C$COHORT), stats::median, na.rm = TRUE); DT::datatable(sig(a), rownames = FALSE, options = list(dom = "t")) })
+  output$e_cplot <- renderPlot({ es <- ev$es; req(es); x <- es[es$REP == 1 & is.finite(es$Y), ]; req(nrow(x)); graphics::par(mar = c(4, 4.5, 1, 1))
+    lab <- paste(ev$ep$var, TS_EP_KINDS[[ev$ep$kind]], sep = ": "); co <- factor(x$COHORT, unique(es$COHORT))
+    if (ts_ep_binary(ev$ep)) graphics::barplot(tapply(x$Y, co, mean), ylim = c(0, 1), ylab = paste("Proportion of responders -", lab), col = "#9ecae1")
+    else { graphics::boxplot(x$Y ~ co, xlab = "", ylab = lab, col = "#deebf7", outline = FALSE); graphics::stripchart(x$Y ~ co, vertical = TRUE, method = "jitter", add = TRUE, pch = 16, cex = 0.6, col = grDevices::adjustcolor("#08519c", 0.6)) } })
+  output$e_dec <- DT::renderDT({ req(ev$dec); DT::datatable(sig(ev$dec), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  output$e_sub <- DT::renderDT({ req(ev$es); DT::datatable(sig(ev$es), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  observeEvent(input$e_save, { if (is.null(ev$dec)) { note("Compute the endpoint first (panel C)."); return() }
+    nm <- trimws(input$e_sname %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); b <- function(x) file.path(fd, paste0(nm, x))
+    tf <- if (identical(input$e_src, "file")) input$e_file else { utils::write.csv(ev$trial, b("_endpoint_trial.csv"), row.names = FALSE, na = "."); b("_endpoint_trial.csv") }
+    ts_endpoint_save(list(name = nm, trial = basename(tf), endpoint = ev$ep, decision = ev$cmp), b("_endpoint.json"))
+    utils::write.csv(ev$es, b("_endpoint_subjects.csv"), row.names = FALSE, na = "."); utils::write.csv(ev$dec, b("_endpoint_decisions.csv"), row.names = FALSE, na = ".")
+    utils::write.csv(ts_endpoint_power(ev$dec), b("_endpoint_power.csv"), row.names = FALSE, na = "."); writeLines(ts_endpoint_script(nm, fd, TS_FILE), b("_endpoint.R"))
+    fs <- c(if (!identical(input$e_src, "file")) tf, b(c("_endpoint.json", "_endpoint_subjects.csv", "_endpoint_decisions.csv", "_endpoint_power.csv", "_endpoint.R"))); ev$n_saved <- ev$n_saved + 1
+    output$e_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+}
+# the R script of a saved endpoint: reads the trial and the endpoint, writes the same decisions and probability of success
+ts_endpoint_script <- function(nm, fd, core_file) {
+  L <- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core <- L[(grep("^#>>> TS CORE", L) + 1L):(grep("^#<<< TS CORE", L) - 1L)]; q <- function(x) deparse(normalizePath(file.path(fd, x), winslash = "/", mustWork = FALSE))
+  c("# ============================================================================",
+    sprintf("# Trial simulation - clinical endpoint %s, written by the PK workflow app (tab 12, step 4) on %s", nm, format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# Run it with R: it reads the simulated trial and the endpoint saved next to it and writes <name>_endpoint_power_script.csv",
+    "# and <name>_endpoint_decisions_script.csv: compare them with the files of the app.",
+    "# ============================================================================", "", core, "",
+    sprintf("st <- ts_endpoint_load(%s)", q(paste0(nm, "_endpoint.json"))),
+    sprintf("sim <- ts_read_trial(file.path(%s, st$trial))", deparse(normalizePath(fd, winslash = "/", mustWork = FALSE))),
+    "es <- ts_endpoint_subjects(sim, st$endpoint)", "dec <- ts_endpoint_decide(es, st$endpoint, st$decision)", "pow <- ts_endpoint_power(dec)",
+    sprintf("utils::write.csv(dec, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_endpoint_decisions_script.csv"))),
+    sprintf("utils::write.csv(pow, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_endpoint_power_script.csv"))), "print(pow)") }
 TS_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
 #<<< QC whole file
