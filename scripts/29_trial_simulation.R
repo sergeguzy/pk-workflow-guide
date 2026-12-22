@@ -1,5 +1,5 @@
 ###############################################################################################
-#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4)
+#  QC STEP 29 - Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5)
 #
 #  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
 #             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
@@ -16,8 +16,11 @@
 #             change, responder), the decision of each replicate (Welch t-test as a
 #             difference or a ratio of geometric means, one-sided with a bound,
 #             equivalence, proportions, or a target value) and the probability of success.
-#             Each saved simulation also writes its own R script with these functions. The
-#             end of the file is the app screen.
+#             Step 5: adverse events (logistic of the exposure and the covariates, Emax,
+#             hazard driven by the concentration with the time of the AE), drawn per
+#             subject, the rates, the probability that a cohort is safe and, with step 4,
+#             that the trial succeeds and is safe. Each saved simulation also writes its
+#             own R script with these functions. The end of the file is the app screen.
 #  Input:     A specification (typed, or estimated from a dataset with one or more rows per
 #             subject)
 #  Output:    The simulated subjects (csv), the specification (json) and the R script
@@ -35,11 +38,13 @@
 #             ts_cohort_template, ts_trial_rows, ts_trial_sim, ts_trial_dataset,
 #             ts_design_save, ts_design_load, ts_endpoint_subjects, ts_ep_binary,
 #             ts_endpoint_cohorts, ts_endpoint_decide, ts_endpoint_power, ts_endpoint_save,
-#             ts_endpoint_load, ts_read_trial, ts_script, ts_cats_text, ts_parse_cats,
-#             ts_strata_keys, ts_example, ts_cov_ui, ts_server, ts_ui, ts_model_ui,
-#             ts_model_logic, ts_same_block, ts_model_script, ts_cohort_new, ts_design_ui,
-#             ts_design_logic, ts_design_script, ts_endpoint_ui, ts_endpoint_logic,
-#             ts_endpoint_script
+#             ts_endpoint_load, ts_read_trial, ts_ae_subjects, ts_ae_one, ts_ae_simulate,
+#             ts_ae_rates, ts_ae_safety, ts_ae_with_efficacy, ts_ae_save, ts_ae_load,
+#             ts_script, ts_cats_text, ts_parse_cats, ts_strata_keys, ts_example,
+#             ts_cov_ui, ts_server, ts_ui, ts_model_ui, ts_model_logic, ts_same_block,
+#             ts_model_script, ts_cohort_new, ts_design_ui, ts_design_logic,
+#             ts_design_script, ts_varying, ts_endpoint_ui, ts_endpoint_logic,
+#             ts_endpoint_script, ts_ae_new, ts_ae_ui, ts_ae_logic, ts_ae_script
 ###############################################################################################
 
 #>>> QC whole file
@@ -448,15 +453,20 @@ ts_endpoint_subjects <- function(sim, ep) { v <- ep$var; if (!v %in% names(sim))
   if (k %in% c("at", "change", "pct") && !is.finite(t1)) stop("the endpoint needs time 1", call. = FALSE)
   if (k %in% c("change", "pct") && !is.finite(t2)) stop("the endpoint needs time 2", call. = FALSE)
   s <- sim[is.finite(sim[[v]]), c("REP", "ID", "COHORT", "TIME", v)]; names(s)[5] <- "y"; s <- s[order(s$REP, s$ID, s$TIME), ]
-  at <- function(t, y, x) { i <- which(abs(t - x) < 1e-9); if (length(i)) y[i[1]] else NA_real_ }
-  win <- function(t) (!is.finite(t1) | t >= t1 - 1e-9) & (!is.finite(t2) | t <= t2 + 1e-9)
-  f <- function(t, y) { if (!k %in% c("at", "change", "pct")) { w <- win(t); t <- t[w]; y <- y[w]; if (!length(y)) return(NA_real_) }
-    switch(k, at = at(t, y, t1), cmax = max(y), cmin = min(y), tmax = t[which.max(y)], mean = mean(y), last = y[length(y)],
-      auc = if (length(y) < 2) NA_real_ else sum(diff(t) * (y[-1] + y[-length(y)]) / 2),
-      change = at(t, y, t2) - at(t, y, t1), pct = { a <- at(t, y, t1); if (is.finite(a) && a != 0) 100 * (at(t, y, t2) - a) / a else NA_real_ },
-      stop("unknown endpoint ", k, call. = FALSE)) }
-  g <- split(s, list(s$REP, s$ID), drop = TRUE)
-  out <- do.call(rbind, lapply(g, function(x) data.frame(REP = x$REP[1], ID = x$ID[1], COHORT = x$COHORT[1], Y = f(x$TIME, x$y), stringsAsFactors = FALSE)))
+  key <- paste(s$REP, s$ID, sep = "\r"); g <- match(key, unique(key)); G <- max(c(0L, g)); first <- !duplicated(g)        # vectorised: fast on large trials
+  out <- data.frame(REP = s$REP[first], ID = s$ID[first], COHORT = s$COHORT[first], Y = rep(NA_real_, G), stringsAsFactors = FALSE)
+  at <- function(x) { r <- rep(NA_real_, G); i <- which(abs(s$TIME - x) < 1e-9); i <- i[!duplicated(g[i])]; r[g[i]] <- s$y[i]; r }
+  w <- (!is.finite(t1) | s$TIME >= t1 - 1e-9) & (!is.finite(t2) | s$TIME <= t2 + 1e-9); gw <- g[w]; tw <- s$TIME[w]; yw <- s$y[w]
+  pick <- function(o) { o <- o[!duplicated(gw[o])]; o }                                                   # the first row of each subject in the order o
+  Y <- rep(NA_real_, G)
+  if (k == "at") Y <- at(t1) else if (k == "change") Y <- at(t2) - at(t1) else if (k == "pct") { a <- at(t1); Y <- ifelse(is.finite(a) & a != 0, 100 * (at(t2) - a) / a, NA_real_) }
+  else if (k %in% c("cmax", "tmax")) { o <- pick(order(gw, -yw, tw)); Y[gw[o]] <- if (k == "cmax") yw[o] else tw[o] }
+  else if (k == "cmin") { o <- pick(order(gw, yw, tw)); Y[gw[o]] <- yw[o] }
+  else if (k == "last") { o <- which(!duplicated(gw, fromLast = TRUE)); Y[gw[o]] <- yw[o] }
+  else if (k == "mean") { if (length(gw)) { m <- rowsum(yw, gw); Y[as.integer(rownames(m))] <- m[, 1] / tabulate(gw, G)[as.integer(rownames(m))] } }
+  else if (k == "auc") { j <- which(gw[-1] == gw[-length(gw)]); if (length(j)) { a <- rowsum((tw[j + 1] - tw[j]) * (yw[j + 1] + yw[j]) / 2, gw[j]); Y[as.integer(rownames(a))] <- a[, 1] } }
+  else stop("unknown endpoint ", k, call. = FALSE)
+  out$Y <- Y
   op <- ep$resp_op %ts_or% ""; if (nzchar(op)) { b <- as.numeric(ep$resp_value); if (!is.finite(b)) stop("the responder threshold must be a number", call. = FALSE)
     out$Y <- ifelse(is.na(out$Y), NA, as.numeric(match.fun(op)(out$Y, b))) }
   out <- out[order(out$REP, out$ID), ]; rownames(out) <- NULL; out }
@@ -499,6 +509,55 @@ ts_endpoint_power <- function(dec) do.call(rbind, lapply(split(dec, factor(dec$C
 ts_endpoint_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
 ts_endpoint_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = TRUE); s }
 ts_read_trial <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, check.names = FALSE, na.strings = c(".", "NA", ""))
+# ---- step 5: adverse events (pure R, from the simulated trial). One AE = one line:
+#   name; exposure X of each subject (var + kind + t1, t2 as for the endpoint; var "" = no exposure);
+#   model "logistic": logit(P) = an R expression of X and the covariates, e.g. -4 + 1.2 * log(X) + 0.5 * (SEX == 1)
+#   model "emax":     P = p0 + (pmax - p0) * X^h / (x50^h + X^h)
+#   model "hazard":   hazard(t) = lambda0 + beta * C(t) between t1 and t2 (C = the response var, linear between the samples)
+#                     -> cumulative hazard H = lambda0 * (t - t1) + beta * AUC(t1, t); P = 1 - exp(-H(t2)); the time of the AE too
+#   limit: the highest acceptable rate of the AE in a cohort (0-1)
+TS_AE_MODELS <- c(logistic = "Logistic: logit(P) = an expression of X and the covariates", emax = "Emax: P = p0 + (pmax - p0) X^h / (X50^h + X^h)",
+  hazard = "Hazard: lambda0 + beta x C(t) (gives the time of the AE)")
+ts_ae_subjects <- function(sim) { s <- sim[order(sim$REP, sim$ID, sim$TIME), ]; s <- s[!duplicated(s[, c("REP", "ID")]), ]; rownames(s) <- NULL; s }   # first row = the covariates
+ts_ae_one <- function(sim, ae, u) { S <- ts_ae_subjects(sim); n <- nrow(S); m <- ae$model %ts_or% "logistic"; v <- ae$var %ts_or% ""; tm <- rep(NA_real_, n)
+  X <- if (nzchar(v) && m != "hazard") { e <- ts_endpoint_subjects(sim, list(var = v, kind = ae$kind %ts_or% "cmax", t1 = ae$t1, t2 = ae$t2)); e$Y[match(paste(S$REP, S$ID), paste(e$REP, e$ID))] } else rep(NA_real_, n)
+  num <- function(k) { x <- suppressWarnings(as.numeric(ae[[k]])); if (length(x) != 1 || !is.finite(x)) stop(sprintf("AE %s: %s must be a number", ae$name, k), call. = FALSE); x }
+  if (m == "logistic") { ex <- tryCatch(parse(text = ae$expr), error = function(e) stop(sprintf("AE %s: the expression is not valid R", ae$name), call. = FALSE))
+    env <- S; env$X <- X; lp <- eval(ex[[1]], env, baseenv()); if (length(lp) == 1) lp <- rep(lp, n); p <- stats::plogis(as.numeric(lp)) }
+  else if (m == "emax") { p0 <- num("p0"); pm <- num("pmax"); x50 <- num("x50"); h <- num("hill"); if (x50 <= 0) stop(sprintf("AE %s: X50 must be > 0", ae$name), call. = FALSE); p <- p0 + (pm - p0) * X^h / (x50^h + X^h) }
+  else if (m == "hazard") { if (!nzchar(v)) stop(sprintf("AE %s: the hazard model needs a response (C)", ae$name), call. = FALSE); l0 <- num("lambda0"); b <- num("beta")
+    t1 <- suppressWarnings(as.numeric(ae$t1 %ts_or% NA)); t2 <- suppressWarnings(as.numeric(ae$t2 %ts_or% NA)); d <- sim[is.finite(sim[[v]]), c("REP", "ID", "TIME", v)]
+    if (is.finite(t1)) d <- d[d$TIME >= t1 - 1e-9, ]; if (is.finite(t2)) d <- d[d$TIME <= t2 + 1e-9, ]; d <- d[order(d$REP, d$ID, d$TIME), ]; p <- rep(NA_real_, n)
+    gi <- match(paste(d$REP, d$ID, sep = "\r"), paste(S$REP, S$ID, sep = "\r")); nr <- nrow(d); same <- c(FALSE, gi[-1] == gi[-nr])          # vectorised over all rows
+    dh <- numeric(nr); j <- which(same); dh[j] <- (d$TIME[j] - d$TIME[j - 1]) * (l0 + b * (d[[v]][j] + d[[v]][j - 1]) / 2)
+    H <- ave(dh, gi, FUN = cumsum); np <- tabulate(gi, n); last <- !duplicated(gi, fromLast = TRUE); p[gi[last]] <- 1 - exp(-H[last]); p[np < 2] <- NA
+    e <- -log(1 - u); hit <- which(H >= e[gi] & H > 0 & same); hit <- hit[!duplicated(gi[hit])]
+    tm[gi[hit]] <- d$TIME[hit - 1] + (d$TIME[hit] - d$TIME[hit - 1]) * (e[gi[hit]] - H[hit - 1]) / (H[hit] - H[hit - 1]) }  else stop("unknown AE model ", m, call. = FALSE)
+  if (any(is.finite(p) & (p < 0 | p > 1))) stop(sprintf("AE %s: probabilities outside 0-1", ae$name), call. = FALSE)
+  data.frame(REP = S$REP, ID = S$ID, COHORT = S$COHORT, AE_NAME = ae$name, X = X, P = p, AE = ifelse(is.finite(p), as.integer(u < p), NA_integer_), AE_TIME = tm, stringsAsFactors = FALSE) }
+# every AE of every subject of every replicate; one uniform number per subject and AE (seed, then the AEs in order)
+ts_ae_simulate <- function(sim, aes, seed = 1L) { if (!length(aes)) stop("no adverse event defined", call. = FALSE); n <- nrow(ts_ae_subjects(sim))
+  nm <- vapply(aes, function(a) a$name %ts_or% "", ""); if (any(!nzchar(nm)) || anyDuplicated(nm)) stop("each AE needs its own name", call. = FALSE)
+  set.seed(seed); U <- lapply(aes, function(a) stats::runif(n)); out <- do.call(rbind, Map(function(a, u) ts_ae_one(sim, a, u), aes, U)); rownames(out) <- NULL; out }
+# the rate of each AE per replicate and cohort, and whether it stays under the limit of the AE
+ts_ae_rates <- function(res, aes) { lim <- vapply(aes, function(a) suppressWarnings(as.numeric(a$limit %ts_or% NA)), 0); names(lim) <- vapply(aes, `[[`, "", "name")
+  out <- do.call(rbind, lapply(split(res, list(res$REP, res$COHORT, res$AE_NAME), drop = TRUE), function(x) { y <- x$AE[!is.na(x$AE)]
+    data.frame(REP = x$REP[1], COHORT = x$COHORT[1], AE_NAME = x$AE_NAME[1], N = length(y), Events = sum(y), Rate = if (length(y)) mean(y) else NA, Limit = lim[[x$AE_NAME[1]]], stringsAsFactors = FALSE) }))
+  out$Safe <- !is.finite(out$Limit) | (is.finite(out$Rate) & out$Rate <= out$Limit); out <- out[order(out$REP, out$COHORT, out$AE_NAME), ]; rownames(out) <- NULL; out }
+# over the replicates: per cohort and AE, the median rate and the probability that the cohort is safe; "(all AEs)" = every AE under its limit
+ts_ae_safety <- function(rates) { all <- stats::aggregate(Safe ~ REP + COHORT, rates, all); all$AE_NAME <- "(all AEs)"
+  per <- function(x) { s <- sum(x$Safe); n <- nrow(x); ci <- stats::binom.test(s, n)$conf.int
+    data.frame(Cohort = x$COHORT[1], AE = x$AE_NAME[1], Replicates = n, `Median rate` = if (!is.null(x$Rate)) stats::median(x$Rate, na.rm = TRUE) else NA, Limit = if (!is.null(x$Limit)) x$Limit[1] else NA,
+      `Probability safe` = s / n, Lower95 = ci[1], Upper95 = ci[2], check.names = FALSE, stringsAsFactors = FALSE) }
+  out <- rbind(do.call(rbind, lapply(split(rates, list(rates$COHORT, rates$AE_NAME), drop = TRUE), per)), do.call(rbind, lapply(split(all, all$COHORT), per)))
+  out <- out[order(out$Cohort, out$AE == "(all AEs)", out$AE), ]; rownames(out) <- NULL; out }
+# efficacy (step 4) and safety together: a replicate succeeds when the comparison succeeds AND the tested cohort is safe for every AE
+ts_ae_with_efficacy <- function(dec, rates) { all <- stats::aggregate(Safe ~ REP + COHORT, rates, all); test <- sub(" vs .*$", "", dec$Comparison)
+  ok <- all$Safe[match(paste(dec$REP, test), paste(all$REP, all$COHORT))]; d <- dec; d$Safe <- ok; d$`Success and safe` <- d$Success & d$Safe %in% TRUE
+  do.call(rbind, lapply(split(d, factor(d$Comparison, unique(d$Comparison))), function(x) data.frame(Comparison = x$Comparison[1], Replicates = nrow(x),
+    `Probability of success` = mean(x$Success), `Probability safe` = mean(x$Safe %in% TRUE), `Probability of success and safe` = mean(x$`Success and safe`), check.names = FALSE))) }
+ts_ae_save <- function(st, f) { writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = NA), f); f }
+ts_ae_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALSE); s$aes <- lapply(s$aes, function(a) lapply(a, function(v) if (is.null(v)) NA else v)); s }
 #<<< TS CORE
 
 # the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
@@ -595,7 +654,8 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   note <- function(m, type = "error") showNotification(m, type = type, duration = if (type == "error") 10 else 5)
   mdl <- ts_model_logic(input, output, session, rv, folder, note)                            # step 2: the model
   des <- ts_design_logic(input, output, session, rv, folder, note, mdl)                      # step 3: the design
-  ts_endpoint_logic(input, output, session, rv, folder, note, des)                           # step 4: the clinical endpoint
+  epl <- ts_endpoint_logic(input, output, session, rv, folder, note, des)                    # step 4: the clinical endpoint
+  ts_ae_logic(input, output, session, rv, folder, note, epl)                                 # step 5: adverse events
   cnames <- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
   set_spec <- function(s) { rv$spec <- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) && length(s$joint) > 0)
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
@@ -736,7 +796,8 @@ ts_ui <- function(id) { ns <- NS(id)
     bslib::nav_panel("1  Covariates", ts_cov_ui(ns)),
     bslib::nav_panel("2  Model", ts_model_ui(ns)),
     bslib::nav_panel("3  Design", ts_design_ui(ns)),
-    bslib::nav_panel("4  Endpoint", ts_endpoint_ui(ns))) }
+    bslib::nav_panel("4  Endpoint", ts_endpoint_ui(ns)),
+    bslib::nav_panel("5  Adverse events", ts_ae_ui(ns))) }
 ts_model_ui <- function(ns) bslib::layout_sidebar(
   sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 2 The model used for the simulation",
     div(class = "small text-muted mb-2", "The model that will generate the responses of the simulated subjects: its structure, fixed effects, random effects ",
@@ -1052,6 +1113,9 @@ ts_design_script <- function(nm, fd, core_file) {
     "sim <- ts_trial_sim(pml, rows, wd = file.path(tempdir(), 'ts_trial'), reps = design$reps, seed = design$seed, iiv = isTRUE(design$iiv))",
     sprintf("utils::write.csv(sim, %s, row.names = FALSE, na = '.')", q("_trial_script.csv")),
     "cat('Simulated:', length(unique(sim$ID)), 'subjects x', length(unique(sim$REP)), 'replicate(s)\\n')") }
+# the columns that change within a subject (responses, not covariates), in the first replicate
+ts_varying <- function(s, v) { if (is.null(s) || !length(v)) return(character(0)); x <- s[s$REP == min(s$REP), , drop = FALSE]
+  v[vapply(v, function(k) { y <- x[[k]]; ok <- !is.na(y); any(tapply(y[ok], x$ID[ok], function(z) length(unique(z)) > 1)) }, TRUE)] }
 # ---- step 4: the clinical endpoint (screen)
 ts_endpoint_ui <- function(ns) bslib::layout_sidebar(
   sidebar = bslib::sidebar(width = 480, title = "Trial simulation - 4 The clinical endpoint",
@@ -1094,7 +1158,7 @@ ts_endpoint_logic <- function(input, output, session, rv, folder, note, des) { n
   observe({ ev$n_saved; f <- list.files(folder(), "_trial\\.csv$", full.names = TRUE); updateSelectInput(session, "e_file", choices = stats::setNames(f, basename(f))) })
   trial <- reactive({ if (identical(input$e_src, "file")) { f <- input$e_file; req(length(f) == 1, file.exists(f)); ts_read_trial(f) } else des$sim() })
   observe({ s <- trial(); if (is.null(s)) return(); num <- names(s)[vapply(s, is.numeric, TRUE)]; v <- setdiff(num, c("REP", "ID", "TIME", "MDV", "OCC", "COHORT"))
-    o <- des$obs(); first <- intersect(o, v); updateSelectInput(session, "e_var", choices = v, selected = if (isolate(input$e_var) %in% v) isolate(input$e_var) else (first[1] %ts_or% v[1]))
+    o <- des$obs(); first <- c(intersect(o, v), ts_varying(s, v)); updateSelectInput(session, "e_var", choices = v, selected = if (isolate(input$e_var) %in% v) isolate(input$e_var) else (first[1] %ts_or% v[1]))
     co <- unique(s$COHORT); updateSelectInput(session, "e_ref", choices = co, selected = if (isolate(input$e_ref) %in% co) isolate(input$e_ref) else co[1]) })
   output$e_src_msg <- renderUI({ s <- tryCatch(trial(), error = function(e) NULL)
     if (is.null(s)) return(div(class = "small text-warning", if (identical(input$e_src, "file")) "No saved trial in the trial_simulation folder (step 3, panel D)." else "Simulate the trial first (step 3, panel C)."))
@@ -1136,6 +1200,7 @@ ts_endpoint_logic <- function(input, output, session, rv, folder, note, des) { n
     utils::write.csv(ts_endpoint_power(ev$dec), b("_endpoint_power.csv"), row.names = FALSE, na = "."); writeLines(ts_endpoint_script(nm, fd, TS_FILE), b("_endpoint.R"))
     fs <- c(if (!identical(input$e_src, "file")) tf, b(c("_endpoint.json", "_endpoint_subjects.csv", "_endpoint_decisions.csv", "_endpoint_power.csv", "_endpoint.R"))); ev$n_saved <- ev$n_saved + 1
     output$e_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+  list(trial = reactive(tryCatch(trial(), error = function(e) NULL)), dec = reactive(ev$dec))                                       # for step 5
 }
 # the R script of a saved endpoint: reads the trial and the endpoint, writes the same decisions and probability of success
 ts_endpoint_script <- function(nm, fd, core_file) {
@@ -1150,5 +1215,111 @@ ts_endpoint_script <- function(nm, fd, core_file) {
     "es <- ts_endpoint_subjects(sim, st$endpoint)", "dec <- ts_endpoint_decide(es, st$endpoint, st$decision)", "pow <- ts_endpoint_power(dec)",
     sprintf("utils::write.csv(dec, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_endpoint_decisions_script.csv"))),
     sprintf("utils::write.csv(pow, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_endpoint_power_script.csv"))), "print(pow)") }
+# ---- step 5: adverse events (screen)
+ts_ae_new <- function(name = "AE 1", var = "") list(name = name, model = "logistic", var = var, kind = "cmax", t1 = "", t2 = "", expr = "-3 + 1 * log(X)",
+  p0 = 0.05, pmax = 0.5, x50 = 1, hill = 1, lambda0 = 0.001, beta = 0.01, limit = 0.2)
+ts_ae_ui <- function(ns) bslib::layout_sidebar(
+  sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 5 Adverse events",
+    div(class = "small text-muted mb-2", "Each adverse event (AE) gets a probability per subject, from the exposure of the subject (Cmax, AUC, trough ...) and the covariates. ",
+        "The AEs are drawn in every replicate of the trial; a cohort is safe when the rate of each AE stays under its limit. With the decision of step 4: the probability that the trial succeeds AND is safe."),
+    bslib::accordion(id = ns("aacc"), open = c("A The simulated trial", "B The adverse events"),
+      bslib::accordion_panel("A The simulated trial", div(class = "small text-muted", "The trial chosen in step 4, panel A."), uiOutput(ns("a_src_msg"))),
+      bslib::accordion_panel("B The adverse events",
+        div(class = "d-flex gap-2 align-items-end", div(style = "flex: 1", selectInput(ns("a_sel"), "Adverse event", NULL, width = "100%")),
+            actionButton(ns("a_add"), "Add", class = "btn-outline-primary btn-sm mb-3", icon = icon("plus")), actionButton(ns("a_copy"), "Copy", class = "btn-outline-secondary btn-sm mb-3", icon = icon("copy")),
+            actionButton(ns("a_rm"), "Remove", class = "btn-outline-secondary btn-sm mb-3", icon = icon("xmark"))),
+        div(class = "d-flex gap-2", textInput(ns("a_name"), "Name", "", width = "200px"), numericInput(ns("a_limit"), "Highest acceptable rate (%)", 20, min = 0, max = 100, step = 1, width = "200px")),
+        selectInput(ns("a_model"), "Model", stats::setNames(names(TS_AE_MODELS), TS_AE_MODELS), "logistic", width = "100%"),
+        div(class = "d-flex gap-2", selectInput(ns("a_var"), "Exposure from", NULL, width = "150px"),
+            conditionalPanel("input.a_model != 'hazard'", ns = ns, selectInput(ns("a_kind"), "X =", stats::setNames(names(TS_EP_KINDS), TS_EP_KINDS), "cmax", width = "270px"))),
+        div(class = "d-flex gap-2", textInput(ns("a_t1"), "From time", "", width = "130px"), textInput(ns("a_t2"), "To time", "", width = "130px")),
+        conditionalPanel("input.a_model == 'logistic'", ns = ns,
+          textAreaInput(ns("a_expr"), "logit(P) = (an R expression of X and the covariates)", "", rows = 2, width = "100%"),
+          div(class = "small text-muted", "e.g. -3 + 1.2 * log(X) + 0.5 * (SEX == 1);  without exposure: -2 + 0.03 * (AGE - 50). logit(P) = log(P / (1 - P)): -2.2 = 10%, 0 = 50%.")),
+        conditionalPanel("input.a_model == 'emax'", ns = ns, div(class = "d-flex gap-2", numericInput(ns("a_p0"), "p0", 0.05, step = 0.01, width = "95px"), numericInput(ns("a_pmax"), "pmax", 0.5, step = 0.05, width = "95px"),
+          numericInput(ns("a_x50"), "X50", 1, width = "95px"), numericInput(ns("a_hill"), "Hill h", 1, step = 0.5, width = "95px"))),
+        conditionalPanel("input.a_model == 'hazard'", ns = ns, div(class = "d-flex gap-2", numericInput(ns("a_l0"), "lambda0 (per time)", 0.001, step = 0.001, width = "160px"),
+          numericInput(ns("a_beta"), "beta (per concentration x time)", 0.01, step = 0.001, width = "220px")),
+          div(class = "small text-muted", "hazard(t) = lambda0 + beta x C(t), C straight between the samples; P = 1 - exp(-(lambda0 x T + beta x AUC)). Gives the time of the AE.")),
+        actionButton(ns("a_apply"), "Apply to this AE", class = "btn-primary btn-sm", icon = icon("check"))),
+      bslib::accordion_panel("C Simulate the adverse events",
+        numericInput(ns("a_seed"), "Seed", 1, min = 1, width = "140px"),
+        actionButton(ns("a_run"), "Draw the adverse events", class = "btn-success btn-sm", icon = icon("dice"))),
+      bslib::accordion_panel("D Save",
+        textInput(ns("a_sname"), "Name", "safety_1"),
+        actionButton(ns("a_save"), "Save: AE models, results, R script", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("a_saved"))))),
+  bslib::navset_card_tab(id = ns("atab"),
+    bslib::nav_panel("Safety", div(DT::DTOutput(ns("a_safe"))), uiOutput(ns("a_eff_h")), div(DT::DTOutput(ns("a_eff"))),
+      div(class = "small text-muted", "Probability safe = share of the replicates in which the rate of the AE in the cohort is at or under its limit; (all AEs) = every AE at once.")),
+    bslib::nav_panel("Exposure - response", selectInput(ns("a_show"), NULL, NULL), div(plotOutput(ns("a_plot"), height = "420px")),
+      div(class = "small text-muted", "Line = the probability of the model for each subject of replicate 1; ticks = the subjects with (top) and without (bottom) the AE.")),
+    bslib::nav_panel("Rates", div(DT::DTOutput(ns("a_rates")))),
+    bslib::nav_panel("Each subject", div(DT::DTOutput(ns("a_sub"))))))
+
+ts_ae_logic <- function(input, output, session, rv, folder, note, epl) { ns <- session$ns
+  av <- reactiveValues(aes = list(ts_ae_new()), cur = 1L, res = NULL, rates = NULL, n_saved = 0)
+  vars <- reactive({ s <- epl$trial(); if (is.null(s)) return(character(0)); num <- names(s)[vapply(s, is.numeric, TRUE)]; setdiff(num, c("REP", "ID", "TIME", "MDV", "OCC")) })
+  show_ae <- function(i) { av$cur <- i; a <- av$aes[[i]]; updateSelectInput(session, "a_sel", choices = stats::setNames(seq_along(av$aes), vapply(av$aes, `[[`, "", "name")), selected = i)
+    updateTextInput(session, "a_name", value = a$name); updateNumericInput(session, "a_limit", value = 100 * as.numeric(a$limit %ts_or% NA)); updateSelectInput(session, "a_model", selected = a$model)
+    v <- vars(); updateSelectInput(session, "a_var", choices = c("(none)" = "", v), selected = if (a$var %in% v) a$var else if (nzchar(a$var %ts_or% "")) v[1] else "")
+    updateSelectInput(session, "a_kind", selected = a$kind); updateTextInput(session, "a_t1", value = a$t1 %ts_or% ""); updateTextInput(session, "a_t2", value = a$t2 %ts_or% "")
+    updateTextAreaInput(session, "a_expr", value = a$expr %ts_or% ""); for (k in c("p0", "pmax", "x50", "hill")) updateNumericInput(session, paste0("a_", k), value = a[[k]])
+    updateNumericInput(session, "a_l0", value = a$lambda0); updateNumericInput(session, "a_beta", value = a$beta) }
+  observeEvent(vars(), { v <- vars(); if (!nzchar(av$aes[[1]]$var %ts_or% "") && is.null(av$res)) av$aes[[1]]$var <- c(ts_varying(epl$trial(), v), v)[1] %ts_or% ""; show_ae(av$cur) })
+  observeEvent(input$a_sel, { i <- as.integer(input$a_sel); if (length(i) && !is.na(i) && i != av$cur && i <= length(av$aes)) show_ae(i) }, ignoreInit = TRUE)
+  observeEvent(input$a_add, { av$aes[[length(av$aes) + 1L]] <- ts_ae_new(paste("AE", length(av$aes) + 1L), c(ts_varying(epl$trial(), vars()), vars())[1] %ts_or% ""); show_ae(length(av$aes)) })
+  observeEvent(input$a_copy, { a <- av$aes[[av$cur]]; a$name <- paste(a$name, "copy"); av$aes[[length(av$aes) + 1L]] <- a; show_ae(length(av$aes)) })
+  observeEvent(input$a_rm, { if (length(av$aes) < 2) { note("Keep at least one AE."); return() }; av$aes[[av$cur]] <- NULL; show_ae(1L) })
+  observeEvent(input$a_apply, { a <- av$aes[[av$cur]]; nm <- trimws(input$a_name %ts_or% "")
+    if (!nzchar(nm) || nm %in% vapply(av$aes[-av$cur], `[[`, "", "name")) { note("Each AE needs its own name."); return() }
+    lim <- input$a_limit; if (!is.numeric(lim) || !is.finite(lim) || lim < 0 || lim > 100) { note("The highest acceptable rate: 0 - 100 %."); return() }
+    a <- list(name = nm, model = input$a_model, var = input$a_var %ts_or% "", kind = input$a_kind, t1 = input$a_t1, t2 = input$a_t2, expr = input$a_expr,
+      p0 = input$a_p0, pmax = input$a_pmax, x50 = input$a_x50, hill = input$a_hill, lambda0 = input$a_l0, beta = input$a_beta, limit = lim / 100)
+    if (a$model == "logistic" && inherits(tryCatch(parse(text = a$expr), error = function(e) e), "error")) { note("The expression is not valid R."); return() }
+    if (a$model != "logistic" && !nzchar(a$var)) { note("This model needs an exposure (choose the response)."); return() }
+    s <- epl$trial(); if (!is.null(s)) { e <- tryCatch({ ts_ae_simulate(s[s$REP == min(s$REP), ], list(a), 1L); "" }, error = function(e) conditionMessage(e)); if (nzchar(e)) { note(e); return() } }
+    av$aes[[av$cur]] <- a; show_ae(av$cur); av$res <- NULL; note(paste("AE", nm, "updated."), "message") })
+  output$a_src_msg <- renderUI({ s <- epl$trial(); if (is.null(s)) return(div(class = "small text-warning", "No trial: simulate it in step 3, or choose a saved trial in step 4, panel A."))
+    div(class = "small text-success", sprintf("%d replicate(s), %d cohort(s): %s.", length(unique(s$REP)), length(unique(s$COHORT)), paste(unique(s$COHORT), collapse = ", "))) })
+  observeEvent(input$a_run, { s <- epl$trial(); if (is.null(s)) { note("No trial: simulate it in step 3, or choose a saved trial in step 4."); return() }
+    r <- tryCatch({ res <- ts_ae_simulate(s, av$aes, as.integer(input$a_seed %ts_or% 1)); list(res = res, rates = ts_ae_rates(res, av$aes)) }, error = function(e) conditionMessage(e)); if (is.character(r)) { note(r); return() }
+    av$res <- r$res; av$rates <- r$rates; av$trial <- s; updateSelectInput(session, "a_show", choices = vapply(av$aes, `[[`, "", "name")); bslib::nav_select("atab", "Safety")
+    note(sprintf("%d AE(s) drawn for %d subject(s) x %d replicate(s).", length(av$aes), length(unique(r$res$ID)), length(unique(r$res$REP))), "message") })
+  sig <- function(d) { for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4); d }
+  output$a_safe <- DT::renderDT({ req(av$rates); DT::datatable(sig(ts_ae_safety(av$rates)), rownames = FALSE, options = list(dom = "t", pageLength = 100)) })
+  eff <- reactive({ d <- epl$dec(); if (is.null(d) || is.null(av$rates)) return(NULL); tryCatch(ts_ae_with_efficacy(d, av$rates), error = function(e) NULL) })
+  output$a_eff_h <- renderUI(if (!is.null(eff())) tags$h6(class = "mt-3", "Efficacy (step 4) and safety together") else if (!is.null(av$rates)) div(class = "small text-muted mt-2", "Compute the endpoint in step 4 to see efficacy and safety together."))
+  output$a_eff <- DT::renderDT({ req(eff()); DT::datatable(sig(eff()), rownames = FALSE, options = list(dom = "t")) })
+  output$a_plot <- renderPlot({ r <- av$res; k <- input$a_show; req(r, k %in% r$AE_NAME); x <- r[r$AE_NAME == k & r$REP == min(r$REP) & is.finite(r$P), ]; req(nrow(x)); a <- av$aes[[match(k, vapply(av$aes, `[[`, "", "name"))]]
+    graphics::par(mar = c(4.5, 4.5, 2, 1)); hz <- identical(a$model, "hazard"); xx <- if (hz || all(!is.finite(x$X))) seq_len(nrow(x)) else x$X; o <- order(xx)
+    graphics::plot(xx[o], x$P[o], type = "l", lwd = 2, col = "#08519c", ylim = c(0, 1), xlab = if (hz) "Subject (ordered by probability)" else if (all(!is.finite(x$X))) "Subject" else paste(a$var, TS_EP_KINDS[[a$kind]]),
+      ylab = paste("Probability of", k), main = sprintf("%s: %d of %d subjects (replicate %d)", k, sum(x$AE, na.rm = TRUE), nrow(x), min(r$REP)), cex.main = 1)
+    if (hz) { o <- order(x$P); graphics::lines(seq_len(nrow(x)), x$P[o], lwd = 2, col = "#08519c"); xx <- integer(nrow(x)); xx[o] <- seq_len(nrow(x)) }
+    graphics::rug(xx[x$AE %in% 1L], side = 3, col = "#d73027", lwd = 2); graphics::rug(xx[x$AE %in% 0L], side = 1, col = "#1a9850")
+    graphics::abline(h = as.numeric(a$limit), lty = 2, col = "grey40") })
+  output$a_rates <- DT::renderDT({ req(av$rates); DT::datatable(sig(av$rates), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  output$a_sub <- DT::renderDT({ req(av$res); DT::datatable(sig(av$res), rownames = FALSE, filter = "top", options = list(pageLength = 15)) })
+  observeEvent(input$a_save, { if (is.null(av$res)) { note("Draw the adverse events first (panel C)."); return() }
+    nm <- trimws(input$a_sname %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); b <- function(x) file.path(fd, paste0(nm, x))
+    utils::write.csv(av$trial, b("_ae_trial.csv"), row.names = FALSE, na = "."); ts_ae_save(list(name = nm, trial = basename(b("_ae_trial.csv")), seed = as.integer(input$a_seed %ts_or% 1), aes = av$aes), b("_ae.json"))
+    utils::write.csv(av$res, b("_ae_subjects.csv"), row.names = FALSE, na = "."); utils::write.csv(av$rates, b("_ae_rates.csv"), row.names = FALSE, na = ".")
+    utils::write.csv(ts_ae_safety(av$rates), b("_ae_safety.csv"), row.names = FALSE, na = "."); writeLines(ts_ae_script(nm, fd, TS_FILE), b("_ae.R"))
+    fs <- b(c("_ae_trial.csv", "_ae.json", "_ae_subjects.csv", "_ae_rates.csv", "_ae_safety.csv", "_ae.R")); av$n_saved <- av$n_saved + 1
+    output$a_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(lapply(basename(fs), tags$li)))) })
+}
+# the R script of saved adverse events: the trial + the AE models -> the same AEs, rates and safety
+ts_ae_script <- function(nm, fd, core_file) {
+  L <- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core <- L[(grep("^#>>> TS CORE", L) + 1L):(grep("^#<<< TS CORE", L) - 1L)]; q <- function(x) deparse(normalizePath(file.path(fd, x), winslash = "/", mustWork = FALSE))
+  c("# ============================================================================",
+    sprintf("# Trial simulation - adverse events %s, written by the PK workflow app (tab 12, step 5) on %s", nm, format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# Run it with R: it reads the simulated trial and the AE models saved next to it and writes <name>_ae_subjects_script.csv",
+    "# and <name>_ae_safety_script.csv: compare them with the files of the app.",
+    "# ============================================================================", "", core, "",
+    sprintf("st <- ts_ae_load(%s)", q(paste0(nm, "_ae.json"))),
+    sprintf("sim <- ts_read_trial(file.path(%s, st$trial))", deparse(normalizePath(fd, winslash = "/", mustWork = FALSE))),
+    "res <- ts_ae_simulate(sim, st$aes, st$seed)", "rates <- ts_ae_rates(res, st$aes)",
+    sprintf("utils::write.csv(res, %s, row.names = FALSE, na = '.')", q(paste0(nm, "_ae_subjects_script.csv"))),
+    sprintf("utils::write.csv(ts_ae_safety(rates), %s, row.names = FALSE, na = '.')", q(paste0(nm, "_ae_safety_script.csv"))), "print(ts_ae_safety(rates))") }
 TS_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
 #<<< QC whole file
