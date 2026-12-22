@@ -649,6 +649,32 @@
 "29_trial_simulation_covariates","json round trip: the same subjects","PASS",0,""
 "29_trial_simulation_covariates","the R script (fresh R process) writes the file","PASS",0,""
 "29_trial_simulation_covariates","script csv = csv of the functions (byte for byte)","PASS",0,""
+"29_trial_simulation_model","fixed effects: values 50, 5, 0.2","PASS",0,NA
+"29_trial_simulation_model","fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen","PASS",0,NA
+"29_trial_simulation_model","omega block: var nV 0.1, cov 0.02, var nCl 0.09","PASS",0,NA
+"29_trial_simulation_model","IOV: 3 occasion etas, variance 0.04 each (same())","PASS",0,NA
+"29_trial_simulation_model","IOV: occasions 2 and 3 follow occasion 1","PASS",0,NA
+"29_trial_simulation_model","residual SD 0.2, frozen","PASS",0,NA
+"29_trial_simulation_model","covariates WT, Dur (continuous), SEX, OCC (categorical)","PASS",0,NA
+"29_trial_simulation_model","dose point A1, its infusion duration from Dur; response CObs of C; occasion OCC","PASS",0,NA
+"29_trial_simulation_model","the model with the new values","PASS",NA,NA
+"29_trial_simulation_model","hand: fixef line, bounds and freeze kept","PASS",0,NA
+"29_trial_simulation_model","hand: ranef line, block lower triangle by row, same() kept","PASS",0,NA
+"29_trial_simulation_model","hand: error line, freeze and comment kept","PASS",0,NA
+"29_trial_simulation_model","the structural lines are untouched","PASS",0,NA
+"29_trial_simulation_model","read back = written","PASS",0,NA
+"29_trial_simulation_model","no variability: every variance x 1e-8","PASS",0,NA
+"29_trial_simulation_model","fit: fixed effects = theta.csv","PASS",1.40417436506893e-07,NA
+"29_trial_simulation_model","fit: residual SD = theta.csv","PASS",2.38725718788373e-08,NA
+"29_trial_simulation_model","fit: omega = omega.csv (0.0483656, 0.0413845, 0.237048)","PASS",0,NA
+"29_trial_simulation_model","hand: 3 doses (0, 12, 24) + the observation at 6, sorted","PASS",0,NA
+"29_trial_simulation_model","hand: MDV 1 for doses, 0 for the observation","PASS",0,NA
+"29_trial_simulation_model","hand: occasion = dose number","PASS",0,NA
+"29_trial_simulation_model","hand: WT of subject 2, SEX codes M = 0, F = 1","PASS",0,NA
+"29_trial_simulation_model","hand: infusion duration 1 on the doses","PASS",0,NA
+"29_trial_simulation_model","the column mapping of the design","PASS",NA,NA
+"29_trial_simulation_model","a covariate without a source stops","PASS",0,NA
+"29_trial_simulation_model","a level without a code stops","PASS",0,NA
 "30_builder_model_description","06 power 0.7 fixed, BQL flag","PASS",NA,""
 "30_builder_model_description","06 power 0.7 fixed, BQL flag = testing_shiny A_pow_fixed_flag.mdl","PASS",0,"06_power_error_bql/A_pow_fixed_flag.mdl, 21 lines"
 "30_builder_model_description","06 power estimated, BQL flag","PASS",NA,""

@@ -1,0 +1,16 @@
+test(){
+	deriv(A1 = - Cl * C)
+	C = A1 / V
+	dosepoint(A1, duration = (Dur))
+	error(CEps(freeze) = 0.25)  # prop
+	observe(CObs = C * (1 + CEps))
+	covariate(WT)
+	fcovariate(SEX())
+	fcovariate(OCC())
+	covariate(Dur)
+	stparm(V = tvV * (WT/70) * exp(nV))
+	stparm(Cl = tvCl * exp(dCldSEX1 * (SEX == 1)) * exp(nCl + (OCC == 1) * nClIOV1 + (OCC == 2) * nClIOV2 + (OCC == 3) * nClIOV3))
+	fixef(tvV = c(0, 60, ), tvCl(freeze) = c(, 6, 100))
+	fixef(dCldSEX1 = c(, 0.2, ))
+	ranef(block(nV, nCl) = c(0.2, -0.03, 0.09), diag(nClIOV1) = c(0.05), same(nClIOV2), same(nClIOV3))
+}

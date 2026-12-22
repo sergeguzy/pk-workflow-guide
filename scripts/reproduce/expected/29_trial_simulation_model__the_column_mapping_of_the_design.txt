@@ -1,0 +1,9 @@
+id = ID
+time = TIME
+A1 = AMT
+CObs = DV
+MDV = MDV
+Dur = DUR
+WT = WT
+SEX = SEX
+OCC = OCC

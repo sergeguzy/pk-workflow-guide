@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 20:51, R 4.5.2, x86_64-w64-mingw32. 1136 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 22:28, R 4.5.2, x86_64-w64-mingw32. 1162 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -652,6 +652,32 @@
 <tr><td>29_trial_simulation_covariates</td><td>json round trip: the same subjects</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>29_trial_simulation_covariates</td><td>the R script (fresh R process) writes the file</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>29_trial_simulation_covariates</td><td>script csv = csv of the functions (byte for byte)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_model</td><td>fixed effects: values 50, 5, 0.2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>omega block: var nV 0.1, cov 0.02, var nCl 0.09</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>IOV: 3 occasion etas, variance 0.04 each (same())</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>IOV: occasions 2 and 3 follow occasion 1</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>residual SD 0.2, frozen</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>covariates WT, Dur (continuous), SEX, OCC (categorical)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>dose point A1, its infusion duration from Dur; response CObs of C; occasion OCC</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>the model with the new values</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: fixef line, bounds and freeze kept</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: ranef line, block lower triangle by row, same() kept</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: error line, freeze and comment kept</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>the structural lines are untouched</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>read back = written</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>no variability: every variance x 1e-8</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>fit: fixed effects = theta.csv</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>1.4e-07</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>fit: residual SD = theta.csv</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>2.4e-08</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>fit: omega = omega.csv (0.0483656, 0.0413845, 0.237048)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: 3 doses (0, 12, 24) + the observation at 6, sorted</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: MDV 1 for doses, 0 for the observation</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: occasion = dose number</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: WT of subject 2, SEX codes M = 0, F = 1</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>hand: infusion duration 1 on the doses</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>the column mapping of the design</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>a covariate without a source stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_model</td><td>a level without a code stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>30_builder_model_description</td><td>06 power 0.7 fixed, BQL flag</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 <tr><td>30_builder_model_description</td><td>06 power 0.7 fixed, BQL flag = testing_shiny A_pow_fixed_flag.mdl</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>06_power_error_bql/A_pow_fixed_flag.mdl, 21 lines</td></tr>
 <tr><td>30_builder_model_description</td><td>06 power estimated, BQL flag</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>

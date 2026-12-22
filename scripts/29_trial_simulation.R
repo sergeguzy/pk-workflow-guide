@@ -1,12 +1,16 @@
 ###############################################################################################
-#  QC STEP 29 - Trial simulation, step 1: the covariates of the simulated subjects
+#  QC STEP 29 - Trial simulation: the covariates of the simulated subjects (step 1) and the model (step 2)
 #
 #  Does:      Joint distribution of the covariates (tab 12): each continuous covariate
 #             transformed to normal (log, logit between limits, Box-Cox), means, SDs and
 #             correlations per stratum of the categorical covariates, probabilities of the
 #             categories (or of their combinations), limits redrawn; estimation from a
-#             dataset. Each saved simulation also writes its own R script with these
-#             functions. The end of the file is the app screen.
+#             dataset. Step 2: the model of the simulation (a fit with its final estimates,
+#             a model of the project or of the Library, PML code): fixed effects, omega
+#             matrix with IOV, residual SDs read and written in the PML, covariates linked
+#             to step 1, a test simulation by the NLME engine. Each saved simulation also
+#             writes its own R script with these functions. The end of the file is the app
+#             screen.
 #  Input:     A specification (typed, or estimated from a dataset with one or more rows per
 #             subject)
 #  Output:    The simulated subjects (csv), the specification (json) and the R script
@@ -17,8 +21,12 @@
 #
 #  Functions: %ts_or%, ts_tr, ts_itr, ts_domain_ok, ts_key, ts_par, ts_cells, ts_check,
 #             ts_fix_cor, ts_simulate, ts_boxcox_lambda, ts_estimate, ts_summary,
-#             ts_cat_summary, ts_save, ts_load, ts_script, ts_cats_text, ts_parse_cats,
-#             ts_strata_keys, ts_example, ts_ui, ts_server
+#             ts_cat_summary, ts_save, ts_load, ts_calls, ts_split, ts_nocomment,
+#             ts_sub_calls, ts_fmt, ts_model_read, ts_model_set, ts_no_iiv,
+#             ts_model_from_fit, ts_engine_sim, ts_codes, ts_test_design, ts_bands,
+#             ts_script, ts_cats_text, ts_parse_cats, ts_strata_keys, ts_example,
+#             ts_cov_ui, ts_server, ts_ui, ts_model_ui, ts_model_logic, ts_same_block,
+#             ts_model_script
 ###############################################################################################
 
 #>>> QC whole file
@@ -147,6 +155,153 @@ ts_load <- function(f) { s <- jsonlite::fromJSON(f, simplifyVector = FALSE); num
   s$strata_by <- as.character(unlist(s$strata_by)); if (!is.null(s$joint) && length(s$joint)) s$joint <- do.call(rbind, lapply(s$joint, as.data.frame, stringsAsFactors = FALSE)) else s$joint <- NULL
   for (k in names(s$params)) { p <- s$params[[k]]; s$params[[k]] <- list(mean = num(p$mean), sd = num(p$sd), cor = if (length(p$cor)) do.call(rbind, lapply(p$cor, num)) else matrix(numeric(0), 0, 0)) }
   s$n <- as.integer(s$n); s$seed <- as.integer(s$seed); s }
+# ---- STEP 2: the MODEL used for the simulation ------------------------------------------------------------------
+# The model is PML (the language of Phoenix NLME / RsNLME): from a finished fit (its final estimates), from a model of the
+# project or of the Library (its values), or drawn in the Model builder. ts_model_read finds in it what the simulation
+# needs: fixed effects, the omega matrix (between-subject AND inter-occasion etas: same() = one eta per occasion with the
+# variance of the first), residual error SDs, covariates, dose points, responses. ts_model_set writes new values into
+# it. The NLME engine simulates it (ts_engine_sim): exact for every model the engine fits (ODEs, closed forms, reset,
+# procedures, categorical, count, time-to-event, Markov responses).
+# the inside of every kw( ... ) of a text (balanced parentheses), with its position
+ts_calls <- function(txt, kw) { out <- list(); rx <- sprintf("(?<![A-Za-z0-9_])%s\\s*\\(", kw); m <- gregexpr(rx, txt, perl = TRUE)[[1]]
+  if (m[1] < 0) return(out); ch <- strsplit(txt, "")[[1]]
+  for (k in seq_along(m)) { a <- m[k] + attr(m, "match.length")[k]; d <- 1L; j <- a
+    while (j <= length(ch) && d > 0L) { if (ch[j] == "(") d <- d + 1L else if (ch[j] == ")") d <- d - 1L; j <- j + 1L }
+    out[[length(out) + 1L]] <- list(from = a, to = j - 2L, inner = if (j - 2L >= a) paste(ch[a:(j - 2L)], collapse = "") else "") }
+  out }
+# split on the commas outside parentheses
+ts_split <- function(s) { ch <- strsplit(s, "")[[1]]; out <- character(0); cu <- character(0); d <- 0L
+  for (c1 in ch) { if (c1 %in% c("(", "{")) d <- d + 1L; if (c1 %in% c(")", "}")) d <- d - 1L
+    if (c1 == "," && d == 0L) { out <- c(out, paste(cu, collapse = "")); cu <- character(0) } else cu <- c(cu, c1) }
+  trimws(c(out, paste(cu, collapse = ""))) }
+ts_nocomment <- function(pml) paste(sub("(#|//).*$", "", pml), collapse = "\n")
+# replace the inside of every kw(...) by fun(inside)
+ts_sub_calls <- function(txt, kw, fun) { cl <- ts_calls(txt, kw); if (!length(cl)) return(txt)
+  for (c0 in rev(cl)) txt <- paste0(substr(txt, 1L, c0$from - 1L), fun(c0$inner), substr(txt, c0$to + 1L, nchar(txt))); txt }
+ts_fmt <- function(v) format(signif(v, 7), scientific = FALSE, trim = TRUE, drop0trailing = TRUE)
+ts_model_read <- function(pml) { x <- ts_nocomment(pml); num <- function(s) suppressWarnings(as.numeric(trimws(s)))
+  # fixed effects: name(freeze) = c(lower, value, upper) or name = value
+  fx <- do.call(rbind, lapply(unlist(lapply(ts_calls(x, "fixef"), function(c0) ts_split(c0$inner))), function(q) { if (!grepl("=", q)) return(NULL)
+    lhs <- trimws(sub("=.*$", "", q)); rhs <- trimws(sub("^[^=]*=", "", q)); nm <- trimws(sub("\\(.*$", "", lhs))
+    v <- if (grepl("^c\\s*\\(", rhs)) { p <- ts_split(sub("^c\\s*\\((.*)\\)\\s*$", "\\1", rhs)); c(num(p[1]), num(if (length(p) >= 2) p[2] else p[1]), num(if (length(p) >= 3) p[3] else NA)) }
+         else c(NA, num(rhs), NA)
+    data.frame(name = nm, value = v[2], lower = v[1], upper = v[3], freeze = grepl("freeze", lhs), stringsAsFactors = FALSE) }))
+  if (is.null(fx)) fx <- data.frame(name = character(0), value = numeric(0), lower = numeric(0), upper = numeric(0), freeze = logical(0))
+  # random effects: diag(...) = c(...), block(...) = c(lower triangle by row), same(...) = the variance of the item before
+  it <- list(); for (c0 in ts_calls(x, "ranef")) for (q in ts_split(c0$inner)) { lhs <- trimws(sub("=.*$", "", q))
+    ty <- sub("\\s*\\(.*$", "", lhs); nm <- trimws(ts_split(sub("^[a-z]+\\s*\\(([^)]*)\\).*$", "\\1", lhs)))
+    if (ty == "same") { it[[length(it) + 1L]] <- list(type = "same", names = nm, values = numeric(0), freeze = FALSE); next }
+    if (!ty %in% c("diag", "block")) { ty <- "diag"; nm <- trimws(sub("\\(.*$", "", lhs)) }
+    rhs <- trimws(sub("^[^=]*=", "", q)); v <- num(ts_split(sub("^c\\s*\\((.*)\\)\\s*$", "\\1", rhs)))
+    it[[length(it) + 1L]] <- list(type = ty, names = nm, values = v, freeze = grepl("freeze", sub("^[a-z]+\\s*\\([^)]*\\)", "", lhs))) }
+  en <- unique(unlist(lapply(it, `[[`, "names"))); O <- matrix(0, length(en), length(en), dimnames = list(en, en)); same_of <- stats::setNames(character(0), character(0)); prev <- NULL
+  for (z in it) { k <- length(z$names)
+    if (z$type == "diag") for (i in seq_len(k)) O[z$names[i], z$names[i]] <- z$values[i]
+    else if (z$type == "block") { p <- 0L; for (i in seq_len(k)) for (j in seq_len(i)) { p <- p + 1L; O[z$names[i], z$names[j]] <- O[z$names[j], z$names[i]] <- z$values[p] } }
+    else if (!is.null(prev) && length(prev$names) == k) { for (i in seq_len(k)) for (j in seq_len(k)) O[z$names[i], z$names[j]] <- O[prev$names[i], prev$names[j]]; same_of[z$names] <- prev$names }
+    if (z$type != "same") prev <- z }
+  # residual error SDs: error(name(freeze) = value)
+  sg <- do.call(rbind, lapply(unlist(lapply(ts_calls(x, "error"), function(c0) ts_split(c0$inner))), function(q) { if (!grepl("=", q)) return(NULL)
+    lhs <- trimws(sub("=.*$", "", q)); data.frame(name = trimws(sub("\\(.*$", "", lhs)), value = num(sub("^[^=]*=", "", q)), freeze = grepl("freeze", lhs), stringsAsFactors = FALSE) }))
+  if (is.null(sg)) sg <- data.frame(name = character(0), value = numeric(0), freeze = logical(0))
+  # covariates (categorical: X()), dose points, responses
+  cv <- unlist(lapply(c("covariate", "fcovariate", "interpolate"), function(k) unlist(lapply(ts_calls(x, k), function(c0) ts_split(c0$inner)))))
+  cv <- cv[nzchar(cv)]; cvn <- trimws(gsub("[()*]", "", cv)); covs <- data.frame(name = cvn, categorical = grepl("\\(\\s*\\)", cv), stringsAsFactors = FALSE)[!duplicated(cvn), , drop = FALSE]
+  dp <- unlist(lapply(c("dosepoint", "dosepoint2"), function(k) vapply(ts_calls(x, k), function(c0) trimws(ts_split(c0$inner)[1]), "")))
+  dur <- unlist(lapply(c("dosepoint", "dosepoint2"), function(k) vapply(ts_calls(x, k), function(c0) { p <- ts_split(c0$inner); d <- grep("^duration\\s*=", p, value = TRUE)[1]
+    if (is.na(d)) "" else gsub("[() ]", "", sub("^duration\\s*=", "", d)) }, "")))
+  ob <- do.call(rbind, lapply(ts_calls(x, "observe"), function(c0) { p <- ts_split(c0$inner)[1]; o <- trimws(sub("=.*$", "", p)); e <- trimws(sub("^[^=]*=", "", p))
+    pr <- regmatches(e, regexpr("^\\(?\\s*[A-Za-z_][A-Za-z0-9_]*", e)); pr <- gsub("[( ]", "", pr)
+    data.frame(name = o, pred = if (length(pr) && !grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*\\(", sub("^\\(\\s*", "", e))) pr else NA_character_, kind = "continuous", stringsAsFactors = FALSE) }))
+  for (k in c("multi", "LL", "count", "ordinal", "event")) for (c0 in ts_calls(x, k)) ob <- rbind(ob, data.frame(name = trimws(ts_split(c0$inner)[1]), pred = NA_character_, kind = k, stringsAsFactors = FALSE))
+  if (is.null(ob)) ob <- data.frame(name = character(0), pred = character(0), kind = character(0))
+  # occasion covariates: (OCC == k) * nXIOVk
+  occ <- unique(sub("^\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*==.*$", "\\1", regmatches(x, gregexpr("\\(\\s*[A-Za-z_][A-Za-z0-9_]*\\s*==\\s*[0-9]+\\s*\\)\\s*\\*\\s*n[A-Za-z0-9_]*", x))[[1]]))
+  list(fixef = fx, omega = O, same = same_of, sigma = sg, covs = covs, doses = unique(dp), dur = stats::setNames(dur, dp)[!duplicated(dp)], obs = ob, occ = occ) }
+# write values into the PML: fixef = named values, omega = matrix (named etas; same() items untouched: they follow the
+# item before), sigma = named residual SDs. Bounds, freeze and comments are kept.
+ts_model_set <- function(pml, fixef = NULL, omega = NULL, sigma = NULL) {
+  x <- paste(pml, collapse = "\n"); rx <- function(n) gsub("([.])", "\\\\\\1", n)
+  if (length(fixef)) x <- ts_sub_calls(x, "fixef", function(s) { for (n in names(fixef)) { v <- ts_fmt(fixef[[n]])
+      s <- sub(sprintf("((?<![A-Za-z0-9_])%s\\s*(\\(\\s*freeze\\s*\\))?\\s*=\\s*c\\(\\s*[^,()]*,\\s*)[^,()]*", rx(n)), paste0("\\1", v), s, perl = TRUE)
+      s <- sub(sprintf("((?<![A-Za-z0-9_])%s\\s*(\\(\\s*freeze\\s*\\))?\\s*=\\s*)(-?[0-9.]+([eE][-+]?[0-9]+)?)(?=\\s*(,|$|\\n))", rx(n)), paste0("\\1", v), s, perl = TRUE) }; s })
+  if (length(sigma)) x <- ts_sub_calls(x, "error", function(s) { for (n in names(sigma))
+      s <- sub(sprintf("((?<![A-Za-z0-9_])%s\\s*(\\(\\s*freeze\\s*\\))?\\s*=\\s*)(-?[0-9.]+([eE][-+]?[0-9]+)?)", rx(n)), paste0("\\1", ts_fmt(sigma[[n]])), s, perl = TRUE); s })
+  if (!is.null(omega) && length(omega)) x <- ts_sub_calls(x, "ranef", function(s) { q <- ts_split(s)
+      q <- vapply(q, function(z) { lhs <- trimws(sub("=.*$", "", z)); ty <- sub("\\s*\\(.*$", "", lhs); if (!ty %in% c("diag", "block")) return(z)
+        nm <- trimws(ts_split(sub("^[a-z]+\\s*\\(([^)]*)\\).*$", "\\1", lhs))); if (!all(nm %in% rownames(omega))) return(z)
+        v <- if (ty == "diag") diag(omega)[nm] else unlist(lapply(seq_along(nm), function(i) omega[nm[i], nm[seq_len(i)]]))
+        paste0(lhs, " = c(", paste(vapply(v, ts_fmt, ""), collapse = ", "), ")") }, "")
+      paste(q, collapse = ", ") })
+  strsplit(x, "\n", fixed = TRUE)[[1]] }
+# no between-subject variability: every variance x 1e-8 (each simulated subject = the typical subject of its covariates)
+ts_no_iiv <- function(pml) { m <- ts_model_read(pml); if (!length(m$omega)) return(pml); ts_model_set(pml, omega = m$omega * 1e-8) }
+# the model of a FINISHED FIT with its final estimates (theta.csv: fixed effects and residual SDs; omega.csv: the matrix)
+ts_model_from_fit <- function(fit_dir) {
+  mf <- file.path(fit_dir, "fitted_model.mmdl"); L <- if (file.exists(mf)) readLines(mf, warn = FALSE) else readLines(file.path(fit_dir, "test.mdl"), warn = FALSE)
+  a <- which(trimws(L) == "##MODEL")[1]; if (!is.na(a)) { b <- grep("^##", L); b <- b[b > a][1]; L <- L[(a + 1L):(if (is.na(b)) length(L) else b - 1L)] }
+  L <- L[!grepl("^\\s*secondary\\s*\\(", L)]; m <- ts_model_read(L)
+  th <- utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE); v <- stats::setNames(suppressWarnings(as.numeric(th$Estimate)), th$Parameter)
+  O <- NULL; om <- tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, colClasses = "character"), error = function(e) NULL)
+  if (!is.null(om)) { et <- setdiff(names(om), c("Scenario", "Label")); i0 <- which(om$Label == "Omega")[1]
+    if (!is.na(i0) && length(et)) { B <- om[seq(i0 + 1L, length.out = length(et)), , drop = FALSE]; O <- m$omega
+      for (r in seq_len(nrow(B))) if (B$Label[r] %in% rownames(O)) for (c0 in intersect(et, colnames(O))) O[B$Label[r], c0] <- suppressWarnings(as.numeric(B[[c0]][r])) } }
+  ts_model_set(L, fixef = v[intersect(names(v), m$fixef$name)], omega = O, sigma = v[intersect(names(v), m$sigma$name)]) }
+# simulate a PML model with the NLME engine on a design (data.frame with the columns of `map`, one row per dose / record).
+# map: named vector model name -> design column (id, time, dose points, covariates, responses). Every subject needs at
+# least one observation record (else the engine draws no random effects). times: output times; vars: the outputs
+# (predictions and responses). Returns data.frame(ID, time, <vars>), every subject x every output time.
+ts_engine_sim <- function(pml, design, map, times, vars, wd, seed = 1L) {
+  dir.create(wd, recursive = TRUE, showWarnings = FALSE); wd <- normalizePath(wd, winslash = "/"); old <- list.files(wd, full.names = TRUE); unlink(old, recursive = TRUE)
+  utils::write.csv(design, file.path(wd, "design.csv"), row.names = FALSE, quote = FALSE, na = ".")
+  p <- pml; p[1] <- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", p[1])
+  meth <- if (length(ts_calls(ts_nocomment(p), "ranef"))) "FOCE-ELS" else "Naive-Pooled"
+  L <- c("##DATA design.csv", "", paste0("##MAP  ", paste(paste0(names(map), "=", map), collapse = " ")), "", "##MODEL", p, "",
+         "##TABLES", sprintf('simtbl(file="sim_out.csv", time(%s), %s)', paste(ts_fmt(sort(unique(times))), collapse = ", "), paste(vars, collapse = ", ")), "",
+         "##ESTARGS", sprintf("sort=FALSE method=%s numIterations=0 stdErr=None", meth), "", "##SIMARGS", sprintf("numReplicates=1 seed=%d sort=FALSE", as.integer(seed)), "")
+  mf <- file.path(wd, "simulation.mmdl"); writeLines(L, mf); hj <- file.path(wd, "host.json")
+  writeLines(c("{", '  "profile_name": "local",', '  "hostname": "localhost",', sprintf('  "os": "%s",', if (.Platform$OS.type == "windows") "Windows" else "Linux"),
+               '  "parallel_mode": "None",', '  "cores_number": "1"', "}"), hj)
+  owd <- setwd(wd); on.exit(setwd(owd), add = TRUE)
+  utils::capture.output(suppressMessages(try(Certara.RsNLME::run_metamodel(mf, nlme_hostPath = hj), silent = TRUE))); setwd(owd)
+  f <- list.files(wd, "^sim_out\\.csv$", recursive = TRUE, full.names = TRUE)[1]
+  if (is.na(f) || file.size(f) < 50) { ef <- list.files(wd, "^err[0-9]*\\.txt$|compilelog\\.txt$", recursive = TRUE, full.names = TRUE)
+    msg <- unique(unlist(lapply(ef, readLines, warn = FALSE))); stop(paste(c("the engine gave no simulation:", utils::head(msg[nzchar(msg)], 5)), collapse = "\n"), call. = FALSE) }
+  S <- utils::read.csv(f, check.names = FALSE); nm <- names(S)
+  ic <- rev(grep("^id[0-9]", nm, value = TRUE)); ic <- ic[vapply(ic, function(c0) length(unique(S[[c0]])) > 1, TRUE)][1]; if (is.na(ic)) ic <- grep("^id", nm, value = TRUE)[1]
+  out <- data.frame(ID = S[[ic]], time = as.numeric(S$time)); for (v in vars) out[[v]] <- suppressWarnings(as.numeric(S[[v]]))
+  out <- out[order(out$ID, out$time), , drop = FALSE]; out <- out[!duplicated(out[, c("ID", "time")], fromLast = TRUE), , drop = FALSE]; rownames(out) <- NULL
+  attr(out, "files") <- c(mf, file.path(wd, "design.csv")); out }
+# categorical codes: "M = 0, F = 1" -> c(M = "0", F = "1")
+ts_codes <- function(txt) { p <- trimws(strsplit(txt %ts_or% "", ",")[[1]]); p <- p[grepl("=", p, fixed = TRUE)]; stats::setNames(trimws(sub("^[^=]*=", "", p)), trimws(sub("=.*$", "", p))) }
+# a TEST design: every subject of `subj` (the simulated covariates of step 1) gets one regimen (amt every tau, n doses
+# into dose point dose_to, infusion duration dur when the model reads it) and one observation record (tau / 2).
+# covmap: model covariate -> list(col = column of subj or "", value = fixed value, codes = "M = 0, F = 1"); occasion
+# covariates: the dose number (each dose starts a new occasion) or 1.
+ts_test_design <- function(model, subj, amt, tau, n, dose_to, dur = 0, covmap = list(), occ_per_dose = TRUE) {
+  m <- if (is.list(model) && !is.null(model$fixef)) model else ts_model_read(model)
+  if (!dose_to %in% m$doses) stop("dose point ", dose_to, " is not in the model (", paste(m$doses, collapse = ", "), ")", call. = FALSE)
+  N <- nrow(subj); tt <- (seq_len(n) - 1) * tau; nr <- length(tt) + 1L
+  D <- data.frame(ID = rep(seq_len(N), each = nr), TIME = rep(c(tt, tau / 2), N), stringsAsFactors = FALSE)
+  isobs <- rep(c(rep(FALSE, length(tt)), TRUE), N); D$AMT <- ifelse(isobs, NA, amt)
+  ob <- m$obs$name[m$obs$kind == "continuous"][1]; if (is.na(ob)) ob <- m$obs$name[1]
+  D$DV <- ifelse(isobs, 1, NA); D$MDV <- as.integer(!isobs)
+  map <- c(id = "ID", time = "TIME"); map[dose_to] <- "AMT"; map[ob] <- "DV"; map["MDV"] <- "MDV"
+  ds <- m$dur[[dose_to]] %ts_or% ""; if (nzchar(ds) && ds %in% m$covs$name) { D$DUR <- ifelse(isobs, NA, dur); map[ds] <- "DUR" }
+  ndose <- rep(c(seq_along(tt), length(tt)), N)
+  for (k in setdiff(m$covs$name, c(ds, names(map)))) { cm <- covmap[[k]] %ts_or% list(); col <- cm$col %ts_or% ""
+    if (k %in% m$occ) { v <- if (isTRUE(occ_per_dose)) ndose else rep(1L, nrow(D)) }
+    else if (nzchar(col)) { if (!col %in% names(subj)) stop("covariate ", k, ": no column ", col, " in the simulated subjects", call. = FALSE); v <- subj[[col]][D$ID]
+      cd <- ts_codes(cm$codes %ts_or% ""); if (length(cd)) { u <- setdiff(unique(as.character(v)), names(cd)); if (length(u)) stop("covariate ", k, ": no code for ", paste(u, collapse = ", "), call. = FALSE); v <- unname(cd[as.character(v)]) } }
+    else if (!is.null(cm$value) && nzchar(as.character(cm$value))) v <- rep(cm$value, nrow(D))
+    else stop("covariate ", k, " of the model: choose a simulated covariate or give a value", call. = FALSE)
+    D[[k]] <- v; map[k] <- k }
+  for (k in setdiff(m$doses, names(map))) { cn <- paste0("AMT_", k); D[[cn]] <- NA; map[k] <- cn }      # the other dose points: no dose
+  o <- order(D$ID, D$TIME, !is.na(D$AMT)); D <- D[o, , drop = FALSE]; rownames(D) <- NULL                # by subject and time (a sample before a dose at the same time)
+  list(design = D, map = map, obs = ob) }
+# percentiles by time of every output
+ts_bands <- function(S, vars, probs = c(0.05, 0.5, 0.95)) do.call(rbind, lapply(vars, function(v) { q <- stats::aggregate(S[[v]], list(time = S$time), function(z) stats::quantile(z, probs, na.rm = TRUE, names = FALSE))
+  data.frame(output = v, time = q$time, p05 = q$x[, 1], median = q$x[, 2], p95 = q$x[, 3]) }))
 #<<< TS CORE
 
 # the R script of a simulation: the functions above word for word, the spec, the simulation, the csv
@@ -187,7 +342,7 @@ ts_example <- function() list(n = 500L, seed = 1L, name = "example",
                list(name = "CRCL", trans = "log", lambda = NA, a = NA, b = NA, min = 15, max = 250, digits = 0)),
   params = list("(all)" = list(mean = c(log(80), 0, log(100)), sd = c(0.18, 1, 0.3), cor = matrix(c(1, 0, 0.3, 0, 1, -0.5, 0.3, -0.5, 1), 3)),
                 "SEX=F" = list(mean = c(log(66), 0, log(88)), sd = c(0.2, 1, 0.3), cor = matrix(c(1, 0, 0.3, 0, 1, -0.5, 0.3, -0.5, 1), 3))))
-ts_ui <- function(id) { ns <- NS(id)
+ts_cov_ui <- function(ns) {
   bslib::layout_sidebar(
     sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 1 Covariates of the simulated subjects",
       div(class = "small text-muted mb-2", "Each continuous covariate is changed into a normal one (log, logit, Box-Cox ...); together they are one multivariate normal with ",
@@ -241,6 +396,7 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   rv <- reactiveValues(spec = NULL, sim = NULL, data = NULL, stratum = "(all)", saved_n = 0)
   folder <- reactive({ p <- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "trial_simulation_no_project") else p, "trial_simulation") })
   note <- function(m, type = "error") showNotification(m, type = type, duration = if (type == "error") 10 else 5)
+  ts_model_logic(input, output, session, rv, folder, note)                                   # step 2: the model
   cnames <- reactive(vapply(rv$spec$conts %ts_or% list(), `[[`, "", "name"))
   set_spec <- function(s) { rv$spec <- s; updateTextAreaInput(session, "cats", value = ts_cats_text(s$cats)); updateCheckboxInput(session, "joint_on", value = !is.null(s$joint) && length(s$joint) > 0)
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
@@ -374,5 +530,178 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
   output$subj <- DT::renderDT({ x <- rv$sim; req(x); DT::datatable(x, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
   output$spec_txt <- renderText({ s <- rv$spec; req(s); paste(utils::capture.output(utils::str(s, give.attr = FALSE, vec.len = 6)), collapse = "\n") })
 })
+
+# ---- the tab: 1 Covariates | 2 Model (more steps will come: design, endpoints, adverse events, enrollment, dropout)
+ts_ui <- function(id) { ns <- NS(id)
+  bslib::navset_underline(id = ns("step"),
+    bslib::nav_panel("1  Covariates", ts_cov_ui(ns)),
+    bslib::nav_panel("2  Model", ts_model_ui(ns))) }
+ts_model_ui <- function(ns) bslib::layout_sidebar(
+  sidebar = bslib::sidebar(width = 500, title = "Trial simulation - 2 The model used for the simulation",
+    div(class = "small text-muted mb-2", "The model that will generate the responses of the simulated subjects: its structure, fixed effects, random effects ",
+        "(between subjects and between occasions) and residual error. Take a finished fit (its final estimates), or a model of your project or of the Library ",
+        "(drawn or changed in the Model builder), then set the values. The NLME engine simulates it, exactly as Phoenix would."),
+    bslib::accordion(id = ns("macc"), open = "A Model",
+      bslib::accordion_panel("A Model",
+        radioButtons(ns("m_src"), NULL, c("A finished fit of the project (final estimates)" = "fit", "A model of the project or of the Library" = "file", "PML code (paste)" = "code"), "fit"),
+        conditionalPanel("input.m_src == 'fit'", ns = ns, selectInput(ns("m_fit"), "Fit", NULL, width = "100%")),
+        conditionalPanel("input.m_src == 'file'", ns = ns, selectInput(ns("m_file"), "Model", NULL, width = "100%"),
+          div(class = "small text-muted mb-2", "To draw a new model or change one: the Model builder (tab 4); save it there, then click Refresh.")),
+        conditionalPanel("input.m_src == 'code'", ns = ns, textAreaInput(ns("m_code"), NULL, "", rows = 8, width = "100%", placeholder = "test(){ ... }")),
+        div(class = "pk-btns", actionButton(ns("m_load"), "Use this model", class = "btn-primary btn-sm", icon = icon("check")),
+            actionButton(ns("m_refresh"), "Refresh the lists", class = "btn-outline-secondary btn-sm", icon = icon("rotate")),
+            actionButton(ns("m_builder"), "Open the Model builder", class = "btn-outline-secondary btn-sm", icon = icon("diagram-project")))),
+      bslib::accordion_panel("B Values for the simulation",
+        div(class = "small text-muted mb-1", "Double-click a value to change it."),
+        div(class = "small fw-bold", "Fixed effects"), DT::DTOutput(ns("m_fx")),
+        div(class = "small fw-bold mt-2", "Random effects: variances and covariances (omega)"),
+        div(class = "small text-muted", "IOV = one eta per occasion with the same variance (change the first). On a log scale (exp(eta)), CV % is about 100 x sqrt(variance)."),
+        DT::DTOutput(ns("m_om")),
+        div(class = "small fw-bold mt-2", "Residual error (SD)"), DT::DTOutput(ns("m_sg"))),
+      bslib::accordion_panel("C Covariates of the model",
+        div(class = "small text-muted mb-1", "Each covariate of the model takes a covariate simulated in step 1 (or one value for everybody). A categorical covariate of ",
+            "the model uses codes: give them (e.g. M = 0, F = 1). An occasion covariate is set by the design."),
+        uiOutput(ns("m_cov_ui"))),
+      bslib::accordion_panel("D Test the model",
+        div(class = "small text-muted mb-1", "A quick simulation with one regimen, to see that the model and the values behave. The trial design (regimens, cohorts, ",
+            "sampling times) is the next step."),
+        div(class = "d-flex gap-2", numericInput(ns("t_amt"), "Amount", 100, min = 0), numericInput(ns("t_tau"), "Interval", 24, min = 0.001), numericInput(ns("t_n"), "Doses", 1, min = 1, step = 1)),
+        div(class = "d-flex gap-2", selectInput(ns("t_dp"), "Dose into", NULL), numericInput(ns("t_dur"), "Infusion duration", 0, min = 0), numericInput(ns("t_end"), "End time (blank = last interval)", NA, min = 0)),
+        div(class = "d-flex gap-2", numericInput(ns("t_nsub"), "Subjects", 100, min = 1, step = 50), numericInput(ns("t_seed"), "Seed", 1, min = 1)),
+        checkboxInput(ns("t_iiv"), "Between-subject variability (unticked: each subject = the typical subject of its covariates)", TRUE),
+        checkboxInput(ns("t_occ"), "A new occasion at each dose (IOV)", TRUE),
+        actionButton(ns("t_run"), "Simulate (NLME engine, about 20 s)", class = "btn-success btn-sm", icon = icon("play"))),
+      bslib::accordion_panel("E Save",
+        textInput(ns("m_name"), "Name", "model_1"),
+        actionButton(ns("m_save"), "Save: the model with its values, the settings and the R script", class = "btn-primary btn-sm", icon = icon("floppy-disk")), uiOutput(ns("m_saved")),
+        selectInput(ns("m_open_f"), "Open a saved model", NULL, width = "100%"), actionButton(ns("m_open"), "Open", class = "btn-outline-primary btn-sm", icon = icon("folder-open"))))),
+  div(uiOutput(ns("m_msg")),
+    bslib::navset_card_tab(id = ns("mtab"),
+      bslib::nav_panel("Test simulation", selectInput(ns("t_out"), "Output", NULL), checkboxInput(ns("t_log"), "Log scale", FALSE), plotOutput(ns("t_plot"), height = "420px"),
+                       div(class = "small text-muted", "Line = median, band = 5th - 95th percentile of the simulated subjects."), DT::DTOutput(ns("t_tab"))),
+      bslib::nav_panel("Model code (with the values)", verbatimTextOutput(ns("m_pml"))))))
+
+ts_model_logic <- function(input, output, session, rv, folder, note) { ns <- session$ns
+  mv <- reactiveValues(pml = NULL, src = "", sim = NULL, files = NULL)
+  minfo <- reactive({ req(mv$pml); ts_model_read(mv$pml) })
+  # the lists: fits of the project, models of the project and of the Library
+  fits <- reactive({ input$m_refresh; p <- dirname(folder()); f <- list.files(p, "^theta\\.csv$", recursive = TRUE, full.names = TRUE)
+    d <- dirname(f); d <- d[file.exists(file.path(d, "fitted_model.mmdl")) | file.exists(file.path(d, "test.mdl"))]; d <- d[order(file.mtime(d), decreasing = TRUE)]
+    stats::setNames(d, sub(paste0("^", gsub("([.\\\\+*?^$()])", "\\\\\\1", normalizePath(p, winslash = "/")), "/?"), "", normalizePath(d, winslash = "/"))) })
+  observe({ updateSelectInput(session, "m_fit", choices = fits())
+    mf <- if (exists("mb_model_files")) tryCatch(mb_model_files(), error = function(e) list()) else list(); updateSelectInput(session, "m_file", choices = mf) })
+  observeEvent(input$m_builder, bslib::nav_select("main_nav", "4  Model builder", session = session$rootScope()))
+  load_pml <- function(p, src) { m <- tryCatch(ts_model_read(p), error = function(e) conditionMessage(e)); if (is.character(m)) { note(m); return() }
+    if (!nrow(m$fixef)) { note("No fixed effect found: is this PML code?"); return() }
+    mv$pml <- p; mv$src <- src; mv$sim <- NULL; updateSelectInput(session, "t_dp", choices = m$doses, selected = m$doses[1])
+    note(sprintf("Model: %d fixed effects, %d etas, %d residual SD(s), %d covariate(s), dose point(s) %s.", nrow(m$fixef), nrow(m$omega), nrow(m$sigma), nrow(m$covs), paste(m$doses, collapse = ", ")), "message")
+    bslib::accordion_panel_open("macc", "B Values for the simulation") }
+  observeEvent(input$m_load, { s <- input$m_src
+    if (s == "fit") { d <- input$m_fit; if (!length(d) || !nzchar(d)) { note("No finished fit in this project."); return() }
+      p <- tryCatch(ts_model_from_fit(d), error = function(e) conditionMessage(e)); if (length(p) == 1 && !grepl("\\{", p)) { note(p); return() }; load_pml(p, paste("fit", basename(d))) }
+    else if (s == "file") { f <- input$m_file; if (!length(f) || !file.exists(f)) { note("Choose a model."); return() }
+      p <- if (exists("mb_model_text")) mb_model_text(f) else readLines(f, warn = FALSE); load_pml(p, paste("model", basename(f))) }
+    else { p <- strsplit(input$m_code %ts_or% "", "\n")[[1]]; if (!any(grepl("\\{", p))) { note("Paste the PML code: name(){ ... }"); return() }; load_pml(p, "pasted code") } })
+  # ---- values
+  output$m_fx <- DT::renderDT({ m <- minfo(); d <- data.frame(`Fixed effect` = m$fixef$name, Value = signif(m$fixef$value, 6), Lower = m$fixef$lower, Upper = m$fixef$upper, check.names = FALSE)
+    DT::datatable(d, rownames = FALSE, selection = "none", options = list(dom = "t", pageLength = 100), editable = list(target = "cell", disable = list(columns = c(0L, 2L, 3L)))) })
+  observeEvent(input$m_fx_cell_edit, { e <- input$m_fx_cell_edit; m <- minfo(); v <- suppressWarnings(as.numeric(e$value)); n <- m$fixef$name[e$row]
+    if (!is.finite(v)) { note("A number, please."); mv$pml <- mv$pml; return() }
+    if ((is.finite(m$fixef$lower[e$row]) && v <= m$fixef$lower[e$row]) || (is.finite(m$fixef$upper[e$row]) && v >= m$fixef$upper[e$row])) { note(paste(n, "must stay between its bounds.")); mv$pml <- mv$pml; return() }
+    mv$pml <- ts_model_set(mv$pml, fixef = stats::setNames(v, n)); mv$sim <- NULL })
+  om_df <- reactive({ m <- minfo(); O <- m$omega; if (!length(O)) return(NULL); d <- data.frame(Eta = rownames(O), round(O, 6), check.names = FALSE)
+    d$`CV % (log scale)` <- round(100 * sqrt(pmax(diag(O), 0)), 1); d$Note <- ifelse(rownames(O) %in% names(m$same), paste("IOV: same as", m$same[rownames(O)]), ""); d })
+  output$m_om <- DT::renderDT({ d <- om_df(); req(d); DT::datatable(d, rownames = FALSE, selection = "none", options = list(dom = "t", pageLength = 100, scrollX = TRUE),
+    editable = list(target = "cell", disable = list(columns = c(0L, ncol(d) - 2L, ncol(d) - 1L)))) })
+  observeEvent(input$m_om_cell_edit, { e <- input$m_om_cell_edit; m <- minfo(); O <- m$omega; i <- e$row; j <- e$col; v <- suppressWarnings(as.numeric(e$value))
+    en <- rownames(O); if (en[i] %in% names(m$same) || en[j] %in% names(m$same)) { note("An IOV eta of a later occasion follows the first one: change the first."); mv$pml <- mv$pml; return() }
+    if (!is.finite(v) || (i == j && v < 0)) { note("A variance >= 0 (or a covariance)."); mv$pml <- mv$pml; return() }
+    if (i != j && O[i, j] == 0 && !ts_same_block(mv$pml, en[i], en[j])) { note("These two etas are not in the same block: a covariance needs block(...) in the model (Model builder or code)."); mv$pml <- mv$pml; return() }
+    O[i, j] <- O[j, i] <- v; ev <- min(eigen(O, symmetric = TRUE, only.values = TRUE)$values)
+    if (ev < -1e-10) { note("This covariance is too large for the two variances (the correlation would be beyond -1 or 1)."); mv$pml <- mv$pml; return() }
+    mv$pml <- ts_model_set(mv$pml, omega = O); mv$sim <- NULL })
+  output$m_sg <- DT::renderDT({ m <- minfo(); req(nrow(m$sigma)); DT::datatable(data.frame(`Residual error` = m$sigma$name, SD = signif(m$sigma$value, 6), check.names = FALSE), rownames = FALSE, selection = "none",
+    options = list(dom = "t"), editable = list(target = "cell", disable = list(columns = 0L))) })
+  observeEvent(input$m_sg_cell_edit, { e <- input$m_sg_cell_edit; m <- minfo(); v <- suppressWarnings(as.numeric(e$value))
+    if (!is.finite(v) || v < 0) { note("An SD >= 0."); mv$pml <- mv$pml; return() }; mv$pml <- ts_model_set(mv$pml, sigma = stats::setNames(v, m$sigma$name[e$row])); mv$sim <- NULL })
+  output$m_pml <- renderText(paste(mv$pml %ts_or% "Choose a model (panel A).", collapse = "\n"))
+  # ---- covariates of the model -> simulated covariates of step 1
+  sim_cols <- reactive({ s <- rv$spec; c(vapply(s$cats %ts_or% list(), `[[`, "", "name"), vapply(s$conts %ts_or% list(), `[[`, "", "name")) })
+  output$m_cov_ui <- renderUI({ m <- minfo(); cv <- m$covs[!m$covs$name %in% c(unname(m$dur), m$occ), , drop = FALSE]
+    if (!nrow(cv)) return(div(class = "small", "This model has no covariate."))
+    sc <- sim_cols(); if (!length(sc)) return(div(class = "small text-warning", "Simulate the covariates first (step 1), or give a value for each."))
+    tagList(lapply(seq_len(nrow(cv)), function(i) { k <- cv$name[i]; hit <- sc[toupper(sc) == toupper(k)][1]
+      lv <- NULL; if (!is.na(hit)) { cc <- Filter(function(c) c$name == hit, rv$spec$cats); if (length(cc)) lv <- unlist(cc[[1]]$levels) }
+      dc <- if (cv$categorical[i] && length(lv)) { if (all(grepl("^-?[0-9]+$", lv))) "" else paste(sprintf("%s = %d", lv, seq_along(lv) - 1L), collapse = ", ") } else ""
+      div(class = "d-flex gap-2 align-items-end", div(style = "width: 90px", tags$code(k), if (cv$categorical[i]) tags$small(" (categorical)")),
+        selectInput(ns(paste0("cm_col_", k)), "Simulated covariate", c("(one value)" = "", sc), if (is.na(hit)) "" else hit, width = "170px"),
+        if (cv$categorical[i]) textInput(ns(paste0("cm_cod_", k)), "Codes", dc, width = "150px", placeholder = "M = 0, F = 1"),
+        textInput(ns(paste0("cm_val_", k)), "or value", "", width = "90px")) })) })
+  covmap <- reactive({ m <- minfo(); out <- list(); for (k in m$covs$name) out[[k]] <- list(col = input[[paste0("cm_col_", k)]] %ts_or% "", codes = input[[paste0("cm_cod_", k)]] %ts_or% "",
+    value = input[[paste0("cm_val_", k)]] %ts_or% ""); out })
+  # ---- test simulation (engine)
+  observeEvent(input$t_run, { req(mv$pml); m <- minfo(); n <- as.integer(input$t_nsub %ts_or% 100)
+    subj <- if (!is.null(rv$sim)) { s <- rv$sim; if (nrow(s) < n) s[sample.int(nrow(s), n, replace = TRUE), , drop = FALSE] else s[seq_len(n), , drop = FALSE] }
+            else if (!is.null(rv$spec)) tryCatch(ts_simulate(modifyList(rv$spec, list(n = n))), error = function(e) NULL) else data.frame(ID = seq_len(n))
+    if (is.null(subj)) { note("The covariates of step 1 cannot be simulated: check step 1."); return() }
+    td <- tryCatch(ts_test_design(m, subj, input$t_amt, input$t_tau, as.integer(input$t_n), input$t_dp, input$t_dur %ts_or% 0, covmap(), isTRUE(input$t_occ)), error = function(e) conditionMessage(e))
+    if (is.character(td)) { note(td); return() }
+    te <- if (is.finite(input$t_end %ts_or% NA) && input$t_end > 0) input$t_end else input$t_tau * as.integer(input$t_n)
+    tg <- sort(unique(signif(c(seq(0, te, length.out = 121), (seq_len(as.integer(input$t_n)) - 1) * input$t_tau), 8))); tg <- tg[tg <= te]
+    vars <- unique(stats::na.omit(c(m$obs$pred[m$obs$kind == "continuous"], m$obs$name[m$obs$kind == "continuous"])))
+    if (!length(vars)) { note("The test shows continuous responses (observe); this model has none: its responses will be simulated in the trial."); return() }
+    p <- if (isTRUE(input$t_iiv)) mv$pml else ts_no_iiv(mv$pml); wd <- file.path(tempdir(), "ts_engine", session$token)
+    r <- withProgress(message = "NLME engine: simulating ...", value = 0.3, tryCatch(ts_engine_sim(p, td$design, td$map, tg, vars, wd, seed = input$t_seed %ts_or% 1), error = function(e) conditionMessage(e)))
+    if (is.character(r)) { note(r); return() }; mv$sim <- list(r = r, vars = vars, design = td, times = tg, subj = subj); updateSelectInput(session, "t_out", choices = vars, selected = vars[1])
+    note(sprintf("%d subjects simulated.", length(unique(r$ID))), "message"); bslib::nav_select("mtab", "Test simulation") })
+  bands <- reactive({ s <- mv$sim; req(s); ts_bands(s$r, s$vars) })
+  output$t_plot <- renderPlot({ b <- bands(); v <- input$t_out; req(v %in% b$output); b <- b[b$output == v, ]; lg <- isTRUE(input$t_log)
+    if (lg) b <- b[b$p05 > 0, ]; req(nrow(b)); graphics::par(mar = c(4, 4.5, 1, 1))
+    graphics::plot(b$time, b$median, type = "n", ylim = range(c(b$p05, b$p95), na.rm = TRUE), log = if (lg) "y" else "", xlab = "Time", ylab = v)
+    graphics::polygon(c(b$time, rev(b$time)), c(b$p05, rev(b$p95)), col = "#c6dbef", border = NA); graphics::lines(b$time, b$median, lwd = 2, col = "#08519c") })
+  output$t_tab <- DT::renderDT({ b <- bands(); for (k in c("p05", "median", "p95")) b[[k]] <- signif(b[[k]], 4); DT::datatable(b, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)) })
+  output$m_msg <- renderUI({ if (is.null(mv$pml)) return(div(class = "alert alert-info small", "Choose the model in panel A."))
+    m <- minfo(); div(class = "alert alert-success small py-2", sprintf("Model (%s): %d fixed effects, %d etas%s, %d residual SD(s); responses %s.", mv$src, nrow(m$fixef), nrow(m$omega),
+      if (length(m$same)) sprintf(" (%d for IOV)", length(m$same) + length(unique(m$same))) else "", nrow(m$sigma), paste(m$obs$name, collapse = ", "))) })
+  # ---- save / open
+  observe({ input$m_save; f <- list.files(folder(), "_model\\.json$", full.names = TRUE); updateSelectInput(session, "m_open_f", choices = stats::setNames(f, sub("_model\\.json$", "", basename(f)))) })
+  observeEvent(input$m_save, { req(mv$pml); nm <- trimws(input$m_name %ts_or% ""); if (!grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) { note("The name: letters, digits, _ . -"); return() }
+    fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); pf <- file.path(fd, paste0(nm, "_model.pml")); writeLines(mv$pml, pf)
+    st <- list(name = nm, source = mv$src, pml = basename(pf), covmap = covmap(), test = list(amt = input$t_amt, tau = input$t_tau, n = input$t_n, dose_to = input$t_dp, dur = input$t_dur,
+      nsub = input$t_nsub, seed = input$t_seed, iiv = isTRUE(input$t_iiv), occ_per_dose = isTRUE(input$t_occ), end = input$t_end))
+    jf <- file.path(fd, paste0(nm, "_model.json")); writeLines(jsonlite::toJSON(st, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null"), jf)
+    sb <- file.path(fd, paste0(nm, "_model_subjects.csv")); if (!is.null(mv$sim$subj)) utils::write.csv(mv$sim$subj, sb, row.names = FALSE) else unlink(sb)
+    sf <- file.path(fd, paste0(nm, "_model.R")); writeLines(ts_model_script(st, pf, TS_FILE, if (file.exists(sb)) sb else NULL), sf)
+    output$m_saved <- renderUI(div(class = "small mt-2", "Saved in ", tags$code(fd), ":", tags$ul(tags$li(basename(pf), " (the model with its values)"), tags$li(basename(jf), " (the settings)"),
+      if (file.exists(sb)) tags$li(basename(sb), " (the subjects of the test)"), tags$li(basename(sf), " (the R script of the test simulation: Source it)")))) })
+  observeEvent(input$m_open, { f <- input$m_open_f; if (!length(f) || !file.exists(f)) return(); st <- jsonlite::fromJSON(f, simplifyVector = FALSE); pf <- file.path(dirname(f), st$pml)
+    if (!file.exists(pf)) { note(paste("Missing:", pf)); return() }; load_pml(readLines(pf, warn = FALSE), st$source %ts_or% "saved")
+    updateTextInput(session, "m_name", value = st$name); tt <- st$test
+    for (k in c("amt", "tau", "n", "dur", "nsub", "seed", "end")) if (!is.null(tt[[k]])) updateNumericInput(session, paste0("t_", k), value = tt[[k]])
+    updateCheckboxInput(session, "t_iiv", value = isTRUE(tt$iiv)); updateCheckboxInput(session, "t_occ", value = isTRUE(tt$occ_per_dose))
+    later::later(function() withReactiveDomain(session, { updateSelectInput(session, "t_dp", selected = tt$dose_to)
+      for (k in names(st$covmap)) { updateSelectInput(session, paste0("cm_col_", k), selected = st$covmap[[k]]$col); updateTextInput(session, paste0("cm_cod_", k), value = st$covmap[[k]]$codes)
+        updateTextInput(session, paste0("cm_val_", k), value = st$covmap[[k]]$value) } }), delay = 0.8) })
+}
+# are two etas in the same block(...) of the model? (a covariance is only possible there)
+ts_same_block <- function(pml, a, b) { x <- ts_nocomment(pml); any(vapply(unlist(lapply(ts_calls(x, "ranef"), function(c0) ts_split(c0$inner))), function(q) {
+  lhs <- trimws(sub("=.*$", "", q)); grepl("^block", lhs) && all(c(a, b) %in% trimws(ts_split(sub("^[a-z]+\\s*\\(([^)]*)\\).*$", "\\1", lhs)))) }, TRUE)) }
+# the R script of a saved model: the functions of the app (TS CORE) + the test simulation of the screen (NLME engine)
+ts_model_script <- function(st, pml_file, core_file, subj_file = NULL) {
+  L <- readLines(core_file, warn = FALSE, encoding = "UTF-8"); core <- L[(grep("^#>>> TS CORE", L) + 1L):(grep("^#<<< TS CORE", L) - 1L)]; tt <- st$test
+  c("# ============================================================================",
+    sprintf("# Trial simulation, step 2 - model %s (%s), written by the PK workflow app (tab 12) on %s", st$name, st$source, format(Sys.time(), "%Y-%m-%d %H:%M")),
+    "# The test simulation of the screen: the model with its values (the .pml next to this script), the regimen, the subjects",
+    "# of the test (the csv next to this script). Needs RsNLME (the NLME engine).",
+    "# ============================================================================", "", core, "",
+    sprintf("pml <- readLines(%s)", deparse(normalizePath(pml_file, winslash = "/"))),
+    sprintf("covmap <- %s", paste(deparse(st$covmap, width.cutoff = 500L), collapse = "\n")),
+    if (!is.null(subj_file)) sprintf("subj <- utils::read.csv(%s, stringsAsFactors = FALSE)", deparse(normalizePath(subj_file, winslash = "/"))) else sprintf("subj <- data.frame(ID = seq_len(%d))", as.integer(tt$nsub %ts_or% 100)),
+    "m <- ts_model_read(pml)",
+    sprintf("td <- ts_test_design(m, subj, amt = %s, tau = %s, n = %s, dose_to = %s, dur = %s, covmap = covmap, occ_per_dose = %s)", tt$amt, tt$tau, tt$n, deparse(tt$dose_to), tt$dur %ts_or% 0, isTRUE(tt$occ_per_dose)),
+    sprintf("times <- seq(0, %s, length.out = 121)", if (is.finite(as.numeric(tt$end %ts_or% NA))) tt$end else as.numeric(tt$tau) * as.numeric(tt$n)),
+    "vars <- unique(stats::na.omit(c(m$obs$pred[m$obs$kind == 'continuous'], m$obs$name[m$obs$kind == 'continuous'])))",
+    sprintf("r <- ts_engine_sim(%s, td$design, td$map, times, vars, wd = file.path(tempdir(), 'ts_engine'), seed = %s)", if (isTRUE(tt$iiv)) "pml" else "ts_no_iiv(pml)", tt$seed %ts_or% 1),
+    "print(ts_bands(r, vars), digits = 4)") }
 TS_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "trial_sim.R") else "trial_sim.R"
 #<<< QC whole file

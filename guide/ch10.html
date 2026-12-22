@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.61</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,7 +14,7 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
 <a href="../guide/ch10.html" class="cur">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
 <a href="../guide/ch11.html">11. What the Model builder is</a>
@@ -176,7 +176,7 @@
 <p><strong>At the end</strong> step 3 writes <code>RESULTS_INDEX.txt</code> (where everything is) and <code>step3_rerun_all_answers.R</code> (replays the whole session without questions).</p>
 <h3 id="if-you-already-have-a-model">If you already have a model</h3>
 <p>Answer Yes to “Do you already have a model file (.mdl)?”: 1. The <code>.mdl</code> and the dataset; “Run type”: Fitting or Simulation; the number of cores. 2. The column mapping (“Accept this mapping?”). 3. The estimation settings. Defaults: FOCE-ELS, 1000 iterations, matrix-exponent ODE solver, standard errors by Fisher score. A simulation asks the number of replicates (100) and the seed. 4. Optional output tables (TAD, IRES, IWRES …; at least one for a simulation). 5. The <code>.mmdl</code> file name. Step 3 writes <code>&lt;name&gt;.mmdl</code>, <code>&lt;name&gt;_nlme_host.json</code> and <code>RUN_&lt;name&gt;.bat</code>, checks the file, and offers “Run it now (results, GOF, parameter estimates with SE, VPC)?”.</p>
-<div class="pn"><span><a href="ch09.html">&larr; 9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a></span><span><a href="ch11.html">11. What the Model builder is &rarr;</a></span></div>
+<div class="pn"><span><a href="ch09.html">&larr; 9. Tab 12 Trial simulation</a></span><span><a href="ch11.html">11. What the Model builder is &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

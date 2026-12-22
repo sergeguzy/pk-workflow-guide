@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 30 Model builder: how a drawn model is stored - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.60</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.61</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -14,7 +14,7 @@
 <a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
 <a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
 <a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
-<a href="../guide/ch09.html">9. Tab 12 Trial simulation, step 1: the covariates of the simulated subjects</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
 <a href="../guide/ch10.html">10. Tab 3 Model: exploration, NCA and the automatic model development</a>
 <div class="part">Part III. The Model builder</div>
 <a href="../guide/ch11.html">11. What the Model builder is</a>
@@ -316,7 +316,7 @@ mg_has_bql &lt;- function(m) { x &lt;- mg_oopt(m); any(nzchar(x$bql) &amp; x$obs
 mg_trans &lt;- function(m) { x &lt;- m$trans; if (is.null(x) || !is.data.frame(x)) mg_empty()$trans else x }
 #&lt;&lt;&lt; QC piece G01
 </pre>
-<div class="pn"><span><a href="29_trial_simulation.html">&larr; 29. Trial simulation, step 1: the covariates of the simulated subjects</a></span><span><a href="31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses &rarr;</a></span></div>
+<div class="pn"><span><a href="29_trial_simulation.html">&larr; 29. Trial simulation: the covariates of the simulated subjects (step 1) and the model (step 2)</a></span><span><a href="31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
