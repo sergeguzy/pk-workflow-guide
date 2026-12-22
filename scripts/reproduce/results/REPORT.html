@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-21 22:28, R 4.5.2, x86_64-w64-mingw32. 1162 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-21 23:13, R 4.5.2, x86_64-w64-mingw32. 1177 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -652,6 +652,21 @@
 <tr><td>29_trial_simulation_covariates</td><td>json round trip: the same subjects</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>29_trial_simulation_covariates</td><td>the R script (fresh R process) writes the file</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>29_trial_simulation_covariates</td><td>script csv = csv of the functions (byte for byte)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: 200 at 0 (1 h infusion), then 100 at 24, 48, 72 (times)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: dose numbers 1-4, infusion 1, 0, 0, 0</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: sampling 0 and 168 + 0.5 and 2 h after doses 1 and 4</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>a dose number that does not exist stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>the rows of one subject (template)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: 4 doses + 2 samples sorted by time</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>9 subjects: 5 x 7 rows + 4 x 5 rows</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: per kg amount = 2 x WT of each subject</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>entry condition: only women (SEX code 1)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: subject 1 times (doses 0, 24, 48; samples 1, 4, 49, 52)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: occasion = number of doses so far</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>hand: MDV (1 = dose)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>a typed template is used as it is (2 subjects x 3 rows, dose 50, occasion 1)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>an impossible entry condition stops</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>29_trial_simulation_design</td><td>json round trip: the same rows of the trial</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: values 50, 5, 0.2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_model</td><td>omega block: var nV 0.1, cov 0.02, var nCl 0.09</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>

@@ -649,6 +649,21 @@
 "29_trial_simulation_covariates","json round trip: the same subjects","PASS",0,""
 "29_trial_simulation_covariates","the R script (fresh R process) writes the file","PASS",0,""
 "29_trial_simulation_covariates","script csv = csv of the functions (byte for byte)","PASS",0,""
+"29_trial_simulation_design","hand: 200 at 0 (1 h infusion), then 100 at 24, 48, 72 (times)","PASS",0,NA
+"29_trial_simulation_design","hand: dose numbers 1-4, infusion 1, 0, 0, 0","PASS",0,NA
+"29_trial_simulation_design","hand: sampling 0 and 168 + 0.5 and 2 h after doses 1 and 4","PASS",0,NA
+"29_trial_simulation_design","a dose number that does not exist stops","PASS",0,NA
+"29_trial_simulation_design","the rows of one subject (template)","PASS",NA,NA
+"29_trial_simulation_design","hand: 4 doses + 2 samples sorted by time","PASS",0,NA
+"29_trial_simulation_design","9 subjects: 5 x 7 rows + 4 x 5 rows","PASS",0,NA
+"29_trial_simulation_design","hand: per kg amount = 2 x WT of each subject","PASS",0,NA
+"29_trial_simulation_design","entry condition: only women (SEX code 1)","PASS",0,NA
+"29_trial_simulation_design","hand: subject 1 times (doses 0, 24, 48; samples 1, 4, 49, 52)","PASS",0,NA
+"29_trial_simulation_design","hand: occasion = number of doses so far","PASS",0,NA
+"29_trial_simulation_design","hand: MDV (1 = dose)","PASS",0,NA
+"29_trial_simulation_design","a typed template is used as it is (2 subjects x 3 rows, dose 50, occasion 1)","PASS",0,NA
+"29_trial_simulation_design","an impossible entry condition stops","PASS",0,NA
+"29_trial_simulation_design","json round trip: the same rows of the trial","PASS",0,NA
 "29_trial_simulation_model","fixed effects: values 50, 5, 0.2","PASS",0,NA
 "29_trial_simulation_model","fixed effects: lower bound of tvV 0, upper of tvCl 100, tvCl frozen","PASS",0,NA
 "29_trial_simulation_model","omega block: var nV 0.1, cov 0.02, var nCl 0.09","PASS",0,NA

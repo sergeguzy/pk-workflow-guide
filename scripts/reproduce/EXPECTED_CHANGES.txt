@@ -6,3 +6,5 @@
 
 2026-12-21 22:28  new or changed: 29_trial_simulation_model__the_column_mapping_of_the_design.txt, 29_trial_simulation_model__the_model_with_the_new_values.txt
 
+2026-12-21 23:13  new or changed: 29_trial_simulation_design__the_rows_of_one_subject__template_.txt
+
