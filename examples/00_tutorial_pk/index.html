@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>the whole workflow: step 2 conversion, NCA, builder, 1 → 2 compartments + lag, covariate search, report - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.72</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.73</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -96,7 +96,7 @@
 <p><b>What to look for:</b> Each starting value found again by the checks of steps 05 and 36.</p></div></details>
 <h1>Example 00</h1><p><b>the whole workflow: step 2 conversion, NCA, builder, 1 → 2 compartments + lag, covariate search, report</b></p>
 <p class="files"><b>Files:</b> <a href="A_1cmt_oral.mdl">A_1cmt_oral.mdl</a> <a href="A_1cmt_oral.mmdl">A_1cmt_oral.mmdl</a> <a href="B_2cmt_tlag.mdl">B_2cmt_tlag.mdl</a> <a href="B_2cmt_tlag.mmdl">B_2cmt_tlag.mmdl</a> <a href="C_final_WT_SEX_on_Cl.mdl">C_final_WT_SEX_on_Cl.mdl</a> <a href="C_final_WT_SEX_on_Cl.mmdl">C_final_WT_SEX_on_Cl.mmdl</a> <a href="data.csv">data.csv</a> <a href="data_nonmem.csv">data_nonmem.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="00_tutorial_pk.zip"><b>Download all (00_tutorial_pk.zip)</b></a></p>
-<p>Pictures made automatically from the app on 2026-12-21 (tools.ps1); they are made again when the app changes.</p>
+<p>Pictures made automatically from the app on 2026-12-23 (tools.ps1); they are made again when the app changes.</p>
 <p>Each picture shows the app as you will see it. The red arrows are numbered in the order of the clicks: do 1, then 2, then 3 … The list under each picture says what each number does.</p>
 <h2 id="in-pictures">In pictures</h2>
 <h3 id="step-0---open-a-project-for-this-example">Step 0 - Open a project for this example</h3>
@@ -272,7 +272,7 @@
 <li>PD model: No PD</li>
 <li>Click Build the PK/PD model</li>
 </ol>
-<p>A window asks “Start from the NCA?” with the NCA values (V2 = V, Cl2 = Cl proposed for a second compartment): take them.</p>
+<p>A window asks “Start from the NCA?” with the NCA values (V2 and Cl2 from the curve stripping of the data for a second compartment): take them.</p>
 <p><img loading="lazy" src="../../img/00_tutorial_pk_33.webp" /></p>
 <ol type="1">
 <li>Click Yes, take them</li>
