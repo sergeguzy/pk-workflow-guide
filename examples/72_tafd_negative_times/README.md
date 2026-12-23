@@ -84,4 +84,4 @@ True parameters (`true_parameters.csv`):
 | pre-dose samples | NA | TIME = TAFD = -1 and -0.5 h, DV empty (no observation); the NLME engine starts its clock at the first record |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-19.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-23.

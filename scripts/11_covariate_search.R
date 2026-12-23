@@ -13,7 +13,7 @@
 #             scm_setup, scm_fit1, scm_p, scm_run, scm_effects, run_scm
 ###############################################################################################
 
-#>>> QC piece S32: lines 6346-6755 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S32: lines 6347-6756 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # COVARIATE ANALYSIS - stepwise covariate modeling (SCM) on the final base model

@@ -11,15 +11,15 @@
 #
 #  Functions: mg_tte_resuffix, mg_tte, mg_has_tte, mg_has_hazard, mg_tte_names,
 #             mg_tte_factors, mg_tte_default_hazard, mg_tte_hazard, mg_tte_ll, mg_tte_pml,
-#             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv,
-#             mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states, mg_add_markov,
-#             mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov, mg_add_state,
-#             mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of,
-#             mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run,
-#             mg_mkv_vpc_sum
+#             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv_seen,
+#             mg_mkv_start, mg_mkv, mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states,
+#             mg_add_markov, mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov,
+#             mg_add_state, mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug,
+#             mg_mkv_drug_of, mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend,
+#             mg_mkv_sim_run, mg_mkv_vpc_sum
 ###############################################################################################
 
-#>>> QC piece G03: lines 504-896 of model_graph.R
+#>>> QC piece G03: lines 504-905 of model_graph.R
 # the TTE names get the suffix _<base> as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept
@@ -152,6 +152,12 @@ mg_drop_tte <- function(m, o) { m$obs <- m$obs[m$obs$name != o, , drop = FALSE]
 # to the observed state (1 in it, 0 elsewhere), so the next probability is conditional on the previous observed state.
 # FIT: the observed state comes from the data (covariate cov = the same column as the response).
 # SIMULATION: the state is drawn (u = unif()) from the probabilities and the reset uses the DRAWN state (s_<obs>).
+# START = "obs" (the state observed at the first visit): the FIRST visit of a subject only sets the state and adds nothing to the
+# likelihood (seen_<obs> = 0 before it, 1 after it); the transitions count from the second visit. Without this a first visit after
+# time 0 would add log P(same state from time 0 to that visit), and the rates would come out too low.
+mg_mkv_seen <- function(m) unlist(lapply(mg_mkv(m)$obs, function(o) if (identical(mg_mkv_of(m, o)$start, "obs")) paste0("seen_", o)))
+# the start proposed for the data (id, time, y in the order of the visits): one fixed state only when every subject is seen in it AT TIME 0
+mg_mkv_start <- function(id, time, y) { k <- !duplicated(id); f <- unique(y[k]); if (length(f) == 1L && all(time[k] <= 0)) format(f, trim = TRUE) else "obs" }
 mg_mkv <- function(m) { x <- m$mkv; if (is.null(x) || !is.data.frame(x)) return(mg_empty()$mkv)
   for (cl in names(mg_empty()$mkv)) if (!cl %in% names(x)) x[[cl]] <- rep("", nrow(x))
   for (cl in names(x)) x[[cl]][is.na(x[[cl]])] <- ""
@@ -278,15 +284,17 @@ mg_mkv_drug_of <- function(m, from, to) { i <- which(m$flows$from == from & m$fl
   list(form = form, drv = if (identical(drv, e)) "C" else gsub("^\\(|\\)$", "", drv)) }
 # the PML lines of Markov response o; sim = TRUE -> the SIMULATION version (state drawn, reset to the drawn state)
 mg_mkv_pml <- function(m, o, sim = FALSE) { X <- mg_mkv_of(m, o); st <- X$states; cd <- X$codes; K <- length(st)
-  cs <- X$cov; un <- paste0("u_", o); sn <- paste0("s_", o)
+  cs <- X$cov; un <- paste0("u_", o); sn <- paste0("s_", o); obs0 <- identical(X$start, "obs"); se <- paste0("seen_", o)
   ll <- sprintf("log(%s)", paste(sprintf("(%s == %s) * %s", o, cd, st), collapse = " + "))
+  if (obs0) ll <- sprintf("(%s == 1 ? %s : 0)", se, ll)                # the first visit adds nothing: it only sets the state
   src <- if (sim) sn else cs
-  rs <- paste(sprintf("%s = (%s == %s)", st, src, cd), collapse = "; ")
+  rs <- paste(c(sprintf("%s = (%s == %s)", st, src, cd), if (obs0) paste(se, "= 1")), collapse = "; ")
   head <- c(sprintf("\t# %s: continuous-time MARKOV process - states %s (the compartments hold the state probabilities, sum = 1)",
                     o, paste(sprintf("%s = %s", st, cd), collapse = ", ")),
             if (length(X$absorbing)) sprintf("\t#   absorbing (no way back, e.g. dropout): %s", paste(X$absorbing, collapse = ", ")),
-            "\t#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)")
-  if (!sim) return(list(known = cs, lines = c(head,
+            "\t#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)",
+            if (obs0) sprintf("\t#   the first visit of a subject only sets its state (%s = 0 before it): the likelihood starts at the second visit", se))
+  if (!sim) return(list(known = c(cs, if (obs0) se), lines = c(head,
     sprintf("\t#   FIT version: the observed state is read from the data (%s = the same column as %s)", cs, o),
     sprintf("\tcovariate(%s)", cs),
     sprintf("\tLL(%s, %s,", o, ll),
@@ -297,14 +305,15 @@ mg_mkv_pml <- function(m, o, sim = FALSE) { X <- mg_mkv_of(m, o); st <- X$states
     hi <- if (k < K) sprintf("(%s < %s)", un, if (k == 1L) cum[1] else sprintf("(%s)", cum[k])) else ""
     paste(c(cd[k], lo[nzchar(lo)], hi[nzchar(hi)]), collapse = " * ") }, "")
   draw <- draw[suppressWarnings(as.numeric(cd)) != 0]           # code 0 adds nothing
-  obs0 <- identical(X$start, "obs")                               # start = observed first state: the simulation reads it from the data too
-  list(known = c(un, sn, if (obs0) cs), lines = c(head,
+  dr <- if (length(draw)) paste(draw, collapse = " + ") else "0"
+  if (obs0) dr <- sprintf("(%s == 1 ? %s : %s)", se, dr, cs)          # start = observed first state: the simulation reads it from the data too
+  list(known = c(un, sn, if (obs0) c(cs, se)), lines = c(head,
     "\t#   SIMULATION version: the state is DRAWN from the probabilities (u = unif()) and the reset uses the drawn state",
     if (obs0) sprintf("\tcovariate(%s)                  # the first observed state only (start of each subject); the later states are drawn", cs),
     sprintf("\treal(%s, %s)", un, sn),
     sprintf("\tLL(%s, %s,", o, ll),
     sprintf("\t   simulate = {%s = unif()", un),
-    sprintf("\t               %s = %s", o, if (length(draw)) paste(draw, collapse = " + ") else "0"),
+    sprintf("\t               %s = %s", o, dr),
     sprintf("\t               %s = %s},", sn, o),
     sprintf("\t   doafter = {%s})", rs))) }
 # Markov checks (errors, warnings)

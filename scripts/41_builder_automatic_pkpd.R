@@ -12,7 +12,7 @@
 #  Functions: mg_auto_pkpd_run, mg_seq_prepare, mg_seq_data
 ###############################################################################################
 
-#>>> QC piece G12: lines 3478-3789 of model_graph.R
+#>>> QC piece G12: lines 3488-3799 of model_graph.R
 
 # ---- AUTOMATIC PK/PD ROUTE (continuous PD: direct Emax or indirect response), on top of the PK model of the builder:
 #   1. the PD model added to the PK model (any PK model the PK route handles: IV, oral, IV + oral, infusions, 1-3 compartments):

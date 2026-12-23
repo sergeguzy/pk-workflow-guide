@@ -57,7 +57,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1320-4496 of model_builder.R
+#>>> QC piece B03: lines 1323-4499 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -809,8 +809,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     mk_codes <- reactive({ d <- mk_data(); X <- mg_mkv_of(rv$m, input$mk_col %||% "")
       u <- if (is.null(d)) character(0) else format(sort(unique(d$y)), trim = TRUE); if (!is.null(X)) u <- union(X$codes, u); u })
     observe({ cd <- mk_codes(); X <- mg_mkv_of(rv$m, input$mk_col %||% ""); d <- mk_data()
-      # everybody in the same state at the first record: that state; otherwise each subject starts in its own observed first state
-      first <- if (!is.null(d)) { f1 <- d$y[!duplicated(d$id)]; if (length(unique(f1)) > 1L) "obs" else format(f1[1], trim = TRUE) } else cd[1]
+      # everybody seen in the same state at time 0: that state; otherwise each subject starts in its own observed first state
+      first <- if (!is.null(d)) mg_mkv_start(d$id, d$time, d$y) else cd[1]
       updateSelectInput(session, "mk_start", choices = c("Observed at the first record of each subject" = "obs", stats::setNames(cd, cd)),
                         selected = if (!is.null(X)) X$start else first)
       updateCheckboxGroupInput(session, "mk_dfrom", choices = if (is.null(X)) character(0) else setdiff(X$states, X$absorbing),

@@ -649,7 +649,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 3917-4805 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 3917-4806 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -809,7 +809,8 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
       m1 <- regmatches(p[2], regexec(sprintf("\\(\\s*%s\\s*==\\s*0\\s*\\)\\s*\\*\\s*\\(\\s*-\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\)", o), p[2]))[[1]]
       if (!length(m1)) stp("time-to-event LL() not understood by the fast curve")
       nm <- tte_nm(o); obs[[nm]] <- sprintf("exp(-%s)", m1[2]); tte[[nm]] <- list(o = o, st = m1[2]) }
-    else if (kw == "LL" && length(p_ <- splitc(inner(s))) >= 3 && grepl(sprintf("^log\\s*\\(\\s*\\(\\s*%s\\s*==", p_[1]), p_[2]) &&
+    # (the first visit adds nothing when the start state is the observed one: (seen_O == 1 ? log(...) : 0))
+    else if (kw == "LL" && length(p_ <- sub("^\\(\\s*seen_\\w+\\s*==\\s*1\\s*\\?\\s*(log\\s*\\(.*\\))\\s*:\\s*0\\s*\\)$", "\\1", splitc(inner(s)))) >= 3 && grepl(sprintf("^log\\s*\\(\\s*\\(\\s*%s\\s*==", p_[1]), p_[2]) &&
              any(grepl("^doafter\\s*=.*==", p_[-(1:2)]))) {
       o <- p_[1]; mm <- regmatches(p_[2], gregexpr(sprintf("\\(\\s*%s\\s*==\\s*(-?[0-9.]+)\\s*\\)\\s*\\*\\s*([A-Za-z_][A-Za-z0-9_]*)", o), p_[2]))[[1]]
       if (length(mm) < 2) stp("Markov LL() not understood by the fast curve")
@@ -1540,7 +1541,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4848-4907 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 4849-4908 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

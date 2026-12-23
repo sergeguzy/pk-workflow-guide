@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 32 Model builder: time-to-event and Markov responses - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.72</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 32. Model builder: time-to-event and Markov responses</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Writes the hazard and likelihood of events, and the continuous-time Markov model with its starting values and VPC.</td></tr><tr><th>Input</th><td>The settings of the response, the dataset for the starting values</td></tr><tr><th>Output</th><td>PML code of the response, starting values</td></tr><tr><th>To check</th><td>Hazard and likelihood formulas; the transitions allowed</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 32, click Source. Expected: 0 FAIL. This build: 62 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Writes the hazard and likelihood of events, and the continuous-time Markov model with its starting values and VPC.</td></tr><tr><th>Input</th><td>The settings of the response, the dataset for the starting values</td></tr><tr><th>Output</th><td>PML code of the response, starting values</td></tr><tr><th>To check</th><td>Hazard and likelihood formulas; the transitions allowed</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 32, click Source. Expected: 0 FAIL. This build: 64 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="32_builder_time_to_event_and_markov.R" download>Download 32_builder_time_to_event_and_markov.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/32_builder_time_to_event_and_markov.R" download>32_builder_time_to_event_and_markov.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -94,15 +94,15 @@
 #
 #  Functions: mg_tte_resuffix, mg_tte, mg_has_tte, mg_has_hazard, mg_tte_names,
 #             mg_tte_factors, mg_tte_default_hazard, mg_tte_hazard, mg_tte_ll, mg_tte_pml,
-#             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv,
-#             mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states, mg_add_markov,
-#             mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov, mg_add_state,
-#             mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug, mg_mkv_drug_of,
-#             mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend, mg_mkv_sim_run,
-#             mg_mkv_vpc_sum
+#             mg_tte_codes_ok, mg_tte_first, mg_add_tte, mg_drop_tte, mg_mkv_seen,
+#             mg_mkv_start, mg_mkv, mg_has_markov, mg_mkv_cov, mg_mkv_of, mg_mkv_states,
+#             mg_add_markov, mg_drop_markov, mg_add_dropout, mg_kind, mg_new_markov,
+#             mg_add_state, mg_expo_factor, mg_expo_start, mg_mkv_base, mg_mkv_drug,
+#             mg_mkv_drug_of, mg_mkv_pml, mg_mkv_check, mg_mkv_init, mg_mkv_extend,
+#             mg_mkv_sim_run, mg_mkv_vpc_sum
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G03: lines 504-896 of model_graph.R
+#&gt;&gt;&gt; QC piece G03: lines 504-905 of model_graph.R
 # the TTE names get the suffix _&lt;base&gt; as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept
@@ -235,6 +235,12 @@ mg_drop_tte &lt;- function(m, o) { m$obs &lt;- m$obs[m$obs$name != o, , drop = F
 # to the observed state (1 in it, 0 elsewhere), so the next probability is conditional on the previous observed state.
 # FIT: the observed state comes from the data (covariate cov = the same column as the response).
 # SIMULATION: the state is drawn (u = unif()) from the probabilities and the reset uses the DRAWN state (s_&lt;obs&gt;).
+# START = "obs" (the state observed at the first visit): the FIRST visit of a subject only sets the state and adds nothing to the
+# likelihood (seen_&lt;obs&gt; = 0 before it, 1 after it); the transitions count from the second visit. Without this a first visit after
+# time 0 would add log P(same state from time 0 to that visit), and the rates would come out too low.
+mg_mkv_seen &lt;- function(m) unlist(lapply(mg_mkv(m)$obs, function(o) if (identical(mg_mkv_of(m, o)$start, "obs")) paste0("seen_", o)))
+# the start proposed for the data (id, time, y in the order of the visits): one fixed state only when every subject is seen in it AT TIME 0
+mg_mkv_start &lt;- function(id, time, y) { k &lt;- !duplicated(id); f &lt;- unique(y[k]); if (length(f) == 1L &amp;&amp; all(time[k] &lt;= 0)) format(f, trim = TRUE) else "obs" }
 mg_mkv &lt;- function(m) { x &lt;- m$mkv; if (is.null(x) || !is.data.frame(x)) return(mg_empty()$mkv)
   for (cl in names(mg_empty()$mkv)) if (!cl %in% names(x)) x[[cl]] &lt;- rep("", nrow(x))
   for (cl in names(x)) x[[cl]][is.na(x[[cl]])] &lt;- ""
@@ -361,15 +367,17 @@ mg_mkv_drug_of &lt;- function(m, from, to) { i &lt;- which(m$flows$from == from 
   list(form = form, drv = if (identical(drv, e)) "C" else gsub("^\\(|\\)$", "", drv)) }
 # the PML lines of Markov response o; sim = TRUE -&gt; the SIMULATION version (state drawn, reset to the drawn state)
 mg_mkv_pml &lt;- function(m, o, sim = FALSE) { X &lt;- mg_mkv_of(m, o); st &lt;- X$states; cd &lt;- X$codes; K &lt;- length(st)
-  cs &lt;- X$cov; un &lt;- paste0("u_", o); sn &lt;- paste0("s_", o)
+  cs &lt;- X$cov; un &lt;- paste0("u_", o); sn &lt;- paste0("s_", o); obs0 &lt;- identical(X$start, "obs"); se &lt;- paste0("seen_", o)
   ll &lt;- sprintf("log(%s)", paste(sprintf("(%s == %s) * %s", o, cd, st), collapse = " + "))
+  if (obs0) ll &lt;- sprintf("(%s == 1 ? %s : 0)", se, ll)                # the first visit adds nothing: it only sets the state
   src &lt;- if (sim) sn else cs
-  rs &lt;- paste(sprintf("%s = (%s == %s)", st, src, cd), collapse = "; ")
+  rs &lt;- paste(c(sprintf("%s = (%s == %s)", st, src, cd), if (obs0) paste(se, "= 1")), collapse = "; ")
   head &lt;- c(sprintf("\t# %s: continuous-time MARKOV process - states %s (the compartments hold the state probabilities, sum = 1)",
                     o, paste(sprintf("%s = %s", st, cd), collapse = ", ")),
             if (length(X$absorbing)) sprintf("\t#   absorbing (no way back, e.g. dropout): %s", paste(X$absorbing, collapse = ", ")),
-            "\t#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)")
-  if (!sim) return(list(known = cs, lines = c(head,
+            "\t#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)",
+            if (obs0) sprintf("\t#   the first visit of a subject only sets its state (%s = 0 before it): the likelihood starts at the second visit", se))
+  if (!sim) return(list(known = c(cs, if (obs0) se), lines = c(head,
     sprintf("\t#   FIT version: the observed state is read from the data (%s = the same column as %s)", cs, o),
     sprintf("\tcovariate(%s)", cs),
     sprintf("\tLL(%s, %s,", o, ll),
@@ -380,14 +388,15 @@ mg_mkv_pml &lt;- function(m, o, sim = FALSE) { X &lt;- mg_mkv_of(m, o); st &lt;-
     hi &lt;- if (k &lt; K) sprintf("(%s &lt; %s)", un, if (k == 1L) cum[1] else sprintf("(%s)", cum[k])) else ""
     paste(c(cd[k], lo[nzchar(lo)], hi[nzchar(hi)]), collapse = " * ") }, "")
   draw &lt;- draw[suppressWarnings(as.numeric(cd)) != 0]           # code 0 adds nothing
-  obs0 &lt;- identical(X$start, "obs")                               # start = observed first state: the simulation reads it from the data too
-  list(known = c(un, sn, if (obs0) cs), lines = c(head,
+  dr &lt;- if (length(draw)) paste(draw, collapse = " + ") else "0"
+  if (obs0) dr &lt;- sprintf("(%s == 1 ? %s : %s)", se, dr, cs)          # start = observed first state: the simulation reads it from the data too
+  list(known = c(un, sn, if (obs0) c(cs, se)), lines = c(head,
     "\t#   SIMULATION version: the state is DRAWN from the probabilities (u = unif()) and the reset uses the drawn state",
     if (obs0) sprintf("\tcovariate(%s)                  # the first observed state only (start of each subject); the later states are drawn", cs),
     sprintf("\treal(%s, %s)", un, sn),
     sprintf("\tLL(%s, %s,", o, ll),
     sprintf("\t   simulate = {%s = unif()", un),
-    sprintf("\t               %s = %s", o, if (length(draw)) paste(draw, collapse = " + ") else "0"),
+    sprintf("\t               %s = %s", o, dr),
     sprintf("\t               %s = %s},", sn, o),
     sprintf("\t   doafter = {%s})", rs))) }
 # Markov checks (errors, warnings)

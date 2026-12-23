@@ -11,7 +11,7 @@
 #  Functions: mg_auto_mkv_run
 ###############################################################################################
 
-#>>> QC piece G10: lines 3044-3280 of model_graph.R
+#>>> QC piece G10: lines 3054-3290 of model_graph.R
 
 # ---- AUTOMATIC CONTINUOUS-TIME MARKOV ROUTE (the builder's transition-proportion algorithm, made automatic):
 #   1. the Markov model from the data: one state per value of the column, transitions both ways between the states, one-way
@@ -49,7 +49,7 @@ mg_auto_mkv_run <- function(A) {
   n <- nrow(dd); same <- c(dd$id[-1] == dd$id[-n], FALSE)
   N <- table(factor(dd$y[same], cd), factor(c(dd$y[-1], NA)[same], cd), dnn = c("from", "to"))
   ab <- cds[vapply(seq_along(cd), function(i) sum(N[-i, i]) > 0 && sum(N[i, -i]) == 0, TRUE)]
-  first <- dd$y[!duplicated(dd$id)]; start <- if (length(unique(first)) > 1L) "obs" else format(first[1], trim = TRUE)
+  first <- dd$y[!duplicated(dd$id)]; start <- mg_mkv_start(dd$id, dd$time, dd$y)
   taken <- c(m$cmts$name, m$defs$name, mg_params(m)$name, m$obs$name, o)
   states <- paste0("S", mg_levtag(cds)); if (any(states %in% taken)) states <- paste0("St", mg_levtag(cds))
   m <- mg_new_markov(m, o, states, cds, start, absorbing = states[cds %in% ab])

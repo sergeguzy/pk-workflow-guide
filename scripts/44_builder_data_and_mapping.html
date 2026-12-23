@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.72</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 44. Model builder: files, dataset, mapping, results of a fit</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="44_builder_data_and_mapping.R" download>Download 44_builder_data_and_mapping.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/44_builder_data_and_mapping.R" download>44_builder_data_and_mapping.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -101,7 +101,7 @@
 #             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B01: lines 1-571 of model_builder.R
+#&gt;&gt;&gt; QC piece B01: lines 1-574 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -140,11 +140,12 @@ mb_slug &lt;- function(x) { s &lt;- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-
 mb_init_library &lt;- function() {
   dir.create(MB_LIB, recursive = TRUE, showWarnings = FALSE)
   try(mb_sync_shared(), silent = TRUE)
-  mk &lt;- file.path(MB_LIB, ".builtin_models_v7")             # new version -&gt; the NEW built-ins are added (existing files kept)
+  mk &lt;- file.path(MB_LIB, ".builtin_models_v8")             # new version -&gt; the NEW built-ins are added (existing files kept)
   if (file.exists(mk)) return(invisible())
   # v5: PK/PD combinations are built on demand (PK model + PD model): remove the old fixed combinations IF unchanged
   # v6: the first-order + zero-order split renamed (ONE dose split) + its 2-compartment version: the old copy removed IF unchanged
   # v7: the continuous-time Markov models (MG_MKV_TEMPLATES); a built-in you deleted before is not written again
+  # v8: the Markov models with the corrected first visit (mg_mkv_pml): the old copy is written again IF unchanged
   # (unchanged = not modified after the library was last written, or same text as the old built-in)
   old_mk &lt;- list.files(MB_LIB, "^\\.builtin_models_v", all.files = TRUE, full.names = TRUE)
   t_mk &lt;- if (length(old_mk)) max(file.mtime(old_mk)) else NA
@@ -155,6 +156,8 @@ mb_init_library &lt;- function() {
               identical(readLines(f, warn = FALSE), readLines(tf, warn = FALSE)); unlink(tf) }
     if (same) unlink(f) }
   had &lt;- if (length(old_mk)) unlist(lapply(old_mk[which.max(file.mtime(old_mk))], readLines, warn = FALSE)) else character(0)
+  for (nm in intersect(names(MG_MKV_TEMPLATES), had)) { f &lt;- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl"))
+    if (file.exists(f) &amp;&amp; !is.na(t_mk) &amp;&amp; file.mtime(f) &lt;= t_mk + 5) { unlink(f); had &lt;- setdiff(had, nm) } }
   B &lt;- c(MG_TEMPLATES, MG_MKV_TEMPLATES)
   for (nm in setdiff(names(B), had)) { f &lt;- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl")); if (file.exists(f)) next
     try({ m &lt;- B[[nm]](); mg_write(m, f, if (nm %in% names(MG_MKV_TEMPLATES)) mg_mkv_pos(m)) }, silent = TRUE) }

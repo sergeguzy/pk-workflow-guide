@@ -9,18 +9,24 @@ Everything needed to test this case is in this folder. Nothing else has to be op
 
 | File | What it is |
 |---|---|
+| `75_split_first_zero_order_test_steps.pptx` | **the PowerPoint to follow**: every click, and what you should see after it |
 | `A_split_fo_zo.mdl` | expected PML: what the graph must write, before the initial estimates |
 | `A_split_fo_zo.mmdl` | expected .mmdl: the PML + ##DATA, ##MAP, ##COLDEF, ##TABLES, ##ESTARGS (what Save writes next to the .mdl) |
 | `data.csv` | the dataset to load in the app (simulated, known true values) |
 | `data_nonmem.csv` | the same data in NONMEM format |
+| `pictures` |  |
+| `README.md` | this file |
 | `reference_fit.csv` | the fit your run should reach: each expected model fitted from starting values away from or near the truth (-2LL, estimates, SE) |
 | `steps.txt` | what to click, in order (short form) |
 | `true_parameters.csv` | the true parameter values of the simulation |
-| `README.md` | this file |
+| `WALKTHROUGH.docx` |  |
+| `WALKTHROUGH.html` |  |
+| `WALKTHROUGH.md` |  |
 
 ## How to test
 
-No PowerPoint yet for this case: follow `steps.txt` (below).
+**Open `75_split_first_zero_order_test_steps.pptx` and follow it slide by slide.** Each step says where to click and what you should see.
+The short version is below.
 
 1. Start the app (`PK_workflow_app.R`) and open the ready test project of this case (window "Which project?", search `test_` + the case number, "Open the selected project"); it holds a copy of this folder in `case_files`.
 2. Do the steps of `steps.txt`:
@@ -92,4 +98,4 @@ Your fit in the app should end at about the same -2LL; a clearly higher -2LL mea
 | A_split_fo_zo | RetCode | 2.00000 |  |  |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-19.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-23.

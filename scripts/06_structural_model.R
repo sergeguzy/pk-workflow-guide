@@ -1072,7 +1072,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 4908-4921 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 4909-4922 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

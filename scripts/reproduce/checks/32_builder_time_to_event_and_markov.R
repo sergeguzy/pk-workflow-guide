@@ -8,6 +8,7 @@
 #         effects, rates replaced by an expression, a process drawn first) give exactly the PML of the fit and of the simulation of
 #         the expected models of testing_shiny (cases 03, 04, 11, 11b, 11c, 12, 36, 37, 38, 51 - 56: independent truths);
 #         the crude event rate and the 2-state initial rates are recomputed by hand (closed form of the matrix logarithm),
+#         a first visit after time 0 adds nothing to the likelihood (the LL() line is executed by hand),
 #         the Markov VPC summary and the dropout extension on a small hand example.
 .d <- Sys.getenv("QC_REPRO_DIR"); if (!nzchar(.d)) .d <- dirname(dirname(normalizePath(sys.frame(1)$ofile, winslash = "/")))
 source(file.path(.d, "qc_framework.R"))
@@ -114,6 +115,18 @@ m53 <- mg_new_markov(m53, "STATE", paste0("S", 0:2), 0:2, absorbing = "S2")
 m53 <- mg_set_opt(mg_mkv_drug(m53, "S0", "S1", drv = "DOSE", form = "emax", init = 50), "kind", "mkv")
 m53 <- setv(m53, c(kS0S1 = 0.05, EmaxS0S1 = 4, EC50S0S1 = 50, kS1S0 = 0.1, kS0S2 = 0.02, kS1S2 = 0.005)); m53 <- mg_set_par(m53, "kS0S1", eta = TRUE, omega = 0.3)
 same_mkv("53 Markov driven by DOSE", m53, "53_auto_markov_dose", "A_expected")
+
+# 4b. FIRST VISIT AFTER TIME 0 (start = the observed state): it only sets the state, the likelihood starts at the second visit.
+# The LL() line and its doafter are read from the PML and executed here for one subject: state 1 at time 5, state 0 at time 8.
+mf <- mg_new_markov(mg_empty(), "STATE", c("S0", "S1"), 0:1, start = "obs"); mf <- setv(mf, c(kS0S1 = 0.1, kS1S0 = 0.2)); l <- mg_pml(mf); l <- unlist(strsplit(l, "\n"))
+ll <- sub("^\\s*LL\\(STATE, (.*),$", "\\1", grep("^\\s*LL\\(STATE", l, value = TRUE)); ll <- str2lang(sub("^\\((.*) \\? (.*) : (.*)\\)$", "ifelse(\\1, \\2, \\3)", ll))
+af <- str2expression(strsplit(sub("^.*doafter = \\{(.*)\\}\\).*$", "\\1", grep("doafter", l, value = TRUE)), "; ")[[1]])
+move <- function(E, dt) { s <- 0.3; p1 <- E$S1; E$S1 <- 0.1 / s + (p1 - 0.1 / s) * exp(-s * dt); E$S0 <- 1 - E$S1 }      # closed form of the two equations
+E <- list2env(list(S0 = 0, S1 = 1, seen_STATE = 0)); tot <- 0
+for (v in list(c(5, 1), c(3, 0))) { move(E, v[1]); E$STATE <- v[2]; E$STATENow <- v[2]; tot <- tot + eval(ll, E); for (a in as.list(af)) eval(a, E) }
+qc_truth("hand: first visit at time 5: log likelihood = log P(1 -> 0 in 3), nothing for the first visit", tot, log(0.2 / 0.3 * (1 - exp(-0.3 * 3))), 1e-12)
+qc_truth("hand: the start is one fixed state only when everybody is seen in it at time 0", as.numeric(c(mg_mkv_start(c(1, 1, 2), c(0, 1, 0), c(1, 0, 1)) == "1",
+         mg_mkv_start(c(1, 1, 2), c(5, 6, 0), c(1, 0, 1)) == "obs", mg_mkv_start(c(1, 2), c(0, 0), c(1, 0)) == "obs")), c(1, 1, 1), 0)
 
 # 5. the time-to-event models of the automatic route (cases 54 - 56)
 m54 <- mg_empty(); m54$covs <- mg_df(name = "DOSE", type = "cont", center = "", levels = "", ref = "")

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.72</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 46. Model builder: what each button does</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>One single function (mb_server), so it is not cut: it reacts to the screen, writes the .mdl and .mmdl and starts the runs. Its sections are listed below.</td></tr><tr><th>Input</th><td>The choices on the screen</td></tr><tr><th>Output</th><td>.mdl, .mmdl, run settings</td></tr><tr><th>To check</th><td>The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 46, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>One single function (mb_server), so it is not cut: it reacts to the screen, writes the .mdl and .mmdl and starts the runs. Its sections are listed below.</td></tr><tr><th>Input</th><td>The choices on the screen</td></tr><tr><th>Output</th><td>.mdl, .mmdl, run settings</td></tr><tr><th>To check</th><td>The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 46, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="46_builder_actions.R" download>Download 46_builder_actions.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/46_builder_actions.R" download>46_builder_actions.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -140,7 +140,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B03: lines 1320-4496 of model_builder.R
+#&gt;&gt;&gt; QC piece B03: lines 1323-4499 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -892,8 +892,8 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
     mk_codes &lt;- reactive({ d &lt;- mk_data(); X &lt;- mg_mkv_of(rv$m, input$mk_col %||% "")
       u &lt;- if (is.null(d)) character(0) else format(sort(unique(d$y)), trim = TRUE); if (!is.null(X)) u &lt;- union(X$codes, u); u })
     observe({ cd &lt;- mk_codes(); X &lt;- mg_mkv_of(rv$m, input$mk_col %||% ""); d &lt;- mk_data()
-      # everybody in the same state at the first record: that state; otherwise each subject starts in its own observed first state
-      first &lt;- if (!is.null(d)) { f1 &lt;- d$y[!duplicated(d$id)]; if (length(unique(f1)) &gt; 1L) "obs" else format(f1[1], trim = TRUE) } else cd[1]
+      # everybody seen in the same state at time 0: that state; otherwise each subject starts in its own observed first state
+      first &lt;- if (!is.null(d)) mg_mkv_start(d$id, d$time, d$y) else cd[1]
       updateSelectInput(session, "mk_start", choices = c("Observed at the first record of each subject" = "obs", stats::setNames(cd, cd)),
                         selected = if (!is.null(X)) X$start else first)
       updateCheckboxGroupInput(session, "mk_dfrom", choices = if (is.null(X)) character(0) else setdiff(X$states, X$absorbing),

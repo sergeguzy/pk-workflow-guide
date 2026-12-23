@@ -7,16 +7,19 @@ test(){
 	# responses: State = continuous-time Markov process
 	deriv(S0 = - kS0S1 * S0 + kS1S0 * S1)
 	deriv(S1 = kS0S1 * S0 - kS1S0 * S1)
+	real(seen_State)                  # Markov: 0 before the first visit of the subject, 1 after it
 	sequence {
+		seen_State = 0                  # no visit yet
 		S0 = (StateNow == 0)                  # initial value
 		S1 = (StateNow == 1)                  # initial value
 	}
 	# State: continuous-time MARKOV process - states S0 = 0, S1 = 1 (the compartments hold the state probabilities, sum = 1)
 	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   the first visit of a subject only sets its state (seen_State = 0 before it): the likelihood starts at the second visit
 	#   FIT version: the observed state is read from the data (StateNow = the same column as State)
 	covariate(StateNow)
-	LL(State, log((State == 0) * S0 + (State == 1) * S1),
-	   doafter = {S0 = (StateNow == 0); S1 = (StateNow == 1)})
+	LL(State, (seen_State == 1 ? log((State == 0) * S0 + (State == 1) * S1) : 0),
+	   doafter = {S0 = (StateNow == 0); S1 = (StateNow == 1); seen_State = 1})
 	stparm(kS0S1 = tvkS0S1)
 	stparm(kS1S0 = tvkS1S0)
 	fixef(tvkS0S1 = c(0, 0.1, ))

@@ -103,4 +103,4 @@ engine (a few seconds), not by the fast R curve; a dose doafter that only resets
 
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-19.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-23.

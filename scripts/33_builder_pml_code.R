@@ -22,7 +22,7 @@
 #             withr_seed, mg_from_pml, mg_from_text, mg_read, mg_read_edited
 ###############################################################################################
 
-#>>> QC piece G04: lines 897-1620 of model_graph.R
+#>>> QC piece G04: lines 906-1630 of model_graph.R
 # PML expression of Gamma(1 + 1/b) (Stirling series after a shift of 5; error < 1e-8), b = a name
 mg_pml_gamma <- function(b) { z <- sprintf("(1 + 1/%s)", b); w <- sprintf("(6 + 1/%s)", b)
   sprintf("exp((%1$s - 0.5)*log(%1$s) - %1$s + 0.918938533204673 + 1/(12*%1$s) - 1/(360*%1$s^3) + 1/(1260*%1$s^5) - log(%2$s*(%2$s+1)*(%2$s+2)*(%2$s+3)*(%2$s+4)))", w, z) }
@@ -472,8 +472,9 @@ mg_pml <- function(m, name = "test", header = NULL, sim_dropout = FALSE, sim = F
     der,
     {av <- mg_avar(m); av <- av[av$name %in% mg_avar_names(m), , drop = FALSE]
      if (nrow(av)) sprintf("\treal(%s)                  # variables set by the dobefore / doafter code", paste(av$name, collapse = ", "))},
-    {av <- mg_avar(m); av <- av[av$name %in% mg_avar_names(m), , drop = FALSE]
-     if (length(init) || nrow(av)) c("\tsequence {", if (length(init)) sprintf("\t\t%s = %s                  # initial value", init, cm$init[match(init, cm$name)]),
+    {sv <- mg_mkv_seen(m); if (length(sv)) sprintf("\treal(%s)                  # Markov: 0 before the first visit of the subject, 1 after it", paste(sv, collapse = ", "))},
+    {av <- mg_avar(m); av <- av[av$name %in% mg_avar_names(m), , drop = FALSE]; sv <- mg_mkv_seen(m)
+     if (length(init) || nrow(av)) c("\tsequence {", if (length(sv)) sprintf("\t\t%s = 0                  # no visit yet", sv), if (length(init)) sprintf("\t\t%s = %s                  # initial value", init, cm$init[match(init, cm$name)]),
                                      if (nrow(av)) sprintf("\t\t%s = %s                  # initial value (action variable)", av$name, av$init), "\t}")},
     {prv_ <- mg_proc_vars(m); if (length(prv_)) sprintf("\treal(%s)                  # variables set by the procedure blocks", paste(prv_, collapse = ", "))},
     {prc_ <- mg_proc(m); unlist(lapply(seq_len(nrow(prc_)), function(i) c(sprintf("\t# procedure %s (runs from time 0 for each subject; sleep() waits)", prc_$name[i]),
@@ -748,7 +749,7 @@ mg_from_text <- function(txt, old = NULL) {
     if (!is.null(op) && mg_same_frame(txt, op)) { m <- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #<<< QC piece G04
-#>>> QC piece G13: lines 3790-3798 of model_graph.R
+#>>> QC piece G13: lines 3800-3808 of model_graph.R
 
 mg_read <- function(file) { l <- readLines(file, warn = FALSE); j <- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }

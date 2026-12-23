@@ -18,7 +18,7 @@
 #             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-571 of model_builder.R
+#>>> QC piece B01: lines 1-574 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -57,11 +57,12 @@ mb_slug <- function(x) { s <- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-Za-z0-
 mb_init_library <- function() {
   dir.create(MB_LIB, recursive = TRUE, showWarnings = FALSE)
   try(mb_sync_shared(), silent = TRUE)
-  mk <- file.path(MB_LIB, ".builtin_models_v7")             # new version -> the NEW built-ins are added (existing files kept)
+  mk <- file.path(MB_LIB, ".builtin_models_v8")             # new version -> the NEW built-ins are added (existing files kept)
   if (file.exists(mk)) return(invisible())
   # v5: PK/PD combinations are built on demand (PK model + PD model): remove the old fixed combinations IF unchanged
   # v6: the first-order + zero-order split renamed (ONE dose split) + its 2-compartment version: the old copy removed IF unchanged
   # v7: the continuous-time Markov models (MG_MKV_TEMPLATES); a built-in you deleted before is not written again
+  # v8: the Markov models with the corrected first visit (mg_mkv_pml): the old copy is written again IF unchanged
   # (unchanged = not modified after the library was last written, or same text as the old built-in)
   old_mk <- list.files(MB_LIB, "^\\.builtin_models_v", all.files = TRUE, full.names = TRUE)
   t_mk <- if (length(old_mk)) max(file.mtime(old_mk)) else NA
@@ -72,6 +73,8 @@ mb_init_library <- function() {
               identical(readLines(f, warn = FALSE), readLines(tf, warn = FALSE)); unlink(tf) }
     if (same) unlink(f) }
   had <- if (length(old_mk)) unlist(lapply(old_mk[which.max(file.mtime(old_mk))], readLines, warn = FALSE)) else character(0)
+  for (nm in intersect(names(MG_MKV_TEMPLATES), had)) { f <- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl"))
+    if (file.exists(f) && !is.na(t_mk) && file.mtime(f) <= t_mk + 5) { unlink(f); had <- setdiff(had, nm) } }
   B <- c(MG_TEMPLATES, MG_MKV_TEMPLATES)
   for (nm in setdiff(names(B), had)) { f <- file.path(MB_LIB, paste0(mb_slug(nm), ".mdl")); if (file.exists(f)) next
     try({ m <- B[[nm]](); mg_write(m, f, if (nm %in% names(MG_MKV_TEMPLATES)) mg_mkv_pos(m)) }, silent = TRUE) }

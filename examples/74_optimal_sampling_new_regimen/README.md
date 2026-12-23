@@ -80,4 +80,4 @@ True parameters (`true_parameters.csv`):
 | constraints | NA | 4 samples/patient, 60 patients, 1 h grid, >= 2 h apart, windows 0.5-12 h and 144-156 h, pre-dose 144 h for all, LLOQ 0.05 mg/L |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-19.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-23.

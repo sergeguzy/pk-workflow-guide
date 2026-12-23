@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 05 Initial estimates - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.72</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 05. Initial estimates</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Starting values from the NCA (CL, V, Ka from Tmax), Michaelis-Menten starting values, predicted curves over the observed data, sliders.</td></tr><tr><th>Input</th><td>The NCA results of step 04</td></tr><tr><th>Output</th><td>preview_*.png, the starting values written in the .mdl</td></tr><tr><th>To check</th><td>The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 05, click Source. Expected: 0 FAIL. This build: 44 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>Starting values from the NCA (CL, V, Ka from Tmax), Michaelis-Menten starting values, predicted curves over the observed data, sliders.</td></tr><tr><th>Input</th><td>The NCA results of step 04</td></tr><tr><th>Output</th><td>preview_*.png, the starting values written in the .mdl</td></tr><tr><th>To check</th><td>The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 05, click Source. Expected: 0 FAIL. This build: 44 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="05_initial_estimates.R" download>Download 05_initial_estimates.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/05_initial_estimates.R" download>05_initial_estimates.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -732,7 +732,7 @@ fm_fixefs &lt;- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #&lt;&lt;&lt; QC piece S18
-#&gt;&gt;&gt; QC piece S20: lines 3917-4805 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S20: lines 3917-4806 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs &lt;- function(l, par) {
@@ -892,7 +892,8 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
       m1 &lt;- regmatches(p[2], regexec(sprintf("\\(\\s*%s\\s*==\\s*0\\s*\\)\\s*\\*\\s*\\(\\s*-\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\)", o), p[2]))[[1]]
       if (!length(m1)) stp("time-to-event LL() not understood by the fast curve")
       nm &lt;- tte_nm(o); obs[[nm]] &lt;- sprintf("exp(-%s)", m1[2]); tte[[nm]] &lt;- list(o = o, st = m1[2]) }
-    else if (kw == "LL" &amp;&amp; length(p_ &lt;- splitc(inner(s))) &gt;= 3 &amp;&amp; grepl(sprintf("^log\\s*\\(\\s*\\(\\s*%s\\s*==", p_[1]), p_[2]) &amp;&amp;
+    # (the first visit adds nothing when the start state is the observed one: (seen_O == 1 ? log(...) : 0))
+    else if (kw == "LL" &amp;&amp; length(p_ &lt;- sub("^\\(\\s*seen_\\w+\\s*==\\s*1\\s*\\?\\s*(log\\s*\\(.*\\))\\s*:\\s*0\\s*\\)$", "\\1", splitc(inner(s)))) &gt;= 3 &amp;&amp; grepl(sprintf("^log\\s*\\(\\s*\\(\\s*%s\\s*==", p_[1]), p_[2]) &amp;&amp;
              any(grepl("^doafter\\s*=.*==", p_[-(1:2)]))) {
       o &lt;- p_[1]; mm &lt;- regmatches(p_[2], gregexpr(sprintf("\\(\\s*%s\\s*==\\s*(-?[0-9.]+)\\s*\\)\\s*\\*\\s*([A-Za-z_][A-Za-z0-9_]*)", o), p_[2]))[[1]]
       if (length(mm) &lt; 2) stp("Markov LL() not understood by the fast curve")
@@ -1623,7 +1624,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #&lt;&lt;&lt; QC piece S20
-#&gt;&gt;&gt; QC piece S22: lines 4848-4907 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S22: lines 4849-4908 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

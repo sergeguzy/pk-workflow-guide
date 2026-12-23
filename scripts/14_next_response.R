@@ -13,7 +13,7 @@
 #             fm_expand_response, run_next_responses
 ###############################################################################################
 
-#>>> QC piece S36: lines 7262-7654 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S36: lines 7263-7655 of step3_make_mmdl_from_mdl.R
 
 # parameters of the first (parent) model that can come from the post hoc table
 fm2_parent_pars <- function(M, pn, pelim = "linear") { pelim <- fm_elim_of(pelim)
