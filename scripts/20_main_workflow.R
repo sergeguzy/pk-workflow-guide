@@ -14,7 +14,7 @@
 #             have_mdl_path
 ###############################################################################################
 
-#>>> QC piece S37: lines 7599-7704 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S37: lines 7601-7706 of step3_make_mmdl_from_mdl.R
 
 run_eda <- function() {
   hr("EDA - EXPLORATORY DATA ANALYSIS (before building the model)")
@@ -122,7 +122,7 @@ no_mdl_route <- function() {
   invisible(c(list(route = "R"), run_eda()))
 }
 #<<< QC piece S37
-#>>> QC piece S39: lines 9027-9319 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S39: lines 9029-9321 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 6. Main

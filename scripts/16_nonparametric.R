@@ -12,7 +12,7 @@
 #  Functions: fm_has_nonpar, fm_nonpar_density, fm_nonpar_peaks, fm_nonpar_report
 ###############################################################################################
 
-#>>> QC piece S26: lines 5223-5323 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S26: lines 5225-5325 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NONPARAMETRIC STEP of a fit (Phoenix NPEM, run by the engine after the parametric fit when the estimation settings

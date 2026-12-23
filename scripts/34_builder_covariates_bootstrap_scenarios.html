@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 34 Model builder: covariate search, bootstrap, profile, simulation, scenarios - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -318,7 +318,7 @@ mg_scen_run &lt;- function(spec_file) {
 
 # estimates of a fit (est$th: tvV, CEps, dCldWT ...; est$om: nV ...) -&gt; initial values of model m; new peripheral
 # compartments: Vk and Clk from the curve stripping of the data (est$strip, see fm_strip_all in step 3); when it is not
-# possible (negative values ...): Vk = average of V .. V(k-1), Clk = average of Cl .. Cl(k-1) (1 -&gt; 2: V2 = V, Cl2 = Cl)
+# possible (negative values ...): the backup rule V2 = V3 = V, Cl2 = Cl3 = Cl
 mg_s3 &lt;- function(f) if (exists(f, mode = "function")) get(f, mode = "function") else if (exists("mb_e3", mode = "function")) mb_e3()[[f]] else NULL
 # starting value of a new peripheral parameter p (V2, Cl2, Q, V3 ...) from the stripping; NULL = not available
 mg_strip_val &lt;- function(strip, pv, new, i, k, known) { if (is.null(strip)) return(NULL)

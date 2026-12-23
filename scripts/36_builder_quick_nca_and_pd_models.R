@@ -13,7 +13,7 @@
 #             mb_add_pd, mg_auto_pk_start, mg_auto_seq_on
 ###############################################################################################
 
-#>>> QC piece G07: lines 2388-2662 of model_graph.R
+#>>> QC piece G07: lines 2387-2661 of model_graph.R
 
 # ---- QUICK NCA of the data (moved here from model_builder.R: used by the builder AND by the automatic routes run in tab 3,
 # which load this file only) - the average PK of every route (IV, oral, IV + oral, infusions)
@@ -151,9 +151,9 @@ mg_strip_of <- function(m, d, mp, obs, strata = character(0)) {
   if (!is.na(a) && !is.na(b)) mb_quick_nca_ivpo(d, col("id"), col("time"), a, b, col(obs), col("ADDL"), col("II"), st, inf = inf)
   else if (!is.na(a)) mb_quick_nca(d, col("id"), col("time"), a, col(obs), col("ADDL"), col("II"), st, "iv", inf = inf)
   else if (!is.na(b)) mb_quick_nca(d, col("id"), col("time"), b, col(obs), col("ADDL"), col("II"), st, "oral") else NULL }
-mg_strip_txt <- function(s) { if (is.null(s)) return("curve stripping not possible: V2 = V, Cl2 = Cl (V3, Cl3 = averages)")
+mg_strip_txt <- function(s) { if (is.null(s)) return("curve stripping not possible: V2 = V3 = V, Cl2 = Cl3 = Cl")
   f <- function(k) if (is.finite(s[[paste0("V", k)]])) sprintf("V%d = %s, Cl%d = %s", k, s[[paste0("V", k)]], k, s[[paste0("Cl", k)]]) else
-    sprintf("V%d, Cl%d: not possible (negative or too few points), %s", k, k, if (k == 2) "V2 = V, Cl2 = Cl" else "averages of the compartments before")
+    sprintf("V%d, Cl%d: not possible (negative or too few points), V%d = V, Cl%d = Cl", k, k, k, k)
   paste("curve stripping:", f(2), "|", f(3)) }
 mg_strip_say <- function(q) { cat("Starting values of the peripheral compartments -", mg_strip_txt(q$strip), "\n"); if (!is.null(q$strip_tab)) print(q$strip_tab, row.names = FALSE) }
 

@@ -16,7 +16,7 @@
 #             fm_seq_run
 ###############################################################################################
 
-#>>> QC piece S35: lines 6869-7205 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S35: lines 6871-7207 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # SEQUENTIAL FIT OF A MODEL WITH SEVERAL RESPONSES (any kind: continuous, categorical, count, time to event, LL ...)

@@ -18,7 +18,7 @@
 #             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-574 of model_builder.R
+#>>> QC piece B01: lines 1-571 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -399,9 +399,8 @@ mb_take_est <- function(m, fit_dir, tv = NULL, strip = NULL) {
     else if (length(o <- which(mg_eps(m$obs$name) == n))) {
       if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] <- abs(v) else m$obs$sd[o] <- abs(v); done <- c(done, n) } }
   # parameters the earlier model did not have: proposals as in step 3 - a new peripheral compartment k gets
-  # Vk and Clk from the curve stripping; when that is not possible (negative values ...) the earlier rule:
-  # Vk = average of V, V2 .. V(k-1) and Clk (or Q) = average of Cl, Cl2 .. Cl(k-1)
-  # (1 -> 2 compartments: V2 = V, Cl2 = Cl; 2 -> 3: V3 = (V + V2)/2, Cl3 = (Cl + Cl2)/2);
+  # Vk and Clk from the curve stripping; when that is not possible (negative values ...) the backup rule:
+  # V2 = V3 = V and Cl2 = Cl3 = Cl (also Q, Q3);
   # the others (e.g. Tlag) keep their value -> sliders
   pv <- mg_params(m); known <- intersect(pv$name, sub("^tv", "", names(tv)))
   new <- which(!pv$name %in% known & ((pv$role == "volume" & grepl("^V[0-9]+$", pv$name)) | (pv$role == "dist" & grepl("^(Cl|Q)[0-9]*$", pv$name))))
@@ -410,13 +409,11 @@ mb_take_est <- function(m, fit_dir, tv = NULL, strip = NULL) {
   for (j in order(kk)) { i <- new[j]; n <- pv$name[i]; k <- kk[j]
     if (!is.null(sv <- mg_strip_val(strip, pv, new, i, k, kn0))) { m <- mg_set_par(m, n, value = sv); known <- c(known, n)
       done <- c(done, paste0(n, " = ", sv, " (curve stripping)")); next }
-    src <- if (pv$role[i] == "volume") c("V", if (k > 2) paste0("V", 2:(k - 1L))) else
-           c("Cl", "Clo", if (k > 2) c(paste0("Cl", 2:(k - 1L)), paste0("Q", c("", 2:(k - 1L)))))
-    src <- intersect(src, known)
+    src <- intersect(if (pv$role[i] == "volume") "V" else c("Cl", "Clo"), known)[1]; src <- src[!is.na(src)]
     if (!length(src)) next
-    cur <- mg_params(m); v <- mean(cur$value[match(src, cur$name)])
+    cur <- mg_params(m); v <- cur$value[match(src, cur$name)]
     m <- mg_set_par(m, n, value = signif(v, 4)); known <- c(known, n)
-    done <- c(done, paste0(n, " = ", if (length(src) == 1) src else paste0("average of ", paste(src, collapse = ", ")), " (proposed)")) }
+    done <- c(done, paste0(n, " = ", src, " (curve stripping not possible)")) }
   # transit chain: Ktr = N x Ka (N = number of transit compartments), also when the earlier model had another N;
   # transit statement: the Ktr of the earlier model (a chain) stays, without one Ktr = (Ntr + 1) x Ka
   pv <- mg_params(m)

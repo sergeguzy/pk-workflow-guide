@@ -55,7 +55,7 @@ qc_truth("hand: DOSE (= the doses) preferred to a code of the same groups", as.n
 m2 <- mg_carry(mg_tpl_pk(2, "oral"), list(th = c(tvV = 20, tvCl = 3, tvKa = 1.2, CEps = 0.05), om = c(nV = 0.2)))
 qc_truth("hand: 1 -> 2 compartments: V2 = V = 20, Cl2 = Cl = 3, Ka 1.2, omega(V) 0.2", c(val(m2, "V2"), val(m2, "Cl2"), val(m2, "Ka"), mg_params(m2)$omega[mg_params(m2)$name == "V"]), c(20, 3, 1.2, 0.2), 0)
 m3 <- mg_carry(mg_tpl_pk(3, "iv"), list(th = c(tvV = 10, tvCl = 2, tvV2 = 30, tvCl2 = 4)))
-qc_truth("hand: 2 -> 3 compartments: V3 = mean(V, V2) = 20, Cl3 = mean(Cl, Cl2) = 3", c(val(m3, "V3"), val(m3, "Cl3")), c(20, 3), 0)
+qc_truth("hand: 2 -> 3 compartments, no stripping: V3 = V = 10, Cl3 = Cl = 2; V2, Cl2 stay 30, 4", c(val(m3, "V3"), val(m3, "Cl3"), val(m3, "V2"), val(m3, "Cl2")), c(10, 2, 30, 4), 0)
 qc_expect("initial values as estimates (mg_est_of)", mg_est_of(mg_tpl_pk(1, "oral")))
 
 # 6. absorption variants and their starting values
@@ -68,7 +68,7 @@ qc_truth("hand: transit statement: the last fitted Ktr 4.4 of the chain of 2 (Nt
 ST <- c(V2 = 40, Cl2 = 5, V2.3 = 12, Cl2.3 = 6, V3 = 80, Cl3 = 2); g2 <- mg_carry(mg_tpl_pk(2, "iv"), list(th = c(tvV = 20, tvCl = 3), strip = ST)); g3 <- mg_carry(mg_tpl_pk(3, "iv"), list(th = c(tvV = 20, tvCl = 3, tvV2 = 33, tvCl2 = 4), strip = ST))
 qc_truth("hand: with curve stripping: new V2, Cl2 = 40, 5; new V3, Cl3 = 80, 2 while the fitted V2, Cl2 stay 33, 4", c(val(g2, "V2"), val(g2, "Cl2"), val(g3, "V3"), val(g3, "Cl3"), val(g3, "V2"), val(g3, "Cl2")), c(40, 5, 80, 2, 33, 4), 0)
 g4 <- mg_carry(mg_tpl_pk(2, "iv"), list(th = c(tvV = 20, tvCl = 3), strip = ST * NA))
-qc_truth("hand: stripping not possible: the earlier rule V2 = V, Cl2 = Cl", c(val(g4, "V2"), val(g4, "Cl2")), c(20, 3), 0)
+qc_truth("hand: stripping not possible: the backup rule V2 = V, Cl2 = Cl", c(val(g4, "V2"), val(g4, "Cl2")), c(20, 3), 0)
 w3 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list(th = c(tvKa = 1.5)))
 qc_truth("hand: triple Weibull starts: Ktr 1.5, 0.3, 0.06; Ntr 0; fractions 1/3, 1/3, 1/3", c(val(w3, "Ktr1"), val(w3, "Ktr2"), val(w3, "Ktr3"), val(w3, "Ntr1"),
           val(w3, "logitF1"), val(w3, "dlogitF2")), c(1.5, 0.3, 0.06, 0, signif(qlogis(1 / 3), 4), signif(qlogis(2 / 3) - qlogis(1 / 3), 4)), 1e-12)

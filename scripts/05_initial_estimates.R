@@ -493,7 +493,7 @@ nca_ka_tmax <- function(tmax, lambda_z) {
 # (last phase >= 3 points, the others >= 2); the one closest to the data (log scale) is kept.
 # C(t) = sum(B_i exp(-l_i t)) after a bolus -> V = D / sum(B); k21 (k31) = the zeros of the transfer function; k10, k12 (k13);
 # Cl2 = k12 V, V2 = Cl2 / k21 (Cl3, V3 the same). ORAL: B_i = A_i (Ka - l_i) / Ka; infusion of length T: B_i = A_i l_i T / (exp(l_i T) - 1).
-# Any value negative, zero, not finite or absurd (below 1 % or above 100 times V / Cl) -> ok = FALSE: the caller goes back to its earlier rule (V2 = V, Cl2 = Cl ...).
+# Any value negative, zero, not finite or absurd (below 1 % or above 100 times V / Cl) -> ok = FALSE: the caller uses the backup rule (V2 = V3 = V, Cl2 = Cl3 = Cl).
 fm_strip_peel <- function(t, y, nexp) {
   n <- length(t); best <- NULL; ln <- function(i, v) { f <- stats::lm.fit(cbind(1, t[i]), log(v)); unname(f$coefficients) }
   if (n < 2 * nexp + 1) return(NULL)
@@ -561,7 +561,7 @@ fm_qc_models <- function(dir, models) try({ rf <- vapply(models, function(m) m$l
     df = g(function(l) l$df, NA), p = signif(g(function(l) l$p, NA), 4), RetCode = NA, Decision = "chosen by the user", Fit = basename(fd), check.names = FALSE, stringsAsFactors = FALSE)
   utils::write.csv(x[!duplicated(x$Fit), ], file.path(dir, "structural_models.csv"), row.names = FALSE) }, silent = TRUE)
 # starting value of a NEW peripheral compartment k (2, 3) of a model with ncmt compartments: c(V, Cl) from the stripping, or NULL
-# (NULL = the earlier rule). has2 = V2 and Cl2 already known (from a fit); then only V3 and Cl3 are taken.
+# (NULL = the backup rule). has2 = V2 and Cl2 already known (from a fit); then only V3 and Cl3 are taken.
 fm_strip_get <- function(s, k, ncmt, has2 = FALSE) { if (is.null(s)) return(NULL)
   n <- if (k == 3) c("V3", "Cl3") else if (k == 2 && ncmt >= 3 && !has2 && is.finite(s["V3"])) c("V2.3", "Cl2.3") else c("V2", "Cl2")
   if (k == 3 && !is.finite(s["V3"])) return(NULL); v <- unname(s[n]); if (all(is.finite(v)) && all(v > 0)) stats::setNames(v, c("V", "Cl")) else NULL }
@@ -578,13 +578,13 @@ fm_strip_obs <- function(S, M, route_obs, ka) {
   ti <- if (is.finite(ti)) ti else 0; ka <- if (iv) NA_real_ else ka; sp <- fm_strip_all(p$t, p$y, p$dose, ka, ti)
   structure(sp, row = fm_strip_row("NCA stratum", if (iv) "iv" else "oral", p$dose, ka, 0, ti, sp),
             prof = data.frame(Stratum = "NCA stratum", Dose = p$dose, Time = p$t, Mean = p$y, stringsAsFactors = FALSE)) }
-# starting V and Cl of the peripheral compartment k of a k-compartment model: the stripping, else the earlier rule
-# (2 compartments: V2 = V, Cl2 = Cl; 3 compartments: V3 = V2, Cl3 = Cl2)
+# starting V and Cl of the peripheral compartment k of a k-compartment model: the stripping, else the backup rule
+# V2 = V3 = V and Cl2 = Cl3 = Cl (V, Cl = the values the new model starts from)
 fm_periph_init <- function(est, k, strip) { v <- fm_strip_get(strip, k, k, has2 = k == 3)
   if (!is.null(v)) return(list(V = v[["V"]], Cl = v[["Cl"]], how = "from curve stripping"))
-  p <- if (k == 2) "" else k - 1; list(V = est[[paste0("V", p)]], Cl = est[[paste0("Cl", p)]], from = p, how = sprintf("= V%s, Cl%s: curve stripping not possible", p, p)) }
+  list(V = est$V, Cl = est$Cl, from = "", how = "= V, Cl: curve stripping not possible") }
 #<<< QC piece S14
-#>>> QC piece S18: lines 3645-3657 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S18: lines 3647-3659 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -> data.frame(name, lower, value, upper, freeze)
@@ -599,7 +599,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 3861-4749 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 3863-4751 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -1490,7 +1490,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4792-4851 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 4794-4853 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

@@ -2,7 +2,7 @@
 # Data: no dataset for the prediction functions (exact parameter values); data/expected_builder_1cmt_oral.mdl +
 #       data/tutorial_pk.csv (example 00: 1-compartment oral model of the Model builder and its simulated single-dose data);
 #       data/expected_builder_1cmt_oral_from_NCA.mdl (example 18: the same model with the NCA starting values written in)
-# Proves: curve stripping (V2, Cl2, V3, Cl3) finds the known parameters of exact profiles and goes back to the earlier rule when it cannot;
+# Proves: curve stripping (V2, Cl2, V3, Cl3) finds the known parameters of exact profiles and uses the backup rule (V2 = V3 = V, Cl2 = Cl3 = Cl) when it cannot;
 #         Ktr = N x Ka. And: the predicted typical curves (fm_pred, fm_pred_ode, fm_pred_abs, fm_pred_iv, the fast R curve fm_fast_sim) equal
 #         the EXACT solutions computed here independently: published closed forms (1 compartment, bolus / infusion / oral,
 #         lag time), the matrix exponential of the linear compartment equations (2 / 3 compartments, transit chains, split
@@ -132,9 +132,9 @@ qc_truthL("truth: stripping after a 1 h infusion: the same values (2 %)", fm_str
 yo <- vapply(ts2, function(t) sum(z2$w * 1.5 / (1.5 - z2$l) * (exp(-z2$l * t) - exp(-1.5 * t))), 0)
 qc_truthL("truth: stripping of an oral profile, Ka 1.5 known: V2 50, Cl2 8 (15 %)", fm_strip(ts2, yo, 100, 1, ka = 1.5)$par[c("V2", "Cl2")], c(50, 8), 0.15)
 one <- fm_strip_all(ts2, 5 * exp(-0.15 * ts2), 100)
-qc_truthL("hand: an exact 1-compartment curve gives no V2 (the earlier rule is used)", sum(is.finite(one)), 0, 0)
+qc_truthL("hand: an exact 1-compartment curve gives no V2 (the backup rule is used)", sum(is.finite(one)), 0, 0)
 f2 <- fm_periph_init(list(V = 20, Cl = 3), 2L, one); f3 <- fm_periph_init(list(V = 20, Cl = 3, V2 = 50, Cl2 = 8), 3L, one)
-qc_truthL("hand: earlier rule: V2 = V 20, Cl2 = Cl 3; V3 = V2 50, Cl3 = Cl2 8", c(f2$V, f2$Cl, f3$V, f3$Cl), c(20, 3, 50, 8), 0)
+qc_truthL("hand: backup rule: V2 = V 20, Cl2 = Cl 3; V3 = V 20, Cl3 = Cl 3 (V2 50 and Cl2 8 are not used)", c(f2$V, f2$Cl, f3$V, f3$Cl), c(20, 3, 20, 3), 0)
 
 # ---- 10. transit absorption: Ktr = N x Ka for N transit compartments; the transit statement starts from the last chain fitted
 kt <- function(n, ka = 1.5) fm_ktr_start(list(type = "chain", n = n), list(Ka = ka))$Ktr

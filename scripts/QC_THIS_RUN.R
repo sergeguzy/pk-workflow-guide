@@ -71,6 +71,7 @@ local({
       else if (grepl("^MTT = ", ru)) { if (grepl("last chain", ru)) { ch <- which(grepl("[0-9] transit compartment", S$Model) & seq_len(nrow(S)) < k); f <- if (length(ch)) theta(S$Fit[max(ch)])
           N <- if (length(ch)) num(sub("^.*?([0-9]+) transit compartment.*$", "\\1", S$Model[max(ch)], perl = TRUE)); cmp(part, it, v[[p]], if (is.null(f)) NA else (v[["Ntr"]] + 1) / (N / f[["tvMTT"]]), "(Ntr + 1) / Ktr; Ktr = N / MTT of the last fit with N transit compartments") }
         else cmp(part, it, v[[p]], 1 / v[["Ka"]], "N / (N x Ka) = 1 / Ka") }
+      else if (grepl("^backup rule: = ", ru)) cmp(part, it, v[[p]], v[[sub("^backup rule: = ", "", ru)]], paste(sub("^backup rule: = ", "", ru), "of the same model (curve stripping not possible)"))
       else if (grepl("^earlier rule: = ", ru)) cmp(part, it, v[[p]], v[[sub("^earlier rule: = ", "", ru)]], paste(sub("^earlier rule: = ", "", ru), "of the model before (curve stripping not possible)"))
       else if (grepl("^fitted Ktr of the chain", ru) && !is.null(S)) { ch <- which(grepl("transit compartment", S$Model) & S$Fit != "FAILED" & seq_len(nrow(S)) < k); f <- if (length(ch)) theta(S$Fit[max(ch)])
         cmp(part, it, v[[p]], if (is.null(f)) NA else f[["tvKtr"]], "the Ktr estimated in the last fit with 1 or 2 transit compartments") }

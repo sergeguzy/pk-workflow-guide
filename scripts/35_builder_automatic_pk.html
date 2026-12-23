@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -97,7 +97,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G06: lines 1850-2387 of model_graph.R
+#&gt;&gt;&gt; QC piece G06: lines 1850-2386 of model_graph.R
 mg_carry &lt;- function(m, est) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; known &lt;- character(0)
   for (n in names(th)) { b &lt;- sub("^tv", "", n); v &lt;- unname(th[[n]]); if (!is.finite(v)) next
@@ -111,9 +111,8 @@ mg_carry &lt;- function(m, est) {
   kn0 &lt;- known
   for (j in order(kk)) { i &lt;- new[j]; k &lt;- kk[j]
     if (!is.null(sv &lt;- mg_strip_val(est$strip, pv, new, i, k, kn0))) { m &lt;- mg_set_par(m, pv$name[i], value = sv); known &lt;- c(known, pv$name[i]); next }
-    src &lt;- if (pv$role[i] == "volume") c("V", if (k &gt; 2) paste0("V", 2:(k - 1L))) else c("Cl", if (k &gt; 2) paste0("Cl", 2:(k - 1L)))
-    src &lt;- intersect(src, known); if (!length(src)) next
-    cur &lt;- mg_params(m); m &lt;- mg_set_par(m, pv$name[i], value = signif(mean(cur$value[match(src, cur$name)]), 4)); known &lt;- c(known, pv$name[i]) }
+    src &lt;- if (pv$role[i] == "volume") "V" else "Cl"; if (!src %in% known) next
+    cur &lt;- mg_params(m); m &lt;- mg_set_par(m, pv$name[i], value = signif(cur$value[match(src, cur$name)], 4)); known &lt;- c(known, pv$name[i]) }
   om &lt;- est$om; for (e in names(om)) { p &lt;- sub("^n", "", e); if (p %in% pv$name &amp;&amp; is.finite(om[[e]]) &amp;&amp; om[[e]] &gt; 0) m &lt;- mg_set_par(m, p, omega = om[[e]]) }
   m
 }
@@ -124,7 +123,7 @@ mg_est_of &lt;- function(m) { pv &lt;- mg_params(m)
 # the starting values of one model of the automatic route and the rule each one comes from (initial_estimates.csv, for QC)
 mg_start_rows &lt;- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv &lt;- mg_params(m); th &lt;- est$th; has &lt;- paste0("tv", pv$name) %in% names(th)
   per &lt;- grepl("^(V|Cl|Q)[0-9]+$", pv$name) &amp; !has; w &lt;- which(has); has[w] &lt;- abs(pv$value[w] - th[paste0("tv", pv$name[w])]) &lt;= 1e-6 * abs(pv$value[w]) + 1e-12; s &lt;- unlist(est$strip)
-  rule &lt;- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", "earlier rule: average of the compartments before"), "default"))
+  rule &lt;- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", paste("backup rule: =", ifelse(pv$role == "volume", "V", "Cl"))), "default"))
   if (abs %in% c("tr1", "tr2", "transit") &amp;&amp; !same_ab) { lk &lt;- is.finite(last_ktr) &amp;&amp; last_ktr &gt; 0
     rule[pv$name == "Ktr"] &lt;- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
     rule[pv$name == "Ntr"] &lt;- if (lk) "N - 1 of that chain (at least 0.5)" else "1" }

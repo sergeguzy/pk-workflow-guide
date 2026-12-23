@@ -501,7 +501,7 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #<<< QC piece S10
-#>>> QC piece S15: lines 2995-3423 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S15: lines 2995-3425 of step3_make_mmdl_from_mdl.R
 
 run_first_model <- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
@@ -679,11 +679,11 @@ run_first_model <- function(S, nca, yscale) {
   if (cust) final <- cur                       # drawn model: no step-by-step phases -> its fit is the final model
   if (!cust) { fm_qc_models(mdir, models)
     fm_qc_start(mdir, cur, est, NULL, list(V = list(est_nca$V, "the NCA"), Cl = list(est_nca$Cl, "the NCA"), Ka = list(est_nca$Ka, "the NCA (Tmax and lambda_z)")))
-    if (is.null(strip0)) cat("\nCurve stripping: no usable mean profile -> V2 = V, Cl2 = Cl (V3 = V2, Cl3 = Cl2)\n") else {
+    if (is.null(strip0)) cat("\nCurve stripping: no usable mean profile -> V2 = V3 = V, Cl2 = Cl3 = Cl\n") else {
     sg <- function(n, v) if (is.finite(strip0[[v]])) sprintf("%s = %s, Cl%s = %s", v, strip0[[v]], n, strip0[[paste0("Cl", n)]]) else NULL
     s2 <- sg(2, "V2"); s3 <- sg(3, "V3")
     cat("\nCurve stripping of the mean profile (starting values of the peripheral compartments): ", paste(c(s2, s3), collapse = "; "), "\n", sep = "")
-    for (w in attr(strip0, "why")) cat("   not possible for", w, "-> the earlier rule\n") } }
+    for (w in attr(strip0, "why")) cat("   not possible for", w, "-> backup: V2 = V3 = V, Cl2 = Cl3 = Cl\n") } }
   # ---- PHASE 1: number of compartments (linear elimination) -----------------
   if (!cust) repeat {
     n <- cur$ncmt
@@ -716,7 +716,7 @@ run_first_model <- function(S, nca, yscale) {
       nw$lrt <- fm_lrt_ref(models, cur, nw)
       nw <- fm_show_gof(nw, fm_lab(nw))
       ru <- if (is.null(pin$from)) "curve stripping" else NULL
-      fm_qc_start(mdir, nw, e2, cur, stats::setNames(list(list(pin$V, ru %||% paste0("earlier rule: = V", pin$from)), list(pin$Cl, ru %||% paste0("earlier rule: = Cl", pin$from))), paste0(c("V", "Cl"), n + 1)))
+      fm_qc_start(mdir, nw, e2, cur, stats::setNames(list(list(pin$V, ru %||% paste0("backup rule: = V", pin$from)), list(pin$Cl, ru %||% paste0("backup rule: = Cl", pin$from))), paste0(c("V", "Cl"), n + 1)))
       models[[length(models) + 1L]] <- nw; fm_qc_models(mdir, models)
       cur <- nw
       next
@@ -896,11 +896,13 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   nmv <- fx$name[tolower(fx$name) == "tvv"][1]; nmc <- fx$name[tolower(fx$name) == "tvcl"][1]   # tvCL / TVV of a translated model too
   if (!is.na(nmv) && is.finite(est$V)) nca[[nmv]] <- signif(est$V, 4)
   if (!is.na(nmc) && is.finite(est$Cl)) nca[[nmc]] <- signif(est$Cl, 4)
-  # its peripheral compartments (tvV2 / tvCl2 or tvQ, tvV3 / tvCl3 or tvQ3): from the curve stripping; not possible = the values of the model
-  # stay (a model translated from NONMEM keeps its own peripheral values)
-  if (is.null(.S3$tr_preset) && !is.null(strip)) { lw <- tolower(fx$name); n3 <- "tvv3" %in% lw
+  # its peripheral compartments (tvV2 / tvCl2 or tvQ, tvV3 / tvCl3 or tvQ3): from the curve stripping; not possible = the backup rule
+  # V2 = V3 = V, Cl2 = Cl3 = Cl (a model translated from NONMEM keeps its own peripheral values)
+  if (is.null(.S3$tr_preset)) { lw <- tolower(fx$name); n3 <- "tvv3" %in% lw
     for (k in 2:3) { p <- c(match(paste0("tvv", k), lw), stats::na.omit(match(paste0(c("tvcl", "tvq", if (k == 2) "tvq"), c(k, k, if (k == 2) "")), lw))[1])
-      v <- if (!anyNA(p)) fm_strip_get(strip, k, if (n3) 3L else 2L); if (!is.null(v)) { nca[[fx$name[p[1]]]] <- signif(v[["V"]], 4); nca[[fx$name[p[2]]]] <- signif(v[["Cl"]], 4) } } }
+      v <- if (!anyNA(p)) fm_strip_get(strip, k, if (n3) 3L else 2L)
+      if (is.null(v) && !anyNA(p) && isTRUE(is.finite(est$V)) && isTRUE(is.finite(est$Cl))) v <- c(V = est$V, Cl = est$Cl)
+      if (!is.null(v)) { nca[[fx$name[p[1]]]] <- signif(v[["V"]], 4); nca[[fx$name[p[2]]]] <- signif(v[["Cl"]], 4) } } }
   if (length(nca) && ask_yn(sprintf("Start %s from the NCA?", paste(sprintf("%s = %s", names(nca), unlist(nca)), collapse = ", ")), TRUE))
     txt <- fm_set_fixefs(txt, nca)
   # working copy next to the dataset in the models folder (the sliders write the accepted values into it)
@@ -932,7 +934,7 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #<<< QC piece S15
-#>>> QC piece S17: lines 3514-3644 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S17: lines 3516-3646 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) ->
@@ -1065,7 +1067,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 4852-4865 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 4854-4867 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

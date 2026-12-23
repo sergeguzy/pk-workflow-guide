@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Initial estimates: one method per type of data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -85,7 +85,7 @@
 <li>Scripts 04, 05: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 <li>Script 36: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "04"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
-<p><b>What to look for:</b> The known parameters of exact profiles are found; a negative value gives back V2 = V, Cl2 = Cl.</p></div></details>
+<p><b>What to look for:</b> The known parameters of exact profiles are found; a negative value gives V2 = V3 = V, Cl2 = Cl3 = Cl.</p></div></details>
 <h1>15. Initial estimates: one method per type of data</h1>
 <p>A population fit starts from the initial estimates. Far from the solution, the optimizer can stop in a local minimum or fail. The builder gives every type of data a method that puts the starting values close to the data before the engine runs.</p>
 <table>
@@ -198,10 +198,10 @@
 <li>The two slopes and the two heights give V2 and Cl2. Three lines give V3 and Cl3.</li>
 </ol>
 <p>After an oral dose the heights are corrected for Ka; after an infusion, for its duration.</p>
-<p><strong>When stripping does not work.</strong> If any value is negative, impossible, or out of proportion (below 1 % or above 100 times V or Cl), or if there are too few points, the earlier rule is used:</p>
+<p><strong>When stripping does not work.</strong> If any value is negative, impossible, or out of proportion (below 1 % or above 100 times V or Cl), or if there are too few points, the backup values are used, the same in all the routes:</p>
 <ul>
 <li>V2 = V and Cl2 = Cl;</li>
-<li>for the 3rd compartment, tab 3 takes V3 = V2 and Cl3 = Cl2; tab 4 takes the averages of V and V2, and of Cl and Cl2.</li>
+<li>V3 = V and Cl3 = Cl.</li>
 </ul>
 <p><strong>How close is it?</strong> On exact curves with known values (V2 = 50, Cl2 = 8), stripping gives 50 and 8 after an IV dose, and 48.4 and 8.9 after an oral dose with Ka known. With noisy data the values are rougher.</p>
 <p><strong>Check it yourself.</strong> The folder of a PK run holds <code>initial_estimates.csv</code> (each starting value and its rule), <code>curve_stripping.csv</code>, <code>mean_profiles.csv</code> and the script <code>QC_THIS_RUN.R</code>. Open the script in RStudio and click <strong>Source</strong>: it computes the starting values, the likelihoods, the p-values and the decisions again, without the app. Each line is PASS or FAIL, or LOOK when a person must decide.</p>

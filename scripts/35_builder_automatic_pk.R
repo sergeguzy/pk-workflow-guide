@@ -14,7 +14,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1850-2387 of model_graph.R
+#>>> QC piece G06: lines 1850-2386 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -28,9 +28,8 @@ mg_carry <- function(m, est) {
   kn0 <- known
   for (j in order(kk)) { i <- new[j]; k <- kk[j]
     if (!is.null(sv <- mg_strip_val(est$strip, pv, new, i, k, kn0))) { m <- mg_set_par(m, pv$name[i], value = sv); known <- c(known, pv$name[i]); next }
-    src <- if (pv$role[i] == "volume") c("V", if (k > 2) paste0("V", 2:(k - 1L))) else c("Cl", if (k > 2) paste0("Cl", 2:(k - 1L)))
-    src <- intersect(src, known); if (!length(src)) next
-    cur <- mg_params(m); m <- mg_set_par(m, pv$name[i], value = signif(mean(cur$value[match(src, cur$name)]), 4)); known <- c(known, pv$name[i]) }
+    src <- if (pv$role[i] == "volume") "V" else "Cl"; if (!src %in% known) next
+    cur <- mg_params(m); m <- mg_set_par(m, pv$name[i], value = signif(cur$value[match(src, cur$name)], 4)); known <- c(known, pv$name[i]) }
   om <- est$om; for (e in names(om)) { p <- sub("^n", "", e); if (p %in% pv$name && is.finite(om[[e]]) && om[[e]] > 0) m <- mg_set_par(m, p, omega = om[[e]]) }
   m
 }
@@ -41,7 +40,7 @@ mg_est_of <- function(m) { pv <- mg_params(m)
 # the starting values of one model of the automatic route and the rule each one comes from (initial_estimates.csv, for QC)
 mg_start_rows <- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv <- mg_params(m); th <- est$th; has <- paste0("tv", pv$name) %in% names(th)
   per <- grepl("^(V|Cl|Q)[0-9]+$", pv$name) & !has; w <- which(has); has[w] <- abs(pv$value[w] - th[paste0("tv", pv$name[w])]) <= 1e-6 * abs(pv$value[w]) + 1e-12; s <- unlist(est$strip)
-  rule <- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", "earlier rule: average of the compartments before"), "default"))
+  rule <- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", paste("backup rule: =", ifelse(pv$role == "volume", "V", "Cl"))), "default"))
   if (abs %in% c("tr1", "tr2", "transit") && !same_ab) { lk <- is.finite(last_ktr) && last_ktr > 0
     rule[pv$name == "Ktr"] <- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
     rule[pv$name == "Ntr"] <- if (lk) "N - 1 of that chain (at least 0.5)" else "1" }

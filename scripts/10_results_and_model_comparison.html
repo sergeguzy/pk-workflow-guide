@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 10 Parameter estimates and comparison of models - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -98,7 +98,7 @@
 #             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S24: lines 4866-5079 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S24: lines 4868-5081 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull &lt;- function(tv, fit_dir = NULL) {
@@ -314,7 +314,7 @@ fm_param_table &lt;- function(fit_dir, out_dir) {
   f
 }
 #&lt;&lt;&lt; QC piece S24
-#&gt;&gt;&gt; QC piece S28: lines 5552-5566 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S28: lines 5554-5568 of step3_make_mmdl_from_mdl.R
 
 fm_compare &lt;- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")

@@ -57,7 +57,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1323-4499 of model_builder.R
+#>>> QC piece B03: lines 1320-4496 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -154,9 +154,9 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
             type = "message", duration = 15)
         offer_est(sub("\\.(mdl|mmdl)$", "", basename(f))) } })
     # a model opened from the library -> offer the final estimates of the latest fit of ANOTHER model as initial values
-    # (same parameters taken; new ones proposed: V2, Cl2, V3, Cl3 from the curve stripping, else V2 = V, Cl2 = Cl ...; Ktr = N x Ka; others e.g. Tlag keep their value)
+    # (same parameters taken; new ones proposed: V2, Cl2, V3, Cl3 from the curve stripping, else V2 = V3 = V, Cl2 = Cl3 = Cl; Ktr = N x Ka; others e.g. Tlag keep their value)
     offer_fd <- reactiveVal("")
-    # curve stripping of the loaded dataset with the present mapping (V2, Cl2, V3, Cl3); NULL = not possible -> the earlier rule
+    # curve stripping of the loaded dataset with the present mapping (V2, Cl2, V3, Cl3); NULL = not possible -> the backup rule
     strip_now <- function() isolate(tryCatch({ m <- rv$m; mp <- bmap(); mg_strip_of(m, dat()$d, mp, m$obs$name[1])$strip }, error = function(e) NULL))
     nca_tv <- reactiveVal(NULL)      # NCA of step 3 (list(tv = c(tvCl, tvV, tvKa = 1), txt)): used while no model of this dataset is fitted yet
     offer_est <- function(stem) {
@@ -3042,7 +3042,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                "CL = dose / AUCinf of the first dose (the last dosing interval at steady state only when AUCinf is more than 30 % extrapolated); ",
                "V = CL / lambda_z; Ka from Tmax and lambda_z. Proposed = median over the strata. ",
                "V2, Cl2, V3, Cl3: curve stripping (method of residuals) of the same mean profiles, used when a model gets a 2nd or 3rd compartment; ",
-               "NA = not possible (a negative value or too few points): the model then starts from V2 = V, Cl2 = Cl. Rough values are fine: every later model starts from the estimates of the best model so far."),
+               "NA = not possible (a negative value or too few points): the model then starts from V2 = V3 = V, Cl2 = Cl3 = Cl. Rough values are fine: every later model starts from the estimates of the best model so far."),
         if (length(r$notes)) tags$p(class = "small", icon("circle-info"), paste(r$notes, collapse = "; ")),
         fluidRow(column(4, numericInput(ns("qn_cl"), "CL (clearance)", r$tv[["tvCl"]], min = 0)),
                  column(4, numericInput(ns("qn_v"), "V (central volume)", r$tv[["tvV"]], min = 0)),

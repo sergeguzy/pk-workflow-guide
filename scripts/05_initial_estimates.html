@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 05 Initial estimates - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -576,7 +576,7 @@ nca_ka_tmax &lt;- function(tmax, lambda_z) {
 # (last phase &gt;= 3 points, the others &gt;= 2); the one closest to the data (log scale) is kept.
 # C(t) = sum(B_i exp(-l_i t)) after a bolus -&gt; V = D / sum(B); k21 (k31) = the zeros of the transfer function; k10, k12 (k13);
 # Cl2 = k12 V, V2 = Cl2 / k21 (Cl3, V3 the same). ORAL: B_i = A_i (Ka - l_i) / Ka; infusion of length T: B_i = A_i l_i T / (exp(l_i T) - 1).
-# Any value negative, zero, not finite or absurd (below 1 % or above 100 times V / Cl) -&gt; ok = FALSE: the caller goes back to its earlier rule (V2 = V, Cl2 = Cl ...).
+# Any value negative, zero, not finite or absurd (below 1 % or above 100 times V / Cl) -&gt; ok = FALSE: the caller uses the backup rule (V2 = V3 = V, Cl2 = Cl3 = Cl).
 fm_strip_peel &lt;- function(t, y, nexp) {
   n &lt;- length(t); best &lt;- NULL; ln &lt;- function(i, v) { f &lt;- stats::lm.fit(cbind(1, t[i]), log(v)); unname(f$coefficients) }
   if (n &lt; 2 * nexp + 1) return(NULL)
@@ -644,7 +644,7 @@ fm_qc_models &lt;- function(dir, models) try({ rf &lt;- vapply(models, function(
     df = g(function(l) l$df, NA), p = signif(g(function(l) l$p, NA), 4), RetCode = NA, Decision = "chosen by the user", Fit = basename(fd), check.names = FALSE, stringsAsFactors = FALSE)
   utils::write.csv(x[!duplicated(x$Fit), ], file.path(dir, "structural_models.csv"), row.names = FALSE) }, silent = TRUE)
 # starting value of a NEW peripheral compartment k (2, 3) of a model with ncmt compartments: c(V, Cl) from the stripping, or NULL
-# (NULL = the earlier rule). has2 = V2 and Cl2 already known (from a fit); then only V3 and Cl3 are taken.
+# (NULL = the backup rule). has2 = V2 and Cl2 already known (from a fit); then only V3 and Cl3 are taken.
 fm_strip_get &lt;- function(s, k, ncmt, has2 = FALSE) { if (is.null(s)) return(NULL)
   n &lt;- if (k == 3) c("V3", "Cl3") else if (k == 2 &amp;&amp; ncmt &gt;= 3 &amp;&amp; !has2 &amp;&amp; is.finite(s["V3"])) c("V2.3", "Cl2.3") else c("V2", "Cl2")
   if (k == 3 &amp;&amp; !is.finite(s["V3"])) return(NULL); v &lt;- unname(s[n]); if (all(is.finite(v)) &amp;&amp; all(v &gt; 0)) stats::setNames(v, c("V", "Cl")) else NULL }
@@ -661,13 +661,13 @@ fm_strip_obs &lt;- function(S, M, route_obs, ka) {
   ti &lt;- if (is.finite(ti)) ti else 0; ka &lt;- if (iv) NA_real_ else ka; sp &lt;- fm_strip_all(p$t, p$y, p$dose, ka, ti)
   structure(sp, row = fm_strip_row("NCA stratum", if (iv) "iv" else "oral", p$dose, ka, 0, ti, sp),
             prof = data.frame(Stratum = "NCA stratum", Dose = p$dose, Time = p$t, Mean = p$y, stringsAsFactors = FALSE)) }
-# starting V and Cl of the peripheral compartment k of a k-compartment model: the stripping, else the earlier rule
-# (2 compartments: V2 = V, Cl2 = Cl; 3 compartments: V3 = V2, Cl3 = Cl2)
+# starting V and Cl of the peripheral compartment k of a k-compartment model: the stripping, else the backup rule
+# V2 = V3 = V and Cl2 = Cl3 = Cl (V, Cl = the values the new model starts from)
 fm_periph_init &lt;- function(est, k, strip) { v &lt;- fm_strip_get(strip, k, k, has2 = k == 3)
   if (!is.null(v)) return(list(V = v[["V"]], Cl = v[["Cl"]], how = "from curve stripping"))
-  p &lt;- if (k == 2) "" else k - 1; list(V = est[[paste0("V", p)]], Cl = est[[paste0("Cl", p)]], from = p, how = sprintf("= V%s, Cl%s: curve stripping not possible", p, p)) }
+  list(V = est$V, Cl = est$Cl, from = "", how = "= V, Cl: curve stripping not possible") }
 #&lt;&lt;&lt; QC piece S14
-#&gt;&gt;&gt; QC piece S18: lines 3645-3657 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S18: lines 3647-3659 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -&gt; data.frame(name, lower, value, upper, freeze)
@@ -682,7 +682,7 @@ fm_fixefs &lt;- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #&lt;&lt;&lt; QC piece S18
-#&gt;&gt;&gt; QC piece S20: lines 3861-4749 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S20: lines 3863-4751 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs &lt;- function(l, par) {
@@ -1573,7 +1573,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #&lt;&lt;&lt; QC piece S20
-#&gt;&gt;&gt; QC piece S22: lines 4792-4851 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S22: lines 4794-4853 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

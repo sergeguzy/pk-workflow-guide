@@ -235,7 +235,7 @@ mg_scen_run <- function(spec_file) {
 
 # estimates of a fit (est$th: tvV, CEps, dCldWT ...; est$om: nV ...) -> initial values of model m; new peripheral
 # compartments: Vk and Clk from the curve stripping of the data (est$strip, see fm_strip_all in step 3); when it is not
-# possible (negative values ...): Vk = average of V .. V(k-1), Clk = average of Cl .. Cl(k-1) (1 -> 2: V2 = V, Cl2 = Cl)
+# possible (negative values ...): the backup rule V2 = V3 = V, Cl2 = Cl3 = Cl
 mg_s3 <- function(f) if (exists(f, mode = "function")) get(f, mode = "function") else if (exists("mb_e3", mode = "function")) mb_e3()[[f]] else NULL
 # starting value of a new peripheral parameter p (V2, Cl2, Q, V3 ...) from the stripping; NULL = not available
 mg_strip_val <- function(strip, pv, new, i, k, known) { if (is.null(strip)) return(NULL)

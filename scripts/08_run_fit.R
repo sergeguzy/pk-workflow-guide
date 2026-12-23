@@ -206,7 +206,7 @@ fm_read_fit <- function(fit_dir, est) {
        ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
 }
 #<<< QC piece S11
-#>>> QC piece S16: lines 3424-3513 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S16: lines 3426-3515 of step3_make_mmdl_from_mdl.R
 
 .fm_norm <- function(x) { x <- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x <- sub("[[:space:]]+$", "", x)
   x <- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
@@ -298,7 +298,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6700-6812 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6702-6814 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one

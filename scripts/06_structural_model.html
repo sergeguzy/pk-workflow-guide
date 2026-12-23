@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 06 Structural model: compartments, absorption, elimination, residual error - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -584,7 +584,7 @@ fm_mdl_lines &lt;- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #&lt;&lt;&lt; QC piece S10
-#&gt;&gt;&gt; QC piece S15: lines 2995-3423 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S15: lines 2995-3425 of step3_make_mmdl_from_mdl.R
 
 run_first_model &lt;- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
@@ -762,11 +762,11 @@ run_first_model &lt;- function(S, nca, yscale) {
   if (cust) final &lt;- cur                       # drawn model: no step-by-step phases -&gt; its fit is the final model
   if (!cust) { fm_qc_models(mdir, models)
     fm_qc_start(mdir, cur, est, NULL, list(V = list(est_nca$V, "the NCA"), Cl = list(est_nca$Cl, "the NCA"), Ka = list(est_nca$Ka, "the NCA (Tmax and lambda_z)")))
-    if (is.null(strip0)) cat("\nCurve stripping: no usable mean profile -&gt; V2 = V, Cl2 = Cl (V3 = V2, Cl3 = Cl2)\n") else {
+    if (is.null(strip0)) cat("\nCurve stripping: no usable mean profile -&gt; V2 = V3 = V, Cl2 = Cl3 = Cl\n") else {
     sg &lt;- function(n, v) if (is.finite(strip0[[v]])) sprintf("%s = %s, Cl%s = %s", v, strip0[[v]], n, strip0[[paste0("Cl", n)]]) else NULL
     s2 &lt;- sg(2, "V2"); s3 &lt;- sg(3, "V3")
     cat("\nCurve stripping of the mean profile (starting values of the peripheral compartments): ", paste(c(s2, s3), collapse = "; "), "\n", sep = "")
-    for (w in attr(strip0, "why")) cat("   not possible for", w, "-&gt; the earlier rule\n") } }
+    for (w in attr(strip0, "why")) cat("   not possible for", w, "-&gt; backup: V2 = V3 = V, Cl2 = Cl3 = Cl\n") } }
   # ---- PHASE 1: number of compartments (linear elimination) -----------------
   if (!cust) repeat {
     n &lt;- cur$ncmt
@@ -799,7 +799,7 @@ run_first_model &lt;- function(S, nca, yscale) {
       nw$lrt &lt;- fm_lrt_ref(models, cur, nw)
       nw &lt;- fm_show_gof(nw, fm_lab(nw))
       ru &lt;- if (is.null(pin$from)) "curve stripping" else NULL
-      fm_qc_start(mdir, nw, e2, cur, stats::setNames(list(list(pin$V, ru %||% paste0("earlier rule: = V", pin$from)), list(pin$Cl, ru %||% paste0("earlier rule: = Cl", pin$from))), paste0(c("V", "Cl"), n + 1)))
+      fm_qc_start(mdir, nw, e2, cur, stats::setNames(list(list(pin$V, ru %||% paste0("backup rule: = V", pin$from)), list(pin$Cl, ru %||% paste0("backup rule: = Cl", pin$from))), paste0(c("V", "Cl"), n + 1)))
       models[[length(models) + 1L]] &lt;- nw; fm_qc_models(mdir, models)
       cur &lt;- nw
       next
@@ -979,11 +979,13 @@ fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   nmv &lt;- fx$name[tolower(fx$name) == "tvv"][1]; nmc &lt;- fx$name[tolower(fx$name) == "tvcl"][1]   # tvCL / TVV of a translated model too
   if (!is.na(nmv) &amp;&amp; is.finite(est$V)) nca[[nmv]] &lt;- signif(est$V, 4)
   if (!is.na(nmc) &amp;&amp; is.finite(est$Cl)) nca[[nmc]] &lt;- signif(est$Cl, 4)
-  # its peripheral compartments (tvV2 / tvCl2 or tvQ, tvV3 / tvCl3 or tvQ3): from the curve stripping; not possible = the values of the model
-  # stay (a model translated from NONMEM keeps its own peripheral values)
-  if (is.null(.S3$tr_preset) &amp;&amp; !is.null(strip)) { lw &lt;- tolower(fx$name); n3 &lt;- "tvv3" %in% lw
+  # its peripheral compartments (tvV2 / tvCl2 or tvQ, tvV3 / tvCl3 or tvQ3): from the curve stripping; not possible = the backup rule
+  # V2 = V3 = V, Cl2 = Cl3 = Cl (a model translated from NONMEM keeps its own peripheral values)
+  if (is.null(.S3$tr_preset)) { lw &lt;- tolower(fx$name); n3 &lt;- "tvv3" %in% lw
     for (k in 2:3) { p &lt;- c(match(paste0("tvv", k), lw), stats::na.omit(match(paste0(c("tvcl", "tvq", if (k == 2) "tvq"), c(k, k, if (k == 2) "")), lw))[1])
-      v &lt;- if (!anyNA(p)) fm_strip_get(strip, k, if (n3) 3L else 2L); if (!is.null(v)) { nca[[fx$name[p[1]]]] &lt;- signif(v[["V"]], 4); nca[[fx$name[p[2]]]] &lt;- signif(v[["Cl"]], 4) } } }
+      v &lt;- if (!anyNA(p)) fm_strip_get(strip, k, if (n3) 3L else 2L)
+      if (is.null(v) &amp;&amp; !anyNA(p) &amp;&amp; isTRUE(is.finite(est$V)) &amp;&amp; isTRUE(is.finite(est$Cl))) v &lt;- c(V = est$V, Cl = est$Cl)
+      if (!is.null(v)) { nca[[fx$name[p[1]]]] &lt;- signif(v[["V"]], 4); nca[[fx$name[p[2]]]] &lt;- signif(v[["Cl"]], 4) } } }
   if (length(nca) &amp;&amp; ask_yn(sprintf("Start %s from the NCA?", paste(sprintf("%s = %s", names(nca), unlist(nca)), collapse = ", ")), TRUE))
     txt &lt;- fm_set_fixefs(txt, nca)
   # working copy next to the dataset in the models folder (the sliders write the accepted values into it)
@@ -1015,7 +1017,7 @@ fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #&lt;&lt;&lt; QC piece S15
-#&gt;&gt;&gt; QC piece S17: lines 3514-3644 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S17: lines 3516-3646 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) -&gt;
@@ -1148,7 +1150,7 @@ fm_offer_edit &lt;- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #&lt;&lt;&lt; QC piece S17
-#&gt;&gt;&gt; QC piece S23: lines 4852-4865 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S23: lines 4854-4867 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder
