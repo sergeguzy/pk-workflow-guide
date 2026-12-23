@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.76</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -1619,6 +1619,59 @@
 <li>Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), pathway 1 MDT1 1 h with Ntr1 1 (n = 2, CV 71 %), pathway 2 MDT2 10 h with Ntr2 3 (n = 4, CV 50 %).</li>
 <li>The ODE solver must be AutoDetect (not MatrixExponent): a distributed delay is not a linear compartment system.</li>
 </ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/76_double_gamma_delay/">the walkthrough of example 76_double_gamma_delay</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_76</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, double gamma delay absorption (same dose, 2 pathways)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1 (ONE dose column feeds both pathways: A1 and AcD2), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_double_gamma_delay.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_double_gamma_delay.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
+</ol>
 <h3 id="the-same-with-an-inverse-gaussian-delay-77_double_inverse_gaussian_delay">The same with an inverse Gaussian delay (<code>77_double_inverse_gaussian_delay</code>)</h3>
 <p>The inverse Gaussian is the arrival-time distribution of a diffusion with drift - the classical description of an absorption time. <code>delayInfCpt</code> takes its shape <strong>itself</strong> (not the shape minus one as for the gamma), so the model writes <code>Dn = Ntr + 1</code> and both families are parametrized with the same Ntr. A gamma and an inverse Gaussian delay are not nested in each other: the app compares them with the AIC, not with a likelihood ratio test.</p>
 <p><em>Steps, from <a href="../examples/77_double_inverse_gaussian_delay/steps.txt"><code>steps.txt</code> of example 77_double_inverse_gaussian_delay</a>:</em></p>
@@ -1639,6 +1692,59 @@
 <li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
 <li>Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), pathway 1 MDT1 1 h with Ntr1 1 (n = 2, CV 71 %), pathway 2 MDT2 10 h with Ntr2 3 (n = 4, CV 50 %).</li>
 <li>Compare with case 76 (the same truth with a gamma delay): the two distributions are NOT nested, so the AIC decides between them.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/77_double_inverse_gaussian_delay/">the walkthrough of example 77_double_inverse_gaussian_delay</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_77</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - The PK model from the library</strong></p>
+<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_03.webp" /></p>
+<ol type="1">
+<li>Choose PK - oral, double inverse Gaussian delay absorption (same dose, 2 pathways)</li>
+<li>Choose No PD (PK only)</li>
+</ol>
+<p>Build the model: the diagram on the right shows it.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_04.webp" /></p>
+<ol type="1">
+<li>Click Build the PK/PD model</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_05.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_06.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: A1 = A1 (ONE dose column feeds both pathways: A1 and AcD2), CObs = CObs. Check it.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_07.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Check the model (PML)</strong></p>
+<p>The model equations (PML) are shown under the diagram. Compare them with A_double_inverse_gaussian_delay.mdl of the example folder: identical before the initial estimates.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_08.webp" /></p>
+<ol type="1">
+<li>Compare the PML with A_double_inverse_gaussian_delay.mdl</li>
+</ol>
+<p><strong>Initial estimates</strong></p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_09.webp" /></p>
+<ol type="1">
+<li>Click the Parameters tab</li>
 </ol>
 <h3 id="iv-infusion-duration-from-the-dataset-33_iv_infusion">IV infusion (duration from the dataset) (<code>33_iv_infusion</code>)</h3>
 <p><em>Steps, from <a href="../examples/33_iv_infusion/steps.txt"><code>steps.txt</code> of example 33_iv_infusion</a>:</em></p>
