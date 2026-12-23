@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 5 Report: the model-development table and the report - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -80,7 +80,8 @@
 <li><a href="../scripts/26_report.html">26. Report of the analysis</a> (<a href="../scripts/26_report.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 5.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 26: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 10: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "26"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -89,9 +90,21 @@
 <h1>49. Tab 5 Report: the model-development table and the report</h1>
 <p>The Report tab writes the population PK report from the fits of the project. It needs the packages officer, flextable and DT.</p>
 <p><strong>The quick way: one click.</strong> At the top right, <strong>“Create the report: final model + every fit tested”</strong> writes the whole report (Word + HTML) at once: the final model and every fit of the project, in the order they were run, with the decision behind each one (the audit trail of the model development). Above the button: which run is the final model and how many fits are in the report. When the report is written, Word, “Open the HTML” and “Open folder” appear under the button.</p>
-<p><strong>1. Find the runs.</strong> The tab reads the runs by itself when it opens. “Project folder” lists the folders of the project (Model builder runs and every step 3 <code>models_</code> folder), each with its number of fits; the folder with the newest fits is chosen first, and choosing another folder reads its runs at once. “or another folder (paste its path)” + “Find the runs” reads any other folder; when it has fits, it is added to the list of the project for next time. A fit is any <code>fitmodel_*</code> folder with an <code>Overall.csv</code>. - <strong>A step 3 folder:</strong> the model step 3 chose (its <code>FINAL_MODEL</code> folder) is marked Final by itself, and the alpha is set to 0.001, as in step 3. Without covariates, the report says that the base model is the final model.</p>
-<p><strong>2. Check the table.</strong> One row per fit: Run, Include, Model, Date, Reference run, Change, NPar, −2LL, ΔOFV, df, p, AIC, condition number, RetCode, Decision, Role, Comment. - The <strong>reference run</strong> of a fit is the model it was based on (<code>##Based on:</code>), else the latest earlier nested model. - The <strong>decision</strong> uses a likelihood ratio test for nested models (at the alpha you set, default 0.05), else the AIC. Step 3 tests the structure at 0.001 and the covariates at 0.05 / 0.01: set 0.001 to judge its structural steps the same way. - <strong>Flags:</strong> RetCode above 3, condition number above 1000, relative standard error above 50 %, no standard errors. - Double-click a cell to change Include, Reference run, Change, <strong>Role</strong> (Base / Final) or Comment. Set one Base and one Final model.</p>
-<p><strong>3. Fill the fields</strong> (left): report title, compound, study, author, version, the alpha of the likelihood ratio tests, introduction, objectives, study design, planned analysis, discussion. An empty discussion is written automatically; an empty design or plan removes its section. - “Supporting documents (optional): protocol, SAP, other”: load .docx, .pdf, .txt or .md files and give each a role. The title, compound, study, introduction, objectives, design and plan are then filled from their headings; check them.</p>
+<p><strong>1. Find the runs.</strong> The tab reads the runs by itself when it opens. “Project folder” lists the folders of the project (Model builder runs and every step 3 <code>models_</code> folder), each with its number of fits; the folder with the newest fits is chosen first, and choosing another folder reads its runs at once. “or another folder (paste its path)” + “Find the runs” reads any other folder; when it has fits, it is added to the list of the project for next time. A fit is any <code>fitmodel_*</code> folder with an <code>Overall.csv</code>.</p>
+<ul>
+<li><strong>A step 3 folder:</strong> the model step 3 chose (its <code>FINAL_MODEL</code> folder) is marked Final by itself, and the alpha is set to 0.001, as in step 3. Without covariates, the report says that the base model is the final model.</li>
+</ul>
+<p><strong>2. Check the table.</strong> One row per fit: Run, Include, Model, Date, Reference run, Change, NPar, −2LL, ΔOFV, df, p, AIC, condition number, RetCode, Decision, Role, Comment.</p>
+<ul>
+<li>The <strong>reference run</strong> of a fit is the model it was based on (<code>##Based on:</code>), else the latest earlier nested model.</li>
+<li>The <strong>decision</strong> uses a likelihood ratio test for nested models (at the alpha you set, default 0.05), else the AIC. Step 3 tests the structure at 0.001 and the covariates at 0.05 / 0.01: set 0.001 to judge its structural steps the same way.</li>
+<li><strong>Flags:</strong> RetCode above 3, condition number above 1000, relative standard error above 50 %, no standard errors.</li>
+<li>Double-click a cell to change Include, Reference run, Change, <strong>Role</strong> (Base / Final) or Comment. Set one Base and one Final model.</li>
+</ul>
+<p><strong>3. Fill the fields</strong> (left): report title, compound, study, author, version, the alpha of the likelihood ratio tests, introduction, objectives, study design, planned analysis, discussion. An empty discussion is written automatically; an empty design or plan removes its section.</p>
+<ul>
+<li>“Supporting documents (optional): protocol, SAP, other”: load .docx, .pdf, .txt or .md files and give each a role. The title, compound, study, introduction, objectives, design and plan are then filled from their headings; check them.</li>
+</ul>
 <p><strong>4. “Create full report (Word + HTML)”.</strong> The report goes to <code>REPORT_&lt;date_time&gt;/</code> in the project’s runs folder: the Word file, one self-contained HTML file, the figures, <code>model_development_table.csv</code> and the supporting documents.</p>
 <p><strong>What the report contains:</strong> title page and contents; synopsis; introduction and objectives; the data (with the MD5 checksum of the dataset, the mapping, subject characteristics); methods (software, strategy, evaluation, planned analysis); results (development history and its flow figure, base model, covariate analysis, final model with its statements, estimates, GOF and covariate plots, VPC); discussion; appendices with the checksums of every model and dataset (traceability) and the code of the base and final models.</p>
 <div class="pn"><span><a href="ch48.html">&larr; 48. Tab 6 My work: every model and fit of the project</a></span><span><a href="ch50.html">50. Tab 5 Report: the FDA submission package &rarr;</a></span></div>

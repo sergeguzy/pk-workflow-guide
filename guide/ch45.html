@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secondary parameters and simulation of new dosing regimens - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,8 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Secondary parameters and simulation</b></p><ul>
 <li><a href="../scripts/17_simulation.html">17. Simulation of new dosing regimens</a> (<a href="../scripts/17_simulation.R" download>.R</a>)<br><span class="ok">9 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 3 or tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 17: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "17"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The simulated doses and intervals.</p></div></details>
@@ -87,7 +88,10 @@
 <p>These two tools answer the questions a final model is usually asked: <em>what is the half-life, the AUC, the Cmax?</em> and <em>what happens with another dose or another interval?</em></p>
 <h3 id="secondary-parameters">Secondary parameters</h3>
 <p><strong>The idea in plain words.</strong> The model estimates V, Ka and Cl. The half-life, the AUC of a dose or the time of the peak are not in the model, but they follow from these numbers (half-life = log(2) × V / Cl). A <strong>secondary parameter</strong> is such a formula, written in the model: the engine computes its value <strong>and its standard error</strong> after the fit. The standard error uses the uncertainty of every parameter in the formula and how they move together (the delta method). It is the Phoenix <em>secondary</em> statement.</p>
-<p><strong>Where.</strong> Model builder &gt; Parameters tab &gt; box <strong>Secondary parameters</strong>. 1. Click <strong>Suggest</strong>. The app proposes the usual formulas for the structure of the model:</p>
+<p><strong>Where.</strong> Model builder &gt; Parameters tab &gt; box <strong>Secondary parameters</strong>.</p>
+<ol type="1">
+<li>Click <strong>Suggest</strong>. The app proposes the usual formulas for the structure of the model:</li>
+</ol>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -122,11 +126,19 @@
 </tr>
 </tbody>
 </table>
-<p>D is the most frequent dose of the dataset (in the name: AUC_100 = AUC of a dose of 100). Nothing is suggested for Michaelis-Menten elimination, which has no single half-life. 2. Edit the box if you like. One line per parameter: <code>name = expression</code>. The expression uses the <strong>fixed effects</strong> (the typical values, with “tv”: tvCl, tvV …), numbers and functions (log, exp, sqrt). Example: <code>CL_per_kg = tvCl / 70</code>. 3. Click <strong>Apply to the model</strong>. The PML ends with <code>secondary(...)</code> lines. A line that uses a name that is not a fixed effect of the model is left out, and the box says so (for example after a parameter was removed).</p>
+<p>D is the most frequent dose of the dataset (in the name: AUC_100 = AUC of a dose of 100). Nothing is suggested for Michaelis-Menten elimination, which has no single half-life.</p>
+<ol start="2" type="1">
+<li>Edit the box if you like. One line per parameter: <code>name = expression</code>. The expression uses the <strong>fixed effects</strong> (the typical values, with “tv”: tvCl, tvV …), numbers and functions (log, exp, sqrt). Example: <code>CL_per_kg = tvCl / 70</code>.</li>
+<li>Click <strong>Apply to the model</strong>. The PML ends with <code>secondary(...)</code> lines. A line that uses a name that is not a fixed effect of the model is left out, and the box says so (for example after a parameter was removed).</li>
+</ol>
 <p><strong>Result.</strong> Tab 3, the parameter table of the fit: a table <strong>Secondary parameters</strong> with estimate, SE, RSE % and 95 % interval. It is also in <code>final_secondary_parameters.csv</code> of the FINAL folder, in tab 3 &gt; Results, and in the Word report (section 6.4).</p>
 <h3 id="simulation-of-new-dosing-regimens-what-if">Simulation of new dosing regimens (“what if”)</h3>
 <p><strong>The idea in plain words.</strong> The fitted model is a description of the patients. Give the same patients a dose they never received, and the model tells you what their concentrations would be. The app takes <strong>virtual subjects</strong> from the subjects of your data (drawn with replacement, so their covariates stay realistic). It gives <strong>every regimen to the same virtual subjects</strong>, so the differences come from the regimens, not from the people. Then it simulates with the final estimates. It is the Phoenix simulation run.</p>
-<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Simulate new dosing regimens (what if)</strong>, at the bottom. - Step 3 (tab 3), after a fit: the question <strong>Simulate new dosing regimens with this model?</strong> (No by default).</p>
+<p><strong>Where.</strong></p>
+<ul>
+<li>Model builder &gt; Run tab &gt; <strong>Simulate new dosing regimens (what if)</strong>, at the bottom.</li>
+<li>Step 3 (tab 3), after a fit: the question <strong>Simulate new dosing regimens with this model?</strong> (No by default).</li>
+</ul>
 <p><strong>Settings.</strong></p>
 <table>
 <colgroup>

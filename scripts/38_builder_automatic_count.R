@@ -11,7 +11,7 @@
 #  Functions: mg_auto_cnt_run
 ###############################################################################################
 
-#>>> QC piece G09: lines 2814-3036 of model_graph.R
+#>>> QC piece G09: lines 2821-3043 of model_graph.R
 
 # ---- AUTOMATIC COUNT ROUTE (the method of the count-data deck: the RATE approximation):
 #   1. EMPIRICAL RATES: per subject, rate = count / time since its previous count observation (or its first dose), placed at

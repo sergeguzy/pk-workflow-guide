@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action code: dobefore and doafter - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,15 +81,40 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>25. Action code: dobefore and doafter</h1>
-<p><strong>Question.</strong> - Urine is collected over intervals, and the bladder is emptied after each collection. - The non-renal clearance is induced from the second dose on.</p>
-<p><strong>Data.</strong> <code>08_dobefore_doafter/data.csv</code>: - 40 subjects; 100 mg at 0, 24 and 48 h; plasma CONC and urine UAE (the amount of each interval, recorded at its end). - Truth: Ka 1, V 30, Clr 2 (into urine), Clnr 3 × (1 + 0.5 from the 2nd dose).</p>
-<p><strong>Build it.</strong> 1. Library: Start empty. 2. Compartments: Aa (amount), A1 (volume V), Ae (amount, the urine). 3. Flows: - Aa → A1 first-order; - A1 → Ae clearance named Clr; - A1 → elimination with your own expression <code>Clnr * (1 + Ind * (nDose &gt; 1)) * C</code>. 4. Doses: Aa; Before each dose: <code>nDose = nDose + 1</code>. 5. Responses: - CObs = C (proportional); - AeObs = Ae (proportional), with “After each observation”: <code>Ae = 0</code>.</p>
+<p><strong>Question.</strong></p>
+<ul>
+<li>Urine is collected over intervals, and the bladder is emptied after each collection.</li>
+<li>The non-renal clearance is induced from the second dose on.</li>
+</ul>
+<p><strong>Data.</strong> <code>08_dobefore_doafter/data.csv</code>:</p>
+<ul>
+<li>40 subjects; 100 mg at 0, 24 and 48 h; plasma CONC and urine UAE (the amount of each interval, recorded at its end).</li>
+<li>Truth: Ka 1, V 30, Clr 2 (into urine), Clnr 3 × (1 + 0.5 from the 2nd dose).</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: Start empty.</li>
+<li>Compartments: Aa (amount), A1 (volume V), Ae (amount, the urine).</li>
+<li>Flows:
+<ul>
+<li>Aa → A1 first-order;</li>
+<li>A1 → Ae clearance named Clr;</li>
+<li>A1 → elimination with your own expression <code>Clnr * (1 + Ind * (nDose &gt; 1)) * C</code>.</li>
+</ul></li>
+<li>Doses: Aa; Before each dose: <code>nDose = nDose + 1</code>.</li>
+<li>Responses:
+<ul>
+<li>CObs = C (proportional);</li>
+<li>AeObs = Ae (proportional), with “After each observation”: <code>Ae = 0</code>.</li>
+</ul></li>
+</ol>
 <p><strong>PML written.</strong></p>
 <pre><code>deriv(Ae = Clr * C)
 real(nDose)

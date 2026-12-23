@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bootstrap: confidence intervals when the standard errors fail - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,15 +79,26 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Bootstrap</b></p><ul>
 <li><a href="../scripts/34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</a> (<a href="../scripts/34_builder_covariates_bootstrap_scenarios.R" download>.R</a>)<br><span class="ok">13 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 34: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "34"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The percentiles of the replicates, recomputed.</p></div></details>
 <h1>42. Bootstrap: confidence intervals when the standard errors fail</h1>
 <p><strong>What it is.</strong> A <em>bootstrap</em> makes many new datasets (the <em>replicates</em>) by drawing subjects from your dataset at random, <strong>with replacement</strong>: a replicate has as many subjects as your data, some of them twice or more and some not at all. The model is refitted on every replicate. The spread of the estimates over the replicates measures their uncertainty: the 2.5th and 97.5th percentiles give the 95 % confidence interval (CI).</p>
-<p><strong>When to use it.</strong> - The <strong>standard errors failed</strong>: no Stderr in <code>theta.csv</code>, a condition number of NA, or a message that the Fisher score / Hessian matrix is not positive definite (the engine could not invert the matrix of second derivatives). - The standard errors look <strong>doubtful</strong>: a relative standard error (RSE) far too small or too large. - To give the <strong>final model</strong> confidence intervals that do not assume a normal distribution of the estimates.</p>
+<p><strong>When to use it.</strong></p>
+<ul>
+<li>The <strong>standard errors failed</strong>: no Stderr in <code>theta.csv</code>, a condition number of NA, or a message that the Fisher score / Hessian matrix is not positive definite (the engine could not invert the matrix of second derivatives).</li>
+<li>The standard errors look <strong>doubtful</strong>: a relative standard error (RSE) far too small or too large.</li>
+<li>To give the <strong>final model</strong> confidence intervals that do not assume a normal distribution of the estimates.</li>
+</ul>
 <p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Bootstrap (uncertainty of the estimates)</strong>, at the bottom.</p>
-<p><strong>How.</strong> 1. Fit the model first (<strong>Run from here</strong>). 2. <strong>The fit to bootstrap</strong>: every finished fit of the project is listed, newest first (the last fit of this model is chosen). 3. Settings:</p>
+<p><strong>How.</strong></p>
+<ol type="1">
+<li>Fit the model first (<strong>Run from here</strong>).</li>
+<li><strong>The fit to bootstrap</strong>: every finished fit of the project is listed, newest first (the last fit of this model is chosen).</li>
+<li>Settings:</li>
+</ol>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -138,9 +149,18 @@
 <li>Click <strong>Run the bootstrap</strong>. Tab 3 shows the progress. Every replicate starts from the <strong>final estimates</strong> of the fit, and computes no standard errors (not needed, and faster).</li>
 <li>The table under the button shows, for every parameter: the estimate of the fit, its RSE from the fit (or “none”), the bootstrap median, the bootstrap RSE (standard deviation of the replicates / their mean) and the confidence interval. The line above the table gives how many replicates converged (fewer than 80 % = look at the model first).</li>
 </ol>
-<p><strong>Reading it.</strong> - A parameter whose interval is wide is poorly determined by the data. - <strong>0 - no spread</strong> (in red): the parameter has the same value in every replicate. It is on a bound or not estimable, for example an additive SD going to 0. Remove it or fix it; it is often the reason why the standard errors failed. - If many replicates end exactly at their starting values, the optimizer could not move: see the lag-time note below.</p>
+<p><strong>Reading it.</strong></p>
+<ul>
+<li>A parameter whose interval is wide is poorly determined by the data.</li>
+<li><strong>0 - no spread</strong> (in red): the parameter has the same value in every replicate. It is on a bound or not estimable, for example an additive SD going to 0. Remove it or fix it; it is often the reason why the standard errors failed.</li>
+<li>If many replicates end exactly at their starting values, the optimizer could not move: see the lag-time note below.</li>
+</ul>
 <p><strong>Files</strong> (<code>runs/&lt;model&gt;/boot_&lt;fit folder&gt;/</code>): <code>BOOT_SUMMARY.csv</code> (the table), <code>BOOT_HISTOGRAMS.pdf</code> (one histogram per parameter, the fit estimate in red, the interval dashed), <code>BootThetaStacked.csv</code> (every replicate), <code>BootOverall.csv</code> (return code and log-likelihood of every replicate) and the other <code>Boot*.csv</code> files of RsNLME.</p>
-<p><strong>Example.</strong> <code>15_bootstrap/data.csv</code>: a small study, 24 subjects, one oral dose of 100 mg, 1 compartment. True values Ka = 1.5 /h, V = 40 L, Cl = 4 L/h (<code>true_parameters.csv</code>). - The fit (FOCE-ELS, Fisher score) converged but gave <strong>no standard errors</strong>: the additive SD went to its bound (0.001). - Bootstrap, 100 replicates, 23 at a time: all 100 converged in 0.7 minute.</p>
+<p><strong>Example.</strong> <code>15_bootstrap/data.csv</code>: a small study, 24 subjects, one oral dose of 100 mg, 1 compartment. True values Ka = 1.5 /h, V = 40 L, Cl = 4 L/h (<code>true_parameters.csv</code>).</p>
+<ul>
+<li>The fit (FOCE-ELS, Fisher score) converged but gave <strong>no standard errors</strong>: the additive SD went to its bound (0.001).</li>
+<li>Bootstrap, 100 replicates, 23 at a time: all 100 converged in 0.7 minute.</li>
+</ul>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 14%" />

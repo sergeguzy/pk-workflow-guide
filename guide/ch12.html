@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the Model builder is - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -82,7 +82,8 @@
 <li><a href="../scripts/44_builder_data_and_mapping.html">44. Model builder: files, dataset, mapping, results of a fit</a> (<a href="../scripts/44_builder_data_and_mapping.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/46_builder_actions.html">46. Model builder: what each button does</a> (<a href="../scripts/46_builder_actions.R" download>.R</a>)<br><span class="ok">7 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33, 44, 46: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
@@ -119,8 +120,33 @@
 </tr>
 </tbody>
 </table>
-<p>The Model builder keeps the three together: - You draw the model, or pick it from a library, or open an existing <code>.mdl</code> / <code>.mmdl</code> file. - The PML is written automatically as you click. Each click shows its new PML lines in green, so you always see what a graphical change means in code. - The same model is computed at once in R, the <strong>live curve</strong>, so you can choose good starting values before the engine runs. - The model is then fitted by the NLME engine (RsNLME), and step 3 produces the goodness-of-fit plots and the VPC.</p>
-<p>What makes it more than an interface is the pharmacometric method built into each step: - <strong>Every type of data has its own route to initial estimates.</strong> - Continuous data: a quick PK pre-fit. - Categorical data: empirical logits. - Counts: event rates. - Time to event: the Kaplan-Meier curve. - Markov states: transition proportions. - IRT: an item-by-item fit of the logits. - <strong>Every special Phoenix construct is written for you:</strong> <code>multi()</code>, <code>count()</code>, <code>event()</code>, <code>LL()</code> with its simulation block, <code>dobefore</code> / <code>doafter</code>, procedure blocks (<code>sequence</code> with <code>sleep</code>), <code>reset</code>, BQL, output tables, <code>cfMicro</code>. - <strong>The checks a modeller would do by hand are done automatically:</strong> - the estimation method is chosen to suit the data (Laplacian for discrete data, Naive-Pooled without random effects); - frozen parameters are never moved by a pre-fit; - the stratum of each subject follows its dose group; - the VPC chosen suits the response (percentiles, categorical, count, Kaplan-Meier, Markov, total score).</p>
+<p>The Model builder keeps the three together:</p>
+<ul>
+<li>You draw the model, or pick it from a library, or open an existing <code>.mdl</code> / <code>.mmdl</code> file.</li>
+<li>The PML is written automatically as you click. Each click shows its new PML lines in green, so you always see what a graphical change means in code.</li>
+<li>The same model is computed at once in R, the <strong>live curve</strong>, so you can choose good starting values before the engine runs.</li>
+<li>The model is then fitted by the NLME engine (RsNLME), and step 3 produces the goodness-of-fit plots and the VPC.</li>
+</ul>
+<p>What makes it more than an interface is the pharmacometric method built into each step:</p>
+<ul>
+<li><strong>Every type of data has its own route to initial estimates.</strong>
+<ul>
+<li>Continuous data: a quick PK pre-fit.</li>
+<li>Categorical data: empirical logits.</li>
+<li>Counts: event rates.</li>
+<li>Time to event: the Kaplan-Meier curve.</li>
+<li>Markov states: transition proportions.</li>
+<li>IRT: an item-by-item fit of the logits.</li>
+</ul></li>
+<li><strong>Every special Phoenix construct is written for you:</strong> <code>multi()</code>, <code>count()</code>, <code>event()</code>, <code>LL()</code> with its simulation block, <code>dobefore</code> / <code>doafter</code>, procedure blocks (<code>sequence</code> with <code>sleep</code>), <code>reset</code>, BQL, output tables, <code>cfMicro</code>.</li>
+<li><strong>The checks a modeller would do by hand are done automatically:</strong>
+<ul>
+<li>the estimation method is chosen to suit the data (Laplacian for discrete data, Naive-Pooled without random effects);</li>
+<li>frozen parameters are never moved by a pre-fit;</li>
+<li>the stratum of each subject follows its dose group;</li>
+<li>the VPC chosen suits the response (percentiles, categorical, count, Kaplan-Meier, Markov, total score).</li>
+</ul></li>
+</ul>
 <div class="pn"><span><a href="ch11.html">&larr; 11. Tab 3 Model: exploration, NCA and the automatic model development</a></span><span><a href="ch13.html">13. A tour of the interface &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

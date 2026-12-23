@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Item response theory (IRT) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,15 +81,45 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">97 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 31, 33, 43: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "31"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The probabilities of one item against the formula.</p></div></details>
 <h1>32. Item response theory (IRT)</h1>
-<p><strong>Question.</strong> - A questionnaire has several items, each scored 0 to K. - All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. (Items that follow different progressions, such as motor and non-motor symptoms: see “Several disease progressions” below.) - How do the patients progress, and how does each item relate to D?</p>
-<p><strong>The model</strong> (the course deck’s algorithm, a direct extension of the categorical algorithm): - <strong>One latent disease progression D(t) per patient</strong>, shared by every item. - <strong>Item j:</strong> logit P(item = highest level) = a_j + b_j·D. Each lower cumulative logit adds a positive shift (d_j, e_j, …). - <strong>Between-patient variability only in D:</strong> an additive eta on Dint, log-normal etas on Dslope and DEC50. - <strong>Dint = 0 and Dslope = 0.1 are frozen.</strong> They set the origin and the unit of D; otherwise D and the items’ a and b could trade off without limit.</p>
-<p><strong>Data.</strong> - <code>13_irt_3items/data.csv</code>: - 200 patients, months 0 to 24, no drug; ITEM1 0–4, ITEM2 0–2, ITEM3 0/1; TOTAL. - Truth: D = 0 + η(ω² 0.25) + 0.1·exp(η(ω² 0.3))·t. - Items: item1 a −2, b 1.5, shifts 0.6 / 0.5 / 0.8; item2 a −1, b 2.5, shift 1; item3 a 0.5, b 1. - <code>13b_irt_demo_pk_drug/data.csv</code>: the course demo; 500 patients, 5 dose groups, 2 items 0–3, PK.</p>
-<p><strong>Build it (13).</strong> 1. Library: Start empty. Data: id = ID, time = TIME. 2. Responses &gt; IRT: - item columns ITEM1, ITEM2, ITEM3. Integer columns with 2 to 11 levels named item / q / score are proposed; TOTAL is not. - D in time Linear; drug effect None. - <strong>Build / rebuild the IRT model</strong>.</p>
+<p><strong>Question.</strong></p>
+<ul>
+<li>A questionnaire has several items, each scored 0 to K.</li>
+<li>All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. (Items that follow different progressions, such as motor and non-motor symptoms: see “Several disease progressions” below.)</li>
+<li>How do the patients progress, and how does each item relate to D?</li>
+</ul>
+<p><strong>The model</strong> (the course deck’s algorithm, a direct extension of the categorical algorithm):</p>
+<ul>
+<li><strong>One latent disease progression D(t) per patient</strong>, shared by every item.</li>
+<li><strong>Item j:</strong> logit P(item = highest level) = a_j + b_j·D. Each lower cumulative logit adds a positive shift (d_j, e_j, …).</li>
+<li><strong>Between-patient variability only in D:</strong> an additive eta on Dint, log-normal etas on Dslope and DEC50.</li>
+<li><strong>Dint = 0 and Dslope = 0.1 are frozen.</strong> They set the origin and the unit of D; otherwise D and the items’ a and b could trade off without limit.</li>
+</ul>
+<p><strong>Data.</strong></p>
+<ul>
+<li><code>13_irt_3items/data.csv</code>:
+<ul>
+<li>200 patients, months 0 to 24, no drug; ITEM1 0–4, ITEM2 0–2, ITEM3 0/1; TOTAL.</li>
+<li>Truth: D = 0 + η(ω² 0.25) + 0.1·exp(η(ω² 0.3))·t.</li>
+<li>Items: item1 a −2, b 1.5, shifts 0.6 / 0.5 / 0.8; item2 a −1, b 2.5, shift 1; item3 a 0.5, b 1.</li>
+</ul></li>
+<li><code>13b_irt_demo_pk_drug/data.csv</code>: the course demo; 500 patients, 5 dose groups, 2 items 0–3, PK.</li>
+</ul>
+<p><strong>Build it (13).</strong></p>
+<ol type="1">
+<li>Library: Start empty. Data: id = ID, time = TIME.</li>
+<li>Responses &gt; IRT:
+<ul>
+<li>item columns ITEM1, ITEM2, ITEM3. Integer columns with 2 to 11 levels named item / q / score are proposed; TOTAL is not.</li>
+<li>D in time Linear; drug effect None.</li>
+<li><strong>Build / rebuild the IRT model</strong>.</li>
+</ul></li>
+</ol>
 <p>Other forms of D:</p>
 <table>
 <thead>
@@ -185,7 +215,13 @@ ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
 </table>
 <p>With the drug (13b):</p>
 <pre><code>D = Dint + Dslope * t * (1 - C / (C + DEC50))</code></pre>
-<p><strong>Initial estimates: B. Fit the logits, item by item.</strong> - D is frozen at its slider values, so the items are independent. - For each item, its a, b and shifts are fitted by weighted least squares to the empirical logits of each stratum × time. This is the categorical algorithm applied to each item. - Choose the strata first (Data tab, e.g. the dose group). - This continuous step flattens b, because it sees population-averaged logits; the IRT fit recovers it.</p>
+<p><strong>Initial estimates: B. Fit the logits, item by item.</strong></p>
+<ul>
+<li>D is frozen at its slider values, so the items are independent.</li>
+<li>For each item, its a, b and shifts are fitted by weighted least squares to the empirical logits of each stratum × time. This is the categorical algorithm applied to each item.</li>
+<li>Choose the strata first (Data tab, e.g. the dose group).</li>
+<li>This continuous step flattens b, because it sees population-averaged logits; the IRT fit recovers it.</li>
+</ul>
 <p><strong>Results (13).</strong></p>
 <table>
 <colgroup>
@@ -235,8 +271,20 @@ ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
 </tr>
 </tbody>
 </table>
-<p><strong>Results (13b, the course demo, PK frozen at 1 as in the deck).</strong> - −2LL 66747.3 against 66817.6 at the deck’s estimates: the automatic route reaches a better optimum. - DEC50 198; item1 −1.32, 2.81; item2 −0.38, 4.00.</p>
-<p><strong>VPC.</strong> - Step 3 gives a categorical VPC per item. - <strong>Total-score VPC:</strong> for each subject and visit the total = the sum of the items. The observed mean total is compared with the 90 % interval of the replicate means, and the observed 5th / 95th percentiles with the simulated ones. - It is automatic when two or more <code>multi()</code> share a variable (D here, di in the course deck). - 13: 10 of 10 time bins inside. 13b by dose group: 55 of 65.</p>
+<p><strong>Results (13b, the course demo, PK frozen at 1 as in the deck).</strong></p>
+<ul>
+<li>−2LL 66747.3 against 66817.6 at the deck’s estimates: the automatic route reaches a better optimum.</li>
+<li>DEC50 198; item1 −1.32, 2.81; item2 −0.38, 4.00.</li>
+</ul>
+<p><strong>VPC.</strong></p>
+<ul>
+<li>Step 3 gives a categorical VPC per item.</li>
+<li><strong>Total-score VPC:</strong> for each subject and visit the total = the sum of the items. The observed mean total is compared with the 90 % interval of the replicate means, and the observed 5th / 95th percentiles with the simulated ones.
+<ul>
+<li>It is automatic when two or more <code>multi()</code> share a variable (D here, di in the course deck).</li>
+<li>13: 10 of 10 time bins inside. 13b by dose group: 55 of 65.</li>
+</ul></li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/13_irt_3items/">example 13_irt_3items</a>: <code>13_irt_3items_test_steps.pptx</code>, <code>A_irt.mdl</code>, <code>A_irt.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_irt_3items_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_irt -2LL 25359.09.</p>
@@ -413,9 +461,28 @@ ranef(diag(nDint, nDslope) = c(0.3, 0.3))</code></pre>
 <li>Click Run from here</li>
 </ol>
 <h3 id="several-disease-progressions-64">Several disease progressions (64)</h3>
-<p><strong>Question.</strong> - Not every item follows the same disease. In Parkinson, the motor items (tremor, rigidity, gait) can get worse at one pace and the non-motor items (sleep, mood, memory) at another. - A patient can progress quickly in one group and slowly in the other.</p>
-<p><strong>The model.</strong> - <strong>Two or more disease progressions D1, D2 …</strong> (up to 6), each with its own form, drug effect and variability. - <strong>Each item is driven by one of them:</strong> logit P(item j = highest level) = a_j + b_j·D_k, with k the function of item j. - Each function has the same rules as D, with its own prefix: D1int = 0 and D1slope = 0.1 frozen, D2int = 0 and D2slope = 0.1 frozen, D2T50, D2EC50 … The etas of different functions are independent.</p>
-<p><strong>What the app asks</strong> (Responses &gt; IRT, after the dataset is loaded): 1. <strong>The item columns.</strong> They are read from the data. A column that is the sum of other columns (MOTOR = M1 + M2 + M3, TOTAL) is recognised as a total and not proposed. The line under the list counts the items. 2. <strong>How many disease-progression functions?</strong> - <strong>1:</strong> one D for all the items. Nothing more to answer; the model is the one above. - <strong>2 or more:</strong> the form and drug effect of D1 (the controls above), then one block for D2, D3 … 3. <strong>Map each item to its disease progression</strong> (only with 2 or more): one choice per item. Proposed: the items in order, split into equal groups. 4. <strong>Build / rebuild the IRT model.</strong> Every function needs at least one item; otherwise a message says which one has none.</p>
+<p><strong>Question.</strong></p>
+<ul>
+<li>Not every item follows the same disease. In Parkinson, the motor items (tremor, rigidity, gait) can get worse at one pace and the non-motor items (sleep, mood, memory) at another.</li>
+<li>A patient can progress quickly in one group and slowly in the other.</li>
+</ul>
+<p><strong>The model.</strong></p>
+<ul>
+<li><strong>Two or more disease progressions D1, D2 …</strong> (up to 6), each with its own form, drug effect and variability.</li>
+<li><strong>Each item is driven by one of them:</strong> logit P(item j = highest level) = a_j + b_j·D_k, with k the function of item j.</li>
+<li>Each function has the same rules as D, with its own prefix: D1int = 0 and D1slope = 0.1 frozen, D2int = 0 and D2slope = 0.1 frozen, D2T50, D2EC50 … The etas of different functions are independent.</li>
+</ul>
+<p><strong>What the app asks</strong> (Responses &gt; IRT, after the dataset is loaded):</p>
+<ol type="1">
+<li><strong>The item columns.</strong> They are read from the data. A column that is the sum of other columns (MOTOR = M1 + M2 + M3, TOTAL) is recognised as a total and not proposed. The line under the list counts the items.</li>
+<li><strong>How many disease-progression functions?</strong>
+<ul>
+<li><strong>1:</strong> one D for all the items. Nothing more to answer; the model is the one above.</li>
+<li><strong>2 or more:</strong> the form and drug effect of D1 (the controls above), then one block for D2, D3 …</li>
+</ul></li>
+<li><strong>Map each item to its disease progression</strong> (only with 2 or more): one choice per item. Proposed: the items in order, split into equal groups.</li>
+<li><strong>Build / rebuild the IRT model.</strong> Every function needs at least one item; otherwise a message says which one has none.</li>
+</ol>
 <p>“Change only the disease progression” changes the form of each D and keeps the items. To change the number of functions or the mapping, Build / rebuild.</p>
 <p><strong>PML written (64).</strong></p>
 <pre><code>D1 = D1int + D1slope * t

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time to the first event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,15 +81,30 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 32, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The Kaplan-Meier curve of one group.</p></div></details>
 <h1>19. Time to the first event</h1>
 <p><strong>Question.</strong> How does exposure change the risk of an event (an adverse event, a relapse)?</p>
-<p><strong>Data.</strong> <code>03_tte_first_event/data.csv</code>: - 150 subjects; daily oral doses of 0, 10, 30, 100 or 300 mg for 28 days; follow-up 672 h. - Each subject stops at its first event. - EVENT coding: 1 = event at that time, 0 = censored (end of follow-up, or dropout without event). - Truth: hazard = h0·(1 + Emax·C/(C + EC50)), with h0 = 0.001 /h, Emax = 3, EC50 = 2.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; stratify by DOSE. 3. Responses &gt; Time to event: column EVENT, drug factor Emax with baseline, time factor Constant, driver C, statement <code>event()</code>, then Add. - h0 starts at the <strong>crude event rate</strong> of the data: events / total follow-up time.</p>
+<p><strong>Data.</strong> <code>03_tte_first_event/data.csv</code>:</p>
+<ul>
+<li>150 subjects; daily oral doses of 0, 10, 30, 100 or 300 mg for 28 days; follow-up 672 h.</li>
+<li>Each subject stops at its first event.</li>
+<li>EVENT coding: 1 = event at that time, 0 = censored (end of follow-up, or dropout without event).</li>
+<li>Truth: hazard = h0·(1 + Emax·C/(C + EC50)), with h0 = 0.001 /h, Emax = 3, EC50 = 2.</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data: id = ID, time = TIME, Aa = AMT, ADDL = ADDL, II = II, CObs = CONC; stratify by DOSE.</li>
+<li>Responses &gt; Time to event: column EVENT, drug factor Emax with baseline, time factor Constant, driver C, statement <code>event()</code>, then Add.
+<ul>
+<li>h0 starts at the <strong>crude event rate</strong> of the data: events / total follow-up time.</li>
+</ul></li>
+</ol>
 <p><strong>PML written.</strong></p>
 <pre><code>hazard = h0 * (1 + Emax * C / (C + EC50))
 event(EVENT, hazard)</code></pre>
@@ -119,7 +134,12 @@ LL(EVENT, (EVENT == 1) * (log(hazard + (EVENT != 1)) - cumhaz) + (EVENT == 0) * 
    simulate = {u_EVENT = unif()
                EVENT = (u_EVENT &lt; 1 - exp(- cumhaz))})</code></pre>
 <p>The <code>+ (EVENT != 1)</code> inside <code>log()</code> keeps the log finite on the rows where that term is multiplied by 0. Same −2LL as <code>event()</code>: 3346.27.</p>
-<p><strong>Initial estimates.</strong> - The live curve shows the observed <strong>Kaplan-Meier</strong> of the first event per stratum (black step) against the predicted population survival (coloured line). - The prediction is the mean of exp(−H) over subjects drawn from the omegas, so the PK variability is included. - <strong>Fit the hazard to the Kaplan-Meier</strong> fits h0, Emax and EC50, with the PK fixed. It first searches the good region (each parameter × 0.001 to × 1000, two sweeps), so it works from any start: from the builder default, from h0 1e-6 or from h0 1, it ends at h0 0.00108, Emax 1.68, EC50 0.45. When it finds no good region, it says so: then move the sliders yourself (see “Initial estimates: one method per type of data”).</p>
+<p><strong>Initial estimates.</strong></p>
+<ul>
+<li>The live curve shows the observed <strong>Kaplan-Meier</strong> of the first event per stratum (black step) against the predicted population survival (coloured line).</li>
+<li>The prediction is the mean of exp(−H) over subjects drawn from the omegas, so the PK variability is included.</li>
+<li><strong>Fit the hazard to the Kaplan-Meier</strong> fits h0, Emax and EC50, with the PK fixed. It first searches the good region (each parameter × 0.001 to × 1000, two sweeps), so it works from any start: from the builder default, from h0 1e-6 or from h0 1, it ends at h0 0.00108, Emax 1.68, EC50 0.45. When it finds no good region, it says so: then move the sliders yourself (see “Initial estimates: one method per type of data”).</li>
+</ul>
 <p><strong>Results.</strong> After the fit, step 3 writes one Kaplan-Meier VPC per event number. The engine does not simulate <code>event()</code>, so the Kaplan-Meier VPC is simulated in R from the fitted model.</p>
 <p><strong>Check.</strong> The predicted survival separates the dose groups as the Kaplan-Meier does.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time after the first dose, and times before the first dose - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,14 +81,20 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>27. Time after the first dose, and times before the first dose</h1>
 <p><strong>The idea in plain words.</strong> Many NONMEM files carry more than one time column: <code>TIME</code> (time of the study, or the nominal time) and <code>TAFD</code> (time after the first dose). You choose which one the model uses: in the Data tab, the <strong>Time</strong> box of the mapping takes any column. The app’s first guess is <code>TIME</code>, then <code>TAFD</code> (never <code>TAD</code>, the time after the last dose: it restarts at each dose).</p>
-<p>Samples taken <strong>before the first dose</strong> have a negative time after the first dose (here -1 h and -0.5 h). That is allowed. A yellow note under the mapping counts them. What the engine does with them: - the NLME engine starts each subject’s clock at its first record, so all the times of that subject are shifted by the same amount. Only time differences count, so <strong>the fit does not change</strong>; - the plots (GOF, VPC) show your own times again; - a pre-dose sample is usually not an observation: leave its response empty (as here) or put MDV = 1 on it.</p>
+<p>Samples taken <strong>before the first dose</strong> have a negative time after the first dose (here -1 h and -0.5 h). That is allowed. A yellow note under the mapping counts them. What the engine does with them:</p>
+<ul>
+<li>the NLME engine starts each subject’s clock at its first record, so all the times of that subject are shifted by the same amount. Only time differences count, so <strong>the fit does not change</strong>;</li>
+<li>the plots (GOF, VPC) show your own times again;</li>
+<li>a pre-dose sample is usually not an observation: leave its response empty (as here) or put MDV = 1 on it.</li>
+</ul>
 <p><strong>The example</strong> (<a href="../examples/72_tafd_negative_times/">example 72_tafd_negative_times</a>): a NONMEM file of 200 subjects and 10 000 rows. Oral doses of 50, 100 or 200 mg every 12 h from 0 to 60 h, 42 concentrations per subject to 108 h, two pre-dose samples with an empty DV. Simulated from 2 compartments with first-order absorption (Ka 1.2, V 20, Cl 4, Q 2, V2 50, proportional error 15 %). <code>TIME</code> and <code>TAFD</code> are the same numbers here; <code>TAFD</code> is chosen.</p>
 <p>The automatic route finds 2 compartments without lag time:</p>
 <table>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Covariate scenarios (as in Phoenix) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -80,7 +80,8 @@
 <li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</a> (<a href="../scripts/34_builder_covariates_bootstrap_scenarios.R" download>.R</a>)<br><span class="ok">13 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 11: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 <li>Script 34: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "11"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -90,7 +91,15 @@
 <p><strong>What a scenario is.</strong> A <em>scenario</em> is one set of parameter - covariate relationships that you choose, for example “weight on clearance and volume”. Each scenario is fitted as its own model: the base model plus its relationships. The scenarios are then compared. This is the Phoenix <em>scenarios</em> feature.</p>
 <p><strong>When to use it instead of the covariate search.</strong> The stepwise covariate search (SCM) tests every candidate relationship at every step: with many covariates it fits dozens of models. When you already know the few covariate models worth testing (from the ETA-versus-covariate plots, the literature or the protocol), fit only those as scenarios: 4 scenarios = 5 fits.</p>
 <p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Covariate scenarios (as in Phoenix)</strong>, under the covariate search.</p>
-<p><strong>How.</strong> 1. Declare the covariates in the Covariates tab (continuous: power model centred on the median; categorical: one effect per level other than the reference). You do not need to put them on parameters. 2. For each scenario: type its <strong>name</strong>, tick its <strong>relationships</strong> (parameter - covariate), click <strong>Add the scenario</strong>. The list shows the scenarios; × removes one. The scenarios are saved with the run folder of the model. 3. Keep <strong>Also fit the base model</strong> ticked: the base model is the model without any relationship used by the scenarios; every scenario is compared with it by the likelihood ratio test. 4. Click <strong>Run the scenarios</strong>. Tab 3 shows the fits, one after the other (an identical earlier fit is reused). They use the estimation settings of the Run tab (method, cores …). 5. The table under the button lists the scenarios sorted by AIC; the row with the lowest AIC is green. 6. Choose a scenario and click <strong>Take this scenario into the model</strong>: the model gets its relationships, and its estimates become the initial values. Then <strong>Run from here</strong> for the VPC and the FINAL folder.</p>
+<p><strong>How.</strong></p>
+<ol type="1">
+<li>Declare the covariates in the Covariates tab (continuous: power model centred on the median; categorical: one effect per level other than the reference). You do not need to put them on parameters.</li>
+<li>For each scenario: type its <strong>name</strong>, tick its <strong>relationships</strong> (parameter - covariate), click <strong>Add the scenario</strong>. The list shows the scenarios; × removes one. The scenarios are saved with the run folder of the model.</li>
+<li>Keep <strong>Also fit the base model</strong> ticked: the base model is the model without any relationship used by the scenarios; every scenario is compared with it by the likelihood ratio test.</li>
+<li>Click <strong>Run the scenarios</strong>. Tab 3 shows the fits, one after the other (an identical earlier fit is reused). They use the estimation settings of the Run tab (method, cores …).</li>
+<li>The table under the button lists the scenarios sorted by AIC; the row with the lowest AIC is green.</li>
+<li>Choose a scenario and click <strong>Take this scenario into the model</strong>: the model gets its relationships, and its estimates become the initial values. Then <strong>Run from here</strong> for the VPC and the FINAL folder.</li>
+</ol>
 <p><strong>The results table.</strong></p>
 <table>
 <colgroup>

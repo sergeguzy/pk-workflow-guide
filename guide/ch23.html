@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power residual error and BQL data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -80,15 +80,41 @@
 <li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 06: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 <li>Script 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "06"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The residual error lines of the model code.</p></div></details>
 <h1>23. Power residual error and BQL data</h1>
-<p><strong>Question.</strong> - The residual variability grows with the concentration but not proportionally. - A quarter of the samples are below the LLOQ.</p>
-<p><strong>Data.</strong> <code>06_power_error_bql/data.csv</code>: - 60 subjects, 10 / 30 / 100 mg; 24 % of the observations are BQL. - Columns: - CONC (the LLOQ 0.05 on the BQL rows); - BQL (1 = below, 0 = measured); - CONC_FIX (0 on the BQL rows); - CONC_TRUE (the simulated value). - Truth: SD of the observation = 0.15 × C^0.7.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Responses &gt; CObs: - Residual error <strong>Power</strong>, exponent 0.7. - BQL <strong>flag column</strong>. The Data tab then asks for “BQL flag of CObs” and maps BQL automatically. - B: tick “Estimate the exponent”. - C: BQL “One fixed LLOQ” 0.05 with CObs = CONC_FIX.</p>
+<p><strong>Question.</strong></p>
+<ul>
+<li>The residual variability grows with the concentration but not proportionally.</li>
+<li>A quarter of the samples are below the LLOQ.</li>
+</ul>
+<p><strong>Data.</strong> <code>06_power_error_bql/data.csv</code>:</p>
+<ul>
+<li>60 subjects, 10 / 30 / 100 mg; 24 % of the observations are BQL.</li>
+<li>Columns:
+<ul>
+<li>CONC (the LLOQ 0.05 on the BQL rows);</li>
+<li>BQL (1 = below, 0 = measured);</li>
+<li>CONC_FIX (0 on the BQL rows);</li>
+<li>CONC_TRUE (the simulated value).</li>
+</ul></li>
+<li>Truth: SD of the observation = 0.15 × C^0.7.</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Responses &gt; CObs:
+<ul>
+<li>Residual error <strong>Power</strong>, exponent 0.7.</li>
+<li>BQL <strong>flag column</strong>. The Data tab then asks for “BQL flag of CObs” and maps BQL automatically.</li>
+<li>B: tick “Estimate the exponent”.</li>
+<li>C: BQL “One fixed LLOQ” 0.05 with CObs = CONC_FIX.</li>
+</ul></li>
+</ol>
 <p><strong>PML written.</strong></p>
 <table>
 <colgroup>

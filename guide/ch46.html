@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fitting order: simultaneous or sequential - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -80,7 +80,8 @@
 <li><a href="../scripts/18_sequential_fit.html">18. Sequential fit of several responses</a> (<a href="../scripts/18_sequential_fit.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/41_builder_automatic_pkpd.html">41. Model builder: automatic route, PK/PD</a> (<a href="../scripts/41_builder_automatic_pkpd.R" download>.R</a>)<br><span class="ok">17 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 3 or tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 18: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 <li>Script 41: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "18"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -196,9 +197,21 @@
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/60_sequential_pkpd/">example 60_sequential_pkpd</a>: <code>A_pk_idr1.mdl</code>, <code>A_pk_idr1.mmdl</code>, <code>data.csv</code>, <code>data_nonmem.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_irm1_md_rsnlme.csv</code>.</p>
 <p><em>Steps, from <a href="../examples/60_sequential_pkpd/steps.txt"><code>steps.txt</code> of example 60_sequential_pkpd</a>:</em></p>
-<p>A. Model builder, Run tab 1. Model builder: Library PK ‘PK - 1 compartment, oral’, PD ‘Indirect response 1 - inhibition of production (Kin)’, start at steady state -&gt; Build. 2. Data: data.csv -&gt; Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Initial estimates as in case 30 (pre-fit the PK, then R0 100, Kout 0.1). 3. Run tab: Fitting order -&gt; ‘Sequential: in stages’. CObs = stage 1, RObs = stage 2 (the defaults). The preview must say: Stage 1: CObs - estimated: V, Ka, Cl, CMultStdev; Stage 2: RObs - estimated: IC50, Kout, logitImax, R0; fixed per subject (post hoc): V, Ka, Cl. 4. Run from here. Tab 3 runs stage 1 then stage 2 (standard errors Yes, VPC as you like for each stage). 5. Expected: stage 1 -2LL 1495.2, V 48.6, Ka 0.92, Cl 4.78; stage 2 -2LL 8989.6, IC50 3.16, Kout 0.105, logitImax 1.38 (Imax 0.80), R0 99.7, REps 4.04. Sum 10484.8 = about the simultaneous fit of case 30 (10484.5). Files: pkidr_stage1/2.mmdl, _stageK_data.csv (V, Ka, Cl columns), <model>_SEQUENTIAL_SUMMARY.csv. 6. Variant: tick ‘Stage 1 is already fitted’ and choose the stage-1 fit of step 4: only stage 2 runs, same result.</p>
-<p>B. Tab 3 (step 3) with the .mmdl 7. Tab 3: model = A_pk_idr1.mmdl of this folder (or the saved builder model), run it. Step 3 asks ‘Fit the responses simultaneously or sequentially?’ -&gt; 2; ‘Stage 1: which response(s) are fitted FIRST?’ -&gt; CObs. Stage 2 = RObs (the last one, not asked). Same results as step 5.</p>
-<p>C. Automatic PK/PD route (case 57 data works the same) 8. Library PK ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; Build; Data: data.csv (Aa, ADDL, II, CObs). 9. Automatic tab: PK/PD; Fitting order -&gt; Sequential. PD column RObs, driving C, Indirect response, Inhibit, Production Kin, shape Emax, strata DOSE -&gt; Run. 10. Log: ‘SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME’ (-2LL 1495.2), then ‘sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)’; final -2LL 8989.6. Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, <data><em>ipp</em><model>.csv for each response fit.</p>
+<p>A. Model builder, Run tab</p>
+<ol type="1">
+<li><p>Model builder: Library PK ‘PK - 1 compartment, oral’, PD ‘Indirect response 1 - inhibition of production (Kin)’, start at steady state -&gt; Build.</p></li>
+<li><p>Data: data.csv -&gt; Load; Aa = Aa, ADDL = ADDL, II = II, CObs = CObs, RObs = RObs. Initial estimates as in case 30 (pre-fit the PK, then R0 100, Kout 0.1).</p></li>
+<li><p>Run tab: Fitting order -&gt; ‘Sequential: in stages’. CObs = stage 1, RObs = stage 2 (the defaults). The preview must say: Stage 1: CObs - estimated: V, Ka, Cl, CMultStdev; Stage 2: RObs - estimated: IC50, Kout, logitImax, R0; fixed per subject (post hoc): V, Ka, Cl.</p></li>
+<li><p>Run from here. Tab 3 runs stage 1 then stage 2 (standard errors Yes, VPC as you like for each stage).</p></li>
+<li><p>Expected: stage 1 -2LL 1495.2, V 48.6, Ka 0.92, Cl 4.78; stage 2 -2LL 8989.6, IC50 3.16, Kout 0.105, logitImax 1.38 (Imax 0.80), R0 99.7, REps 4.04. Sum 10484.8 = about the simultaneous fit of case 30 (10484.5). Files: pkidr_stage1/2.mmdl, _stageK_data.csv (V, Ka, Cl columns), <model>_SEQUENTIAL_SUMMARY.csv.</p></li>
+<li><p>Variant: tick ‘Stage 1 is already fitted’ and choose the stage-1 fit of step 4: only stage 2 runs, same result.</p>
+<p>B. Tab 3 (step 3) with the .mmdl</p></li>
+<li><p>Tab 3: model = A_pk_idr1.mmdl of this folder (or the saved builder model), run it. Step 3 asks ‘Fit the responses simultaneously or sequentially?’ -&gt; 2; ‘Stage 1: which response(s) are fitted FIRST?’ -&gt; CObs. Stage 2 = RObs (the last one, not asked). Same results as step 5.</p>
+<p>C. Automatic PK/PD route (case 57 data works the same)</p></li>
+<li><p>Library PK ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; Build; Data: data.csv (Aa, ADDL, II, CObs).</p></li>
+<li><p>Automatic tab: PK/PD; Fitting order -&gt; Sequential. PD column RObs, driving C, Indirect response, Inhibit, Production Kin, shape Emax, strata DOSE -&gt; Run.</p></li>
+<li><p>Log: ‘SEQUENTIAL FIT - STAGE 1: the PK (CObs) alone in NLME’ (-2LL 1495.2), then ‘sequential: RObs fitted, PK fixed per subject (V, Ka, Cl)’; final -2LL 8989.6. Folder: fitmodel_auto_stage1_PK_01, README_SEQUENTIAL.txt, <data><em>ipp</em><model>.csv for each response fit.</p></li>
+</ol>
 <p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/60_sequential_pkpd/">the walkthrough of example 60_sequential_pkpd</a>.</em></p>
 <p><strong>Step 0 - Open a project for this example</strong></p>
 <p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>

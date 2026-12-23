@@ -62,11 +62,27 @@ local({
     if (rms > 0.3) add(part, paste0(lab, ": quality"), signif(rms, 3), "0.3 or less", "LOOK", "the exponentials are far from the mean profile: the starting values are rough") }
 
   # ---- 2. starting values
-  part <- "2 Starting values"
+  part <- "2 Starting values"; TP <- csv(rd, "transit_prefit.csv"); TF <- csv(rd, "transit_profile.csv")
+  # pre-fit of the transit statement: the curve is computed again another way (numerical integral of the gamma input x the response of the
+  # compartments); the distance to the mean profile must be the one written, and moving Ntr, Ktr or Ka by 10 % must not bring the curve closer
+  if (!is.null(TP) && !is.null(TF)) { TP <- TP[1, ]; per <- c(2, 3)[vapply(2:3, function(j) isTRUE(is.finite(num(TP[[paste0("V", j)]]))), TRUE)]; V <- num(TP$V)
+    shape <- function(Ntr, Ktr, Ka, f, t) { Cl <- num(TP$Cl) * f; Vp <- vapply(per, function(j) num(TP[[paste0("V", j)]]), 0); Qp <- vapply(per, function(j) num(TP[[paste0("Cl", j)]]), 0)
+      if (length(per)) { M <- diag(c(-(Cl + sum(Qp)) / V, -Qp / Vp)); M[1, -1] <- Qp / Vp; M[-1, 1] <- Qp / V; e <- eigen(M); l <- -Re(e$values); w <- Re(e$vectors[1, ] * solve(e$vectors)[, 1]) } else { l <- Cl / V; w <- 1 }
+      l[abs(l - Ka) < 1e-6 * Ka] <- Ka * (1 + 1e-5)
+      vapply(t, function(T) { s <- seq(0, T, length.out = 2001); g <- stats::dgamma(s, Ntr + 1, Ktr); g[!is.finite(g)] <- 0; u <- T - s
+        r <- colSums(w * Ka / (Ka - l) * (exp(-outer(l, u)) - rep(exp(-Ka * u), each = length(l)))); q <- g * r; sum((q[-1] + q[-2001]) / 2) * T / 2000 }, 0) }
+    dis <- function(Ntr, Ktr, Ka, f) { d <- unlist(lapply(split(TF, TF$Stratum), function(p) { y <- num(p$Mean) / max(num(p$Mean)); c1 <- shape(Ntr, Ktr, Ka, f, num(p$Time)); c1 <- c1 / max(c1)
+      h <- function(a) log(y + 0.01) - log(exp(a) * c1 + 0.01); h(stats::optimize(function(a) sum(h(a)^2), c(-1.5, 1.5))$minimum) })); sqrt(mean(d^2)) }
+    q <- c(num(TP$Ntr), num(TP$Ktr), num(TP$Ka)); d0 <- dis(q[1], q[2], q[3], num(TP$Cl_factor)); how <- "root mean square of the log differences to transit_profile.csv, curve by numerical integration"
+    cmp(part, "transit pre-fit: distance with the values of the rule", TP$Distance_rule, dis(num(TP$Ntr_rule), num(TP$Ktr_rule), num(TP$Ka_rule), 1), how, 0.03, 3e-3)
+    cmp(part, "transit pre-fit: distance with the pre-fitted values", TP$Distance, d0, how, 0.03, 3e-3)
+    nb <- unlist(lapply(1:3, function(j) vapply(c(0.9, 1.1), function(f) { z <- q; z[j] <- z[j] * f; dis(z[1], z[2], z[3], num(TP$Cl_factor)) }, 0)))
+    yes(part, "transit pre-fit: Ntr, Ktr, Ka +/- 10 % not closer", "yes", if (all(nb >= d0 - 1e-3)) "yes" else "no", "the six neighbours give a larger distance") }
   if (!is.null(I)) for (md in unique(I$Model)) { x <- I[I$Model == md, ]; v <- stats::setNames(num(x$Start), x$Parameter); r <- stats::setNames(x$Rule, x$Parameter)
     k <- if (!is.null(S)) which(S$Model == md)[1] else NA; fit <- if (!is.na(k)) S$Fit[k] else ""
     for (p in x$Parameter) { ru <- r[[p]]; it <- paste0(md, ": ", p)
-      if (grepl("^[0-9]+ x Ka", ru)) cmp(part, it, v[[p]], num(sub(" x Ka.*", "", ru)) * v[["Ka"]], "Ktr = number of transit compartments x Ka")
+      if (grepl("^pre-fit on the mean profile", ru) && !is.null(TP)) cmp(part, it, v[[p]], if (p == "MTT") (num(TP$Ntr) + 1) / num(TP$Ktr) else num(TP[[p]]), if (p == "MTT") "(Ntr + 1) / Ktr of transit_prefit.csv" else "transit_prefit.csv")
+      else if (grepl("^[0-9]+ x Ka", ru)) cmp(part, it, v[[p]], num(sub(" x Ka.*", "", ru)) * v[["Ka"]], "Ktr = number of transit compartments x Ka")
       else if (grepl("^\\(Ntr \\+ 1\\) x Ka", ru)) cmp(part, it, v[[p]], (v[["Ntr"]] + 1) * v[["Ka"]], "Ktr = (Ntr + 1) x Ka")
       else if (grepl("^MTT = ", ru)) { if (grepl("last chain", ru)) { ch <- which(grepl("[0-9] transit compartment", S$Model) & seq_len(nrow(S)) < k); f <- if (length(ch)) theta(S$Fit[max(ch)])
           N <- if (length(ch)) num(sub("^.*?([0-9]+) transit compartment.*$", "\\1", S$Model[max(ch)], perl = TRUE)); cmp(part, it, v[[p]], if (is.null(f)) NA else (v[["Ntr"]] + 1) / (N / f[["tvMTT"]]), "(Ntr + 1) / Ktr; Ktr = N / MTT of the last fit with N transit compartments") }

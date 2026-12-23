@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The model library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,8 @@
 <li><a href="../scripts/30_builder_model_description.html">30. Model builder: how a drawn model is stored</a> (<a href="../scripts/30_builder_model_description.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4, Library.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 43, 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "43"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
@@ -250,8 +251,24 @@
 </ol>
 <p>The equation is shown before you build. Each chosen rate is replaced by an expression of the same name, e.g. <code>kS0S1 = kS0S1_0 * (1 + Slope * C)</code>: change it in the Expressions tab as you wish. With the linear and log-linear shapes a negative slope can make a rate negative at a high exposure; the exponential shape cannot.</p>
 <p><strong>Your own models and the shared models.</strong> Save puts your model in “My models” on your laptop: only you see it. The owner of the app can also share a drawn model with everybody: open it, click <strong>Share with the consultants</strong>, read the names that everybody will see, then <strong>Share it</strong>. Only the drawing, the names and the initial values are shared (rounded to one digit if you leave the box ticked), never the dataset. The model is in the library of every user after the next build of the app.</p>
-<p>How to choose: - Start from the simplest model the data support: the NCA (terminal phase, Tmax, dose proportionality) and the log-scale plot of the concentrations guide the number of compartments and the absorption. - A delay before the first measurable concentration: a lag time, or transit compartments if the rise is smooth. - A double peak: split absorption, double Weibull. - AUC rising more than in proportion to the dose: Michaelis-Menten elimination. - The libraries are a start: every box and arrow can then be changed in the Compartments, Flows and Doses tabs.</p>
-<p>Every example follows the same plan: - <strong>Question:</strong> the pharmacometric problem. - <strong>Data:</strong> the folder, its columns and the true values. - <strong>Build it:</strong> the clicks. - <strong>PML written:</strong> the lines that matter, explained line by line. - <strong>Initial estimates:</strong> the method for this type of data. - <strong>Results:</strong> what the fit and the VPC give. - <strong>Check:</strong> what to look at.</p>
+<p>How to choose:</p>
+<ul>
+<li>Start from the simplest model the data support: the NCA (terminal phase, Tmax, dose proportionality) and the log-scale plot of the concentrations guide the number of compartments and the absorption.</li>
+<li>A delay before the first measurable concentration: a lag time, or transit compartments if the rise is smooth.</li>
+<li>A double peak: split absorption, double Weibull.</li>
+<li>AUC rising more than in proportion to the dose: Michaelis-Menten elimination.</li>
+<li>The libraries are a start: every box and arrow can then be changed in the Compartments, Flows and Doses tabs.</li>
+</ul>
+<p>Every example follows the same plan:</p>
+<ul>
+<li><strong>Question:</strong> the pharmacometric problem.</li>
+<li><strong>Data:</strong> the folder, its columns and the true values.</li>
+<li><strong>Build it:</strong> the clicks.</li>
+<li><strong>PML written:</strong> the lines that matter, explained line by line.</li>
+<li><strong>Initial estimates:</strong> the method for this type of data.</li>
+<li><strong>Results:</strong> what the fit and the VPC give.</li>
+<li><strong>Check:</strong> what to look at.</li>
+</ul>
 <p>The PK part of most datasets is the same: 1 compartment, first-order oral absorption, Ka = 1 /h, V = 20 L, Cl = 2 L/h, 30 % variability on V and Cl, 10 % proportional error. The library model “PK - 1 compartment, oral” writes it as:</p>
 <pre><code>C = A1 / V
 deriv(Aa = - Ka * Aa)

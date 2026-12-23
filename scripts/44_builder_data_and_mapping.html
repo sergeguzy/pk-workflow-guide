@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -528,7 +528,7 @@ mb_take_est &lt;- function(m, fit_dir, tv = NULL, strip = NULL) {
 
 # the step 3 engine functions used by the builder (live curve, fixef parsing, engine check) - read from the
 # step 3 script itself (single engine, nothing duplicated); loaded once
-MB_E3_FUNS &lt;- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
+MB_E3_FUNS &lt;- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_transit_curve", "fm_transit_dist", "fm_transit_prefit", "fm_transit_qc", "fm_transit_say", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
                 # sequential fit (Run tab): the responses of the PML and the model of each stage
                 "strip_pml_comments", ".seq_rx_id", "seq_ids", "seq_args", ".seq_lhs", ".SEQ_OBS_KW", "seq_parse", "fm_seq_obs", "fm_seq_stage")
 mb_e3 &lt;- local({ env &lt;- NULL; function() {

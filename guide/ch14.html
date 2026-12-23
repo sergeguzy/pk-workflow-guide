@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The seven steps of a model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -82,7 +82,8 @@
 <li><a href="../scripts/44_builder_data_and_mapping.html">44. Model builder: files, dataset, mapping, results of a fit</a> (<a href="../scripts/44_builder_data_and_mapping.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/46_builder_actions.html">46. Model builder: what each button does</a> (<a href="../scripts/46_builder_actions.R" download>.R</a>)<br><span class="ok">7 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33, 44, 46: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
@@ -138,7 +139,11 @@
 </tr>
 </tbody>
 </table>
-<p>Two habits save time: - <strong>Write the slider values into the model before running.</strong> The sliders only change the live curve, not the model. - <strong>“Check with the NLME engine”</strong> under the sliders computes the same curve with the engine. A difference shows a model the fast R curve does not read the same way.</p>
+<p>Two habits save time:</p>
+<ul>
+<li><strong>Write the slider values into the model before running.</strong> The sliders only change the live curve, not the model.</li>
+<li><strong>“Check with the NLME engine”</strong> under the sliders computes the same curve with the engine. A difference shows a model the fast R curve does not read the same way.</li>
+</ul>
 <div class="pn"><span><a href="ch13.html">&larr; 13. A tour of the interface</a></span><span><a href="ch15.html">15. Initial estimates: one method per type of data &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

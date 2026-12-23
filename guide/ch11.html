@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From the data to the final model</b></p><ul>
 <li><a href="../scripts/03_exploratory_data_analysis.html">03. Exploratory data analysis (EDA)</a> (<a href="../scripts/03_exploratory_data_analysis.R" download>.R</a>)<br><span class="ok">17 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
-<li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">42 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">44 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/09_goodness_of_fit.html">09. Goodness-of-fit plots (GOF)</a> (<a href="../scripts/09_goodness_of_fit.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
@@ -88,13 +88,23 @@
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/13_final_model.html">13. Final model folder</a> (<a href="../scripts/13_final_model.R" download>.R</a>)<br><span class="ok">10 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 3 (step by step) or tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 03, 04, 05, 06, 08, 09, 10, 11, 12, 13: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "03"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> Each starting value, test and decision found again by QC_THIS_RUN.R.</p></div></details>
 <h1>11. Tab 3 Model: exploration, NCA and the automatic model development</h1>
-<p>Tab 3 runs step 3. Its first questions decide the route: - If you ran it before: “Start from scratch” or “Continue where I stopped” (your answers are saved). - “Do you already have a model file (.mdl)?” - <strong>Yes:</strong> the model is run as it is (see “If you already have a model” below). - <strong>No:</strong> “Do you have a NONMEM control stream you want to translate into RsNLME?” <strong>Yes</strong>: the control stream and its dataset are translated, then the usual questions follow (<a href="ch54.html">chapter 54</a>). <strong>No:</strong> “How do you want to build it?” Pirana (step 3 stops) or <strong>R</strong>: the exploratory data analysis starts. - <strong>At the end</strong>, once a <code>.mmdl</code> is written: “Translate the final model into a NONMEM control stream?” and “Translate the RsNLME dataset into a NONMEM dataset?” (<a href="ch54.html">chapter 54</a>).</p>
+<p>Tab 3 runs step 3. Its first questions decide the route:</p>
+<ul>
+<li>If you ran it before: “Start from scratch” or “Continue where I stopped” (your answers are saved).</li>
+<li>“Do you already have a model file (.mdl)?”
+<ul>
+<li><strong>Yes:</strong> the model is run as it is (see “If you already have a model” below).</li>
+<li><strong>No:</strong> “Do you have a NONMEM control stream you want to translate into RsNLME?” <strong>Yes</strong>: the control stream and its dataset are translated, then the usual questions follow (<a href="ch54.html">chapter 54</a>). <strong>No:</strong> “How do you want to build it?” Pirana (step 3 stops) or <strong>R</strong>: the exploratory data analysis starts.</li>
+<li><strong>At the end</strong>, once a <code>.mmdl</code> is written: “Translate the final model into a NONMEM control stream?” and “Translate the RsNLME dataset into a NONMEM dataset?” (<a href="ch54.html">chapter 54</a>).</li>
+</ul></li>
+</ul>
 <h3 id="exploratory-data-analysis-eda">Exploratory data analysis (EDA)</h3>
 <ol type="1">
 <li>The dataset: the RsNLME dataset of tab 2 (its <code>_mapping.rds</code> is read automatically) or a NONMEM dataset.</li>
@@ -184,16 +194,39 @@
 </table>
 <p>The NCA gives the starting values of the model (CL, V, and Ka from Tmax) and a check of linearity: AUC/Dose should not change with the dose. For an extravascular dose, the Ka is shown right under the NCA table, for all subjects and per stratum: the Ka of a 1-compartment model with that Tmax and lambda_z (geometric mean of the profiles), with the flip-flop alternative (Ka = lambda_z, when absorption is slower than elimination; only IV data can tell them apart). The first model starts from it, in the step-by-step route as in the Model builder.</p>
 <h3 id="the-automatic-model-development-route-use-the-model-builder-no">The automatic model development (route “Use the Model builder?” No)</h3>
-<p>The folder is <code>models_&lt;dataset&gt;_NN</code>. 1. “Build a model now?”; which response is the parent; from which NCA stratum to take CL and V. 2. “How do you want to build the model?”: <strong>step by step from the NCA: 1 → 2 → 3 compartments</strong>, or a model drawn in the Model builder (or any PML file), optionally started from the NCA. 3. The residual error: Mixed (default: additive SD = 10th percentile of the data, proportional 0.3), Proportional or Additive. 4. The initial estimates: sliders with the live curve (in the app) or a preview plot (“Accept these initial estimates?”). 5. The estimation settings and the number of cores, then the fit and its GOF plots. 6. “Number of compartments - what next?”: add a compartment, keep, or stop. Each addition is tested with a likelihood ratio test at α = 0.001; the suggested choice is marked “&lt;- SUGGESTED”. 7. The absorption (oral dose): lag time, chain of transit compartments, transit statement, Weibull (1, 2 or 3), split first-order absorption. Then the elimination: linear, linear + Michaelis-Menten, Michaelis-Menten only. 8. Between fits you can change the parameters (“Parameter settings before fitting”) or edit the code (“Edit the code of this model (.mmdl) and fit it again?”).</p>
+<p>The folder is <code>models_&lt;dataset&gt;_NN</code>.</p>
+<ol type="1">
+<li>“Build a model now?”; which response is the parent; from which NCA stratum to take CL and V.</li>
+<li>“How do you want to build the model?”: <strong>step by step from the NCA: 1 → 2 → 3 compartments</strong>, or a model drawn in the Model builder (or any PML file), optionally started from the NCA.</li>
+<li>The residual error: Mixed (default: additive SD = 10th percentile of the data, proportional 0.3), Proportional or Additive.</li>
+<li>The initial estimates: sliders with the live curve (in the app) or a preview plot (“Accept these initial estimates?”).</li>
+<li>The estimation settings and the number of cores, then the fit and its GOF plots.</li>
+<li>“Number of compartments - what next?”: add a compartment, keep, or stop. Each addition is tested with a likelihood ratio test at α = 0.001; the suggested choice is marked “&lt;- SUGGESTED”.</li>
+<li>The absorption (oral dose): lag time, chain of transit compartments, transit statement, Weibull (1, 2 or 3), split first-order absorption. Then the elimination: linear, linear + Michaelis-Menten, Michaelis-Menten only.</li>
+<li>Between fits you can change the parameters (“Parameter settings before fitting”) or edit the code (“Edit the code of this model (.mmdl) and fit it again?”).</li>
+</ol>
 <p><strong>The VPC</strong> (“VPC of this model?”): the strata (columns with a value for every subject, e.g. DOSE), then the “Number of VPC replicates” (default 100). The time grows with the replicates: 100 is enough for a first look; 200 or more for the report takes about twice the time.</p>
 <p><strong>The final model</strong> goes to <code>FINAL_MODEL/</code>: the final <code>.mdl</code> and <code>.mmdl</code> (initial values = final estimates), the dataset, <code>final_parameter_estimates.csv</code>, <code>final_random_effects.csv</code>, the fit results, the GOF plots, the VPC and a <code>README_FINAL.txt</code>.</p>
-<p><strong>The covariate search (SCM, stepwise covariate modelling)</strong> 1. “Start the covariate analysis on the final base model?”; the covariates to test (design variables such as DOSE, ROUTE and ARM are proposed not to be tested). 2. For each covariate: continuous or categorical; for a continuous one the centre of the power model (median, mean, your value); for a categorical one the reference level; the parameters to test; whether it is a body weight (allometric starting values) and whether the dose is per kg; tested or frozen. 3. Forward inclusion at p = 0.05, backward elimination at p = 0.01. 4. “Final covariate model:” accept the selected model, choose your own, or stop.</p>
+<p><strong>The covariate search (SCM, stepwise covariate modelling)</strong></p>
+<ol type="1">
+<li>“Start the covariate analysis on the final base model?”; the covariates to test (design variables such as DOSE, ROUTE and ARM are proposed not to be tested).</li>
+<li>For each covariate: continuous or categorical; for a continuous one the centre of the power model (median, mean, your value); for a categorical one the reference level; the parameters to test; whether it is a body weight (allometric starting values) and whether the dose is per kg; tested or frozen.</li>
+<li>Forward inclusion at p = 0.05, backward elimination at p = 0.01.</li>
+<li>“Final covariate model:” accept the selected model, choose your own, or stop.</li>
+</ol>
 <p>Written: <code>scm_log.csv</code>, <code>scm_final_covariate_effects.csv</code> and the final covariate model folder.</p>
 <p>Note: the automatic development tests structure at α = 0.001, while the Report tab uses α = 0.05 by default for its likelihood ratio tests (the note under its alpha field says so); set the Report’s alpha to 0.001 to judge the structural steps the same way.</p>
 <p><strong>Another response</strong> (“Do you have another response to analyze (e.g. a metabolite)?”): the parent model is extended (formation, elimination, residual error, optional peripheral compartment) and fitted jointly or with the parent fixed; the result goes to <code>FINAL_MODEL_&lt;response&gt;</code>.</p>
 <p><strong>At the end</strong> step 3 writes <code>RESULTS_INDEX.txt</code> (where everything is) and <code>step3_rerun_all_answers.R</code> (replays the whole session without questions).</p>
 <h3 id="if-you-already-have-a-model">If you already have a model</h3>
-<p>Answer Yes to “Do you already have a model file (.mdl)?”: 1. The <code>.mdl</code> and the dataset; “Run type”: Fitting or Simulation; the number of cores. 2. The column mapping (“Accept this mapping?”). 3. The estimation settings. Defaults: FOCE-ELS, 1000 iterations, matrix-exponent ODE solver, standard errors by Fisher score. A simulation asks the number of replicates (100) and the seed. 4. Optional output tables (TAD, IRES, IWRES …; at least one for a simulation). 5. The <code>.mmdl</code> file name. Step 3 writes <code>&lt;name&gt;.mmdl</code>, <code>&lt;name&gt;_nlme_host.json</code> and <code>RUN_&lt;name&gt;.bat</code>, checks the file, and offers “Run it now (results, GOF, parameter estimates with SE, VPC)?”.</p>
+<p>Answer Yes to “Do you already have a model file (.mdl)?”:</p>
+<ol type="1">
+<li>The <code>.mdl</code> and the dataset; “Run type”: Fitting or Simulation; the number of cores.</li>
+<li>The column mapping (“Accept this mapping?”).</li>
+<li>The estimation settings. Defaults: FOCE-ELS, 1000 iterations, matrix-exponent ODE solver, standard errors by Fisher score. A simulation asks the number of replicates (100) and the seed.</li>
+<li>Optional output tables (TAD, IRES, IWRES …; at least one for a simulation).</li>
+<li>The <code>.mmdl</code> file name. Step 3 writes <code>&lt;name&gt;.mmdl</code>, <code>&lt;name&gt;_nlme_host.json</code> and <code>RUN_&lt;name&gt;.bat</code>, checks the file, and offers “Run it now (results, GOF, parameter estimates with SE, VPC)?”.</li>
+</ol>
 <div class="pn"><span><a href="ch10.html">&larr; 10. Worked example: a whole trial simulation, step by step</a></span><span><a href="ch12.html">12. What the Model builder is &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

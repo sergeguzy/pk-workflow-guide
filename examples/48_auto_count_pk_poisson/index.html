@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic count: PK + Poisson counts, 14 daily doses, Emax without baseline, time factor exp(-k*t) tested - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -82,7 +82,8 @@
 <li><a href="../../scripts/31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses</a> (<a href="../../scripts/31_builder_categorical_irt_count.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4, Automatic.</p>
-<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 36, 38, 31: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "36"</code>, click Source. Expected: <b>0 FAIL</b>.</p>

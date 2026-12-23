@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuous-time Markov process - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -83,17 +83,58 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 32, 39, 43, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The probabilities against the matrix exponential.</p></div></details>
 <h1>30. Continuous-time Markov process</h1>
 <p><strong>Question.</strong> A patient is in exactly one state at a time (awake / asleep; non-responder / responder / dropped out) and moves between states at rates. The states are observed only at visits. What are the transition rates?</p>
-<p><strong>Data.</strong> - <code>11_markov_2states/data.csv</code>: - Awake (1) / Asleep (0); 80 subjects; everybody awake at 0; every hour to 16 h. - Truth: Awake → Asleep 0.6 /h, Asleep → Awake 1.2 /h. - <code>11b_markov_dropout/data.csv</code>: - NonResp (0) / Resp (1) / Drop (2); 150 subjects; a visit every 2 weeks to week 24; nothing after a dropout. - Truth: NonResp → Resp 0.25, Resp → NonResp 0.08, dropout 0.03 and 0.01 per week. - <code>11c_markov_4states/data.csv</code>: - Severity 0 / 1 / 2 / 3, all reversible; 200 subjects observed every day to day 28; subjects start in 0, 1 or 2. - Truth per day: 0→1 0.20, 1→0 0.30, 1→2 0.15, 2→1 0.25, 2→3 0.10, 3→2 0.20, a direct jump 0→2 0.03; the 5 other transitions 0.</p>
-<p><strong>The quick way: start from the library.</strong> 1. Open a model: <em>Markov - 2 states</em>, <em>2 states + dropout</em>, <em>3 states</em> or <em>3 states + dropout</em>, alone or with a PK model (<a href="ch16.html">chapter 16</a>). The diagram is ready. 2. Data tab: choose the dataset and check that State is mapped to its column. 3. Flows tab: delete the transitions you do not want, or add one (From, To, Add). 4. Drug effect: Parameters tab, <strong>Replace a parameter by an expression</strong>. Choose the rate, e.g. <code>kS0S1</code>, and type <code>kS0S1_0 * (1 + Emax*C/(EC50 + C))</code>. The arrow keeps its name and the expression replaces the old rate. <code>C</code> needs one of the models with PK. The box <strong>Markov process with an exposure effect</strong> of the Library tab writes this for you: linear, log-linear, exponential, Emax, inhibition, sigmoid (<a href="ch16.html">chapter 16</a>). 5. Above the PML, <strong>Model (.mdl)</strong> shows the PML of the fit and <strong>VPC (simulation)</strong> the PML of the VPC. Save writes both: <code>&lt;name&gt;.mdl</code> and <code>&lt;name&gt;_SIMULATION.pml</code>.</p>
+<p><strong>Data.</strong></p>
+<ul>
+<li><code>11_markov_2states/data.csv</code>:
+<ul>
+<li>Awake (1) / Asleep (0); 80 subjects; everybody awake at 0; every hour to 16 h.</li>
+<li>Truth: Awake → Asleep 0.6 /h, Asleep → Awake 1.2 /h.</li>
+</ul></li>
+<li><code>11b_markov_dropout/data.csv</code>:
+<ul>
+<li>NonResp (0) / Resp (1) / Drop (2); 150 subjects; a visit every 2 weeks to week 24; nothing after a dropout.</li>
+<li>Truth: NonResp → Resp 0.25, Resp → NonResp 0.08, dropout 0.03 and 0.01 per week.</li>
+</ul></li>
+<li><code>11c_markov_4states/data.csv</code>:
+<ul>
+<li>Severity 0 / 1 / 2 / 3, all reversible; 200 subjects observed every day to day 28; subjects start in 0, 1 or 2.</li>
+<li>Truth per day: 0→1 0.20, 1→0 0.30, 1→2 0.15, 2→1 0.25, 2→3 0.10, 3→2 0.20, a direct jump 0→2 0.03; the 5 other transitions 0.</li>
+</ul></li>
+</ul>
+<p><strong>The quick way: start from the library.</strong></p>
+<ol type="1">
+<li>Open a model: <em>Markov - 2 states</em>, <em>2 states + dropout</em>, <em>3 states</em> or <em>3 states + dropout</em>, alone or with a PK model (<a href="ch16.html">chapter 16</a>). The diagram is ready.</li>
+<li>Data tab: choose the dataset and check that State is mapped to its column.</li>
+<li>Flows tab: delete the transitions you do not want, or add one (From, To, Add).</li>
+<li>Drug effect: Parameters tab, <strong>Replace a parameter by an expression</strong>. Choose the rate, e.g. <code>kS0S1</code>, and type <code>kS0S1_0 * (1 + Emax*C/(EC50 + C))</code>. The arrow keeps its name and the expression replaces the old rate. <code>C</code> needs one of the models with PK. The box <strong>Markov process with an exposure effect</strong> of the Library tab writes this for you: linear, log-linear, exponential, Emax, inhibition, sigmoid (<a href="ch16.html">chapter 16</a>).</li>
+<li>Above the PML, <strong>Model (.mdl)</strong> shows the PML of the fit and <strong>VPC (simulation)</strong> the PML of the VPC. Save writes both: <code>&lt;name&gt;.mdl</code> and <code>&lt;name&gt;_SIMULATION.pml</code>.</li>
+</ol>
 <p>These models start each subject in the state of its first record. The initial rates are only starting values: set them with the sliders, or let the Markov response compute them from the data (below).</p>
-<p><strong>Build it step by step.</strong> 1. Library: Start empty. Data: id = ID, time = TIME. 2. Responses &gt; Markov process: column STATE, then <strong>State at time 0</strong>: - Everybody in the same state at the first record (11, 11b): that state is proposed, and the model starts everybody in it. - Subjects in different states at the first record (11c): <strong>Observed at the first record of each subject</strong> is proposed. The model writes <code>S0 = (STATENow == 0)</code> … in <code>sequence</code>, so each subject starts in its own observed state, and the likelihood is conditional on it. - With a fixed start state, a subject first seen in another state has probability 0. The engine then stops with a ‘Fortran Exception’, even without iterations. 3. <strong>Create the state compartments + transitions both ways:</strong> - One amount compartment per value: S0, S1, S2. - A value that nobody leaves in the data (the dropout) becomes <strong>absorbing</strong>: flows go into it only. 4. <strong>Add / update the Markov response.</strong> The initial rates are computed from the data with the matrix logarithm of the observed transition matrix. 5. The Data tab maps STATENow = STATE automatically. Method: Naive-Pooled (no random effect).</p>
+<p><strong>Build it step by step.</strong></p>
+<ol type="1">
+<li>Library: Start empty. Data: id = ID, time = TIME.</li>
+<li>Responses &gt; Markov process: column STATE, then <strong>State at time 0</strong>:
+<ul>
+<li>Everybody in the same state at the first record (11, 11b): that state is proposed, and the model starts everybody in it.</li>
+<li>Subjects in different states at the first record (11c): <strong>Observed at the first record of each subject</strong> is proposed. The model writes <code>S0 = (STATENow == 0)</code> … in <code>sequence</code>, so each subject starts in its own observed state, and the likelihood is conditional on it.</li>
+<li>With a fixed start state, a subject first seen in another state has probability 0. The engine then stops with a ‘Fortran Exception’, even without iterations.</li>
+</ul></li>
+<li><strong>Create the state compartments + transitions both ways:</strong>
+<ul>
+<li>One amount compartment per value: S0, S1, S2.</li>
+<li>A value that nobody leaves in the data (the dropout) becomes <strong>absorbing</strong>: flows go into it only.</li>
+</ul></li>
+<li><strong>Add / update the Markov response.</strong> The initial rates are computed from the data with the matrix logarithm of the observed transition matrix.</li>
+<li>The Data tab maps STATENow = STATE automatically. Method: Naive-Pooled (no random effect).</li>
+</ol>
 <p><strong>PML written (11b).</strong></p>
 <pre><code>deriv(S0 = - kS0S1 * S0 - kS0S2 * S0 + kS1S0 * S1)
 deriv(S1 = kS0S1 * S0 - kS1S0 * S1 - kS1S2 * S1)
@@ -150,7 +191,17 @@ LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2),
                STATE = 1 * (u_STATE &gt;= S0) * (u_STATE &lt; (S0 + S1)) + 2 * (u_STATE &gt;= (S0 + S1))
                s_STATE = STATE},
    doafter = {S0 = (s_STATE == 0); S1 = (s_STATE == 1); S2 = (s_STATE == 2)})</code></pre>
-<p><strong>Initial estimates: transition proportions.</strong> In step 3 (Initial estimates), the box “Markov process: transition proportions” shows: - <strong>Observed:</strong> for each stratum and each pair of consecutive records, the subjects in state i at the first record and the fraction of them in each state j at the next one. Every combination is shown: P(0 | 0), P(1 | 0), P(2 | 0), P(0 | 1) … - <strong>Predicted:</strong> the typical subject, started at 1 in state i and carried over the interval with the rates (P ← P·exp(Q·dt) on a fine grid). - <strong>Display:</strong> one panel per stratum × from-state, on the proportion scale. Absorbing states have no panel. - <strong>B. Fit the transition proportions:</strong> 1. The model rates are first matched to the rates of the pooled observed transitions. This puts every rate on the time scale of the data and avoids the ridge where very fast rates in both directions reach equilibrium within each interval. 2. The proportions are then fitted by their multinomial deviance.</p>
+<p><strong>Initial estimates: transition proportions.</strong> In step 3 (Initial estimates), the box “Markov process: transition proportions” shows:</p>
+<ul>
+<li><strong>Observed:</strong> for each stratum and each pair of consecutive records, the subjects in state i at the first record and the fraction of them in each state j at the next one. Every combination is shown: P(0 | 0), P(1 | 0), P(2 | 0), P(0 | 1) …</li>
+<li><strong>Predicted:</strong> the typical subject, started at 1 in state i and carried over the interval with the rates (P ← P·exp(Q·dt) on a fine grid).</li>
+<li><strong>Display:</strong> one panel per stratum × from-state, on the proportion scale. Absorbing states have no panel.</li>
+<li><strong>B. Fit the transition proportions:</strong>
+<ol type="1">
+<li>The model rates are first matched to the rates of the pooled observed transitions. This puts every rate on the time scale of the data and avoids the ridge where very fast rates in both directions reach equilibrium within each interval.</li>
+<li>The proportions are then fitted by their multinomial deviance.</li>
+</ol></li>
+</ul>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -187,7 +238,19 @@ LL(STATE, log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2),
 </tr>
 </tbody>
 </table>
-<p><strong>Results.</strong> - Naive-Pooled fit: 2 states, 0.582 / 1.126 (CV 9 %), −2LL 1595.43. - The rates from the data are already the maximum likelihood (1 iteration). - <strong>Markov VPC</strong> (Responses &gt; Markov &gt; Simulate: Markov VPC): the proportion of subjects in each state over time, observed vs the simulated median and 90 % band; 100 % inside for both datasets. Dropped-out subjects keep the dropout state for the remaining visits. - 4 states (11c): - The engine fit started from the pre-fit stayed where it started: −2LL 7796.2, with every non-zero rate on target. - The 5 rates that are truly 0 come back at about 0, with no standard error because they sit on their lower bound. - Freeze them at 0, or delete their arrows in the Flows tab. Here −2LL changed by only 0.09, and the 8 others got CVs of 6 to 16 %. - The 2→0 rate kept a CV of 78 %: the data do not support it (its truth is 0).</p>
+<p><strong>Results.</strong></p>
+<ul>
+<li>Naive-Pooled fit: 2 states, 0.582 / 1.126 (CV 9 %), −2LL 1595.43.</li>
+<li>The rates from the data are already the maximum likelihood (1 iteration).</li>
+<li><strong>Markov VPC</strong> (Responses &gt; Markov &gt; Simulate: Markov VPC): the proportion of subjects in each state over time, observed vs the simulated median and 90 % band; 100 % inside for both datasets. Dropped-out subjects keep the dropout state for the remaining visits.</li>
+<li>4 states (11c):
+<ul>
+<li>The engine fit started from the pre-fit stayed where it started: −2LL 7796.2, with every non-zero rate on target.</li>
+<li>The 5 rates that are truly 0 come back at about 0, with no standard error because they sit on their lower bound.</li>
+<li>Freeze them at 0, or delete their arrows in the Flows tab. Here −2LL changed by only 0.09, and the 8 others got CVs of 6 to 16 %.</li>
+<li>The 2→0 rate kept a CV of 78 %: the data do not support it (its truth is 0).</li>
+</ul></li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/11_markov_2states/">example 11_markov_2states</a>: <code>11_markov_2states_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_2state_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 1595.44.</p>

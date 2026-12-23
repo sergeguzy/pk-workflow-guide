@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the PK workflow is - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,11 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of the app</summary><div class="in">
+<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
 <h1>1. What the PK workflow is</h1>
 <p>The PK workflow takes a population pharmacokinetic (PK) or PK/PD analysis from the raw dataset to the report. It runs the NLME engine of Phoenix through the R package Certara.RsNLME, and it can be used two ways:</p>
 <table>
@@ -105,7 +110,15 @@
 </tbody>
 </table>
 <p>The app does not replace the scripts: tabs 2 and 3 run the same scripts (steps 2 and 3) in the background, and show their questions as buttons and their plots in the app. So the answers, the files written and the results are the same whichever way you work.</p>
-<p><strong>The automation.</strong> The workflow writes the files a modeller would otherwise write by hand: - the RsNLME dataset and its column mapping (from a NONMEM dataset); - the descriptive statistics, plots and NCA (non-compartmental analysis); - the model (<code>.mdl</code>) and the run file (<code>.mmdl</code>), the run, the goodness-of-fit plots and the VPC; - the model-development steps (1 → 2 → 3 compartments, absorption, elimination), each tested; - the covariate search; - the report in Word and HTML, with the model-development table and full traceability (checksums).</p>
+<p><strong>The automation.</strong> The workflow writes the files a modeller would otherwise write by hand:</p>
+<ul>
+<li>the RsNLME dataset and its column mapping (from a NONMEM dataset);</li>
+<li>the descriptive statistics, plots and NCA (non-compartmental analysis);</li>
+<li>the model (<code>.mdl</code>) and the run file (<code>.mmdl</code>), the run, the goodness-of-fit plots and the VPC;</li>
+<li>the model-development steps (1 → 2 → 3 compartments, absorption, elimination), each tested;</li>
+<li>the covariate search;</li>
+<li>the report in Word and HTML, with the model-development table and full traceability (checksums).</li>
+</ul>
 <p>Every question has a default (press Enter, or “Default”), and every answer is saved, so a run can be replayed or continued later.</p>
 <p><strong>The seven tabs of the app</strong></p>
 <table>

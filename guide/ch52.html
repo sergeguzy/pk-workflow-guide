@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 7 Categorical data: ordered levels on the logit scale - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,13 +79,26 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Categorical data on the logit scale</b></p><ul>
 <li><a href="../scripts/23_categorical_data_analysis.html">23. Ordered categorical data: exploratory analysis</a> (<a href="../scripts/23_categorical_data_analysis.R" download>.R</a>)<br><span class="ok">18 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 7.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 23: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "23"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The proportions and logits of one group, recomputed by hand.</p></div></details>
 <h1>52. Tab 7 Categorical data: ordered levels on the logit scale</h1>
 <p>Before a categorical model (<code>multi()</code>, <a href="ch17.html">chapter 17</a>), look at the data the way the model sees them. For levels 0, 1, 2 …, the model describes the <strong>cumulative</strong> probabilities P(level ≥ k) on the logit scale. Tab 7 computes them from the data.</p>
-<p><strong>Settings (left)</strong> - “Dataset (csv)”: Load, or paste its path. Then “Level column (0, 1, 2 …)”, ID, Time and “Panel = stratum” (e.g. the dose group). - “Exposure (mean per stratum)”: - “Observed column of this dataset”: a concentration column of the same file; - “Previous PK fit (IPRED)”: the table of a PK fit (<code>residuals.csv</code> …); the individual predictions are interpolated at the times of the categorical observations. - “Level rows only where … equals”: keep only some rows (e.g. one type of record). - “Time strata (at most …)” (25): more nominal times are pooled. - Corrected logits ln((y + 0.5)/(n − y + 0.5)): keeps the cells where the proportion is 0 or 1 (off by default). - “Drug effect ft (starting values)”: Automatic (direct, or latent when the logits lag behind the concentration), Direct Emax, Direct linear, Latent variable.</p>
+<p><strong>Settings (left)</strong></p>
+<ul>
+<li>“Dataset (csv)”: Load, or paste its path. Then “Level column (0, 1, 2 …)”, ID, Time and “Panel = stratum” (e.g. the dose group).</li>
+<li>“Exposure (mean per stratum)”:
+<ul>
+<li>“Observed column of this dataset”: a concentration column of the same file;</li>
+<li>“Previous PK fit (IPRED)”: the table of a PK fit (<code>residuals.csv</code> …); the individual predictions are interpolated at the times of the categorical observations.</li>
+</ul></li>
+<li>“Level rows only where … equals”: keep only some rows (e.g. one type of record).</li>
+<li>“Time strata (at most …)” (25): more nominal times are pooled.</li>
+<li>Corrected logits ln((y + 0.5)/(n − y + 0.5)): keeps the cells where the proportion is 0 or 1 (off by default).</li>
+<li>“Drug effect ft (starting values)”: Automatic (direct, or latent when the logits lag behind the concentration), Direct Emax, Direct linear, Latent variable.</li>
+</ul>
 <p><strong>Panes</strong></p>
 <table>
 <colgroup>

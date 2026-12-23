@@ -202,7 +202,7 @@ fm_fix_ode <- function(estargs, elim) {
   estargs
 }
 #<<< QC piece S08
-#>>> QC piece S10: lines 2451-2747 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S10: lines 2451-2753 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -254,12 +254,18 @@ fm_absorption_phase <- function(ctx, base, estargs, host, yscale) {
     # starting values: from the best fit so far. Transit models: Ktr = N x Ka for N transit compartments, computed again for
     # every N tried; transit statement: the Ktr of the last transit chain fitted (Ntr = N - 1), without one Ktr = (Ntr + 1) x Ka.
     # The model is written with MTT = N / Ktr. Without a usable Ka: MTT = half the time of the observed maximum
-    e2 <- cand[[bestc]]$est; s0 <- NULL
+    e2 <- cand[[bestc]]$est; s0 <- NULL; pf <- NULL
     if (abs$type %in% c("chain", "transit")) { s0 <- fm_ktr_start(abs, e2, cand)
       if (!is.null(s0$Ntr)) e2$Ntr <- s0$Ntr
       if (is.finite(s0$Ktr)) { e2$MTT <- signif(s0$N / s0$Ktr, 4); cat(sprintf("Starting value: Ktr = %s /h %s -> MTT = %s h\n", signif(s0$Ktr, 4), s0$how, e2$MTT)) }
       else { mn <- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
         e2$MTT <- signif(max(0.5 * mn[[1]][which.max(mn$.y)], 0.05), 3) } }
+    # transit statement: Ntr, Ktr and Ka of the rule are moved to the mean first-dose profile before the fit
+    if (abs$type == "transit" && fm_elim_of(base$elim) == "linear") { pr <- fm_strip_mean(obs$.tad_nca, obs$.y, obs$.dose); et <- e2; et$Ktr <- (e2$Ntr + 1) / e2$MTT
+      et <- et[intersect(c("V", "Cl", if (base$ncmt >= 2) c("V2", "Cl2"), if (base$ncmt >= 3) c("V3", "Cl3"), "Ka", "Ntr", "Ktr"), names(et))]
+      pf <- fm_transit_prefit(if (!is.null(pr)) data.frame(Stratum = "all doses", Time = pr$t, Mean = pr$y), et); fm_transit_say(et, pf)
+      if (pf$ok) { e2$Ntr <- pf$par[["Ntr"]]; e2$Ka <- pf$par[["Ka"]]; e2$MTT <- signif((pf$par[["Ntr"]] + 1) / pf$par[["Ktr"]], 4)
+        fm_transit_qc(ctx$mdir, fm_lab(list(ncmt = base$ncmt, elim = base$elim, abs = abs)), et, pf) } }
     if (abs$type == "first" && isTRUE(abs$lag) && (is.null(e2$Tlag) || !is.finite(e2$Tlag))) {
       # starting lag time: the time of the first observation with a concentration above 1 % of the maximum, x 0.5 (else 0.1 x tmax)
       mn <- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean); tt <- mn[[1]]
@@ -326,7 +332,7 @@ fm_absorption_phase <- function(ctx, base, estargs, host, yscale) {
     nw$lrt <- fm_lrt_ref(cand, base, nw)
     nw <- fm_show_gof(nw, lab)
     if (!is.null(s0)) s0 <- if (is.finite(s0$Ktr) && isTRUE(all.equal(ei$Ka, e2$Ka))) s0$rule else "a default"
-    fm_qc_start(ctx$mdir, nw, e2, cand[[bestc]], c(if (!is.null(s0)) list(MTT = list(ei$MTT, s0), Ntr = list(ei$Ntr, "N - 1 of the last chain (at least 0.5), else 3")),
+    fm_qc_start(ctx$mdir, nw, e2, cand[[bestc]], c(if (isTRUE(pf$ok)) { x <- "pre-fit on the mean profile"; list(MTT = list(ei$MTT, x), Ntr = list(ei$Ntr, x), Ka = list(ei$Ka, x)) } else if (!is.null(s0)) list(MTT = list(ei$MTT, s0), Ntr = list(ei$Ntr, "N - 1 of the last chain (at least 0.5), else 3")),
       lapply(ei[setdiff(names(ei), c("MTT", "Ntr", names(cand[[bestc]]$est)))], function(v) list(v, "computed from the time of the peak and Ka"))))
     cand[[length(cand) + 1L]] <- nw; new[[length(new) + 1L]] <- nw
   }
@@ -501,8 +507,7 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #<<< QC piece S10
-#>>> QC piece S15: lines 2995-3425 of step3_make_mmdl_from_mdl.R
-
+#>>> QC piece S15: lines 3050-3479 of step3_make_mmdl_from_mdl.R
 run_first_model <- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 <- nca$res[[r0]]
@@ -934,7 +939,7 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #<<< QC piece S15
-#>>> QC piece S17: lines 3516-3646 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S17: lines 3570-3700 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) ->
@@ -1067,7 +1072,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 4854-4867 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 4908-4921 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

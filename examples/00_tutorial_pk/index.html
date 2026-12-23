@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>the whole workflow: step 2 conversion, NCA, builder, 1 → 2 compartments + lag, covariate search, report - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From the NCA to the final model</b></p><ul>
 <li><a href="../../scripts/03_exploratory_data_analysis.html">03. Exploratory data analysis (EDA)</a> (<a href="../../scripts/03_exploratory_data_analysis.R" download>.R</a>)<br><span class="ok">17 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
-<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">42 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">44 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
@@ -87,7 +87,8 @@
 <li><a href="../../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tabs 3 and 4.</p>
-<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 03, 04, 05, 08, 10, 11, 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 <li>Scripts 36, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "03"</code>, click Source. Expected: <b>0 FAIL</b>.</p>

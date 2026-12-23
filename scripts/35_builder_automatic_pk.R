@@ -14,7 +14,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1850-2386 of model_graph.R
+#>>> QC piece G06: lines 1850-2393 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -298,7 +298,13 @@ mg_auto_run <- function(spec_file) {
     est <- if (is.null(from) || bad_from) A$est0 else from$fit$est
     est$strip <- STRIP; same_ab <- !is.null(from) && !bad_from && identical(from$abs, ab)
     m <- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
-    START <<- rbind(START, mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab))
+    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab)
+    # transit statement: Ntr, Ktr and Ka of the rule are moved to the mean first-dose profile before the fit (fm_transit_prefit, step 3)
+    if (ab == "transit" && !same_ab && A$route == "oral" && !isTRUE(A$inf)) { pv <- mg_params(m); et <- as.list(stats::setNames(pv$value, pv$name)); et <- et[intersect(c("V", "Cl", "V2", "Cl2", "V3", "Cl3", "Ka", "Ntr", "Ktr"), names(et))]
+      pf <- tryCatch(mg_s3("fm_transit_prefit")(qn$strip_prof, et), error = function(e) list(ok = FALSE, why = conditionMessage(e))); mg_s3("fm_transit_say")(et, pf)
+      if (isTRUE(pf$ok)) { for (p in names(pf$par)) { m <- mg_set_par(m, p, value = pf$par[[p]]); SR$Start[SR$Parameter == p] <- pf$par[[p]]; SR$Rule[SR$Parameter == p] <- "pre-fit on the mean profile" }
+        mg_s3("fm_transit_qc")(rd, lab, et, pf) } }
+    START <<- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f <- fitm(m, paste0("auto_", n, "c", MG_ABS_TAG[[ab]]), paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est)
     if (!is.null(f) && ab %in% c("tr1", "tr2")) { last_tr <<- if (ab == "tr1") 1L else 2L; last_ktr <<- unname(f$est$th["tvKtr"]) }
@@ -511,6 +517,7 @@ mg_auto_run <- function(spec_file) {
     "  auto_structural_models.csv       the structural models in the order tested, tests and decisions",
     "  QC_THIS_RUN.R                    CHECK OF THIS RUN: open it in RStudio, click Source -> PASS / FAIL (no app, no engine needed)",
     "  initial_estimates.csv            every starting value and the rule it comes from; curve_stripping.csv: V2, Cl2, V3, Cl3",
+    if (file.exists(file.path(rd, "transit_prefit.csv"))) "  transit_prefit.csv               Ntr, Ktr, Ka of the transit statement: values of the rule and after the pre-fit on the mean profile",
     "  auto_eta_covariate_screening.csv every ETA versus every covariate (regression / ANOVA) and the candidates",
     "  scm\\                             the covariate search (scm_log.csv = every SCM fit and p-value)",
     "  fitmodel_auto_*                  every fit (theta, omega, residuals, Overall.csv ...)",

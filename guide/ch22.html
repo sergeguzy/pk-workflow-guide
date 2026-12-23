@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joint model: PK + categorical + count + time to event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -82,15 +82,25 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/18_sequential_fit.html">18. Sequential fit of several responses</a> (<a href="../scripts/18_sequential_fit.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 31, 32, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 18: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "31"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> One -2LL for all the responses.</p></div></details>
 <h1>22. Joint model: PK + categorical + count + time to event</h1>
 <p><strong>Question.</strong> One drug, four types of data. Can one model describe them all at the same time?</p>
-<p><strong>Data.</strong> <code>05_joint_pk_cat_count_tte/data.csv</code>: - 150 subjects, 5 dose groups, 28 days. - CONC; CAT (3 levels, 2 h and 24 h after the dose on days 1, 7, 14, 28); COUNT once a day; EVENT (first event).</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Map as before, plus CAT, COUNT and EVENT. 3. Responses: add CAT (categorical), COUNT (count, Emax with baseline, time None) and EVENT (time to event), in any order.</p>
+<p><strong>Data.</strong> <code>05_joint_pk_cat_count_tte/data.csv</code>:</p>
+<ul>
+<li>150 subjects, 5 dose groups, 28 days.</li>
+<li>CONC; CAT (3 levels, 2 h and 24 h after the dose on days 1, 7, 14, 28); COUNT once a day; EVENT (first event).</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Map as before, plus CAT, COUNT and EVENT.</li>
+<li>Responses: add CAT (categorical), COUNT (count, Emax with baseline, time None) and EVENT (time to event), in any order.</li>
+</ol>
 <p><strong>PML written.</strong></p>
 <pre><code>multi(CAT, ilogit, a + b * C / (C + ec50) + d, a + b * C / (C + ec50))
 hazard = h0 * (1 + Emax * C / (C + EC50))
@@ -101,7 +111,12 @@ event(EVENT, hazard_EVENT)</code></pre>
 <li>Several responses use the same parameter names (h0, Emax, EC50), so the second one gets a suffix (<code>_EVENT</code>).</li>
 <li>The values are kept when the names change.</li>
 </ul>
-<p><strong>Results.</strong> - The drawn model is the same model as the hand-written reference: −2LL 18537.30 from the same starting values. - From the default starting values the engine stopped at a slightly worse optimum, 18547.7. Use the pre-fits, or fit twice, before trusting the −2LL of a joint model. - At the initial values the evaluation alone takes about 4 minutes.</p>
+<p><strong>Results.</strong></p>
+<ul>
+<li>The drawn model is the same model as the hand-written reference: −2LL 18537.30 from the same starting values.</li>
+<li>From the default starting values the engine stopped at a slightly worse optimum, 18547.7. Use the pre-fits, or fit twice, before trusting the −2LL of a joint model.</li>
+<li>At the initial values the evaluation alone takes about 4 minutes.</li>
+</ul>
 <p><strong>Check.</strong> Every response’s VPC: concentrations, categorical fractions, counts, Kaplan-Meier.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/05_joint_pk_cat_count_tte/">example 05_joint_pk_cat_count_tte</a>: <code>05_joint_pk_cat_count_tte_test_steps.pptx</code>, <code>A_joint.mdl</code>, <code>A_joint.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_pk_cat_count_tte_rsnlme.csv</code>.</p>

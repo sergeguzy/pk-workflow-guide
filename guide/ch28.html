@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Output tables - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,8 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -89,7 +90,11 @@
 <h1>28. Output tables</h1>
 <p><strong>Question.</strong> Get tables of model variables at chosen times, at each dose or observation, or when a covariate changes, as Phoenix does.</p>
 <p><strong>Data.</strong> <code>09_output_tables/data.csv</code>: the data of <a href="ch25.html">chapter 25</a> plus a weight WT that changes once per subject.</p>
-<p><strong>Build it.</strong> 1. The model of <a href="ch25.html">chapter 25</a>; declare WT in the Covariates tab (no relationship needed). 2. Run tab &gt; Output tables: one row per table, with its file name, when it writes a row, the variables and the special variables (TAD, IRES, IWRES …).</p>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>The model of <a href="ch25.html">chapter 25</a>; declare WT in the Covariates tab (no relationship needed).</li>
+<li>Run tab &gt; Output tables: one row per table, with its file name, when it writes a row, the variables and the special variables (TAD, IRES, IWRES …).</li>
+</ol>
 <p><strong>Written in the <code>.mmdl</code>.</strong></p>
 <pre><code>##TABLES
 table(file=&quot;T_times.csv&quot;, time(0, 12, 24, 36, 48, 60, 72), C, Ae, nDose, Clnr)
@@ -131,7 +136,12 @@ table(file=&quot;T_keep.csv&quot;, C, Ae, mode = keep)</code></pre>
 </tr>
 </tbody>
 </table>
-<p><strong>Results.</strong> - Same −2LL as without tables: 473.96. - Rows: 280, 760, 120, 880 and 880. - The tables are in the fit folder; the Run tab shows their first rows.</p>
+<p><strong>Results.</strong></p>
+<ul>
+<li>Same −2LL as without tables: 473.96.</li>
+<li>Rows: 280, 760, 120, 880 and 880.</li>
+<li>The tables are in the fit folder; the Run tab shows their first rows.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/09_output_tables/">example 09_output_tables</a>: <code>09_output_tables_test_steps.pptx</code>, <code>A_tables.mdl</code>, <code>A_tables.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_urine_tables_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_tables -2LL 3385.36.</p>

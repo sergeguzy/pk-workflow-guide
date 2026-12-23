@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ordered categorical response - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,15 +81,26 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 31, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "31"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The probabilities add up to 1.</p></div></details>
 <h1>17. Ordered categorical response</h1>
 <p><strong>Question.</strong> A score with ordered levels (0 = none, 1 = mild, 2 = severe) depends on the drug concentration. How does the probability of each level change with exposure?</p>
-<p><strong>Data.</strong> <code>01_categorical_3levels/data.csv</code>: - 80 subjects; one oral dose of 0, 10, 30 or 100 mg; CONC and CAT at 0.5 to 24 h. - Truth: logit P(CAT ≥ 2) = a + b·C/(C + ec50) + η, and logit P(CAT ≥ 1) = the same + d. - a = −3, b = 4, ec50 = 1, d = 2, ω² = 0.5.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; stratify by DOSE. 3. Responses &gt; Ordered categorical: column CAT (levels 0, 1, 2 are read from the data), effect Emax, driver C, form <code>multi()</code>, then Add.</p>
+<p><strong>Data.</strong> <code>01_categorical_3levels/data.csv</code>:</p>
+<ul>
+<li>80 subjects; one oral dose of 0, 10, 30 or 100 mg; CONC and CAT at 0.5 to 24 h.</li>
+<li>Truth: logit P(CAT ≥ 2) = a + b·C/(C + ec50) + η, and logit P(CAT ≥ 1) = the same + d.</li>
+<li>a = −3, b = 4, ec50 = 1, d = 2, ω² = 0.5.</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; stratify by DOSE.</li>
+<li>Responses &gt; Ordered categorical: column CAT (levels 0, 1, 2 are read from the data), effect Emax, driver C, form <code>multi()</code>, then Add.</li>
+</ol>
 <p><strong>PML written (form <code>multi</code>).</strong></p>
 <pre><code>multi(CAT, ilogit, a + b * C / (C + ec50) + d, a + b * C / (C + ec50))
 stparm(a = tva)  stparm(b = tvb)  stparm(ec50 = tvec50)  stparm(d = tvd)
@@ -161,9 +172,19 @@ LL(CAT, log((CAT == 0) * (1 - P1_CAT) + (CAT == 1) * (P1_CAT - P2_CAT) + (CAT ==
 </tbody>
 </table>
 <p>Both forms give the same −2LL: 1802.14 at the initial values.</p>
-<p><strong>Initial estimates.</strong> - The live curve shows the <strong>empirical logits</strong> of each stratum × time, ln((y + 0.5)/(n − y + 0.5)), as points, and the predicted logits of the typical subject as lines. - <strong>A. Pre-fit the PK</strong> fits V, Ka and Cl to CONC. - <strong>B. Fit the logits</strong> fits a, b, ec50 and d by weighted least squares (weight = 1 / variance of each logit), with the PK fixed. - This is the continuous model of the logits that the course deck uses before <code>multi()</code>.</p>
+<p><strong>Initial estimates.</strong></p>
+<ul>
+<li>The live curve shows the <strong>empirical logits</strong> of each stratum × time, ln((y + 0.5)/(n − y + 0.5)), as points, and the predicted logits of the typical subject as lines.</li>
+<li><strong>A. Pre-fit the PK</strong> fits V, Ka and Cl to CONC.</li>
+<li><strong>B. Fit the logits</strong> fits a, b, ec50 and d by weighted least squares (weight = 1 / variance of each logit), with the PK fixed.</li>
+<li>This is the continuous model of the logits that the course deck uses before <code>multi()</code>.</li>
+</ul>
 <p><strong>Results.</strong> Laplacian, set automatically because the model has random effects. The categorical VPC shows the observed fraction of each level against the simulated 90 % band.</p>
-<p><strong>Check.</strong> - The two forms give the same likelihood. - Each level’s observed fraction lies inside the band, in every dose group.</p>
+<p><strong>Check.</strong></p>
+<ul>
+<li>The two forms give the same likelihood.</li>
+<li>Each level’s observed fraction lies inside the band, in every dose group.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/01_categorical_3levels/">example 01_categorical_3levels</a>: <code>01_categorical_3levels_test_steps.pptx</code>, <code>A_multi.mdl</code>, <code>A_multi.mmdl</code>, <code>B_LL.mdl</code>, <code>B_LL.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_cat3_emax_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_multi -2LL 1802.14; B_LL -2LL 1802.14.</p>

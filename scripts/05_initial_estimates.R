@@ -16,8 +16,9 @@
 #             .portable_env, fm_tune_abs, fm_route_obs, fm_preview, nca_ka_tmax,
 #             fm_strip_peel, fm_strip, fm_strip_all, fm_strip_row, fm_qc_files,
 #             fm_qc_start, fm_qc_models, fm_strip_get, fm_strip_mean, fm_strip_obs,
-#             fm_periph_init, fm_fixefs, fm_set_fixefs, fm_slider_spec, fm_engine_preview,
-#             fm_pml_to_r, fm_fast_sim, fm_tune_custom
+#             fm_periph_init, fm_transit_curve, fm_transit_dist, fm_transit_prefit,
+#             fm_transit_qc, fm_transit_say, fm_fixefs, fm_set_fixefs, fm_slider_spec,
+#             fm_engine_preview, fm_pml_to_r, fm_fast_sim, fm_tune_custom
 ###############################################################################################
 
 #>>> QC piece S07: lines 2028-2123 of step3_make_mmdl_from_mdl.R
@@ -413,7 +414,7 @@ fm_tune_abs <- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
   est
 }
 #<<< QC piece S09
-#>>> QC piece S12: lines 2780-2837 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S12: lines 2786-2843 of step3_make_mmdl_from_mdl.R
 
 # observed first-dose profiles of one route, restricted to the chosen stratum when possible
 fm_route_obs <- function(S, ob, rt, routes, st, src) {
@@ -473,7 +474,7 @@ fm_preview <- function(S, M, est, route_obs, yscale, out_dir, tag, elim = "linea
   invisible(NULL)
 }
 #<<< QC piece S12
-#>>> QC piece S14: lines 2886-2994 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S14: lines 2892-3049 of step3_make_mmdl_from_mdl.R
 
 # Ka of an extravascular dose from the NCA: 1-compartment oral, tmax = ln(a/b)/(a - b) with b = lambda_z (slowest rate)
 # -> a = the faster rate (uniroot, per profile; geometric mean). Usual case ka = a; FLIP-FLOP (ka < k, not identifiable
@@ -583,8 +584,57 @@ fm_strip_obs <- function(S, M, route_obs, ka) {
 fm_periph_init <- function(est, k, strip) { v <- fm_strip_get(strip, k, k, has2 = k == 3)
   if (!is.null(v)) return(list(V = v[["V"]], Cl = v[["Cl"]], how = "from curve stripping"))
   list(V = est$V, Cl = est$Cl, from = "", how = "= V, Cl: curve stripping not possible") }
+
+# ---- PRE-FIT OF THE TRANSIT STATEMENT: Ntr, Ktr and Ka fitted to the mean first-dose profile just before the NLME fit, so the engine
+#      starts near the solution. V, Cl (V2, Cl2 ...) keep the values of the model before. Only the SHAPE of the curve is used: the height of
+#      each stratum is free (a wrong V or F does not move Ntr, Ktr, Ka) and Cl may move by a factor of 0.5 to 2 (a wrong slope neither);
+#      that factor is not kept: the model starts from the Cl of the model before.
+# typical curve after one oral dose of 1 at the times t: transit input = gamma density with Ntr + 1 stages of rate Ktr -> Aa -> (Ka) ->
+# 1 - 3 compartments (sum of exponentials); each step of the time grid is solved exactly for its (constant) input
+fm_transit_curve <- function(t, e, ngrid = 1500L) {
+  k <- which(vapply(2:3, function(j) !is.null(e[[paste0("V", j)]]) && !is.null(e[[paste0("Cl", j)]]), TRUE)) + 1L; V <- e[["V"]]
+  Vp <- vapply(k, function(j) as.numeric(e[[paste0("V", j)]]), 0); Qp <- vapply(k, function(j) as.numeric(e[[paste0("Cl", j)]]), 0)
+  if (length(k)) { M <- diag(c(-(e[["Cl"]] + sum(Qp)) / V, -Qp / Vp)); M[1, -1] <- Qp / Vp; M[-1, 1] <- Qp / V
+    g <- eigen(M); l <- -Re(g$values); w <- Re(g$vectors[1, ] * solve(g$vectors)[, 1]) } else { l <- e[["Cl"]] / V; w <- 1 }
+  h <- max(t) / ngrid; x <- (0:ngrid) * h; m <- e[["Ntr"]] + 1; ka <- e[["Ka"]]
+  rel <- diff(stats::pgamma(x, m, e[["Ktr"]]))                                               # dose released to Aa in each step
+  one <- function(k, u) as.numeric(stats::filter(u * (1 - exp(-k * h)) / (k * h), exp(-k * h), method = "recursive"))   # amount at the end of each step
+  aa <- one(ka, rel); abso <- pmax(rel - diff(c(0, aa)), 0)                                  # absorbed in each step
+  y <- c(0, colSums(w * do.call(rbind, lapply(l, one, u = abso))) / V); stats::approx(x, y, t)$y }
+# prof = data.frame(Stratum, Time, Mean); est = list(V, Cl, V2, Cl2 ..., Ka, Ntr, Ktr = the values of the rule). Distance = root mean square of
+# log(mean + 1 % of the peak) - log(curve + 1 % of the peak), one free height per stratum.
+fm_transit_dist <- function(prof, est) { r <- unlist(lapply(split(prof, prof$Stratum), function(p) {
+  y <- p$Mean / max(p$Mean); f <- fm_transit_curve(p$Time, est); if (!all(is.finite(f)) || max(f) <= 0) return(rep(10, length(y)))
+  d <- function(a) log(y + 0.01) - log(exp(a) * f / max(f) + 0.01); d(stats::optimize(function(a) sum(d(a)^2), c(-1.5, 1.5))$minimum) })); sqrt(mean(r^2)) }
+# -> list(ok, par = c(Ntr, Ktr, Ka), clf = the factor on Cl, before, after, why); not ok = the values of the rule stay
+fm_transit_prefit <- function(prof, est) {
+  no <- function(w) list(ok = FALSE, why = w); need <- c("V", "Cl", "Ka", "Ntr", "Ktr"); v <- suppressWarnings(as.numeric(unlist(lapply(need, function(n) est[[n]] %||% NA))))
+  if (length(v) != 5L || !all(is.finite(v)) || any(v[-4] <= 0) || v[4] < 0) return(no("no usable starting values"))
+  if (!is.data.frame(prof)) return(no("no mean profile")); prof <- prof[is.finite(prof$Time) & is.finite(prof$Mean) & prof$Time > 0 & prof$Mean >= 0, ]
+  prof <- do.call(rbind, Filter(function(p) nrow(p) >= 5 && max(p$Mean) > 0, split(prof, prof$Stratum))); if (is.null(prof)) return(no("fewer than 5 mean concentrations"))
+  # q = log of the mean transit time MTT = (Ntr + 1) / Ktr, of the number of stages Ntr + 1, of Ka and of the factor on Cl
+  un <- function(q) { e <- est; e$Ntr <- exp(q[2]) - 1; e$Ktr <- exp(q[2] - q[1]); e$Ka <- exp(q[3]); e$Cl <- est$Cl * exp(q[4]); e }
+  lo <- c(log(0.5 * min(prof$Time)), log(1), log(1e-3), log(0.5)); hi <- c(log(max(prof$Time)), log(31), log(50), log(2))
+  ob <- function(q) if (any(q < lo | q > hi)) 10 + sum(pmax(lo - q, 0) + pmax(q - hi, 0)) else tryCatch(fm_transit_dist(prof, un(q)), error = function(e) 10)
+  q0 <- c(log((est$Ntr + 1) / est$Ktr), log(est$Ntr + 1), log(est$Ka), 0); b0 <- tryCatch(fm_transit_dist(prof, est), error = function(e) NA_real_); if (!is.finite(b0)) return(no("the curve cannot be computed"))
+  best <- NULL; for (m in unique(c(q0[2], log(c(2, 5, 12))))) { q <- pmin(pmax(c(q0[1], m, q0[3], 0), lo + 1e-6), hi - 1e-6)
+    r <- stats::optim(q, ob, control = list(maxit = 800, reltol = 1e-7)); if (is.null(best) || r$value < best$value) best <- r }
+  best <- stats::optim(best$par, ob, control = list(maxit = 800, reltol = 1e-9)); e <- un(best$par); p <- c(Ntr = signif(e$Ntr, 4), Ktr = signif(e$Ktr, 4), Ka = signif(e$Ka, 4))
+  cf <- signif(exp(best$par[4]), 4); a1 <- fm_transit_dist(prof, utils::modifyList(est, c(as.list(p), Cl = est$Cl * cf)))
+  if (!is.finite(a1) || a1 >= b0) return(no("not closer to the mean profile than the rule"))
+  if (best$par[1] < lo[1] + 0.01) return(no("the delay is too short for the sampling times"))
+  if (any(best$par[1:3] > hi[1:3] - 0.01) || best$par[3] < lo[3] + 0.01) return(no("Ntr, Ktr or Ka at the edge of the possible values"))
+  if (abs(best$par[4]) > log(2) - 0.01) return(no("the elimination of the model before does not follow the mean profile"))
+  list(ok = TRUE, par = p, clf = cf, before = signif(b0, 4), after = signif(a1, 4), why = "", prof = prof) }
+# transit_prefit.csv + transit_profile.csv: the values of the rule, those of the pre-fit and the mean profile (checked by QC_THIS_RUN.R)
+fm_transit_qc <- function(dir, label, est, r) if (isTRUE(r$ok)) try({ p <- intersect(c("V", "Cl", "V2", "Cl2", "V3", "Cl3"), names(est))
+  utils::write.csv(cbind(data.frame(Model = label), as.data.frame(lapply(est[p], as.numeric)), data.frame(Cl_factor = r$clf, Ntr_rule = est$Ntr, Ktr_rule = est$Ktr, Ka_rule = est$Ka,
+    Ntr = r$par[["Ntr"]], Ktr = r$par[["Ktr"]], Ka = r$par[["Ka"]], Distance_rule = r$before, Distance = r$after)), file.path(dir, "transit_prefit.csv"), row.names = FALSE)
+  utils::write.csv(r$prof[, c("Stratum", "Time", "Mean")], file.path(dir, "transit_profile.csv"), row.names = FALSE) }, silent = TRUE)
+fm_transit_say <- function(est, r) cat(if (isTRUE(r$ok)) sprintf("Pre-fit on the mean profile: Ntr %s -> %s, Ktr %s -> %s, Ka %s -> %s (distance to the profile %s -> %s)\n",
+  signif(est$Ntr, 4), r$par[["Ntr"]], signif(est$Ktr, 4), r$par[["Ktr"]], signif(est$Ka, 4), r$par[["Ka"]], r$before, r$after) else sprintf("Pre-fit on the mean profile not used (%s): the values of the rule stay\n", r$why))
 #<<< QC piece S14
-#>>> QC piece S18: lines 3647-3659 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S18: lines 3701-3713 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -> data.frame(name, lower, value, upper, freeze)
@@ -599,7 +649,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 3863-4751 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 3917-4805 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -1490,7 +1540,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4794-4853 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 4848-4907 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

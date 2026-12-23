@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How this guide is kept up to date - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,11 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of the app</summary><div class="in">
+<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
 <h1>59. How this guide is kept up to date</h1>
 <p>The guide is built from parts, so that it follows the app:</p>
 <table>
@@ -124,8 +129,21 @@
 <li>The guide is written as <code>user_guide/USER_GUIDE.md</code>, <code>.docx</code> and <code>.html</code>, with copies in <code>06_shiny_app/</code> and in the consultant kit.</li>
 <li>The version goes up (1.0 → 1.1 → …) only when the text changed. The history names the chapters that changed and the notes of <code>user_guide/CHANGES_PENDING.md</code>; that file is then emptied. Older versions are kept in <code>user_guide/versions/</code>.</li>
 </ul>
-<p><strong>The R scripts for quality control.</strong> The folder <code>QC_step_scripts/</code> holds one separate R script per step and per part of the app, in the order of the workflow. Its README lists for each script what it does, its input, its output, what to check and when its code last changed. The same scripts are pages of the online guide (menu <strong>R scripts for QC</strong>), with a zip file of all of them. - Every build of the app writes the scripts again from the code of the app: a new, changed or removed part follows by itself. - The build then compares the scripts with the app. If one differs, the build stops: the scripts are always those of the app. - The panel <strong>R scripts of these steps</strong>, at the top right of the chapters and examples, lists the scripts of that page, where to run them and what to expect. It is written again by each build; <code>user_guide/script_panels.csv</code> says which scripts belong to which page. - <code>QC_ONE_STEP.R</code> checks one script (PASS or FAIL for each item). <code>QC_THIS_RUN.R</code>, in the folder of each run, checks that run.</p>
-<p>To document a new feature: 1. Edit the chapter it belongs to, or add a file in <code>chapters/</code> (its number in the file name sets its place). 2. Add one line per change in <code>CHANGES_PENDING.md</code>, starting with <code>-</code>. 3. If the feature has a test dataset, add its folder to <code>testing_shiny/</code> and refer to it with <code>{{EXAMPLE_FILES:&lt;folder&gt;}}</code> and <code>{{EXAMPLE_STEPS:&lt;folder&gt;}}</code>. 4. Rebuild the app, or run the guide alone:</p>
+<p><strong>The R scripts for quality control.</strong> The folder <code>QC_step_scripts/</code> holds one separate R script per step and per part of the app, in the order of the workflow. Its README lists for each script what it does, its input, its output, what to check and when its code last changed. The same scripts are pages of the online guide (menu <strong>R scripts for QC</strong>), with a zip file of all of them.</p>
+<ul>
+<li>Every build of the app writes the scripts again from the code of the app: a new, changed or removed part follows by itself.</li>
+<li>The build then compares the scripts with the app. If one differs, the build stops: the scripts are always those of the app.</li>
+<li>The panel <strong>R scripts of these steps</strong>, at the top right of the chapters and examples, lists the scripts of that page, where to run them and what to expect. It is written again by each build; <code>user_guide/script_panels.csv</code> says which scripts belong to which page.</li>
+<li>The app shows the name of the script it is using, at the top right of tabs 2 and 3, with a link to its page here.</li>
+<li><code>QC_ONE_STEP.R</code> checks one script (PASS or FAIL for each item). <code>QC_THIS_RUN.R</code>, in the folder of each run, checks that run.</li>
+</ul>
+<p>To document a new feature:</p>
+<ol type="1">
+<li>Edit the chapter it belongs to, or add a file in <code>chapters/</code> (its number in the file name sets its place).</li>
+<li>Add one line per change in <code>CHANGES_PENDING.md</code>, starting with <code>-</code>.</li>
+<li>If the feature has a test dataset, add its folder to <code>testing_shiny/</code> and refer to it with <code>{{EXAMPLE_FILES:&lt;folder&gt;}}</code> and <code>{{EXAMPLE_STEPS:&lt;folder&gt;}}</code>.</li>
+<li>Rebuild the app, or run the guide alone:</li>
+</ol>
 <div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Rscript user_guide\build_user_guide<span class="op">.</span><span class="fu">R</span></span></code></pre></div>
 <p>To refer to another chapter, write two opening square brackets, <code>ch:</code>, the file name without <code>.md</code>, and two closing square brackets; it becomes “chapter N” with the right number.</p>
 <div class="pn"><span><a href="ch58.html">&larr; 58. Testing and regenerating the examples</a></span><span><a href="ch60.html">60. Troubleshooting and known limits &rarr;</a></span></div>

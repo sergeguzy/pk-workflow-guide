@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nonparametric step: is the distribution of the random effects really normal? - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,8 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Nonparametric step</b></p><ul>
 <li><a href="../scripts/16_nonparametric.html">16. Nonparametric step</a> (<a href="../scripts/16_nonparametric.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 3 or tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 16: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "16"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The probabilities of the support points add up to 1.</p></div></details>
@@ -87,7 +88,12 @@
 <p><strong>The idea in plain words.</strong> A population model says that each subject’s parameter is the typical value times a random factor: Cl = tvCl × exp(nCl). The usual (<em>parametric</em>) fit assumes that nCl follows a <strong>normal distribution</strong> (a bell curve) with variance omega. Most of the time that is fine. But if the population is made of two groups (for example slow and fast metabolisers), the true distribution has <strong>two bumps</strong>, and the bell curve hides them.</p>
 <p>The <strong>nonparametric step</strong> drops that assumption. After the usual fit, it describes the distribution of the random effects by a set of <strong>support points</strong>: one point per subject to start (the subject’s own random effects), each with a <strong>probability</strong>. An EM algorithm (<em>NPEM</em>, the Phoenix method; NONMEM has the same idea with <code>$NONPARAMETRIC</code>) then adjusts the probabilities so the whole set explains the data best. The result is a distribution of any shape: a bell curve if the data say so, two bumps if there are two groups.</p>
 <p>What does <strong>not</strong> change: the typical values, the residual error and the −2LL are those of the parametric fit. The nonparametric step is a <strong>diagnostic</strong> of the random-effect distribution, run after the fit.</p>
-<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Nonparametric step: iterations</strong> (0 = none). 500 is the usual value. - Step 3 (tab 3), estimation settings: the question <strong>Nonparametric step after the fit: number of iterations</strong>. - A NONMEM control stream with <code>$NONPARAMETRIC</code> is translated with 500 iterations (message W-20 of the translator), and back again: a model with the nonparametric step is written with <code>$NONPARAMETRIC UNCONDITIONAL</code> (<a href="ch54.html">chapter 54</a>).</p>
+<p><strong>Where.</strong></p>
+<ul>
+<li>Model builder &gt; Run tab &gt; <strong>Nonparametric step: iterations</strong> (0 = none). 500 is the usual value.</li>
+<li>Step 3 (tab 3), estimation settings: the question <strong>Nonparametric step after the fit: number of iterations</strong>.</li>
+<li>A NONMEM control stream with <code>$NONPARAMETRIC</code> is translated with 500 iterations (message W-20 of the translator), and back again: a model with the nonparametric step is written with <code>$NONPARAMETRIC UNCONDITIONAL</code> (<a href="ch54.html">chapter 54</a>).</li>
+</ul>
 <p><strong>What you get.</strong> After the fit, tab 3 prints the <strong>NONPARAMETRIC DISTRIBUTION OF THE RANDOM EFFECTS</strong> report by itself. One row per random effect:</p>
 <table>
 <colgroup>

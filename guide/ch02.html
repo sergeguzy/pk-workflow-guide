@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Installation, launch and projects - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,11 +76,35 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of the app</summary><div class="in">
+<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
 <h1>2. Installation, launch and projects</h1>
-<p><strong>What you need</strong> - R 4.1 or later and RStudio. - Certara.RsNLME with the NLME engine (Phoenix NLME licence). - For more than one core: MPI (the Certara MPI found through <code>PhoenixMSMPIDir</code>, or Microsoft MPI). - Optional: Pirana.</p>
-<p><strong>Install and start: the one-file launcher (recommended)</strong> 1. Open <code>PK_workflow_app.R</code> in RStudio and click <strong>Source</strong>. 2. The first time, the Console asks “WHERE SHOULD THE PK WORKFLOW BE INSTALLED?”: Desktop, Documents, or “Another folder … (choose it)”. A folder <code>PK_workflow</code> is created there; the choice is remembered. - To be asked again, set <code>PKWF_FOLDER &lt;- "ask"</code> at the top of the file; to fix a folder, <code>PKWF_FOLDER &lt;- "D:/..."</code>. 3. The launcher installs or updates the app’s packages (shiny, bslib, DT, officer, flextable …), unpacks the workflow when its version changed, installs the step 1 tools, and opens the app in your browser. 4. To stop: close the browser tab, then click the red Stop sign in the RStudio Console.</p>
+<p><strong>What you need</strong></p>
+<ul>
+<li>R 4.1 or later and RStudio.</li>
+<li>Certara.RsNLME with the NLME engine (Phoenix NLME licence).</li>
+<li>For more than one core: MPI (the Certara MPI found through <code>PhoenixMSMPIDir</code>, or Microsoft MPI).</li>
+<li>Optional: Pirana.</li>
+</ul>
+<p><strong>Install and start: the one-file launcher (recommended)</strong></p>
+<ol type="1">
+<li>Open <code>PK_workflow_app.R</code> in RStudio and click <strong>Source</strong>.</li>
+<li>The first time, the Console asks “WHERE SHOULD THE PK WORKFLOW BE INSTALLED?”: Desktop, Documents, or “Another folder … (choose it)”. A folder <code>PK_workflow</code> is created there; the choice is remembered.
+<ul>
+<li>To be asked again, set <code>PKWF_FOLDER &lt;- "ask"</code> at the top of the file; to fix a folder, <code>PKWF_FOLDER &lt;- "D:/..."</code>.</li>
+</ul></li>
+<li>The launcher installs or updates the app’s packages (shiny, bslib, DT, officer, flextable …), unpacks the workflow when its version changed, installs the step 1 tools, and opens the app in your browser.</li>
+<li>To stop: close the browser tab, then click the red Stop sign in the RStudio Console.</li>
+</ol>
 <p>The launcher contains the app and the step 1 to 5 scripts, nothing else, so it stays small. This user guide, the worked examples, the practice datasets and the demo movies are online only (free, no login): the address is at the top of <code>PK_workflow_app.R</code> and behind the <strong>User guide</strong> link at the top right of the app. In the Model builder, the list “… or an example dataset” downloads a practice dataset when you pick it. A new version of the file unpacks itself the next time you source it.</p>
-<p><strong>Other ways to start</strong> - From the workshop or consultant kit folder: open <code>06_shiny_app/run_app.R</code> and click <strong>Source</strong>. - The step 1 tools alone: double-click <code>01_install_tools/step1_INSTALL_mmdl_tools.bat</code> once per computer (<code>step1_INSTALL_mmdl_tools.bat uninstall</code> removes them).</p>
+<p><strong>Other ways to start</strong></p>
+<ul>
+<li>From the workshop or consultant kit folder: open <code>06_shiny_app/run_app.R</code> and click <strong>Source</strong>.</li>
+<li>The step 1 tools alone: double-click <code>01_install_tools/step1_INSTALL_mmdl_tools.bat</code> once per computer (<code>step1_INSTALL_mmdl_tools.bat uninstall</code> removes them).</li>
+</ul>
 <p><strong>Projects</strong></p>
 <p>All the work of one study is kept in one <strong>project</strong>: a folder <code>PK_workflow/projects/&lt;project&gt;/</code> with</p>
 <table>
@@ -118,7 +142,14 @@
 </tbody>
 </table>
 <p>The model library (<code>PK_workflow/model_library/</code>) is shared by all projects.</p>
-<p>The <strong>“Which project?”</strong> window opens when the app starts; afterwards the link “Project: <name>” at the top right reopens it. - <strong>Opened last:</strong> one button per project you opened recently (up to 10, the current one highlighted). Click one to open it. - <strong>Browse … (choose its folder):</strong> the Windows folder window. Choose the project folder (or any folder inside it): the project opens, wherever it is saved. - <strong>Show all projects (table):</strong> every project with its dataset, number of models and fits, last change; search box, sortable columns. Double-click a row, or select it and click “Open the selected project”. The table is read only when you ask for it, so the window opens at once even with hundreds of projects. - <strong>New project:</strong> a name (e.g. the study number; the folder name is shortened to 15 characters), an optional description, and where to save it, then “Create and open”. Keep the path short: Windows refuses paths longer than 260 characters, and the fits add many sub-folders. - “Continue with <project>” closes the window and keeps the current project.</p>
+<p>The <strong>“Which project?”</strong> window opens when the app starts; afterwards the link “Project: <name>” at the top right reopens it.</p>
+<ul>
+<li><strong>Opened last:</strong> one button per project you opened recently (up to 10, the current one highlighted). Click one to open it.</li>
+<li><strong>Browse … (choose its folder):</strong> the Windows folder window. Choose the project folder (or any folder inside it): the project opens, wherever it is saved.</li>
+<li><strong>Show all projects (table):</strong> every project with its dataset, number of models and fits, last change; search box, sortable columns. Double-click a row, or select it and click “Open the selected project”. The table is read only when you ask for it, so the window opens at once even with hundreds of projects.</li>
+<li><strong>New project:</strong> a name (e.g. the study number; the folder name is shortened to 15 characters), an optional description, and where to save it, then “Create and open”. Keep the path short: Windows refuses paths longer than 260 characters, and the fits add many sub-folders.</li>
+<li>“Continue with <project>” closes the window and keeps the current project.</li>
+</ul>
 <div class="pn"><span><a href="ch01.html">&larr; 1. What the PK workflow is</a></span><span><a href="ch03.html">3. The order of work &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

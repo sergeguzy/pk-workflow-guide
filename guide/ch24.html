@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reset column (two periods) and the sort option - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,15 +81,25 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>24. Reset column (two periods) and the sort option</h1>
 <p><strong>Question.</strong> In a crossover study each subject is dosed twice, and the time restarts at 0 in the second period. The engine must restart the subject, not continue it.</p>
-<p><strong>Data.</strong> <code>07_reset_sort/data.csv</code>: - 30 subjects × 2 periods (10 mg, then 30 mg); TIME restarts at 0. - RESET = 1 on the first record of period 2, else 0.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. 2. Data: the Reset item (“Reset - restart the subject”) is mapped to RESET automatically, with low / high = 1 / 1 proposed from the data. 3. The Run tab “Sort” box is unticked automatically.</p>
+<p><strong>Data.</strong> <code>07_reset_sort/data.csv</code>:</p>
+<ul>
+<li>30 subjects × 2 periods (10 mg, then 30 mg); TIME restarts at 0.</li>
+<li>RESET = 1 on the first record of period 2, else 0.</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral.</li>
+<li>Data: the Reset item (“Reset - restart the subject”) is mapped to RESET automatically, with low / high = 1 / 1 proposed from the data.</li>
+<li>The Run tab “Sort” box is unticked automatically.</li>
+</ol>
 <p><strong>Written in the <code>.mmdl</code></strong> (not in the PML):</p>
 <pre><code>##COLDEF
 reset(&quot;RESET&quot;, c(1, 1))
@@ -99,7 +109,12 @@ sort=FALSE ...</code></pre>
 <li><code>reset()</code> sets every compartment back to 0 and the time back to 0 when the column value is between low and high.</li>
 <li><code>sort=FALSE</code> keeps the records in file order. Sorted by time, the two periods would be mixed.</li>
 </ul>
-<p><strong>Results.</strong> - With the reset, −2LL = −1381.33. - The same data with period 2 shifted by 1000 h and no reset give the identical −2LL. - Without the reset the engine refuses the data: “backwards time step from 24 to 0”.</p>
+<p><strong>Results.</strong></p>
+<ul>
+<li>With the reset, −2LL = −1381.33.</li>
+<li>The same data with period 2 shifted by 1000 h and no reset give the identical −2LL.</li>
+<li>Without the reset the engine refuses the data: “backwards time step from 24 to 0”.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/07_reset_sort/">example 07_reset_sort</a>: <code>07_reset_sort_test_steps.pptx</code>, <code>A_reset.mdl</code>, <code>A_reset.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_reset_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_reset -2LL -288.32.</p>

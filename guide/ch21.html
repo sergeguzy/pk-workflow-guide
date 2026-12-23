@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graded event: time to event × severity given the event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,8 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 32, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -96,8 +97,21 @@
 <li>“No event” is not a severity level: it is the survival part of the time to event.</li>
 <li>The severity of an event does not depend on the severity of the previous event (no Markov chain). A dependence between frequency and severity of a subject comes from correlated random effects (option “Link frequency and severity”).</li>
 </ul>
-<p><strong>Data.</strong> <code>14_tte_severity/data.csv</code>, simulated by <code>simulate_and_fit.R</code> in the same folder (no PK: the drug is a 0/1 column): - 300 subjects, 28 days, half on drug (DRUG = 1). EVENT = 1 at each event, 0 at the end of follow-up; 981 events. - SEV = 0, 1 or 2 on the event rows; <strong>missing (“.”) on all other rows</strong>. - Truth, time to event: hazard = λ·γ·t^(γ−1)·exp(β·DRUG), λ = 0.05 (30 % variability), γ = 1.3, β = −0.7. - Truth, severity: logit P(SEV ≥ 1) = 0.5 + 0.04·t − 1·DRUG + η, logit P(SEV = 2) = the same − 2; variance of η 0.5, correlation with the η of λ 0.5. - The simulation uses the hazard (by inversion of the cumulative hazard) and the conditional probabilities directly; it does not use the PML. A fit that finds the true values back therefore checks the likelihood written by the builder.</p>
-<p><strong>Build it.</strong> 1. Start empty. Data tab: load the data (id = ID, time = TIME). Covariates: DRUG, continuous. 2. Responses &gt; Time to event: column EVENT, drug factor exp(Beta·X), time factor Weibull, X = DRUG, statement <code>event()</code>. 3. Tick <strong>Each event has a severity level</strong>. The builder proposes the severity column (whole numbers, 2 to 8 levels; names like SEV, GRADE, SCORE first) and shows the levels found on the event rows, e.g. “0 (298), 1 (386), 2 (297)”. 4. Choose the drug effect on the severity (none, linear, Emax), keep <strong>Severity changes with time</strong> and <strong>Link frequency and severity</strong> ticked → <strong>Add</strong>.</p>
+<p><strong>Data.</strong> <code>14_tte_severity/data.csv</code>, simulated by <code>simulate_and_fit.R</code> in the same folder (no PK: the drug is a 0/1 column):</p>
+<ul>
+<li>300 subjects, 28 days, half on drug (DRUG = 1). EVENT = 1 at each event, 0 at the end of follow-up; 981 events.</li>
+<li>SEV = 0, 1 or 2 on the event rows; <strong>missing (“.”) on all other rows</strong>.</li>
+<li>Truth, time to event: hazard = λ·γ·t^(γ−1)·exp(β·DRUG), λ = 0.05 (30 % variability), γ = 1.3, β = −0.7.</li>
+<li>Truth, severity: logit P(SEV ≥ 1) = 0.5 + 0.04·t − 1·DRUG + η, logit P(SEV = 2) = the same − 2; variance of η 0.5, correlation with the η of λ 0.5.</li>
+<li>The simulation uses the hazard (by inversion of the cumulative hazard) and the conditional probabilities directly; it does not use the PML. A fit that finds the true values back therefore checks the likelihood written by the builder.</li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Start empty. Data tab: load the data (id = ID, time = TIME). Covariates: DRUG, continuous.</li>
+<li>Responses &gt; Time to event: column EVENT, drug factor exp(Beta·X), time factor Weibull, X = DRUG, statement <code>event()</code>.</li>
+<li>Tick <strong>Each event has a severity level</strong>. The builder proposes the severity column (whole numbers, 2 to 8 levels; names like SEV, GRADE, SCORE first) and shows the levels found on the event rows, e.g. “0 (298), 1 (386), 2 (297)”.</li>
+<li>Choose the drug effect on the severity (none, linear, Emax), keep <strong>Severity changes with time</strong> and <strong>Link frequency and severity</strong> ticked → <strong>Add</strong>.</li>
+</ol>
 <p>The builder refuses the severity when a row has a severity but no event (it must be missing there), or when fewer than 2 levels are found. Events without a severity count for the time to event only.</p>
 <p><strong>PML written.</strong></p>
 <pre><code>covariate(DRUG)
@@ -146,7 +160,12 @@ ranef(block(na, nh0) = c(0.1, 0, 0.1))</code></pre>
 </tbody>
 </table>
 <p>The two parts share no parameter, so the product of the likelihoods is exactly the joint likelihood when the random effects are independent; with the block they are linked through the correlation only.</p>
-<p><strong>Initial estimates.</strong> Stratify by DRUG (Data tab), then on the Parameters tab: - <strong>Fit the hazard to the Kaplan-Meier</strong>: h0, gam, Beta (example: 0.087, 1.13, −0.84). - <strong>B. Fit the logits</strong>: a, bt, b, d from the empirical logits of the severity on the event rows (example: −1.18, 0.040, −0.79, 1.60; truth −1.5, 0.04, −1, 2). - Write these values into the model, then Run (Laplacian). Without the stratification the drug effects stay at their default start, and the fit can end in a local minimum with the wrong sign of Beta.</p>
+<p><strong>Initial estimates.</strong> Stratify by DRUG (Data tab), then on the Parameters tab:</p>
+<ul>
+<li><strong>Fit the hazard to the Kaplan-Meier</strong>: h0, gam, Beta (example: 0.087, 1.13, −0.84).</li>
+<li><strong>B. Fit the logits</strong>: a, bt, b, d from the empirical logits of the severity on the event rows (example: −1.18, 0.040, −0.79, 1.60; truth −1.5, 0.04, −1, 2).</li>
+<li>Write these values into the model, then Run (Laplacian). Without the stratification the drug effects stay at their default start, and the fit can end in a local minimum with the wrong sign of Beta.</li>
+</ul>
 <p><strong>Results.</strong> The model of the builder, run from the pre-fit values above (Laplacian, converged, −2LL 7958.9; true values in brackets):</p>
 <table style="width:100%;">
 <colgroup>
@@ -195,7 +214,12 @@ ranef(block(na, nh0) = c(0.1, 0, 0.1))</code></pre>
 <li>The hand-written model run from its default start stopped at 7970.3, a worse point than the builder’s model from the pre-fit start (7958.9): good initial estimates matter here.</li>
 <li>20 simulated replicates (<code>replicates_bias.csv</code>, hand-written model): bias of the fixed effects −18 % to +15 %, γ −0.4 %. The variance of the severity η and its covariance are underestimated (−39 %, −31 %). There are only about 3 events per subject to estimate each subject’s severity, and Laplacian is an approximation.</li>
 </ul>
-<p><strong>Check.</strong> - Kaplan-Meier VPC of the time to event, per event number and per DRUG. - The proportion of mild / moderate / severe among the events, per DRUG and per time window, observed vs simulated. - If the severity of an event clearly depends on the severity of the previous event, the Markov model is the better choice.</p>
+<p><strong>Check.</strong></p>
+<ul>
+<li>Kaplan-Meier VPC of the time to event, per event number and per DRUG.</li>
+<li>The proportion of mild / moderate / severe among the events, per DRUG and per time window, observed vs simulated.</li>
+<li>If the severity of an event clearly depends on the severity of the previous event, the Markov model is the better choice.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/14_tte_severity/">example 14_tte_severity</a>: <code>14_tte_severity_test_steps.pptx</code>, <code>A_graded_event.mdl</code>, <code>A_graded_event.mmdl</code>, <code>A_tte_severity.mdl</code>, <code>A_tte_severity.mmdl</code>, <code>data.csv</code>, <code>fit_builder_model_from_prefit.R</code>, <code>fit_vs_truth.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>replicates_all.csv</code>, <code>replicates_bias.csv</code>, <code>simulate_and_fit.R</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>steps_phoenix.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>.</p>
 <p><em>Steps, from <a href="../examples/14_tte_severity/steps.txt"><code>steps.txt</code> of example 14_tte_severity</a>:</em></p>

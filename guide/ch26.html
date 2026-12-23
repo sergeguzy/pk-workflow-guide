@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Procedure blocks: code that runs at given times - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,20 +81,39 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>26. Procedure blocks: code that runs at given times</h1>
-<p><strong>The idea in plain words.</strong> Action code (<code>dobefore</code> / <code>doafter</code>, previous chapter) runs at a <strong>record of the data</strong>: just before a dose, just after an observation. Some events happen at a <strong>clock time</strong> that is not in the data. A meal empties the gallbladder, a patient lies down, a pump switches on. A <strong>procedure block</strong> is a short piece of code for such events. It runs for each subject from time 0 and goes down its lines: - <code>sleep(4)</code> waits 4 time units, then the next line runs; - <code>while (t &lt; 10000) { ... }</code> repeats the lines inside (<code>t</code> = the time); - <code>if (...) { ... } else { ... }</code> chooses; - a line <code>name = expression</code> sets a compartment (<code>Aa = Aa + Gb</code>) or a variable of its own (<code>nMeal = nMeal + 1</code>).</p>
+<p><strong>The idea in plain words.</strong> Action code (<code>dobefore</code> / <code>doafter</code>, previous chapter) runs at a <strong>record of the data</strong>: just before a dose, just after an observation. Some events happen at a <strong>clock time</strong> that is not in the data. A meal empties the gallbladder, a patient lies down, a pump switches on. A <strong>procedure block</strong> is a short piece of code for such events. It runs for each subject from time 0 and goes down its lines:</p>
+<ul>
+<li><code>sleep(4)</code> waits 4 time units, then the next line runs;</li>
+<li><code>while (t &lt; 10000) { ... }</code> repeats the lines inside (<code>t</code> = the time);</li>
+<li><code>if (...) { ... } else { ... }</code> chooses;</li>
+<li>a line <code>name = expression</code> sets a compartment (<code>Aa = Aa + Gb</code>) or a variable of its own (<code>nMeal = nMeal + 1</code>).</li>
+</ul>
 <p>It is the Phoenix <strong>procedure</strong> block. In the PML it is a <code>sequence { }</code> block. Its own variables are declared <code>real()</code> and can be used in any expression. New names in its code become parameters, so a meal time can be estimated too (start it close: a sleep is a jump, hard for the fit).</p>
 <p><strong>Where.</strong> Model builder &gt; <strong>Expressions</strong> tab &gt; <strong>Procedure blocks</strong>: a name, the code (one statement per line), then <strong>Save the procedure</strong>. To change one, pick it in “Edit a procedure”, change the code and save; <strong>Remove it</strong> deletes it. The diagram shows each procedure as a green dashed box under the drawing, with what it sets.</p>
-<p><strong>Good to know.</strong> - The live curve of a model with a procedure is drawn by the NLME engine (Parameters tab &gt; <strong>Check with the NLME engine</strong>, a few seconds). The fast R curve cannot run code with sleep. - A procedure that sets a compartment needs the differential equations: the closed form (Run tab) is then refused, and the model is written with <code>deriv()</code>. - The code cannot set an expression, a response, a parameter or a covariate (they are defined elsewhere). The builder says so before anything is applied.</p>
+<p><strong>Good to know.</strong></p>
+<ul>
+<li>The live curve of a model with a procedure is drawn by the NLME engine (Parameters tab &gt; <strong>Check with the NLME engine</strong>, a few seconds). The fast R curve cannot run code with sleep.</li>
+<li>A procedure that sets a compartment needs the differential equations: the closed form (Run tab) is then refused, and the model is written with <code>deriv()</code>.</li>
+<li>The code cannot set an expression, a response, a parameter or a covariate (they are defined elsewhere). The builder says so before anything is applied.</li>
+</ul>
 <h3 id="example-71-enterohepatic-recirculation-a-second-peak-after-each-meal">Example 71: enterohepatic recirculation (a second peak after each meal)</h3>
 <p><strong>Question.</strong> After one oral dose, the concentration falls, then <strong>rises again</strong> at 4, 16 and 28 h. Why? The drug goes from the blood into the bile. The gallbladder stores the bile and empties it into the gut at each <strong>meal</strong>, where the drug is absorbed again. The meals are every 12 h from 4 h; they are not in the dataset.</p>
 <p><strong>Data.</strong> <code>71_procedure_meals/data.csv</code>: 32 subjects, 100 mg orally at 0; 22 samples up to 48 h. Truth: Ka 1.5, V 30, Cl 3, Kb (blood to bile) 0.3; meals at 4, 16, 28, 40 h. Subjects differ: CV 30 % on Ka, 25 % on V, Cl and Kb; proportional error 10 %.</p>
-<p><strong>Build it.</strong> 1. Library: Start empty. 2. Compartments: Aa (amount), A1 (volume V), Gb (amount: the gallbladder). 3. Flows: Aa → A1 first-order (Ka); A1 → elimination, clearance (Cl); A1 → Gb first-order, parameter name Kb. 4. Doses: Aa. Responses: CObs = C, proportional error. Parameters tab: tick <strong>eta</strong> for Kb too (Ka, V and Cl have one by default), because the gallbladder rate differs between subjects. 5. Expressions tab &gt; Procedure blocks: name <code>meals</code>, code:</p>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: Start empty.</li>
+<li>Compartments: Aa (amount), A1 (volume V), Gb (amount: the gallbladder).</li>
+<li>Flows: Aa → A1 first-order (Ka); A1 → elimination, clearance (Cl); A1 → Gb first-order, parameter name Kb.</li>
+<li>Doses: Aa. Responses: CObs = C, proportional error. Parameters tab: tick <strong>eta</strong> for Kb too (Ka, V and Cl have one by default), because the gallbladder rate differs between subjects.</li>
+<li>Expressions tab &gt; Procedure blocks: name <code>meals</code>, code:</li>
+</ol>
 <pre><code>sleep(4)
 while (t &lt; 10000) {
   Aa = Aa + Gb
@@ -217,7 +236,11 @@ sequence {
 </tr>
 </tbody>
 </table>
-<p>Between-subject variances (omega²) of this model: Ka 0.126, V 0.074, Cl 0.035, Kb 0.074 (truth about 0.086, 0.061, 0.061, 0.061). What the two other rows teach: - <strong>No eta on Kb.</strong> The fit still runs, but the subjects’ different gallbladder rates have nowhere to go, so they end up in the residual error, which doubles. A big error that the data do not explain is a sign a random effect is missing. - <strong>No procedure.</strong> A model with one peak cannot follow the second peaks: the fit fails and -2LL is about 2800 points worse. The procedure is what makes the model fit.</p>
+<p>Between-subject variances (omega²) of this model: Ka 0.126, V 0.074, Cl 0.035, Kb 0.074 (truth about 0.086, 0.061, 0.061, 0.061). What the two other rows teach:</p>
+<ul>
+<li><strong>No eta on Kb.</strong> The fit still runs, but the subjects’ different gallbladder rates have nowhere to go, so they end up in the residual error, which doubles. A big error that the data do not explain is a sign a random effect is missing.</li>
+<li><strong>No procedure.</strong> A model with one peak cannot follow the second peaks: the fit fails and -2LL is about 2800 points worse. The procedure is what makes the model fit.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/71_procedure_meals/">example 71_procedure_meals</a>: <code>A_meals.mdl</code>, <code>A_meals.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_ehc_meals_rsnlme.csv</code>.</p>
 <p><em>Steps, from <a href="../examples/71_procedure_meals/steps.txt"><code>steps.txt</code> of example 71_procedure_meals</a>:</em></p>

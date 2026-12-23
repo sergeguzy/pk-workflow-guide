@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repeated time to event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,19 +81,30 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 32, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The Kaplan-Meier curve of one group.</p></div></details>
 <h1>20. Repeated time to event</h1>
 <p><strong>Question.</strong> Events can repeat (bleeds, infections), and their risk changes with time and exposure.</p>
-<p><strong>Data.</strong> <code>04_repeated_tte/data.csv</code>: - As <a href="ch19.html">chapter 19</a>, but a subject can have up to 8 events; EVENT = 1 at each event, 0 at the end of follow-up. - Truth: hazard = h0·exp(−kt·t)·(1 + Emax·C/(C + EC50)), with h0 = 0.004, kt = 0.003, Emax = 3, EC50 = 2.</p>
+<p><strong>Data.</strong> <code>04_repeated_tte/data.csv</code>:</p>
+<ul>
+<li>As <a href="ch19.html">chapter 19</a>, but a subject can have up to 8 events; EVENT = 1 at each event, 0 at the end of follow-up.</li>
+<li>Truth: hazard = h0·exp(−kt·t)·(1 + Emax·C/(C + EC50)), with h0 = 0.004, kt = 0.003, Emax = 3, EC50 = 2.</li>
+</ul>
 <p><strong>Build it.</strong> As <a href="ch19.html">chapter 19</a>, with the time factor “Your expression” = <code>exp(-kt * t)</code>. The new name kt becomes a parameter.</p>
 <p><strong>PML written.</strong></p>
 <pre><code>hazard = h0 * (exp(-kt * t)) * (1 + Emax * C / (C + EC50))
 event(EVENT, hazard)</code></pre>
-<p><strong>Initial estimates.</strong> - The drop-down “which event number to check” shows the Kaplan-Meier of event 1, 2, 3 … - For event k, each subject’s clock restarts at 0 at its (k−1)-th event, and only the subjects who had k−1 events are included. - A hazard that changes with time or exposure shows as a misfit at later events. - <strong>Simulate: Kaplan-Meier VPC</strong> simulates every subject with its own doses and follow-up. Its <strong>dropout</strong> box stops each simulated subject at its first event, in the simulation copy only.</p>
+<p><strong>Initial estimates.</strong></p>
+<ul>
+<li>The drop-down “which event number to check” shows the Kaplan-Meier of event 1, 2, 3 …</li>
+<li>For event k, each subject’s clock restarts at 0 at its (k−1)-th event, and only the subjects who had k−1 events are included.</li>
+<li>A hazard that changes with time or exposure shows as a misfit at later events.</li>
+<li><strong>Simulate: Kaplan-Meier VPC</strong> simulates every subject with its own doses and follow-up. Its <strong>dropout</strong> box stops each simulated subject at its first event, in the simulation copy only.</li>
+</ul>
 <p><strong>Check.</strong> Event-number panels 1 to 4 should all fit; the “events per subject” table compares the observed and simulated fractions of 0, 1, 2 … events.</p>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/04_repeated_tte/">example 04_repeated_tte</a>: <code>04_repeated_tte_test_steps.pptx</code>, <code>A_rtte_event.mdl</code>, <code>A_rtte_event.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_rtte_emax_rsnlme.csv</code>.</p>

@@ -40,4 +40,6 @@
 "05_initial_estimates","hand: Ktr = N x Ka: Ka 1.5, N = 1, 2, 3, 5","PASS",0,""
 "05_initial_estimates","hand: transit statement after chains of 2 and 3: the last Ktr = 3 / 0.6 = 5, Ntr = 2","PASS",0,""
 "05_initial_estimates","hand: transit statement without a chain: Ntr 3, Ktr = (3 + 1) x 1.5 = 6","PASS",0,""
+"05_initial_estimates","truth: pre-fit of the transit statement from a far start: Ntr 4.3, Ktr 2.65, Ka 1.5 (5 %)","PASS",0.0139999999999999,""
+"05_initial_estimates","hand: no delay in the data, or a negative Ka: no pre-fit, the values of the rule stay","PASS",0,""
 "05_initial_estimates","hand: a negative Ka gives no Ktr (the earlier rule is used)","PASS",0,""

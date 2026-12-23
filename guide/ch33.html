@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Initial value of a compartment (sequence) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,8 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -135,9 +136,21 @@
 </tbody>
 </table>
 <p><strong>Data.</strong> <code>17_initial_condition/data.csv</code>: 40 subjects, IV bolus of 100 mg at time 0. Each subject still had drug from an earlier treatment: its measured pre-dose concentration is the column CPRE (mg/L, constant per subject), so the amount at time 0 is CPRE × V. The first observation of each subject is at time 0, before the dose. True values: V = 20 L, Cl = 2 L/h (<code>true_parameters.csv</code>).</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, IV bolus. Data tab: load <code>data.csv</code>; A1 = AMT, CObs = CONC. 2. Covariates tab: declare <strong>CPRE</strong>, continuous, with no relationship. 3. Compartments tab: click <strong>A1</strong> in the table, type <code>CPRE * V</code> in <strong>Initial value at time 0</strong>, click <strong>Update</strong>. 4. The PML shows the <code>sequence</code> block above and <code>covariate(CPRE)</code>. Compare it with <code>A_init_CPRE.mdl</code>. 5. Run from here.</p>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, IV bolus. Data tab: load <code>data.csv</code>; A1 = AMT, CObs = CONC.</li>
+<li>Covariates tab: declare <strong>CPRE</strong>, continuous, with no relationship.</li>
+<li>Compartments tab: click <strong>A1</strong> in the table, type <code>CPRE * V</code> in <strong>Initial value at time 0</strong>, click <strong>Update</strong>.</li>
+<li>The PML shows the <code>sequence</code> block above and <code>covariate(CPRE)</code>. Compare it with <code>A_init_CPRE.mdl</code>.</li>
+<li>Run from here.</li>
+</ol>
 <p><strong>Results.</strong> At the initial values of the builder the −2LL is 1180.78. The fit estimates V and Cl close to 20 and 2; the time-0 observation (before the dose) is predicted by CPRE, because A1 = CPRE × V at that time.</p>
-<p><strong>Notes.</strong> - Leave the field blank for an empty compartment (0). - The closed form (cfMicro) cannot be used with an initial amount in a PK compartment: the Run tab says so. - The turnover models of the library use the same field: the response starts at its baseline <code>kin / kout</code>.</p>
+<p><strong>Notes.</strong></p>
+<ul>
+<li>Leave the field blank for an empty compartment (0).</li>
+<li>The closed form (cfMicro) cannot be used with an initial amount in a PK compartment: the Run tab says so.</li>
+<li>The turnover models of the library use the same field: the response starts at its baseline <code>kin / kout</code>.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/17_initial_condition/">example 17_initial_condition</a>: <code>17_initial_condition_test_steps.pptx</code>, <code>A_init_CPRE.mdl</code>, <code>A_init_CPRE.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_iv_carryover_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_init_CPRE -2LL 1180.78.</p>

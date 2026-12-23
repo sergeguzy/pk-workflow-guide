@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markov process with PK, drug effect and random effect - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -83,21 +83,45 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 32, 39, 43, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The probabilities against the matrix exponential.</p></div></details>
 <h1>31. Markov process with PK, drug effect and random effect</h1>
 <p><strong>Question.</strong> The drug increases the chance of becoming a responder, and patients differ in that chance.</p>
-<p><strong>Data.</strong> <code>12_markov_pk_drug_eta/data.csv</code>: - 100 subjects; 100 mg at 0, 24 and 48 h; CONC; states every 4 h. - Truth: - NonResp → Resp = 0.03 × (1 + 5·C/(3 + C)) × exp(η), with ω² = 0.25; - Resp → NonResp 0.15 /h; - dropout 0.004 / 0.002 /h.</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 compartment, oral. Data: CObs = CONC. 2. Responses &gt; Markov: create the state compartments (S2 absorbing), then Add. 3. <strong>Drug effect and random effects on the rates:</strong> - transition S0 → S1, drug factor Emax, X = C, then “Set the drug effect” (EC50 starts at the median observed concentration); - tick kS0S1, then “Set the random effects”. The method becomes Laplacian.</p>
+<p><strong>Data.</strong> <code>12_markov_pk_drug_eta/data.csv</code>:</p>
+<ul>
+<li>100 subjects; 100 mg at 0, 24 and 48 h; CONC; states every 4 h.</li>
+<li>Truth:
+<ul>
+<li>NonResp → Resp = 0.03 × (1 + 5·C/(3 + C)) × exp(η), with ω² = 0.25;</li>
+<li>Resp → NonResp 0.15 /h;</li>
+<li>dropout 0.004 / 0.002 /h.</li>
+</ul></li>
+</ul>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 compartment, oral. Data: CObs = CONC.</li>
+<li>Responses &gt; Markov: create the state compartments (S2 absorbing), then Add.</li>
+<li><strong>Drug effect and random effects on the rates:</strong>
+<ul>
+<li>transition S0 → S1, drug factor Emax, X = C, then “Set the drug effect” (EC50 starts at the median observed concentration);</li>
+<li>tick kS0S1, then “Set the random effects”. The method becomes Laplacian.</li>
+</ul></li>
+</ol>
 <p><strong>PML written</strong> (the parts that change):</p>
 <pre><code>deriv(S0 = - (kS0S1 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) * S0) - kS0S2 * S0 + kS1S0 * S1)
 deriv(S1 = (kS0S1 * (1 + EmaxS0S1 * C / (EC50S0S1 + C)) * S0) - kS1S0 * S1 - kS1S2 * S1)
 stparm(kS0S1 = tvkS0S1 * exp(nkS0S1))</code></pre>
 <p>Other drug forms: Imax <code>(1 - Imax*X/(IC50 + X))</code>, <code>exp(Beta*X)</code>, <code>(1 + Slope*X)</code>. The rate expression can be edited in the Flows tab.</p>
-<p><strong>Initial estimates.</strong> - <strong>A then B:</strong> the PK first (V, Ka, Cl), then the transition proportions. - The panel shows the responder fraction rising after each dose and falling before the next, in the data and in the prediction. - Subjects who dropped out before the later doses stay in the stratum of the full schedule, because the doses after their dropout cannot change their intervals.</p>
+<p><strong>Initial estimates.</strong></p>
+<ul>
+<li><strong>A then B:</strong> the PK first (V, Ka, Cl), then the transition proportions.</li>
+<li>The panel shows the responder fraction rising after each dose and falling before the next, in the data and in the prediction.</li>
+<li>Subjects who dropped out before the later doses stay in the stratum of the full schedule, because the doses after their dropout cannot change their intervals.</li>
+</ul>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -133,7 +157,12 @@ stparm(kS0S1 = tvkS0S1 * exp(nkS0S1))</code></pre>
 <li>A small penalty keeps such poorly determined parameters near their start instead of drifting to absurd values.</li>
 <li>A second dose level would separate them.</li>
 </ul>
-<p><strong>Results.</strong> - Laplacian fit started from the pre-fitted values: −2LL 2505.1, against 2508.5 from the defaults. - V 20.6, Cl 2.0, Resp → NonResp 0.158, dropout 0.003 / 0.0014. - Markov VPC: 89 % of the observed proportions inside the 90 % band.</p>
+<p><strong>Results.</strong></p>
+<ul>
+<li>Laplacian fit started from the pre-fitted values: −2LL 2505.1, against 2508.5 from the defaults.</li>
+<li>V 20.6, Cl 2.0, Resp → NonResp 0.158, dropout 0.003 / 0.0014.</li>
+<li>Markov VPC: 89 % of the observed proportions inside the 90 % band.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/12_markov_pk_drug_eta/">example 12_markov_pk_drug_eta</a>: <code>12_markov_pk_drug_eta_test_steps.pptx</code>, <code>A_fit.mdl</code>, <code>A_fit.mmdl</code>, <code>A_fit_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_markov_pk_drug_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_fit -2LL 3625.13.</p>

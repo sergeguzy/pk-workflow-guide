@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Closed form (cfMicro) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,8 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
@@ -89,7 +90,11 @@
 <h1>29. Closed form (cfMicro)</h1>
 <p><strong>Question.</strong> A linear PK model can be computed with formulas instead of differential equations. The fit is the same and faster.</p>
 <p><strong>Data.</strong> <code>10_closed_form/data.csv</code> (1 compartment, CObs = CONC_TRUE) and <code>data_2cmt.csv</code> (2 compartments).</p>
-<p><strong>Build it.</strong> 1. Library: PK - 1 (or 2) compartment(s), oral. 2. Run tab: tick <strong>Closed form (cfMicro)</strong>. The line under it says whether the model qualifies, or why not.</p>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: PK - 1 (or 2) compartment(s), oral.</li>
+<li>Run tab: tick <strong>Closed form (cfMicro)</strong>. The line under it says whether the model qualifies, or why not.</li>
+</ol>
 <p><strong>PML written.</strong></p>
 <table>
 <colgroup>
@@ -117,8 +122,16 @@
 <li>The arguments are the micro-constants: elimination Cl/V, then distribution k12 = Cl2/V and k21 = Cl2/V2.</li>
 <li><code>first = (Aa = Ka)</code> is the first-order absorption depot.</li>
 </ul>
-<p><strong>When it qualifies.</strong> - <strong>Allowed:</strong> one central compartment with one linear elimination, up to 2 peripheral compartments, at most one depot, lag time, bioavailability, bolus or infusion. - <strong>Refused:</strong> Michaelis-Menten, a flow out of the PK part (urine, metabolite), an observed peripheral compartment, an initial amount, a transit statement or action code on the PK compartments.</p>
-<p><strong>Results.</strong> - 2 compartments, full fit: −1029.63 with <code>deriv()</code> (25 s) and with <code>cfMicro</code> (18 s), with identical estimates. - The live curve stays computed from the differential equations: it is the same model.</p>
+<p><strong>When it qualifies.</strong></p>
+<ul>
+<li><strong>Allowed:</strong> one central compartment with one linear elimination, up to 2 peripheral compartments, at most one depot, lag time, bioavailability, bolus or infusion.</li>
+<li><strong>Refused:</strong> Michaelis-Menten, a flow out of the PK part (urine, metabolite), an observed peripheral compartment, an initial amount, a transit statement or action code on the PK compartments.</li>
+</ul>
+<p><strong>Results.</strong></p>
+<ul>
+<li>2 compartments, full fit: −1029.63 with <code>deriv()</code> (25 s) and with <code>cfMicro</code> (18 s), with identical estimates.</li>
+<li>The live curve stays computed from the differential equations: it is the same model.</li>
+</ul>
 <p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
 <p>Folder <a href="../examples/10_closed_form/">example 10_closed_form</a>: <code>10_closed_form_test_steps.pptx</code>, <code>A_1cmt_cfMicro.mdl</code>, <code>A_1cmt_cfMicro.mmdl</code>, <code>B_2cmt_cfMicro.mdl</code>, <code>B_2cmt_cfMicro.mmdl</code>, <code>data.csv</code>, <code>data_2cmt.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_power_bql_rsnlme.csv</code>.</p>
 <p>Expected models run by <code>validate_cases.R</code> at their initial values: A_1cmt_cfMicro -2LL -44.76; B_2cmt_cfMicro -2LL 2615.25.</p>

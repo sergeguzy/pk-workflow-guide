@@ -445,7 +445,7 @@ mb_take_est <- function(m, fit_dir, tv = NULL, strip = NULL) {
 
 # the step 3 engine functions used by the builder (live curve, fixef parsing, engine check) - read from the
 # step 3 script itself (single engine, nothing duplicated); loaded once
-MB_E3_FUNS <- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
+MB_E3_FUNS <- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_transit_curve", "fm_transit_dist", "fm_transit_prefit", "fm_transit_qc", "fm_transit_say", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
                 # sequential fit (Run tab): the responses of the PML and the model of each stage
                 "strip_pml_comments", ".seq_rx_id", "seq_ids", "seq_args", ".seq_lhs", ".SEQ_OBS_KW", "seq_parse", "fm_seq_obs", "fm_seq_stage")
 mb_e3 <- local({ env <- NULL; function() {

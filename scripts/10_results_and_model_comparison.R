@@ -15,7 +15,7 @@
 #             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
 ###############################################################################################
 
-#>>> QC piece S24: lines 4868-5081 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S24: lines 4922-5135 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull <- function(tv, fit_dir = NULL) {
@@ -231,7 +231,7 @@ fm_param_table <- function(fit_dir, out_dir) {
   f
 }
 #<<< QC piece S24
-#>>> QC piece S28: lines 5554-5568 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S28: lines 5608-5622 of step3_make_mmdl_from_mdl.R
 
 fm_compare <- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")

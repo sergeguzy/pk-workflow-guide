@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Likelihood profile: confidence intervals from the −2LL - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,16 +79,31 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Likelihood profile</b></p><ul>
 <li><a href="../scripts/15_likelihood_profile.html">15. Likelihood profile</a> (<a href="../scripts/15_likelihood_profile.R" download>.R</a>)<br><span class="ok">11 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 3 or tab 4.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 15: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "15"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The limit where the -2LL rises by 3.84.</p></div></details>
 <h1>43. Likelihood profile: confidence intervals from the −2LL</h1>
 <p><strong>The idea in plain words.</strong> The usual confidence interval of a parameter is <em>estimate ± 1.96 × SE</em> (the <strong>Wald</strong> interval). It assumes that the −2LL around the estimate has the shape of a symmetric bowl. When the data say little about a parameter, the bowl is lopsided or flat on one side, and the Wald interval is wrong (or missing, when the standard errors fail).</p>
 <p>The <strong>likelihood profile</strong> looks at the bowl directly. One fixed effect at a time is <strong>fixed</strong> at values around its estimate; at each value the model is fitted again with all the other parameters free, and the −2LL is recorded. The 95 % interval is where the −2LL has risen by <strong>3.84</strong> above the −2LL of the fit (3.84 = the 95 % point of a chi-square with 1 degree of freedom, the same rule as the likelihood ratio test). It is the Phoenix <em>Profile</em> run.</p>
-<p><strong>When to use it.</strong> - The standard errors <strong>failed</strong> (no SE in <code>theta.csv</code>), or look doubtful. - A parameter may be <strong>poorly determined</strong>: an interval that is asymmetric or that does not close on one side tells you so; the Wald interval cannot. - To check the bootstrap (<a href="ch42.html">chapter 42</a>) with a method that resamples nothing: the two should agree.</p>
-<p><strong>Where.</strong> - Model builder &gt; Run tab &gt; <strong>Likelihood profile (confidence intervals from the -2LL)</strong>, at the bottom, under the bootstrap. - Step 3 (tab 3), after the parameter table of a fit: the question <strong>Likelihood profile of the fixed effects?</strong> (No by default; it takes a while.)</p>
-<p><strong>How.</strong> 1. Fit the model first (<strong>Run from here</strong>). 2. <strong>The fit to profile</strong>: every finished fit of the project (the last fit of this model is chosen). 3. Settings:</p>
+<p><strong>When to use it.</strong></p>
+<ul>
+<li>The standard errors <strong>failed</strong> (no SE in <code>theta.csv</code>), or look doubtful.</li>
+<li>A parameter may be <strong>poorly determined</strong>: an interval that is asymmetric or that does not close on one side tells you so; the Wald interval cannot.</li>
+<li>To check the bootstrap (<a href="ch42.html">chapter 42</a>) with a method that resamples nothing: the two should agree.</li>
+</ul>
+<p><strong>Where.</strong></p>
+<ul>
+<li>Model builder &gt; Run tab &gt; <strong>Likelihood profile (confidence intervals from the -2LL)</strong>, at the bottom, under the bootstrap.</li>
+<li>Step 3 (tab 3), after the parameter table of a fit: the question <strong>Likelihood profile of the fixed effects?</strong> (No by default; it takes a while.)</li>
+</ul>
+<p><strong>How.</strong></p>
+<ol type="1">
+<li>Fit the model first (<strong>Run from here</strong>).</li>
+<li><strong>The fit to profile</strong>: every finished fit of the project (the last fit of this model is chosen).</li>
+<li>Settings:</li>
+</ol>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -130,8 +145,20 @@
 </tr>
 </tbody>
 </table>
-<p>Without standard errors, the step is 10 % of the estimate instead of the SE. Values outside the bounds of a fixed effect are left out. 4. Click <strong>Run the likelihood profile</strong>. Tab 3 shows the progress. Every refit starts from the final estimates and computes no standard errors. Each refit is compiled first: count about 10 seconds per value (13 values × 4 parameters = 52 refits, about 10 minutes). 5. The table under the button: estimate, Wald interval (from the SE, if any), <strong>profile interval</strong>, and a note.</p>
-<p><strong>Reading it.</strong> - <em>well determined</em> (green): the profile interval closes on both sides and is about symmetric. - <strong>asymmetric</strong>: one side is longer than the other by more than 20 %: use the profile interval, not the Wald one. - <strong>lower / upper limit not reached</strong>: the −2LL never rises by 3.84 on that side within the range: the data do not bound the parameter there. Widen the range, or simplify the model. - <strong>−2LL drops</strong>: a refit found a lower −2LL than the fit: the fit was not at its minimum. Fit again from there. - <strong>values where the curve does not rise</strong>: going away from the estimate, the −2LL should go up. A point that does not is a refit that stopped early (or a flat region). - <strong>refit(s) did not converge</strong>: marked × on the plot.</p>
+<p>Without standard errors, the step is 10 % of the estimate instead of the SE. Values outside the bounds of a fixed effect are left out.</p>
+<ol start="4" type="1">
+<li>Click <strong>Run the likelihood profile</strong>. Tab 3 shows the progress. Every refit starts from the final estimates and computes no standard errors. Each refit is compiled first: count about 10 seconds per value (13 values × 4 parameters = 52 refits, about 10 minutes).</li>
+<li>The table under the button: estimate, Wald interval (from the SE, if any), <strong>profile interval</strong>, and a note.</li>
+</ol>
+<p><strong>Reading it.</strong></p>
+<ul>
+<li><em>well determined</em> (green): the profile interval closes on both sides and is about symmetric.</li>
+<li><strong>asymmetric</strong>: one side is longer than the other by more than 20 %: use the profile interval, not the Wald one.</li>
+<li><strong>lower / upper limit not reached</strong>: the −2LL never rises by 3.84 on that side within the range: the data do not bound the parameter there. Widen the range, or simplify the model.</li>
+<li><strong>−2LL drops</strong>: a refit found a lower −2LL than the fit: the fit was not at its minimum. Fit again from there.</li>
+<li><strong>values where the curve does not rise</strong>: going away from the estimate, the −2LL should go up. A point that does not is a refit that stopped early (or a flat region).</li>
+<li><strong>refit(s) did not converge</strong>: marked × on the plot.</li>
+</ul>
 <p><strong>Files</strong> (<code>runs/&lt;model&gt;/profile_&lt;fit folder&gt;/</code>): <code>PROFILE_SUMMARY.csv</code> (the table), <code>PROFILE_POINTS.csv</code> (every refit: parameter, value, −2LL, rise above the fit, return code), <code>PROFILE_PLOTS.pdf / .png</code> (one curve per parameter: the 3.84 line dashed red, the profile interval in red, the Wald interval dotted grey, the estimate in black). The plots are also in the Plots tab of tab 3.</p>
 <p><strong>A note on RsNLME.</strong> RsNLME names the model file of each refit after the value with 2 decimals. For a parameter below about 1 (an SD of 0.12, a rate of 0.003), two values can get the same name, and RsNLME then fits both at the same value. The app sends such values in separate batches (the log says how many), so every value is fitted at its own value.</p>
 <p><strong>Example 68.</strong> The data of the bootstrap example: 24 subjects, one oral dose of 100 mg, 1 compartment (true values Ka 1.5 /h, V 40 L, Cl 4 L/h, proportional SD 0.12). The fit converges (−2LL −96.65) but gives <strong>no standard errors</strong>: the additive SD goes to its bound. So there is no Wald interval, and the profile steps are 10 % of each estimate.</p>

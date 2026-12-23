@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How tabs 2 and 3 work: questions and answers - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,11 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of the app</summary><div class="in">
+<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
 <h1>6. How tabs 2 and 3 work: questions and answers</h1>
 <p>Tabs 2 and 3 run the step 2 and step 3 scripts in the background and show their questions one at a time.</p>
 <p><strong>Buttons at the top:</strong> Start; Restart; Stop; and “Stop fit early” while a fit runs (the engine stops at its next iteration and keeps what it has). The status line says “Not started”, “Working …”, “Waiting for your answer”, “Finished” or “Stopped”.</p>
@@ -123,6 +128,14 @@
 </tbody>
 </table>
 <p><strong>Back</strong> returns to the previous question (in tab 2 the script restarts and replays your answers except the last).</p>
+<p><strong>The R script used now.</strong> The box at the top right gives the name of the R script the app is using at this stage, for example <code>09_goodness_of_fit.R</code> during the GOF plots. The name changes as the work moves on.</p>
+<ul>
+<li>Click the name: the page of the script in this guide opens (what it does, input, output, what to check, the code).</li>
+<li>“All the scripts” opens the list of the scripts, where you can download them.</li>
+<li>“Called by” gives the script that asked for this one, for example the covariate search when it starts a fit.</li>
+<li>“Scripts used in this run” lists the scripts since you clicked Start, with the time.</li>
+</ul>
+<p>It is for information: the app runs the script, you do not have to. Tabs 4, 5 and 7 to 12 show the names of their scripts at the top of the page.</p>
 <p><strong>The panes on the right:</strong> Plots (‹ › to page), Results (the estimates, files, GOF and VPC of the final model; it can also show any earlier folder: paste a <code>models_...</code> or <code>FINAL_MODEL</code> path), Initial estimates, Code (the files written, “Follow the newest file”, “Open folder”) and Console (the full text output).</p>
 <div class="pn"><span><a href="ch05.html">&larr; 5. Tab 1 Setup: is the computer ready?</a></span><span><a href="ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset &rarr;</a></span></div>
 </main></div>

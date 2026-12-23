@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.71</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,14 +79,21 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From raw files to the dataset of the model</b></p><ul>
 <li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">79 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 11.</p>
-<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
 <li>Script 28: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "28"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The numbers of rows before and after each operation.</p></div></details>
 <h1>8. Tab 11 Data tools: from raw files to the dataset of the model</h1>
 <p><strong>When to use it.</strong> If you already have a NONMEM dataset, tab 2 converts it, and you can skip this tab. If the data come as several raw files (concentrations from the laboratory, doses from the clinic, demographics in another file, values written as “BQL” or “&lt;0.5”), this tab turns them into one dataset that is ready for the model. It does what the data objects of Phoenix do: filter, transform, join, merge, BQL rules, stack, pivot, statistics, and more.</p>
 <p><strong>The picture.</strong> Think of a kitchen recipe. The files are the ingredients. Each <strong>step</strong> takes one or more datasets and makes a new one, for example “conc2 = the concentrations with BQL replaced by 0”, then “pk = conc2 joined with the demographics”. The list of steps is the <strong>recipe</strong>. It is saved with the project, it can be run again when new files arrive, and it writes an R script that does exactly the same, so anyone can check it (QC).</p>
-<p><strong>The panels (left side).</strong> 1. <strong>Files.</strong> Type or browse the path of a file (csv, txt with commas, semicolons or tabs, Excel, SAS xpt or sas7bdat), give it a short name (e.g. <code>pk</code>), then <strong>Add the file</strong>. “.” and empty cells are read as missing. 2. <strong>Add a step.</strong> Choose what to do, the dataset(s) it uses, and the name of the new dataset. <strong>Preview</strong> shows the result without keeping it; <strong>Add the step</strong> keeps it. 3. <strong>The steps.</strong> The recipe in order, with arrows to move a step and a cross to delete it. Deleting a step also deletes the steps that use its result. 4. <strong>Save, R script, use.</strong> <strong>Save</strong> writes, in the <code>data_tools</code> folder of the project: the recipe (<code>&lt;name&gt;.json</code>), its R script (<code>&lt;name&gt;.R</code>) and every dataset made (<code>&lt;name&gt;_&lt;dataset&gt;.csv</code>, units in <code>_units.csv</code>). <strong>Open</strong> reloads a recipe; if a file has moved, remove it and add the new one under the same name. <strong>Use it in the Model builder</strong> writes the chosen dataset and loads it in tab 4.</p>
+<p><strong>The panels (left side).</strong></p>
+<ol type="1">
+<li><strong>Files.</strong> Type or browse the path of a file (csv, txt with commas, semicolons or tabs, Excel, SAS xpt or sas7bdat), give it a short name (e.g. <code>pk</code>), then <strong>Add the file</strong>. “.” and empty cells are read as missing.</li>
+<li><strong>Add a step.</strong> Choose what to do, the dataset(s) it uses, and the name of the new dataset. <strong>Preview</strong> shows the result without keeping it; <strong>Add the step</strong> keeps it.</li>
+<li><strong>The steps.</strong> The recipe in order, with arrows to move a step and a cross to delete it. Deleting a step also deletes the steps that use its result.</li>
+<li><strong>Save, R script, use.</strong> <strong>Save</strong> writes, in the <code>data_tools</code> folder of the project: the recipe (<code>&lt;name&gt;.json</code>), its R script (<code>&lt;name&gt;.R</code>) and every dataset made (<code>&lt;name&gt;_&lt;dataset&gt;.csv</code>, units in <code>_units.csv</code>). <strong>Open</strong> reloads a recipe; if a file has moved, remove it and add the new one under the same name. <strong>Use it in the Model builder</strong> writes the chosen dataset and loads it in tab 4.</li>
+</ol>
 <p>The right side shows any dataset: <strong>Rows</strong> (sortable, with a search box per column) and <strong>Columns</strong> (type, unit, number of missing values, number of different values, range).</p>
 <p><strong>The steps.</strong></p>
 <table>

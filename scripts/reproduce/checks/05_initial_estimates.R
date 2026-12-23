@@ -3,7 +3,7 @@
 #       data/tutorial_pk.csv (example 00: 1-compartment oral model of the Model builder and its simulated single-dose data);
 #       data/expected_builder_1cmt_oral_from_NCA.mdl (example 18: the same model with the NCA starting values written in)
 # Proves: curve stripping (V2, Cl2, V3, Cl3) finds the known parameters of exact profiles and uses the backup rule (V2 = V3 = V, Cl2 = Cl3 = Cl) when it cannot;
-#         Ktr = N x Ka. And: the predicted typical curves (fm_pred, fm_pred_ode, fm_pred_abs, fm_pred_iv, the fast R curve fm_fast_sim) equal
+#         Ktr = N x Ka; the pre-fit of the transit statement finds the known Ntr, Ktr, Ka. And: the predicted typical curves (fm_pred, fm_pred_ode, fm_pred_abs, fm_pred_iv, the fast R curve fm_fast_sim) equal
 #         the EXACT solutions computed here independently: published closed forms (1 compartment, bolus / infusion / oral,
 #         lag time), the matrix exponential of the linear compartment equations (2 / 3 compartments, transit chains, split
 #         absorption) and the implicit Michaelis-Menten solution; AUC = F x dose / CL; Ka from Tmax and lambda_z; the
@@ -142,5 +142,12 @@ qc_truthL("hand: Ktr = N x Ka: Ka 1.5, N = 1, 2, 3, 5", c(kt(1L), kt(2L), kt(3L)
 lst <- fm_ktr_start(list(type = "transit"), list(Ka = 1.5), list(list(abs = list(type = "chain", n = 2L), est = list(MTT = 0.5)), list(abs = list(type = "chain", n = 3L), est = list(MTT = 0.6))))
 qc_truthL("hand: transit statement after chains of 2 and 3: the last Ktr = 3 / 0.6 = 5, Ntr = 2", c(lst$Ktr, lst$Ntr), c(5, 2), 1e-12)
 qc_truthL("hand: transit statement without a chain: Ntr 3, Ktr = (3 + 1) x 1.5 = 6", unlist(fm_ktr_start(list(type = "transit"), list(Ka = 1.5))[c("Ntr", "Ktr")]), c(3, 6), 1e-12)
+# ---- 11. pre-fit of the transit statement on an exact profile: the profile is a numerical integral written here (not from the app)
+exact <- function(t, V, Cl, Ka, Ntr, Ktr) vapply(t, function(T) stats::integrate(function(s) stats::dgamma(s, Ntr + 1, Ktr) * Ka / (Ka - Cl / V) * (exp(-Cl / V * (T - s)) - exp(-Ka * (T - s))) / V, 0, T, rel.tol = 1e-9)$value, 0)
+tp <- c(0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48); pt <- data.frame(Stratum = "all", Time = tp, Mean = 100 * exact(tp, 50, 5, 1.5, 4.3, 2.65))
+pf <- fm_transit_prefit(pt, list(V = 45, Cl = 5.5, Ka = 0.76, Ntr = 1, Ktr = 0.8))
+qc_truthL("truth: pre-fit of the transit statement from a far start: Ntr 4.3, Ktr 2.65, Ka 1.5 (5 %)", pf$par[c("Ntr", "Ktr", "Ka")], c(4.3, 2.65, 1.5), 0.05)
+nd <- fm_transit_prefit(data.frame(Stratum = "all", Time = tp, Mean = 100 * 1.5 / 1.4 / 50 * (exp(-0.1 * tp) - exp(-1.5 * tp))), list(V = 50, Cl = 5, Ka = 1.5, Ntr = 1, Ktr = 3))
+qc_truthL("hand: no delay in the data, or a negative Ka: no pre-fit, the values of the rule stay", as.numeric(c(nd$ok, fm_transit_prefit(pt, list(V = 50, Cl = 5, Ka = -1, Ntr = 1, Ktr = 1))$ok)), c(0, 0), 0)
 qc_truthL("hand: a negative Ka gives no Ktr (the earlier rule is used)", as.numeric(is.na(kt(2L, -1))), 1, 0)
 qc_end()
