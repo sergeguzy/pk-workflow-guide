@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 20 The order of the steps - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 20. The order of the steps</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Calls the steps above one after the other. Starts nothing by itself here (use RUN_ALL_STEPS.R).</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>The order of the steps (functions run_eda and have_mdl_path)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 20, click Source. Expected: 0 FAIL. This build: 12 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Calls the steps above one after the other. Starts nothing by itself here (use RUN_ALL_STEPS.R).</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>The order of the steps (functions run_eda and have_mdl_path)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 20, click Source. Expected: 0 FAIL. This build: 12 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
 <p><a href="20_main_workflow.R" download>Download 20_main_workflow.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/20_main_workflow.R" download>20_main_workflow.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -105,9 +105,9 @@ run_eda &lt;- function() {
   # in the app: the whole model can be made in the Model builder (dataset + mapping handed over, guided steps)
   bd &lt;- getOption("pkwf.bridge_dir")
   if (!is.null(bd) &amp;&amp; requireNamespace("jsonlite", quietly = TRUE) &amp;&amp;
-      ask_yn(paste0("Use the Model builder (graphical interface)? Yes = the builder opens with this dataset loaded and mapped, ",
-                    "then guides you: structure -&gt; initial estimates (sliders) -&gt; covariates -&gt; fit, GOF, VPC -&gt; covariate search -&gt; final model. ",
-                    "No = EDA, NCA and models step by step here"), is.null(.S3$tr_preset))) {   # translated model: No (it is used here)
+      ask_yn(paste0("Use the Model builder (graphical interface)? No (default) = EDA first, then the NCA and the models step by step here. ",
+                    "Yes = the builder opens with this dataset loaded and mapped, ",
+                    "then guides you: structure -&gt; initial estimates (sliders) -&gt; covariates -&gt; fit, GOF, VPC -&gt; covariate search -&gt; final model"), FALSE)) {   # default: EDA first, then the model step by step
     h &lt;- list(path = normalizePath(S$path, winslash = "/"), id = S$id, time = S$time, mdv = S$mdv %||% "",
               doses = as.character(S$dosepoints %||% character(0)), resps = as.character(S$resp_cols %||% character(0)),
               cats = S$cats$name[!S$cats$within], occs = S$cats$name[S$cats$within], conts = as.character(S$conts), base = S$base)

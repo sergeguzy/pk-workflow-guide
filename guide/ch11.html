@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 3 Model: exploration, NCA and the automatic model development - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -102,7 +102,7 @@
 <li>The dosing: keep the mapping, or say how the doses are coded (dose-point columns, or AMT + CMT).</li>
 <li>The covariates are detected: <strong>categorical</strong> = 2 to 12 levels with a value for every subject (SEX, DOSE, ARM); <strong>continuous</strong> = more than 12 values, constant within a subject (WT, AGE).</li>
 <li>“Save the results next to the dataset?” (or choose a folder): the folder <code>eda_&lt;dataset&gt;_NN</code>. Changed your mind with Back? The EDA, NCA and models go to the folder of your LAST answer (an empty folder left at the first place is removed).</li>
-<li><strong>App only:</strong> “Use the Model builder (graphical interface)?” Yes runs the NCA and opens tab 4 with everything loaded (the route of the tutorial). No continues here.</li>
+<li><strong>App only:</strong> “Use the Model builder (graphical interface)?” <strong>No (default)</strong> continues here: EDA, NCA, then the models step by step. Yes runs the NCA and opens tab 4 with everything loaded (the route of the tutorial).</li>
 <li>For each response: “Descriptive statistics only”, “Plots only” or “Both”. The <strong>strata</strong>: each categorical covariate is offered in turn (“Stratify … by DOSE? [y/N/q]”: y = yes, Enter = no, q = no more).</li>
 <li>Plots: the y axis Linear, Log or Both, and the individual profiles (one panel per subject).</li>
 </ol>

@@ -22,9 +22,9 @@ run_eda <- function() {
   # in the app: the whole model can be made in the Model builder (dataset + mapping handed over, guided steps)
   bd <- getOption("pkwf.bridge_dir")
   if (!is.null(bd) && requireNamespace("jsonlite", quietly = TRUE) &&
-      ask_yn(paste0("Use the Model builder (graphical interface)? Yes = the builder opens with this dataset loaded and mapped, ",
-                    "then guides you: structure -> initial estimates (sliders) -> covariates -> fit, GOF, VPC -> covariate search -> final model. ",
-                    "No = EDA, NCA and models step by step here"), is.null(.S3$tr_preset))) {   # translated model: No (it is used here)
+      ask_yn(paste0("Use the Model builder (graphical interface)? No (default) = EDA first, then the NCA and the models step by step here. ",
+                    "Yes = the builder opens with this dataset loaded and mapped, ",
+                    "then guides you: structure -> initial estimates (sliders) -> covariates -> fit, GOF, VPC -> covariate search -> final model"), FALSE)) {   # default: EDA first, then the model step by step
     h <- list(path = normalizePath(S$path, winslash = "/"), id = S$id, time = S$time, mdv = S$mdv %||% "",
               doses = as.character(S$dosepoints %||% character(0)), resps = as.character(S$resp_cols %||% character(0)),
               cats = S$cats$name[!S$cats$within], occs = S$cats$name[S$cats$within], conts = as.character(S$conts), base = S$base)

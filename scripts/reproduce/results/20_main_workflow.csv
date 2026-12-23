@@ -10,4 +10,4 @@
 "20_main_workflow","Certara.RsNLME::read_mmdl parses the .mmdl (printed OK)","PASS",0,""
 "20_main_workflow","no folder left in the working folder by the validation","PASS",0,""
 "20_main_workflow","no .mdl, answer Pirana -> the route stops ('pirana')","PASS",0,""
-"20_main_workflow","EDA route calls exploration, NCA, first model, covariate search, next responses in this order","PASS",0,"eda_setup( 95 run_nca( 1012 run_first_model( 6873 run_scm( 6966 run_next_responses( 7042"
+"20_main_workflow","EDA route calls exploration, NCA, first model, covariate search, next responses in this order","PASS",0,"eda_setup( 95 run_nca( 1037 run_first_model( 6898 run_scm( 6991 run_next_responses( 7067"

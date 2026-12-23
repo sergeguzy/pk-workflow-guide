@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -155,7 +155,7 @@
 <ol type="1">
 <li>Click <strong>Start</strong>. “Do you already have a model file (.mdl)?” <strong>No</strong>. “How do you want to build it?” <strong>R</strong>.</li>
 <li>“Use the dataset of step 2: …/data_rsnlme.csv?” <strong>Yes</strong> (the newest dataset step 2 wrote into the project is proposed). Subject ID = ID, Time = TIME, Response = CObs. The mapping of step 2 is read automatically. The covariates are detected: WT and AGE continuous; SEX and DOSE categorical (ARM, a text column, is used only as a stratum).</li>
-<li>“Use the Model builder (graphical interface)?” <strong>Yes</strong>. Step 3 then runs the NCA:
+<li>“Use the Model builder (graphical interface)?” Click <strong>Yes</strong> (the default is No = EDA first). Step 3 then runs the NCA:
 <ul>
 <li>“NCA on which doses?” First dose only; administration <strong>Extravascular</strong>;</li>
 <li>stratify by <strong>DOSE</strong>.</li>

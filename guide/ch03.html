@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The order of work - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.69</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.70</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,7 +77,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>The order of the steps</b></p><ul>
-<li><a href="../scripts/20_main_workflow.html">20. The order of the steps</a> (<a href="../scripts/20_main_workflow.R" download>.R</a>)<br><span class="ok">12 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/20_main_workflow.html">20. The order of the steps</a> (<a href="../scripts/20_main_workflow.R" download>.R</a>)<br><span class="ok">12 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/00_shared_questions_and_files.html">00. Shared tools: questions, answers, files</a> (<a href="../scripts/00_shared_questions_and_files.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tabs 1 to 5.</p>
 <p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
@@ -190,7 +190,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Two routes for steps 6 to 11.</strong> Tab 3 “Model” asks “Use the Model builder (graphical interface)?”: - <strong>Yes (recommended):</strong> the NCA runs, then the Model builder opens with the dataset, the mapping, the covariates and the NCA values for CL, V and Ka. You choose the model and its initial estimates yourself, graphically. - <strong>No:</strong> step 3 builds the model step by step: 1 → 2 → 3 compartments, then absorption and elimination options, each tested with a likelihood ratio test, then the final model and the covariate search. You answer its questions.</p>
+<p><strong>Two routes for steps 6 to 11.</strong> Tab 3 “Model” asks “Use the Model builder (graphical interface)?”: - <strong>Yes:</strong> the NCA runs, then the Model builder opens with the dataset, the mapping, the covariates and the NCA values for CL, V and Ka. You choose the model and its initial estimates yourself, graphically. - <strong>No (default):</strong> the exploratory analysis (EDA) and the NCA come first. Then step 3 builds the model step by step: 1 → 2 → 3 compartments, then absorption and elimination options, each tested with a likelihood ratio test, then the final model and the covariate search. You answer its questions.</p>
 <p>Both routes write their fits into the project, so tabs 5 and 6 see them all.</p>
 <p><strong>Special types of data.</strong> For ordered categorical data, use tab 7 first to see the data on the logit scale; counts, time to event, Markov states and IRT are built in the Model builder (Part IV gives one worked example of each). Sub-populations that nobody labelled (e.g. poor and extensive metabolisers): tab 8 Mixture. Planning a bioequivalence study (or testing one): tab 9. Choosing the sampling times of a new study: tab 10. A NONMEM model to start from: tab 3, “Do you have a NONMEM control stream?” (example 67 shows the whole route to the fit, GOF and VPC).</p>
 <p><strong>Without the app.</strong> Run the scripts in the order step 2 → step 3 → step 4 (run a <code>.mmdl</code>) → step 5 (GOF and VPC); see chapter 53.</p>

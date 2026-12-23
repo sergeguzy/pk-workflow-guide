@@ -47,7 +47,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 17 | `17_simulation.R` | Simulation of new dosing regimens | Doses, intervals, number of subjects, variability included or not (design.csv) | 228 | 2026-12-21 |
 | 18 | `18_sequential_fit.R` | Sequential fit of several responses | What each stage estimates and what it takes from the stage before | 337 | 2026-12-21 |
 | 19 | `19_nonmem_translation.R` | Translation NONMEM to RsNLME and back | Every E, U and W line of the translation report | 1,322 | 2026-12-21 |
-| 20 | `20_main_workflow.R` | The order of the steps | The order of the steps (functions run_eda and have_mdl_path) | 399 | 2026-12-21 |
+| 20 | `20_main_workflow.R` | The order of the steps | The order of the steps (functions run_eda and have_mdl_path) | 399 | 2026-12-22 |
 | 21 | `21_run_a_model_file.R` | Stand-alone: run an existing .mmdl | Estimation settings and cores | 358 | 2026-12-21 |
 | 22 | `22_gof_and_vpc_of_a_fit.R` | Stand-alone: GOF and VPC of an existing fit | Settings at the top of the script: replicates, seed, percentiles | 527 | 2026-12-21 |
 | 23 | `23_categorical_data_analysis.R` | Ordered categorical data: exploratory analysis | The proportions of one stratum recomputed by hand | 424 | 2026-12-21 |
