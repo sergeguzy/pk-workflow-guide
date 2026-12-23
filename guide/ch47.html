@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Model code and fits of the examples</b></p><ul>
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
-<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
@@ -1598,6 +1598,47 @@
 <p><img loading="lazy" src="../img/75_split_first_zero_order_14.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
+</ol>
+<h3 id="distributed-delay-of-the-absorption-double-gamma-delay-76_double_gamma_delay">Distributed delay of the absorption: double gamma delay (<code>76_double_gamma_delay</code>)</h3>
+<p>A molecule does not need a single rate to reach the blood: each one needs its own time, and that time is drawn from a distribution. The library models “gamma delay absorption” and “inverse Gaussian delay absorption” (single, double and triple, as for the Weibull) write Phoenix’s <code>delayInfCpt</code>: the dose arrives IN the central compartment spread out over time, with a <strong>mean delay time MDT</strong> and a <strong>shape n = Ntr + 1</strong> that says how wide the spread is (CV of the delay = 1 / sqrt(n), the same spread as a chain of n transit stages, so MDT and Ntr can be compared with the MTT and Ntr of the transit models and with the Weibull). A gamma delay with Ntr = 0 is the ordinary first-order absorption. The double and triple versions send the SAME dose along 2 or 3 parallel pathways, fast and slow, with the fractions estimated in the logit domain as in the double Weibull; the central compartment is then written in as many pieces (<code>A1</code>, <code>AcD2</code>, <code>AcD3</code>) with <code>C = (A1 + AcD2 + ...) / V</code>, and all the elimination and distribution is written on the first piece - exactly the construction of the Phoenix example, and exact for the total concentration. There is no depot compartment and no Ka. The diagram draws the delay as a teal density on the dose arrow. These models are not linear compartment systems: the ODE solver is AutoDetect, never MatrixExponent (the app sets that by itself).</p>
+<p><em>Steps, from <a href="../examples/76_double_gamma_delay/steps.txt"><code>steps.txt</code> of example 76_double_gamma_delay</a>:</em></p>
+<ol type="1">
+<li>Data: 72 subjects, ONE oral dose (100, 300 or 1000 mg, one dose column A1), 22 concentrations to 48 h. One route only: no IV dose.</li>
+<li>Why: the drug does not arrive in the blood at a single rate. Each molecule needs its own time to get there, and that time</li>
+<li>is drawn from a GAMMA distribution: a MEAN delay time MDT and a shape n = Ntr + 1 that says how wide the spread is (CV = 1 / sqrt(n)).</li>
+<li>Two parallel pathways share the SAME dose (fraction F1 fast, 1 - F1 slow), so the curve has a fast peak and a long tail.</li>
+<li>New project. Model builder (tab 4) &gt; Library: PK model ‘PK - oral, double gamma delay absorption (same dose, 2 pathways)’, PD ‘No PD (PK only)’ -&gt; ‘Build the PK/PD model’.</li>
+<li>The diagram: no depot compartment. The dose arrives IN the central compartment after the delay, drawn as a teal density</li>
+<li>on the dose arrow; the central compartment is written in 2 pieces (A1, AcD2), one per pathway, and C = (A1 + AcD2) / V.</li>
+<li>Both dose points read the SAME column (the PML has dosecol AcD2 = A1): one dose, two pathways.</li>
+<li>Data: data.csv -&gt; Load; A1 = A1 (AcD2 is filled in by itself with A1), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_double_gamma_delay.mdl (identical before the initial estimates).</li>
+<li>The PML: delayInfCpt(A1, MDT1, Ntr1, out = - Cl * C, dist = Gamma) - for the gamma the third argument is the shape MINUS ONE (= Ntr).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), pathway 1 MDT1 1 h with Ntr1 1 (n = 2, CV 71 %), pathway 2 MDT2 10 h with Ntr2 3 (n = 4, CV 50 %).</li>
+<li>The ODE solver must be AutoDetect (not MatrixExponent): a distributed delay is not a linear compartment system.</li>
+</ol>
+<h3 id="the-same-with-an-inverse-gaussian-delay-77_double_inverse_gaussian_delay">The same with an inverse Gaussian delay (<code>77_double_inverse_gaussian_delay</code>)</h3>
+<p>The inverse Gaussian is the arrival-time distribution of a diffusion with drift - the classical description of an absorption time. <code>delayInfCpt</code> takes its shape <strong>itself</strong> (not the shape minus one as for the gamma), so the model writes <code>Dn = Ntr + 1</code> and both families are parametrized with the same Ntr. A gamma and an inverse Gaussian delay are not nested in each other: the app compares them with the AIC, not with a likelihood ratio test.</p>
+<p><em>Steps, from <a href="../examples/77_double_inverse_gaussian_delay/steps.txt"><code>steps.txt</code> of example 77_double_inverse_gaussian_delay</a>:</em></p>
+<ol type="1">
+<li>Data: 72 subjects, ONE oral dose (100, 300 or 1000 mg, one dose column A1), 22 concentrations to 48 h. One route only: no IV dose.</li>
+<li>Why: the drug does not arrive in the blood at a single rate. Each molecule needs its own time to get there, and that time</li>
+<li>is drawn from a INVERSE GAUSSIAN distribution (the arrival time of a diffusion with drift: the classical absorption-time distribution): a MEAN delay time MDT and a shape n = Ntr + 1 that says how wide the spread is (CV = 1 / sqrt(n)).</li>
+<li>Two parallel pathways share the SAME dose (fraction F1 fast, 1 - F1 slow), so the curve has a fast peak and a long tail.</li>
+<li>New project. Model builder (tab 4) &gt; Library: PK model ‘PK - oral, double inverse Gaussian delay absorption (same dose, 2 pathways)’, PD ‘No PD (PK only)’ -&gt; ‘Build the PK/PD model’.</li>
+<li>The diagram: no depot compartment. The dose arrives IN the central compartment after the delay, drawn as a teal density</li>
+<li>on the dose arrow; the central compartment is written in 2 pieces (A1, AcD2), one per pathway, and C = (A1 + AcD2) / V.</li>
+<li>Both dose points read the SAME column (the PML has dosecol AcD2 = A1): one dose, two pathways.</li>
+<li>Data: data.csv -&gt; Load; A1 = A1 (AcD2 is filled in by itself with A1), CObs = CObs; stratify by DOSE.</li>
+<li>Compare the PML with A_double_inverse_gaussian_delay.mdl (identical before the initial estimates).</li>
+<li>The PML: Dn1 = Ntr1 + 1 and delayInfCpt(A1, MDT1, Dn1, out = - Cl * C, dist = InverseGaussian) - for the inverse Gaussian the third</li>
+<li>argument is the shape ITSELF, so the model writes Dn = Ntr + 1 and both families use the same Ntr (same CV = 1 / sqrt(Ntr + 1)).</li>
+<li>3 Initial estimates: ‘A. Pre-fit the PK’, Write these values.</li>
+<li>Run tab: FOCE-ELS -&gt; Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.</li>
+<li>Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), pathway 1 MDT1 1 h with Ntr1 1 (n = 2, CV 71 %), pathway 2 MDT2 10 h with Ntr2 3 (n = 4, CV 50 %).</li>
+<li>Compare with case 76 (the same truth with a gamma delay): the two distributions are NOT nested, so the AIC decides between them.</li>
 </ol>
 <h3 id="iv-infusion-duration-from-the-dataset-33_iv_infusion">IV infusion (duration from the dataset) (<code>33_iv_infusion</code>)</h3>
 <p><em>Steps, from <a href="../examples/33_iv_infusion/steps.txt"><code>steps.txt</code> of example 33_iv_infusion</a>:</em></p>

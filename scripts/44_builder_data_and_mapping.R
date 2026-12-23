@@ -11,14 +11,15 @@
 #
 #  Functions: mb_slug, mb_init_library, mb_is_owner, mb_sync_shared, mb_share,
 #             mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model, mb_cores_desc,
-#             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_trans, mb_del_trans,
-#             mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io, mb_map_model, mb_auto_map,
-#             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
-#             mb_last_fit, mb_fit_ntransit, mb_take_est, mb_add_cat, mb_drop_cat,
-#             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
+#             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_dly, mb_del_dly,
+#             mb_add_trans, mb_del_trans, mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io,
+#             mb_map_model, mb_auto_map, mb_dosing_problem, mb_get, mb_pred_choices,
+#             mb_strata_cols, mb_strata_cand, mb_last_fit, mb_fit_ntransit, mb_take_est,
+#             mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat, mb_curve_win,
+#             mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-574 of model_builder.R
+#>>> QC piece B01: lines 1-605 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -57,12 +58,13 @@ mb_slug <- function(x) { s <- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-Za-z0-
 mb_init_library <- function() {
   dir.create(MB_LIB, recursive = TRUE, showWarnings = FALSE)
   try(mb_sync_shared(), silent = TRUE)
-  mk <- file.path(MB_LIB, ".builtin_models_v8")             # new version -> the NEW built-ins are added (existing files kept)
+  mk <- file.path(MB_LIB, ".builtin_models_v9")             # new version -> the NEW built-ins are added (existing files kept)
   if (file.exists(mk)) return(invisible())
   # v5: PK/PD combinations are built on demand (PK model + PD model): remove the old fixed combinations IF unchanged
   # v6: the first-order + zero-order split renamed (ONE dose split) + its 2-compartment version: the old copy removed IF unchanged
   # v7: the continuous-time Markov models (MG_MKV_TEMPLATES); a built-in you deleted before is not written again
   # v8: the Markov models with the corrected first visit (mg_mkv_pml): the old copy is written again IF unchanged
+  # v9: the gamma / inverse Gaussian delay absorption models (delayInfCpt): new entries, nothing else touched
   # (unchanged = not modified after the library was last written, or same text as the old built-in)
   old_mk <- list.files(MB_LIB, "^\\.builtin_models_v", all.files = TRUE, full.names = TRUE)
   t_mk <- if (length(old_mk)) max(file.mtime(old_mk)) else NA
@@ -186,7 +188,37 @@ MB_DEL_TIP <- c(cmts = "Remove this compartment WITH its flows, dose point and t
                 flows = "Remove this flow (arrow) only - the compartments stay", doses = "Remove this dose point only",
                 obs = "Remove this response only", defs = "Remove this variable only", tabs = "Remove this output table",
                 covs = "Remove this covariate WITH its relationships", covrel = "Remove this relationship only",
-                trans = "Remove this transit statement (the compartment and its dose point stay)")
+                trans = "Remove this transit statement (the compartment and its dose point stay)",
+                dly = "Remove this distributed delay (the compartment and its dose point stay)")
+# add a PML distributed delay (delayInfCpt) on compartment cmt: the dose arrives there after a delay drawn from
+# dist (Gamma / InverseGaussian / Weibull). Parameters MDT<sfx> (mean delay time) and Ntr<sfx> (Gamma / Weibull:
+# shape - 1; inverse Gaussian: the shape is written Dn<sfx> = Ntr<sfx> + 1, so the spread is the same as a chain
+# of Ntr + 1 transit stages in every distribution). Returns the model or a message.
+mb_add_dly <- function(m, cmt, dist = "Gamma", mdt0 = 1, ntr0 = 1, sfx = "1") {
+  if (nzchar(sfx) && !grepl("^[A-Za-z0-9_]+$", sfx)) return("The name suffix: letters, digits or _ only.")
+  if (!dist %in% MG_DIST) return("Choose Gamma, InverseGaussian or Weibull.")
+  dl <- mg_dly(m); if (cmt %in% dl$cmt) return(paste(cmt, "already has a distributed delay (remove it first)."))
+  if (cmt %in% mg_trans(m)$cmt) return(paste(cmt, "already has a transit statement (remove it first)."))
+  mdt <- paste0("MDT", sfx); ntr <- paste0("Ntr", sfx); dn <- paste0("Dn", sfx)
+  taken <- c(m$cmts$name, m$cmts$conc[nzchar(m$cmts$conc)], m$obs$name, m$defs$name)
+  if (any(c(mdt, ntr, if (dist == "InverseGaussian") dn) %in% taken))
+    return(sprintf("%s / %s already used in the model: give another name suffix.", mdt, ntr))
+  mdt0 <- suppressWarnings(as.numeric(mdt0)); if (!is.finite(mdt0) || mdt0 <= 0) mdt0 <- 1
+  ntr0 <- suppressWarnings(as.numeric(ntr0)); if (!is.finite(ntr0) || ntr0 < 0) ntr0 <- 1
+  if (dist == "InverseGaussian") m <- mg_add_def(m, dn, sprintf("%s + 1", ntr))
+  m <- mg_add_dly(m, cmt, mdt, if (dist == "InverseGaussian") dn else ntr, dist)
+  m <- mg_set_par(m, mdt, value = mdt0, lower = 0, eta = TRUE, omega = 0.1)
+  m <- mg_set_par(m, ntr, value = ntr0, lower = 0, upper = 49, eta = FALSE)
+  m
+}
+# remove distributed delay i (and its Dn = Ntr + 1 expression if nothing else uses it)
+mb_del_dly <- function(m, i) {
+  dl <- mg_dly(m); r <- dl[i, ]; m$dly <- dl[-i, , drop = FALSE]; rownames(m$dly) <- NULL
+  k <- which(m$defs$name == r$shape)
+  if (length(k)) { rest <- c(m$flows$expr, m$doses$lag, m$doses$bio, m$obs$pred, m$defs$expr[-k], m$trans$mtt, m$trans$ntr, mg_dly(m)$mdt, mg_dly(m)$shape)
+    if (!r$shape %in% mg_ids(rest)) m$defs <- m$defs[-k, , drop = FALSE] }
+  m
+}
 # add a PML transit statement on compartment cmt: par = "ktr" -> parameters Ntr, Ktr and MTT = (Ntr + 1) / Ktr (derived);
 # "mtt" -> parameters Ntr, MTT. sfx = name suffix (a second transit statement: Ntr2, Ktr2, MTT2). Returns the model or a message.
 mb_add_trans <- function(m, cmt, par = "ktr", ntr0 = 3, rate0 = 1, sfx = "") {

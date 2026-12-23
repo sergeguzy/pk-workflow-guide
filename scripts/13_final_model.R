@@ -12,7 +12,7 @@
 #  Functions: fm_finalize, fm_final_extras
 ###############################################################################################
 
-#>>> QC piece S31: lines 6261-6348 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S31: lines 6421-6508 of step3_make_mmdl_from_mdl.R
 
 # everything about the final model in ONE folder: csv results of the fit, GOF plots, VPC plots
 fm_finalize <- function(fdir, m) {

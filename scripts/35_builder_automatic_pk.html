@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 35. Model builder: automatic PK route</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 31 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 40 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="35_builder_automatic_pk.R" download>Download 35_builder_automatic_pk.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/35_builder_automatic_pk.R" download>35_builder_automatic_pk.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -97,7 +97,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G06: lines 1860-2403 of model_graph.R
+#&gt;&gt;&gt; QC piece G06: lines 1881-2478 of model_graph.R
 mg_carry &lt;- function(m, est) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; known &lt;- character(0)
   for (n in names(th)) { b &lt;- sub("^tv", "", n); v &lt;- unname(th[[n]]); if (!is.finite(v)) next
@@ -208,19 +208,27 @@ mg_auto_gof_strata &lt;- function(fit_dir, d, idcol, strata, out_dir) {
 # the best model so far. New standard models: add a row here (and to MG_TEMPLATES / mg_abs_variant).
 MG_ABS_LAB &lt;- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments",
                 transit = " + transit statement (Ntr, Ktr)", weib1 = " + Weibull absorption", weib2 = " + double Weibull absorption",
-                weib3 = " + triple Weibull absorption")
-MG_ABS_TAG &lt;- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3")
+                weib3 = " + triple Weibull absorption",
+                gam1 = " + gamma delay absorption", gam2 = " + double gamma delay absorption", gam3 = " + triple gamma delay absorption",
+                ig1 = " + inverse Gaussian delay absorption", ig2 = " + double inverse Gaussian delay absorption",
+                ig3 = " + triple inverse Gaussian delay absorption")
+MG_ABS_TAG &lt;- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
+                gam1 = "_gam1", gam2 = "_gam2", gam3 = "_gam3", ig1 = "_ig1", ig2 = "_ig2", ig3 = "_ig3")
 mg_auto_ladder &lt;- function(route = "oral", inf = FALSE) {
   n &lt;- 1:3; lab &lt;- function(k, ab) sprintf("%d compartment%s%s", k, if (k &gt; 1) "s" else "", MG_ABS_LAB[[ab]])
   if (route == "iv") return(mg_df(id = paste0(n, "c"), kind = "cmt", ncmt = n, lag = FALSE, abs = "first", label = vapply(n, lab, "", ab = "first")))
   ab &lt;- rep(c("first", "lag"), 3); k &lt;- rep(n, each = 2)
   L &lt;- mg_df(id = paste0(k, "c", MG_ABS_TAG[ab]), kind = "cmt", ncmt = k, lag = ab == "lag", abs = ab, label = mapply(lab, k, ab))
   if (isTRUE(inf) || route == "ivoral") return(L)   # oral infusion / IV + oral (lag on the oral dose): the traditional models only
-  rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[c("tr1", "tr2", "transit", "weib1", "weib2", "weib3")]), kind = "abs", ncmt = NA_integer_, lag = FALSE,
-                 abs = c("tr1", "tr2", "transit", "weib1", "weib2", "weib3"),
+  ab2 &lt;- c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
+  rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[ab2]), kind = "abs", ncmt = NA_integer_, lag = FALSE, abs = ab2,
                  label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)",
                            "Absorption: transit statement (Ntr and Ktr estimated)", "Absorption: Weibull",
-                           "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)")))
+                           "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)",
+                           "Absorption: gamma delay (Phoenix delayInfCpt)", "Absorption: double gamma delay (same dose, 2 pathways)",
+                           "Absorption: triple gamma delay (same dose, 3 pathways)", "Absorption: inverse Gaussian delay (Phoenix delayInfCpt)",
+                           "Absorption: double inverse Gaussian delay (same dose, 2 pathways)",
+                           "Absorption: triple inverse Gaussian delay (same dose, 3 pathways)")))
 }
 
 # absorption variant of an oral (extravascular bolus) PK model m (dose into Aa, Aa -&gt; A1 first-order Ka):
@@ -263,6 +271,37 @@ mg_abs_variant &lt;- function(m, abs) {
       m &lt;- mg_set_par(m, paste0("Ktr", i), value = 1, lower = 0, eta = TRUE, omega = 0.1) }
     if (k &gt;= 2) m &lt;- mg_set_par(m, "logitF1", value = 0)
     if (k == 3) m &lt;- mg_set_par(m, "dlogitF2", value = 1.386, lower = 0)
+  } else if (grepl("^(gam|ig)[123]$", abs)) { k &lt;- as.integer(sub("^[a-z]+", "", abs)); fam &lt;- sub("[123]$", "", abs)
+    dist &lt;- if (fam == "gam") "Gamma" else "InverseGaussian"
+    s &lt;- c("A1", if (k &gt;= 2) paste0("AcD", 2:k))
+    fp &lt;- mg_flow_pars(m); ka &lt;- which(m$flows$from == "Aa" &amp; m$flows$to == "A1")       # no depot and no Ka: the dose
+    keep &lt;- setdiff(seq_len(nrow(m$flows)), ka); fl &lt;- m$flows[keep, , drop = FALSE]; fpk &lt;- fp[keep]   # arrives in A1 after the delay
+    # 2 / 3 pathways: the central compartment is split in pieces (A1, AcD2, AcD3), its concentration is the sum
+    # (Phoenix: the elimination and the distribution are written on the first piece; only the SUM has to be right)
+    if (k &gt;= 2) { v &lt;- m$cmts$vol[m$cmts$name == "A1"]; cc &lt;- m$cmts$conc[m$cmts$name == "A1"]
+      for (i in seq_len(nrow(fl))) if (fl$type[i] %in% c("cl", "dist") &amp;&amp; fl$from[i] == "A1") {
+        fl$expr[i] &lt;- if (fl$type[i] == "cl") sprintf("%s * %s", fpk[[i]][1], cc)
+                      else sprintf("%s * (%s - %s)", fpk[[i]][1], cc, m$cmts$conc[match(fl$to[i], m$cmts$name)])
+        fl$type[i] &lt;- "expr"; fl$par[i] &lt;- "" } }
+    m$flows &lt;- fl; m$cmts &lt;- m$cmts[m$cmts$name != "Aa", , drop = FALSE]; m$doses &lt;- m$doses[-dk, , drop = FALSE]
+    if (k &gt;= 2) { m$cmts$kind[m$cmts$name == "A1"] &lt;- "amount"; m$cmts$vol[m$cmts$name == "A1"] &lt;- ""; m$cmts$conc[m$cmts$name == "A1"] &lt;- ""
+      for (x in s[-1]) m &lt;- mg_add_cmt(m, x, "amount")
+      m &lt;- mg_add_def(m, cc, sprintf("(%s) / %s", paste(s, collapse = " + "), v))     # C = (A1 + AcD2 + ...) / V
+      m &lt;- mg_set_par(m, v, value = 10, lower = 0, eta = TRUE, omega = 0.1)
+      for (p in unique(unlist(fpk))) if (nzchar(p)) m &lt;- mg_set_par(m, p, value = 1, lower = 0, eta = p %in% c("Cl", "Clo"), omega = 0.1)
+      if (k == 2) { m &lt;- mg_add_def(m, "DF1", "ilogit(logitF1)"); m &lt;- mg_add_def(m, "DF2", "1 - DF1") }
+      if (k == 3) { m &lt;- mg_add_def(m, "DF1", "ilogit(logitF1)"); m &lt;- mg_add_def(m, "DF2", "ilogit(logitF1 + dlogitF2) - DF1")
+        m &lt;- mg_add_def(m, "DF3", "1 - ilogit(logitF1 + dlogitF2)") } }
+    for (i in seq_len(k)) {
+      # Gamma / Weibull: the shape argument is the shape MINUS ONE (= Ntr, as in a transit chain of Ntr + 1 stages);
+      # inverse Gaussian: the shape itself, and Dn = Ntr + 1 gives the SAME spread (CV = 1 / sqrt(Ntr + 1)) as the chain
+      if (fam == "ig") m &lt;- mg_add_def(m, paste0("Dn", i), sprintf("Ntr%d + 1", i))
+      m &lt;- mg_add_dly(m, s[i], paste0("MDT", i), if (fam == "gam") paste0("Ntr", i) else paste0("Dn", i), dist)
+      m &lt;- mg_add_dose(m, s[i], bio = if (k &gt;= 2) paste0("DF", i) else "", col = s[1])   # the SAME dose column feeds every pathway
+      m &lt;- mg_set_par(m, paste0("Ntr", i), value = 1, lower = 0, upper = 49)
+      m &lt;- mg_set_par(m, paste0("MDT", i), value = 1, lower = 0, eta = TRUE, omega = 0.1) }
+    if (k &gt;= 2) m &lt;- mg_set_par(m, "logitF1", value = 0)
+    if (k == 3) m &lt;- mg_set_par(m, "dlogitF2", value = 1.386, lower = 0)
   } else stop("unknown absorption model: ", abs)
   m
 }
@@ -291,6 +330,17 @@ mg_abs_init &lt;- function(m, abs, est, ntr = 1, last_ktr = NA, keep = FALSE) {
       F1 &lt;- 0.8 * f1; F12 &lt;- 0.8                                        # the third site gets 20 % of the dose
       if (!is.finite(g("logitF1"))) { F1 &lt;- 1 / 3; F12 &lt;- 2 / 3 }
       m &lt;- mg_set_par(m, "logitF1", value = signif(lg(F1), 4)); m &lt;- mg_set_par(m, "dlogitF2", value = signif(lg(F12) - lg(F1), 4)) } }
+  # gamma / inverse Gaussian delay: a new pathway starts 3 x slower than the one before (shape Ntr + 1 = 2)
+  if (grepl("^(gam|ig)[123]$", abs)) { k &lt;- as.integer(sub("^[a-z]+", "", abs))
+    # mean delay time: 1 / Ka of the model it starts from (the mean absorption time), each later pathway 3 x slower
+    md &lt;- if (is.finite(ka) &amp;&amp; ka &gt; 0) 1 / ka else 1
+    for (i in seq_len(k)) if (!is.finite(g(paste0("MDT", i)))) {
+      m &lt;- mg_set_par(m, paste0("MDT", i), value = signif(md * 3^(i - 1), 4))
+      if (!is.finite(g(paste0("Ntr", i)))) m &lt;- mg_set_par(m, paste0("Ntr", i), value = 1) }
+    lg &lt;- function(p) log(p / (1 - p)); il &lt;- function(x) 1 / (1 + exp(-x))
+    if (k == 2 &amp;&amp; !is.finite(g("logitF1"))) m &lt;- mg_set_par(m, "logitF1", value = 0)
+    if (k == 3 &amp;&amp; !is.finite(g("dlogitF2"))) { m &lt;- mg_set_par(m, "logitF1", value = signif(lg(1 / 3), 4))
+      m &lt;- mg_set_par(m, "dlogitF2", value = signif(lg(2 / 3) - lg(1 / 3), 4)) } }
   m
 }
 
@@ -342,7 +392,7 @@ mg_auto_run &lt;- function(spec_file) {
     m$obs &lt;- cur$obs; m$obs$pred &lt;- "C"; m$covs &lt;- A$covdecl; m }
   # transit statement / Weibull clock / own rates / Michaelis-Menten: not a linear system -&gt; no MatrixExponent
   # transit statement: AutoDetect (switches to a stiff solver when the stages get fast; DVERK alone hits its step limit)
-  ea_of &lt;- function(m) if (nrow(mg_trans(m))) sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", A$estargs)
+  ea_of &lt;- function(m) if (nrow(mg_trans(m)) || nrow(mg_dly(m))) sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", A$estargs)
     else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) sub("ODE=MatrixExponent", "ODE=DVERK", A$estargs, fixed = TRUE) else A$estargs
   fitm &lt;- function(m, mname, desc, est, dir = rd, data = A$data_file, ea = NULL) {
     l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
@@ -394,8 +444,11 @@ mg_auto_run &lt;- function(spec_file) {
     list(label = lab, ncmt = n, abs = ab, lag = ab == "lag", fit = f) }
   # nesting: a model is nested in another with as many or more compartments and an absorption that contains it
   # (first-order in every other absorption; transit chain in the transit statement; Weibull k in Weibull k + 1, k + 2)
-  nest_abs &lt;- function(a, b) identical(a, b) || (a == "first") || (a %in% c("tr1", "tr2") &amp;&amp; b == "transit") ||
-                                 (a == "weib1" &amp;&amp; b %in% c("weib2", "weib3")) || (a == "weib2" &amp;&amp; b == "weib3")
+  #   (a gamma delay with Ntr = 0 is the first-order absorption; the inverse Gaussian is not nested in it)
+  nest_abs &lt;- function(a, b) identical(a, b) || (a == "first" &amp;&amp; !grepl("^ig", b)) || (a %in% c("tr1", "tr2") &amp;&amp; b == "transit") ||
+                                 (a == "weib1" &amp;&amp; b %in% c("weib2", "weib3")) || (a == "weib2" &amp;&amp; b == "weib3") ||
+                                 (a == "gam1" &amp;&amp; b %in% c("gam2", "gam3")) || (a == "gam2" &amp;&amp; b == "gam3") ||
+                                 (a == "ig1" &amp;&amp; b %in% c("ig2", "ig3")) || (a == "ig2" &amp;&amp; b == "ig3")
   nested &lt;- function(s, b) s$ncmt &lt;= b$ncmt &amp;&amp; nest_abs(s$abs, b$abs) &amp;&amp; !(s$ncmt == b$ncmt &amp;&amp; identical(s$abs, b$abs))
   # nested bigger model: kept if the LRT is significant; nested smaller model: kept if NOT significantly worse;
   # not nested (or the same number of parameters): kept if its AIC is lower
@@ -416,7 +469,8 @@ mg_auto_run &lt;- function(spec_file) {
         return(list(t = t, ok = ok, how = if (isTRUE(A$rse_on)) "LRT + RSE" else "LRT")) } }
     if (nested(cand, best)) { t &lt;- lrt(cand$fit, best$fit); if (is.finite(t$p)) return(list(t = t, ok = !(t$p &lt; A$a_str), how = "LRT, simpler model")) }
     list(t = NULL, ok = isTRUE(cand$fit$aic &lt; best$fit$aic), how = "not nested: AIC") }
-  famof &lt;- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else "first-order"
+  famof &lt;- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
+    if (grepl("^gam", ab)) "gamma delay" else if (grepl("^ig", ab)) "inverse Gaussian delay" else "first-order"
   step &lt;- 0L; best &lt;- NULL; fatal &lt;- FALSE
   try1 &lt;- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED") {
     step &lt;&lt;- step + 1L; cand &lt;- run1(n, ab, best)

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -99,6 +99,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.75</td>
+<td>2026-12-23 10:48</td>
+<td>2026-12-23 10:46</td>
+<td>Model library: gamma delay and inverse Gaussian delay absorption (PML delayInfCpt, as in Phoenix), single, double and triple, as for the Weibull: mean delay time MDT and shape n = Ntr + 1 (CV of the delay = 1 / sqrt(n), the spread of a chain of n transit stages). The double and triple models send the same dose along 2 or 3 parallel pathways; the central compartment is written in as many pieces with C = the sum / V. Checked against the exact convolution with the NLME engine (0.0003 % of the peak). / Doses tab: “Distributed delay” panel, to put such a delay on any compartment you drew yourself (Gamma, inverse Gaussian or Weibull). The diagram draws it as a teal density on the dose arrow. / Step 3 (questions) and the Automatic tab offer the six new absorption models too, with starting values, the initial-estimates sliders, the nesting rules (gamma 1 -&gt; 2 -&gt; 3 pathways; the first-order absorption is a gamma delay with Ntr = 0; gamma and inverse Gaussian are not nested: AIC) and a report of MDT, shape, CV and T50 per pathway. / New examples 76_double_gamma_delay and 77_double_inverse_gaussian_delay (simulated data, expected models, steps). (chapters: Tab 3 Model: exploration, NCA and the automatic model development; Initial estimates: one method per type of data; The model library; More worked examples; Testing and regenerating the examples)</td>
+</tr>
 <tr>
 <td>1.74</td>
 <td>2026-12-23 09:37</td>

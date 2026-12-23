@@ -135,6 +135,12 @@ dat_ex
 dat_load
 dat_path
 dat_strat
+dl_add
+dl_cmt
+dl_dist
+dl_mdt
+dl_ntr
+dl_sfx
 drag
 ed_graph
 ed_sl

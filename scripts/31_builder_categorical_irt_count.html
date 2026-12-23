@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 31 Model builder: categorical, item response and count responses - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -100,7 +100,7 @@
 #             mg_cnt_default_hazard, mg_cnt_hazard, mg_cnt_pml, mg_add_count, mg_drop_count
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G02: lines 216-503 of model_graph.R
+#&gt;&gt;&gt; QC piece G02: lines 226-513 of model_graph.R
 mg_cat &lt;- function(m) { x &lt;- m$cat; if (is.null(x) || !is.data.frame(x)) return(mg_empty()$cat)
   if (!"logits" %in% names(x)) x$logits &lt;- rep("", nrow(x)); x$logits[is.na(x$logits)] &lt;- ""     # models saved before the logit windows
   if (!"form" %in% names(x)) x$form &lt;- rep("multi", nrow(x)); x$form[is.na(x$form) | !x$form %in% c("multi", "LL")] &lt;- "multi"

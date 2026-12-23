@@ -19,7 +19,7 @@
 #             mg_mkv_sim_run, mg_mkv_vpc_sum
 ###############################################################################################
 
-#>>> QC piece G03: lines 504-905 of model_graph.R
+#>>> QC piece G03: lines 514-915 of model_graph.R
 # the TTE names get the suffix _<base> as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept

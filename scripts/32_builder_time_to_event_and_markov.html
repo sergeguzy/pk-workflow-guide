@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 32 Model builder: time-to-event and Markov responses - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -102,7 +102,7 @@
 #             mg_mkv_sim_run, mg_mkv_vpc_sum
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G03: lines 504-905 of model_graph.R
+#&gt;&gt;&gt; QC piece G03: lines 514-915 of model_graph.R
 # the TTE names get the suffix _&lt;base&gt; as soon as there is also a count response (so they never collide with the count's h0,
 # EC50 ...): rename the TTE parameters (and the names inside your own hazard / time factor) when a single TTE response
 # gains (to_sfx = TRUE) or loses (FALSE) a count response next to it; the values, bounds and random effects are kept

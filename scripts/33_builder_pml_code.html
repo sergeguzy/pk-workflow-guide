@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 33 Model builder: from the drawing to the PML code - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -105,7 +105,7 @@
 #             withr_seed, mg_from_pml, mg_from_text, mg_read, mg_read_edited
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G04: lines 906-1630 of model_graph.R
+#&gt;&gt;&gt; QC piece G04: lines 916-1651 of model_graph.R
 # PML expression of Gamma(1 + 1/b) (Stirling series after a shift of 5; error &lt; 1e-8), b = a name
 mg_pml_gamma &lt;- function(b) { z &lt;- sprintf("(1 + 1/%s)", b); w &lt;- sprintf("(6 + 1/%s)", b)
   sprintf("exp((%1$s - 0.5)*log(%1$s) - %1$s + 0.918938533204673 + 1/(12*%1$s) - 1/(360*%1$s^3) + 1/(1260*%1$s^5) - log(%2$s*(%2$s+1)*(%2$s+2)*(%2$s+3)*(%2$s+4)))", w, z) }
@@ -252,7 +252,7 @@ mg_params &lt;- function(m) {
              m$obs$name, mg_eps(m$obs$name), "Dur", unlist(lapply(cp, `[[`, "known")), mg_avar_names(m), mg_proc_vars(m), MG_PROC_WORDS,
              unlist(lapply(mg_mkv(m)$obs, function(o) c(mg_mkv_pml(m, o)$known, mg_mkv_pml(m, o, sim = TRUE)$known))))
   exprs &lt;- c(unlist(lapply(mg_act_live(m)$code, mg_act_rhs)), mg_avar(m)$init, mg_proc(m)$code, m$flows$expr, m$flows$factor, m$doses$lag, m$doses$bio, m$doses$dur, m$obs$pred[!m$obs$err %in% c("count", "tte")], m$defs$expr, cm$init,
-             mg_trans(m)$mtt, mg_trans(m)$ntr,
+             mg_trans(m)$mtt, mg_trans(m)$ntr, mg_dly(m)$mdt, mg_dly(m)$shape,
              unlist(lapply(co, function(o) mg_cat_pml(m, o, m$obs$pred[m$obs$name == o])$expr)), unlist(lapply(cp, `[[`, "expr")))
   unk &lt;- setdiff(mg_ids(exprs), c(known, nm, MG_RESERVED))
   # a parameter inside the expression that replaces Cl and whose name starts with Cl (Cl0, ClBase) keeps the role of Cl
@@ -466,11 +466,13 @@ mg_pml &lt;- function(m, name = "test", header = NULL, sim_dropout = FALSE, sim 
     desc &lt;- c(desc, sprintf("\t#   %s -&gt; %s : %s%s", if (nzchar(a)) a else "(input)", if (b == "elim") "elimination" else b,
                             switch(f$type[i], k = "first-order rate", cl = "clearance", mm = "Michaelis-Menten", dist = "distribution, both ways", expr = paste("rate =", f$expr[i])),
                             if (nzchar(fac) &amp;&amp; f$type[i] != "dist") paste0(" (arrives x ", fac, ")") else "")) }
-  tr &lt;- mg_trans(m)
+  tr &lt;- mg_trans(m); dy &lt;- mg_dly(m)
   der &lt;- vapply(cm$name, function(n) { t &lt;- terms[[n]]; t &lt;- if (length(t)) sub("^\\+ ", "", paste(t, collapse = " ")) else "0"
-    k &lt;- match(n, tr$cmt)
+    k &lt;- match(n, tr$cmt); kd &lt;- match(n, dy$cmt)
     if (!is.na(k)) sprintf("\ttransit(%s, %s, %s, max = 50, out = %s)       # dose -&gt; %s + 1 transit stages (mean transit time %s) -&gt; %s",
                            n, tr$mtt[k], tr$ntr[k], t, tr$ntr[k], tr$mtt[k], n)
+    else if (!is.na(kd)) sprintf("\tdelayInfCpt(%s, %s, %s%s, dist = %s)       # the dose into %s arrives after a %s delay (mean %s)",
+                                 n, dy$mdt[kd], dy$shape[kd], if (identical(t, "0")) "" else paste(", out =", t), dy$dist[kd], n, dy$dist[kd], dy$mdt[kd])
     else sprintf("\tderiv(%s = %s)", n, t) }, "")
   if (identical(mg_opt(m, "closed"), "yes")) { CF &lt;- mg_cf(m)            # closed form: the PK deriv() replaced by one cfMicro()
     if (CF$ok) { k &lt;- match(CF$central, names(der)); pk &lt;- c(CF$central, CF$periph, CF$depot)
@@ -636,7 +638,7 @@ mg_to_json &lt;- function(m, pos = NULL) {
   if (nrow(m$pars)) { m$pars$lower[is.infinite(m$pars$lower)] &lt;- -1e300; m$pars$upper[is.infinite(m$pars$upper)] &lt;- 1e300 }
   as.character(jsonlite::toJSON(list(v = 1L, cmts = m$cmts, flows = m$flows, doses = m$doses, obs = m$obs, defs = m$defs, secs = m$secs %||% mg_empty()$secs,
                                      pars = m$pars, covs = m$covs %||% mg_empty()$covs, covrel = m$covrel %||% mg_empty()$covrel,
-                                     oblk = m$oblk %||% mg_empty()$oblk, ocov = m$ocov %||% mg_empty()$ocov, trans = mg_trans(m), cat = mg_cat(m), cnt = mg_cnt(m), tte = mg_tte(m), oopt = mg_oopt(m),
+                                     oblk = m$oblk %||% mg_empty()$oblk, ocov = m$ocov %||% mg_empty()$ocov, trans = mg_trans(m), dly = mg_dly(m), cat = mg_cat(m), cnt = mg_cnt(m), tte = mg_tte(m), oopt = mg_oopt(m),
                                      act = mg_act(m), avar = mg_avar(m), proc = mg_proc(m), tabs = mg_tabs(m), opts = m$opts %||% mg_empty()$opts, mkv = mg_mkv(m), irt = mg_irt(m), pos = pos),
                                 dataframe = "columns", na = "null", digits = NA)) }
 mg_from_json &lt;- function(s) {
@@ -713,6 +715,9 @@ mg_pml_rhs &lt;- function(txt) { s &lt;- mg_pml_stat(txt); R &lt;- list(); D &lt
     if (f == "deriv") put(paste("deriv", lhs(a[1])), rhs(a[1]))
     else if (f %in% c("dosepoint", "dosepoint1")) { put(paste("dose", a[1]), "1"); for (y in a[-1]) put(paste("dose", a[1], lhs(y)), rhs(y)) }
     else if (f == "transit") { put(paste("transit mtt", a[1]), a[2]); put(paste("transit ntr", a[1]), a[3]); for (y in a[-(1:3)]) put(paste("transit", a[1], lhs(y)), rhs(y)) }
+    else if (f == "delayInfCpt") { put(paste("delay mdt", a[1]), a[2]); put(paste("delay shape", a[1]), a[3])
+      for (y in a[-(1:3)]) put(paste("delay", a[1], lhs(y)), if (identical(lhs(y), "dist")) "1" else rhs(y))
+      put(paste("delay dist", a[1]), { dd &lt;- a[-(1:3)][startsWith(a[-(1:3)], "dist")]; if (length(dd)) rhs(dd[1]) else "Gamma" }) }
     else if (f == "observe") { put(paste("observe", lhs(a[1])), rhs(a[1])); for (y in a[-1]) put(paste("observe", lhs(a[1]), y), "1") }
     else if (f == "stparm") put(paste("stparm", lhs(a[1])), rhs(a[1]))
     else if (f == "secondary") put(paste("secondary", lhs(a[1])), rhs(a[1]))
@@ -756,6 +761,9 @@ mg_from_pml &lt;- function(txt, old = NULL) {
   m &lt;- mg_empty(); der &lt;- of("deriv"); clk &lt;- grepl("^tad_", names(der)); ds &lt;- names(der)[!clk]
   tz &lt;- of("transit"); tc &lt;- sub("^mtt ", "", grep("^mtt ", names(tz), value = TRUE)); for (c0 in tc) der[[c0]] &lt;- tz[[paste(c0, "out")]]
   if (any(of("transit")[grepl(" max$", names(tz))] != "50")) no("a transit statement with another max than 50")
+  # distributed delays (delayInfCpt): the compartment is a state like any other; its out = the rest of its equation
+  dz &lt;- of("delay"); dc &lt;- sub("^mdt ", "", grep("^mdt ", names(dz), value = TRUE))
+  for (c0 in dc) der[[c0]] &lt;- dz[[paste(c0, "out")]] %||% "0"
   ds &lt;- names(der)[!grepl("^tad_", names(der))]; if (!length(ds)) no("no differential equation")
   sp &lt;- of("stparm"); par &lt;- names(sp)
   conc &lt;- list(); for (n in names(D)) { r &lt;- gsub("\\s", "", D[[n]]); g &lt;- regmatches(r, regexec(sprintf("^(%s)/(%s)$", W, W), r))[[1]]
@@ -792,6 +800,9 @@ mg_from_pml &lt;- function(txt, old = NULL) {
     if (F$type[i] == "cl" &amp;&amp; length(j)) { done[j[1]] &lt;- TRUE; m &lt;- mg_add_flow(m, F$a[i], F$b[i], "dist", par = F$par[i]) }
     else m &lt;- mg_add_flow(m, F$a[i], F$b[i], F$type[i], par = F$par[i], expr = if (F$type[i] == "expr") F$x[i] else "") }
   if (length(tc)) m$trans &lt;- mg_df(cmt = tc, mtt = vapply(tc, function(c0) tz[[paste("mtt", c0)]], ""), ntr = vapply(tc, function(c0) tz[[paste("ntr", c0)]], ""))
+  if (length(dc)) m$dly &lt;- mg_df(cmt = dc, mdt = vapply(dc, function(c0) dz[[paste("mdt", c0)]], ""),
+                                 shape = vapply(dc, function(c0) dz[[paste("shape", c0)]], ""),
+                                 dist = vapply(dc, function(c0) dz[[paste("dist", c0)]] %||% "Gamma", ""))
   z &lt;- of("dose"); strip &lt;- function(x) if (is.null(x)) "" else gsub("^\\((.*)\\)$", "\\1", x)
   for (n in names(z)[!grepl(" ", names(z))]) { g &lt;- function(o) z[[paste(n, o)]]; du &lt;- strip(g("duration")); af &lt;- g("doafter"); cl &lt;- !is.null(af) &amp;&amp; grepl(sprintf("^\\{\\s*tad_%s\\s*=\\s*0\\s*\\}$", n), af)
     if ((!is.null(af) &amp;&amp; !cl) || !is.null(g("dobefore"))) no("action code (dobefore / doafter) at the dose point ", n)
@@ -832,7 +843,7 @@ mg_from_text &lt;- function(txt, old = NULL) {
     if (!is.null(op) &amp;&amp; mg_same_frame(txt, op)) { m &lt;- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #&lt;&lt;&lt; QC piece G04
-#&gt;&gt;&gt; QC piece G13: lines 3800-3808 of model_graph.R
+#&gt;&gt;&gt; QC piece G13: lines 3875-3883 of model_graph.R
 
 mg_read &lt;- function(file) { l &lt;- readLines(file, warn = FALSE); j &lt;- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }

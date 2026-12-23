@@ -21,7 +21,7 @@
 #             fm_engine_preview, fm_pml_to_r, fm_fast_sim, fm_tune_custom
 ###############################################################################################
 
-#>>> QC piece S07: lines 2028-2123 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S07: lines 2063-2158 of step3_make_mmdl_from_mdl.R
 
 # NCA clearance per dose level vs average concentration per dose level:
 #   both : CL = CLbase + Vmax / (Km + Cavg)        mm : CL = Vmax / (Km + Cavg)
@@ -119,7 +119,7 @@ fm_mm_setup <- function(N, clc, elim, out_dir) {
   r
 }
 #<<< QC piece S07
-#>>> QC piece S09: lines 2158-2450 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S09: lines 2193-2500 of step3_make_mmdl_from_mdl.R
 
 # typical concentration, 1 compartment: closed form if linear, else numerical (RK4)
 fm_pred <- function(t, amt, dur, ev, V, Cl, Ka, F, elim = "linear", Vmax = NA, Km = NA) {
@@ -183,14 +183,26 @@ fm_pred_abs <- function(t, amt, est, ncmt = 1L, elim = "linear", abs = NULL, F =
   # Weibull release sites: amount released in each step = dose x F_i x (S_i(t) - S_i(t + h)), S = exp(-(t/a)^b)
   # (exact for any shape, also b < 1), given to the central compartment as a constant rate during the step
   # split first-order sites: the same with S_i(t) = exp(-Ka_i t)  (Weibull with b = 1, a = 1 / Ka_i)
-  weib <- ab$type %in% c("weibull", "split"); wrate <- 0
+  # distributed delay (delayInfCpt): the same, with S_i(t) = 1 - CDF of the delay distribution
+  #   gamma: mean MDT_i, shape n_i = Ntr_i + 1 (rate n_i / MDT_i); inverse Gaussian: mean MDT_i, lambda = n_i x MDT_i
+  #   (both have CV = 1 / sqrt(n_i), the CV of a transit chain of n_i stages)
+  weib <- ab$type %in% c("weibull", "split", "delay"); wrate <- 0
   if (weib) {
     k <- as.integer(ab$k)
+    if (ab$type == "delay") {
+      ig <- fm_dly_dist(ab) == "InverseGaussian"
+      D <- lapply(seq_len(k), function(i) { mu <- max(as.numeric(est[[paste0("MDT", i)]]), 1e-9)
+        n <- max(as.numeric(est[[paste0("Ntr", i)]]) + 1, 1e-6); list(mu = mu, n = n) })
+      Fw <- if (k == 1) 1 else fm_weib_fracs(est$logitF1, if (k == 3) est$dlogitF2 else NULL)
+      Sw <- function(tt) sum(vapply(seq_len(k), function(i) { d <- D[[i]]
+        Fw[i] * (1 - if (tt <= 0) 0 else if (ig) fm_pig(tt, d$mu, d$n * d$mu) else stats::pgamma(tt, shape = d$n, rate = d$n / d$mu)) }, 0))
+    } else {
     W <- lapply(seq_len(k), function(i) if (ab$type == "split") c(b = 1, a = 1 / est[[paste0("Ka", i)]]) else
       fm_weib_ab(est[[paste0("Ntr", i)]], est[[paste0("Ktr", i)]]))
     Fw <- if (k == 1) 1 else fm_weib_fracs(est$logitF1, if (k == 3) est$dlogitF2 else NULL)
     Lw <- fm_weib_lags(est, k, ab$lag)                     # site i starts releasing at Lw[i]
     Sw <- function(tt) sum(vapply(seq_len(k), function(i) Fw[i] * exp(-(max(tt - Lw[i], 0) / W[[i]][["a"]])^W[[i]][["b"]]), 0))
+    }
   }
   f <- function(tt, y) {                                 # y = Aa, A1, A2, A3
     C <- y[2] / V; Cp <- if (length(per)) y[2 + seq_along(per)] / Vp else numeric(0)
@@ -242,11 +254,12 @@ fm_pred_iv <- function(t, amt, est, ncmt = 1L, elim = "linear", dur = 0) {
 }
 
 # slider settings of the structural parameters (rows = pars; lin, min, max, step; log sliders in log10 units)
-fm_par_specs <- function(pars, est, tmax) t(vapply(pars, function(p) { v <- as.numeric(est[[p]])
+#   ntr_min: lowest Ntr_i of a multi-site model (-0.9 for the Weibull; 0 for a distributed delay, whose shape >= 1)
+fm_par_specs <- function(pars, est, tmax, ntr_min = -0.9) t(vapply(pars, function(p) { v <- as.numeric(est[[p]])
     if (p == "F") return(c(lin = 1, min = 0.01, max = 0.99, step = 0.01))
     if (p == "Ntr") return(c(lin = 1, min = 0, max = max(30, ceiling(3 * v)), step = 0.1))
     if (p == "dlogitF2") return(c(lin = 1, min = 0, max = max(8, ceiling(v)), step = 0.05))
-    if (grepl("^Ntr[0-9]", p)) return(c(lin = 1, min = -0.9, max = max(30, ceiling(3 * v)), step = 0.1))
+    if (grepl("^Ntr[0-9]", p)) return(c(lin = 1, min = ntr_min, max = max(30, ceiling(3 * v)), step = 0.1))
     if (grepl("^Tlag[0-9]", p)) { hi <- signif(max(tmax / 3, 3 * v, 0.1), 2); return(c(lin = 1, min = 0, max = hi, step = signif(hi / 300, 2))) }
     fm_slider_spec(v, if (grepl("logit", p)) -Inf else 0, Inf, p) }, numeric(4)))
 fm_tlag_label <- function(p) { i <- as.integer(sub("Tlag", "", p))
@@ -283,7 +296,7 @@ fm_tune_gen <- function(ctx, M, est, ncmt, elim, route_obs, yscale, tag, what = 
     keys <- rbind(keys, stats::aggregate(dur ~ route + iv + amt, data = k, FUN = stats::median)) }
   if (is.null(obs)) return(NULL)
   tmax <- max(obs$t, na.rm = TRUE) * 1.05
-  sp <- fm_par_specs(pars, est, tmax)
+  sp <- fm_par_specs(pars, est, tmax, ntr_min = if (fm_abs_of(M$abs)$type == "delay") 0 else -0.9)
   env <- .portable_env(c("fm_pred_abs", "fm_mdl_lines"),
                        list(M2 = M, ncmt = ncmt, elim = elim, keys = keys, tmax = tmax, est0 = est))
   pf <- function(par) { e <- est0; for (n in names(par)) e[[n]] <- par[[n]]; tg <- seq(0, tmax, length.out = 250)
@@ -333,19 +346,21 @@ fm_tune_gen <- function(ctx, M, est, ncmt, elim, route_obs, yscale, tag, what = 
 fm_tune_abs <- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
   M2 <- ctx$M; M2$abs <- abs; ab <- fm_abs_of(abs)
   F0 <- if (isTRUE(M2$bio)) est$F else 1
-  weib <- ab$type %in% c("weibull", "split")
+  weib <- ab$type %in% c("weibull", "split", "delay"); dly <- ab$type == "delay"
   pars <- c(if (ab$type %in% c("chain", "transit")) "MTT", if (ab$type == "transit") "Ntr",
             if (weib) fm_site_pars(ab) else "Ka", if (ab$type == "first" && isTRUE(ab$lag)) "Tlag", "V", if (fm_elim_of(elim) != "mm") "Cl")
   lab <- c(MTT = "MTT (mean transit time)", Tlag = "Tlag (lag time: absorption starts Tlag after each dose)", Ntr = "Ntr (transit compartments - 1, fractional)", Ka = "Ka (absorption rate)",
            V = "V (central volume)", Cl = "Cl (clearance)",
-           stats::setNames(sprintf("Ntr%d - Weibull %d: n - 1 (shape b = (Ntr + 1)^0.543)", 1:3, 1:3), paste0("Ntr", 1:3)),
+           stats::setNames(sprintf("MDT%d - pathway %d: MEAN delay time", 1:3, 1:3), paste0("MDT", 1:3)),
+           stats::setNames(if (dly) sprintf("Ntr%d - pathway %d: shape n - 1 (CV of the delay = 1 / sqrt(n))", 1:3, 1:3) else
+                             sprintf("Ntr%d - Weibull %d: n - 1 (shape b = (Ntr + 1)^0.543)", 1:3, 1:3), paste0("Ntr", 1:3)),
            stats::setNames(sprintf("Ktr%d - Weibull %d: rate (MTT = (Ntr + 1) / Ktr)", 1:3, 1:3), paste0("Ktr", 1:3)),
            stats::setNames(sprintf("Ka%d - first-order absorption rate of site %d", 1:3, 1:3), paste0("Ka", 1:3)),
            logitF1 = if (weib && ab$k == 3) "logitF1 - 1st cumulative logit = logit(F1)" else "logitF1 - fraction of site 1, logit domain (0 = 50 %)",
            dlogitF2 = "dlogitF2 - 2nd cumulative logit increment, logit(F1 + F2) - logit(F1) >= 0",
            stats::setNames(vapply(paste0("Tlag", 1:3), fm_tlag_label, ""), paste0("Tlag", 1:3)))
   doses <- sort(unique(obs$.dose)); tmax <- max(obs$.tad_nca, na.rm = TRUE) * 1.05
-  sp <- fm_par_specs(pars, est, tmax)
+  sp <- fm_par_specs(pars, est, tmax, ntr_min = if (dly) 0 else -0.9)
   pred_df <- function(est) do.call(rbind, lapply(doses, function(d) {
     tg <- seq(0, tmax, length.out = 250)
     data.frame(dose = d, t = tg, p = fm_pred_abs(tg, d, est, ncmt, elim, abs, F0))
@@ -386,7 +401,7 @@ fm_tune_abs <- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
     cat("\nInitial estimates of the", fm_abs_short(abs), "model:\n")
     for (p in pars) cat(sprintf("   %-44s = %s\n", lab[[p]], signif(est[[p]], 5)))
     cat("\nAbsorption part of the model code:\n"); cl <- code_of(est)
-    cat(paste0("   ", grep("transit|Ktr|Aabs|Atr|deriv\\(|MTT|Ntr|Ka|logit|F[123] =|Lag|tlag|dosepoint", cl, value = TRUE)), sep = "\n")
+    cat(paste0("   ", grep("transit|delayInfCpt|Ktr|MDT|Dn[123]|Aabs|Atr|deriv\\(|MTT|Ntr|Ka|logit|F[123] =|Lag|tlag|dosepoint", cl, value = TRUE)), sep = "\n")
     if (weib && ab$k >= 2) { fr <- fm_weib_fracs(est$logitF1, if (ab$k == 3) est$dlogitF2 else NULL)
       cat("   fractions of the dose:", paste(sprintf("F%d = %.1f %%", seq_along(fr), 100 * fr), collapse = ", "), "\n") }
     if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -414,7 +429,7 @@ fm_tune_abs <- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
   est
 }
 #<<< QC piece S09
-#>>> QC piece S12: lines 2786-2843 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S12: lines 2912-2969 of step3_make_mmdl_from_mdl.R
 
 # observed first-dose profiles of one route, restricted to the chosen stratum when possible
 fm_route_obs <- function(S, ob, rt, routes, st, src) {
@@ -474,7 +489,7 @@ fm_preview <- function(S, M, est, route_obs, yscale, out_dir, tag, elim = "linea
   invisible(NULL)
 }
 #<<< QC piece S12
-#>>> QC piece S14: lines 2892-3049 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S14: lines 3018-3175 of step3_make_mmdl_from_mdl.R
 
 # Ka of an extravascular dose from the NCA: 1-compartment oral, tmax = ln(a/b)/(a - b) with b = lambda_z (slowest rate)
 # -> a = the faster rate (uniroot, per profile; geometric mean). Usual case ka = a; FLIP-FLOP (ka < k, not identifiable
@@ -634,7 +649,7 @@ fm_transit_qc <- function(dir, label, est, r) if (isTRUE(r$ok)) try({ p <- inter
 fm_transit_say <- function(est, r) cat(if (isTRUE(r$ok)) sprintf("Pre-fit on the mean profile: Ntr %s -> %s, Ktr %s -> %s, Ka %s -> %s (distance to the profile %s -> %s)\n",
   signif(est$Ntr, 4), r$par[["Ntr"]], signif(est$Ktr, 4), r$par[["Ktr"]], signif(est$Ka, 4), r$par[["Ka"]], r$before, r$after) else sprintf("Pre-fit on the mean profile not used (%s): the values of the rule stay\n", r$why))
 #<<< QC piece S14
-#>>> QC piece S18: lines 3701-3713 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S18: lines 3829-3841 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -> data.frame(name, lower, value, upper, freeze)
@@ -649,7 +664,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 3917-4806 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 4045-4934 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -1541,7 +1556,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4849-4908 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 4977-5036 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

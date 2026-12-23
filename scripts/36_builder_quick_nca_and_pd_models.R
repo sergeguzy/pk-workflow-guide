@@ -13,7 +13,7 @@
 #             mb_add_pd, mg_auto_pk_start, mg_auto_seq_on
 ###############################################################################################
 
-#>>> QC piece G07: lines 2404-2678 of model_graph.R
+#>>> QC piece G07: lines 2479-2753 of model_graph.R
 
 # ---- QUICK NCA of the data (moved here from model_builder.R: used by the builder AND by the automatic routes run in tab 3,
 # which load this file only) - the average PK of every route (IV, oral, IV + oral, infusions)

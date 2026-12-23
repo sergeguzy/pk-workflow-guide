@@ -22,8 +22,8 @@ val <- function(m, p) { pv <- mg_params(m); pv$value[pv$name == p] }
 
 # 1. the ladder of structural models
 for (r in list(c("iv", "FALSE"), c("oral", "FALSE"), c("oral", "TRUE"), c("ivoral", "FALSE"))) qc_expect(sprintf("ladder route %s, infusion %s", r[1], r[2]), mg_auto_ladder(r[1], r[2] == "TRUE"))
-qc_truth("hand: rows of the ladder: IV 3, oral 12 (6 + 6 absorption), oral infusion 6, IV + oral 6",
-         c(nrow(mg_auto_ladder("iv")), nrow(mg_auto_ladder("oral")), nrow(mg_auto_ladder("oral", TRUE)), nrow(mg_auto_ladder("ivoral"))), c(3, 12, 6, 6), 0)
+qc_truth("hand: rows of the ladder: IV 3, oral 18 (6 + 12 absorption), oral infusion 6, IV + oral 6",
+         c(nrow(mg_auto_ladder("iv")), nrow(mg_auto_ladder("oral")), nrow(mg_auto_ladder("oral", TRUE)), nrow(mg_auto_ladder("ivoral"))), c(3, 18, 6, 6), 0)
 
 # 2. subject covariates proposed from the data
 d00 <- qc_data("sim_2cmt_tlag_wt_sex_rsnlme.csv"); cv <- mg_auto_covs(d00, "ID"); qc_expect("covariates proposed (tutorial data)", cv)
@@ -59,7 +59,8 @@ qc_truth("hand: 2 -> 3 compartments, no stripping: V3 = V = 10, Cl3 = Cl = 2; V2
 qc_expect("initial values as estimates (mg_est_of)", mg_est_of(mg_tpl_pk(1, "oral")))
 
 # 6. absorption variants and their starting values
-for (ab in c("tr1", "tr2", "transit", "weib1", "weib2", "weib3")) qc_expect_text(paste("absorption variant", ab), mg_pml(mg_abs_variant(mg_tpl_pk(1, "oral"), ab)))
+for (ab in c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3"))
+  qc_expect_text(paste("absorption variant", ab), mg_pml(mg_abs_variant(mg_tpl_pk(1, "oral"), ab)))
 a1 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr1"), "tr1", list(th = c(tvKa = 1.5, tvTlag = 0.5)))
 b2 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr2"), "tr2", list(th = c(tvKa = 1.7)))
 qc_truth("hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4 (Ka of the model before)", c(val(a1, "Ktr"), val(b2, "Ktr")), c(1.5, 3.4), 1e-12)
@@ -73,6 +74,19 @@ w3 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list(t
 qc_truth("hand: triple Weibull starts: Ktr 1.5, 0.3, 0.06; Ntr 0; fractions 1/3, 1/3, 1/3", c(val(w3, "Ktr1"), val(w3, "Ktr2"), val(w3, "Ktr3"), val(w3, "Ntr1"),
           val(w3, "logitF1"), val(w3, "dlogitF2")), c(1.5, 0.3, 0.06, 0, signif(qlogis(1 / 3), 4), signif(qlogis(2 / 3) - qlogis(1 / 3), 4)), 1e-12)
 qc_truth("hand: an unknown absorption model is refused", as.numeric(inherits(try(mg_abs_variant(mg_tpl_pk(1, "oral"), "zzz"), silent = TRUE), "try-error")), 1, 0)
+# distributed delay (delayInfCpt): starting values, the shape argument and the pieces of the central compartment
+d3 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "gam3"), "gam3", list(th = c(tvKa = 0.5)))
+qc_truth("hand: triple gamma delay starts: MDT 2, 6, 18 h (1 / Ka, then x 3); Ntr 1; fractions 1/3, 1/3, 1/3",
+         c(val(d3, "MDT1"), val(d3, "MDT2"), val(d3, "MDT3"), val(d3, "Ntr1"), val(d3, "logitF1"), val(d3, "dlogitF2")),
+         c(2, 6, 18, 1, signif(qlogis(1 / 3), 4), signif(qlogis(2 / 3) - qlogis(1 / 3), 4)), 1e-12)
+g1 <- mg_abs_variant(mg_tpl_pk(1, "oral"), "gam1"); i1 <- mg_abs_variant(mg_tpl_pk(1, "oral"), "ig1")
+qc_truth("hand: gamma passes Ntr (shape - 1), inverse Gaussian passes Dn = Ntr + 1 (the shape itself)",
+         as.numeric(c(identical(mg_dly(g1)$shape, "Ntr1"), identical(mg_dly(i1)$shape, "Dn1"),
+                      identical(i1$defs$expr[i1$defs$name == "Dn1"], "Ntr1 + 1"))), c(1, 1, 1), 0)
+d2 <- mg_abs_variant(mg_tpl_pk(2, "oral"), "ig2")
+qc_truth("hand: 2 pathways: the central compartment in 2 pieces, no depot, C = the sum / V",
+         as.numeric(c(all(c("A1", "AcD2") %in% d2$cmts$name), !"Aa" %in% d2$cmts$name,
+                      identical(d2$defs$expr[d2$defs$name == "C"], "(A1 + AcD2) / V"), nrow(mg_dly(d2)) == 2L)), c(1, 1, 1, 1), 0)
 # the Gamma function written in PML (Weibull scale) against R's gamma()
 b <- c(0.5, 0.8, 1, 1.5, 2.2, 3.4, 6)
 g <- vapply(b, function(x) eval(parse(text = mg_pml_gamma("bb")), list(bb = x)), 0)

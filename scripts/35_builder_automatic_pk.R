@@ -14,7 +14,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1860-2403 of model_graph.R
+#>>> QC piece G06: lines 1881-2478 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -125,19 +125,27 @@ mg_auto_gof_strata <- function(fit_dir, d, idcol, strata, out_dir) {
 # the best model so far. New standard models: add a row here (and to MG_TEMPLATES / mg_abs_variant).
 MG_ABS_LAB <- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments",
                 transit = " + transit statement (Ntr, Ktr)", weib1 = " + Weibull absorption", weib2 = " + double Weibull absorption",
-                weib3 = " + triple Weibull absorption")
-MG_ABS_TAG <- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3")
+                weib3 = " + triple Weibull absorption",
+                gam1 = " + gamma delay absorption", gam2 = " + double gamma delay absorption", gam3 = " + triple gamma delay absorption",
+                ig1 = " + inverse Gaussian delay absorption", ig2 = " + double inverse Gaussian delay absorption",
+                ig3 = " + triple inverse Gaussian delay absorption")
+MG_ABS_TAG <- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
+                gam1 = "_gam1", gam2 = "_gam2", gam3 = "_gam3", ig1 = "_ig1", ig2 = "_ig2", ig3 = "_ig3")
 mg_auto_ladder <- function(route = "oral", inf = FALSE) {
   n <- 1:3; lab <- function(k, ab) sprintf("%d compartment%s%s", k, if (k > 1) "s" else "", MG_ABS_LAB[[ab]])
   if (route == "iv") return(mg_df(id = paste0(n, "c"), kind = "cmt", ncmt = n, lag = FALSE, abs = "first", label = vapply(n, lab, "", ab = "first")))
   ab <- rep(c("first", "lag"), 3); k <- rep(n, each = 2)
   L <- mg_df(id = paste0(k, "c", MG_ABS_TAG[ab]), kind = "cmt", ncmt = k, lag = ab == "lag", abs = ab, label = mapply(lab, k, ab))
   if (isTRUE(inf) || route == "ivoral") return(L)   # oral infusion / IV + oral (lag on the oral dose): the traditional models only
-  rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[c("tr1", "tr2", "transit", "weib1", "weib2", "weib3")]), kind = "abs", ncmt = NA_integer_, lag = FALSE,
-                 abs = c("tr1", "tr2", "transit", "weib1", "weib2", "weib3"),
+  ab2 <- c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
+  rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[ab2]), kind = "abs", ncmt = NA_integer_, lag = FALSE, abs = ab2,
                  label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)",
                            "Absorption: transit statement (Ntr and Ktr estimated)", "Absorption: Weibull",
-                           "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)")))
+                           "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)",
+                           "Absorption: gamma delay (Phoenix delayInfCpt)", "Absorption: double gamma delay (same dose, 2 pathways)",
+                           "Absorption: triple gamma delay (same dose, 3 pathways)", "Absorption: inverse Gaussian delay (Phoenix delayInfCpt)",
+                           "Absorption: double inverse Gaussian delay (same dose, 2 pathways)",
+                           "Absorption: triple inverse Gaussian delay (same dose, 3 pathways)")))
 }
 
 # absorption variant of an oral (extravascular bolus) PK model m (dose into Aa, Aa -> A1 first-order Ka):
@@ -180,6 +188,37 @@ mg_abs_variant <- function(m, abs) {
       m <- mg_set_par(m, paste0("Ktr", i), value = 1, lower = 0, eta = TRUE, omega = 0.1) }
     if (k >= 2) m <- mg_set_par(m, "logitF1", value = 0)
     if (k == 3) m <- mg_set_par(m, "dlogitF2", value = 1.386, lower = 0)
+  } else if (grepl("^(gam|ig)[123]$", abs)) { k <- as.integer(sub("^[a-z]+", "", abs)); fam <- sub("[123]$", "", abs)
+    dist <- if (fam == "gam") "Gamma" else "InverseGaussian"
+    s <- c("A1", if (k >= 2) paste0("AcD", 2:k))
+    fp <- mg_flow_pars(m); ka <- which(m$flows$from == "Aa" & m$flows$to == "A1")       # no depot and no Ka: the dose
+    keep <- setdiff(seq_len(nrow(m$flows)), ka); fl <- m$flows[keep, , drop = FALSE]; fpk <- fp[keep]   # arrives in A1 after the delay
+    # 2 / 3 pathways: the central compartment is split in pieces (A1, AcD2, AcD3), its concentration is the sum
+    # (Phoenix: the elimination and the distribution are written on the first piece; only the SUM has to be right)
+    if (k >= 2) { v <- m$cmts$vol[m$cmts$name == "A1"]; cc <- m$cmts$conc[m$cmts$name == "A1"]
+      for (i in seq_len(nrow(fl))) if (fl$type[i] %in% c("cl", "dist") && fl$from[i] == "A1") {
+        fl$expr[i] <- if (fl$type[i] == "cl") sprintf("%s * %s", fpk[[i]][1], cc)
+                      else sprintf("%s * (%s - %s)", fpk[[i]][1], cc, m$cmts$conc[match(fl$to[i], m$cmts$name)])
+        fl$type[i] <- "expr"; fl$par[i] <- "" } }
+    m$flows <- fl; m$cmts <- m$cmts[m$cmts$name != "Aa", , drop = FALSE]; m$doses <- m$doses[-dk, , drop = FALSE]
+    if (k >= 2) { m$cmts$kind[m$cmts$name == "A1"] <- "amount"; m$cmts$vol[m$cmts$name == "A1"] <- ""; m$cmts$conc[m$cmts$name == "A1"] <- ""
+      for (x in s[-1]) m <- mg_add_cmt(m, x, "amount")
+      m <- mg_add_def(m, cc, sprintf("(%s) / %s", paste(s, collapse = " + "), v))     # C = (A1 + AcD2 + ...) / V
+      m <- mg_set_par(m, v, value = 10, lower = 0, eta = TRUE, omega = 0.1)
+      for (p in unique(unlist(fpk))) if (nzchar(p)) m <- mg_set_par(m, p, value = 1, lower = 0, eta = p %in% c("Cl", "Clo"), omega = 0.1)
+      if (k == 2) { m <- mg_add_def(m, "DF1", "ilogit(logitF1)"); m <- mg_add_def(m, "DF2", "1 - DF1") }
+      if (k == 3) { m <- mg_add_def(m, "DF1", "ilogit(logitF1)"); m <- mg_add_def(m, "DF2", "ilogit(logitF1 + dlogitF2) - DF1")
+        m <- mg_add_def(m, "DF3", "1 - ilogit(logitF1 + dlogitF2)") } }
+    for (i in seq_len(k)) {
+      # Gamma / Weibull: the shape argument is the shape MINUS ONE (= Ntr, as in a transit chain of Ntr + 1 stages);
+      # inverse Gaussian: the shape itself, and Dn = Ntr + 1 gives the SAME spread (CV = 1 / sqrt(Ntr + 1)) as the chain
+      if (fam == "ig") m <- mg_add_def(m, paste0("Dn", i), sprintf("Ntr%d + 1", i))
+      m <- mg_add_dly(m, s[i], paste0("MDT", i), if (fam == "gam") paste0("Ntr", i) else paste0("Dn", i), dist)
+      m <- mg_add_dose(m, s[i], bio = if (k >= 2) paste0("DF", i) else "", col = s[1])   # the SAME dose column feeds every pathway
+      m <- mg_set_par(m, paste0("Ntr", i), value = 1, lower = 0, upper = 49)
+      m <- mg_set_par(m, paste0("MDT", i), value = 1, lower = 0, eta = TRUE, omega = 0.1) }
+    if (k >= 2) m <- mg_set_par(m, "logitF1", value = 0)
+    if (k == 3) m <- mg_set_par(m, "dlogitF2", value = 1.386, lower = 0)
   } else stop("unknown absorption model: ", abs)
   m
 }
@@ -208,6 +247,17 @@ mg_abs_init <- function(m, abs, est, ntr = 1, last_ktr = NA, keep = FALSE) {
       F1 <- 0.8 * f1; F12 <- 0.8                                        # the third site gets 20 % of the dose
       if (!is.finite(g("logitF1"))) { F1 <- 1 / 3; F12 <- 2 / 3 }
       m <- mg_set_par(m, "logitF1", value = signif(lg(F1), 4)); m <- mg_set_par(m, "dlogitF2", value = signif(lg(F12) - lg(F1), 4)) } }
+  # gamma / inverse Gaussian delay: a new pathway starts 3 x slower than the one before (shape Ntr + 1 = 2)
+  if (grepl("^(gam|ig)[123]$", abs)) { k <- as.integer(sub("^[a-z]+", "", abs))
+    # mean delay time: 1 / Ka of the model it starts from (the mean absorption time), each later pathway 3 x slower
+    md <- if (is.finite(ka) && ka > 0) 1 / ka else 1
+    for (i in seq_len(k)) if (!is.finite(g(paste0("MDT", i)))) {
+      m <- mg_set_par(m, paste0("MDT", i), value = signif(md * 3^(i - 1), 4))
+      if (!is.finite(g(paste0("Ntr", i)))) m <- mg_set_par(m, paste0("Ntr", i), value = 1) }
+    lg <- function(p) log(p / (1 - p)); il <- function(x) 1 / (1 + exp(-x))
+    if (k == 2 && !is.finite(g("logitF1"))) m <- mg_set_par(m, "logitF1", value = 0)
+    if (k == 3 && !is.finite(g("dlogitF2"))) { m <- mg_set_par(m, "logitF1", value = signif(lg(1 / 3), 4))
+      m <- mg_set_par(m, "dlogitF2", value = signif(lg(2 / 3) - lg(1 / 3), 4)) } }
   m
 }
 
@@ -259,7 +309,7 @@ mg_auto_run <- function(spec_file) {
     m$obs <- cur$obs; m$obs$pred <- "C"; m$covs <- A$covdecl; m }
   # transit statement / Weibull clock / own rates / Michaelis-Menten: not a linear system -> no MatrixExponent
   # transit statement: AutoDetect (switches to a stiff solver when the stages get fast; DVERK alone hits its step limit)
-  ea_of <- function(m) if (nrow(mg_trans(m))) sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", A$estargs)
+  ea_of <- function(m) if (nrow(mg_trans(m)) || nrow(mg_dly(m))) sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", A$estargs)
     else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) sub("ODE=MatrixExponent", "ODE=DVERK", A$estargs, fixed = TRUE) else A$estargs
   fitm <- function(m, mname, desc, est, dir = rd, data = A$data_file, ea = NULL) {
     l <- mg_pml(m); l[1] <- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
@@ -311,8 +361,11 @@ mg_auto_run <- function(spec_file) {
     list(label = lab, ncmt = n, abs = ab, lag = ab == "lag", fit = f) }
   # nesting: a model is nested in another with as many or more compartments and an absorption that contains it
   # (first-order in every other absorption; transit chain in the transit statement; Weibull k in Weibull k + 1, k + 2)
-  nest_abs <- function(a, b) identical(a, b) || (a == "first") || (a %in% c("tr1", "tr2") && b == "transit") ||
-                                 (a == "weib1" && b %in% c("weib2", "weib3")) || (a == "weib2" && b == "weib3")
+  #   (a gamma delay with Ntr = 0 is the first-order absorption; the inverse Gaussian is not nested in it)
+  nest_abs <- function(a, b) identical(a, b) || (a == "first" && !grepl("^ig", b)) || (a %in% c("tr1", "tr2") && b == "transit") ||
+                                 (a == "weib1" && b %in% c("weib2", "weib3")) || (a == "weib2" && b == "weib3") ||
+                                 (a == "gam1" && b %in% c("gam2", "gam3")) || (a == "gam2" && b == "gam3") ||
+                                 (a == "ig1" && b %in% c("ig2", "ig3")) || (a == "ig2" && b == "ig3")
   nested <- function(s, b) s$ncmt <= b$ncmt && nest_abs(s$abs, b$abs) && !(s$ncmt == b$ncmt && identical(s$abs, b$abs))
   # nested bigger model: kept if the LRT is significant; nested smaller model: kept if NOT significantly worse;
   # not nested (or the same number of parameters): kept if its AIC is lower
@@ -333,7 +386,8 @@ mg_auto_run <- function(spec_file) {
         return(list(t = t, ok = ok, how = if (isTRUE(A$rse_on)) "LRT + RSE" else "LRT")) } }
     if (nested(cand, best)) { t <- lrt(cand$fit, best$fit); if (is.finite(t$p)) return(list(t = t, ok = !(t$p < A$a_str), how = "LRT, simpler model")) }
     list(t = NULL, ok = isTRUE(cand$fit$aic < best$fit$aic), how = "not nested: AIC") }
-  famof <- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else "first-order"
+  famof <- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
+    if (grepl("^gam", ab)) "gamma delay" else if (grepl("^ig", ab)) "inverse Gaussian delay" else "first-order"
   step <- 0L; best <- NULL; fatal <- FALSE
   try1 <- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED") {
     step <<- step + 1L; cand <- run1(n, ab, best)

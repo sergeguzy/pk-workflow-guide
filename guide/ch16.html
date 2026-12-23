@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The model library - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -77,8 +77,8 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>The models of the library</b></p><ul>
-<li><a href="../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">97 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
-<li><a href="../scripts/30_builder_model_description.html">30. Model builder: how a drawn model is stored</a> (<a href="../scripts/30_builder_model_description.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">103 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/30_builder_model_description.html">30. Model builder: how a drawn model is stored</a> (<a href="../scripts/30_builder_model_description.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 </ul><p><b>In the app:</b> tab 4, Library.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
@@ -89,7 +89,7 @@
 <h1>16. The model library</h1>
 <p>The Library tab combines <strong>any PK model</strong> with <strong>any PD model</strong>: choose “1. PK model”, then “2. PD model” (or “No PD (PK only)”), then load. The lists below are read from the code of this version of the app.</p>
 <p><strong>PK models</strong></p>
-<p>46 PK models (read from the code of this version):</p>
+<p>52 PK models (read from the code of this version):</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -104,7 +104,7 @@
 <tbody>
 <tr>
 <td>PK - standard</td>
-<td>1 compartment, IV bolus; 1 compartment, IV infusion; 1 compartment, oral; 1 compartment, oral with lag time; 2 compartments, IV bolus; 2 compartments, oral; 2 compartments, oral with lag time; 2 compartments, IV infusion; 3 compartments, IV bolus; 3 compartments, IV infusion; 3 compartments, oral; 3 compartments, oral with lag time</td>
+<td>1 compartment, IV bolus; 1 compartment, IV infusion; 1 compartment, oral; 1 compartment, oral with lag time; 2 compartments, IV bolus; 2 compartments, oral; 2 compartments, oral with lag time; 2 compartments, IV infusion; 3 compartments, IV bolus; 3 compartments, IV infusion; 3 compartments, oral; 3 compartments, oral with lag time; oral, gamma delay absorption (MDT, Ntr); oral, double gamma delay absorption (same dose, 2 pathways); oral, triple gamma delay absorption (same dose, 3 pathways); oral, inverse Gaussian delay absorption (MDT, Ntr); oral, double inverse Gaussian delay absorption (same dose, 2 pathways); oral, triple inverse Gaussian delay absorption (same dose, 3 pathways)</td>
 </tr>
 <tr>
 <td>PK - absorption variants</td>
@@ -250,12 +250,14 @@
 <li><strong>Transitions:</strong> one or several. With several, the same drug parameters for all, or separate ones.</li>
 </ol>
 <p>The equation is shown before you build. Each chosen rate is replaced by an expression of the same name, e.g. <code>kS0S1 = kS0S1_0 * (1 + Slope * C)</code>: change it in the Expressions tab as you wish. With the linear and log-linear shapes a negative slope can make a rate negative at a high exposure; the exponential shape cannot.</p>
+<p><strong>Distributed delay of the absorption</strong> (the “gamma delay” and “inverse Gaussian delay” models of the PK list, single, double and triple). Instead of one absorption rate, each molecule takes its own time to reach the blood, drawn from a distribution with a <strong>mean delay time MDT</strong> and a <strong>shape n = Ntr + 1</strong>: the CV of the arrival times is 1 / sqrt(n), the same spread as a chain of n transit stages, so MDT and Ntr mean the same thing as the MTT and Ntr of the transit models and of the Weibull. This is Phoenix’s <code>delayInfCpt</code>. A gamma delay with Ntr = 0 is the ordinary first-order absorption. The double and triple versions send the SAME dose along 2 or 3 parallel pathways (fast and slow), the fractions estimated in the logit domain; the central compartment is then written in as many pieces (<code>A1</code>, <code>AcD2</code>, <code>AcD3</code>) with <code>C = (A1 + AcD2 + ...) / V</code>. There is no depot and no Ka. You can also put a delay on any compartment you drew yourself: Doses tab &gt; “Distributed delay”. Details and worked examples: chapter 47.</p>
 <p><strong>Your own models and the shared models.</strong> Save puts your model in “My models” on your laptop: only you see it. The owner of the app can also share a drawn model with everybody: open it, click <strong>Share with the consultants</strong>, read the names that everybody will see, then <strong>Share it</strong>. Only the drawing, the names and the initial values are shared (rounded to one digit if you leave the box ticked), never the dataset. The model is in the library of every user after the next build of the app.</p>
 <p>How to choose:</p>
 <ul>
 <li>Start from the simplest model the data support: the NCA (terminal phase, Tmax, dose proportionality) and the log-scale plot of the concentrations guide the number of compartments and the absorption.</li>
 <li>A delay before the first measurable concentration: a lag time, or transit compartments if the rise is smooth.</li>
-<li>A double peak: split absorption, double Weibull.</li>
+<li>A double peak: split absorption, double Weibull, double gamma or inverse Gaussian delay.</li>
+<li>A smooth, spread-out rise that no single rate fits: a distributed delay (gamma or inverse Gaussian, see below).</li>
 <li>AUC rising more than in proportion to the dose: Michaelis-Menten elimination.</li>
 <li>The libraries are a start: every box and arrow can then be changed in the Compartments, Flows and Doses tabs.</li>
 </ul>

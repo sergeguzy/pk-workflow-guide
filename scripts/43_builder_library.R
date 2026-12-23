@@ -12,7 +12,7 @@
 #             mg_tpl_mkv, mg_tpl_mkv_expo, mg_mkv_pos
 ###############################################################################################
 
-#>>> QC piece G15: lines 3996-4278 of model_graph.R
+#>>> QC piece G15: lines 4088-4379 of model_graph.R
 
 # ---- built-in models (the library starts with them) ------------------------------------------------
 # route "iv", "oral" or "ivoral" (IV and oral doses in the same study: IV into A1 (bolus or infusion = inf),
@@ -181,6 +181,15 @@ MG_TEMPLATES <- list(
   "PK - oral, Weibull absorption (Ntr, Ktr)"             = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "weib1"),
   "PK - oral, double Weibull absorption (same dose, 2 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib2"), "weib2", list()),
   "PK - oral, triple Weibull absorption (same dose, 3 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list()),
+  # distributed delay of the absorption (Phoenix delayInfCpt): the dose arrives in the central compartment after a
+  # delay drawn from a Gamma / inverse Gaussian distribution (mean MDT, shape Ntr + 1); 2 / 3 parallel pathways
+  # split the SAME dose (fractions in the logit domain), as in the Phoenix double-absorption example
+  "PK - oral, gamma delay absorption (MDT, Ntr)"              = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "gam1"), "gam1", list()),
+  "PK - oral, double gamma delay absorption (same dose, 2 pathways)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "gam2"), "gam2", list()),
+  "PK - oral, triple gamma delay absorption (same dose, 3 pathways)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "gam3"), "gam3", list()),
+  "PK - oral, inverse Gaussian delay absorption (MDT, Ntr)"   = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "ig1"), "ig1", list()),
+  "PK - oral, double inverse Gaussian delay absorption (same dose, 2 pathways)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "ig2"), "ig2", list()),
+  "PK - oral, triple inverse Gaussian delay absorption (same dose, 3 pathways)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "ig3"), "ig3", list()),
   "PK - 1 compartment, oral, Michaelis-Menten"           = function() mg_tpl_pk(1, "oral", "mm"),
   "PK - 2 compartments, oral, linear + Michaelis-Menten" = function() mg_tpl_pk(2, "oral", "both"),
   "PK - oral, 3 transit compartments"                    = function() { m <- mg_empty(); for (n in c("Aa", "At1", "At2")) m <- mg_add_cmt(m, n, "amount")

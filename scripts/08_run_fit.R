@@ -172,7 +172,7 @@ run_bat_lines <- function(mmdl_name, json_name, cores, sim) c(
   "echo Finished. Results are in the newest fitmodel_* folder.",
   "pause")
 #<<< QC piece S03
-#>>> QC piece S11: lines 2754-2785 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S11: lines 2880-2911 of step3_make_mmdl_from_mdl.R
 
 # final estimates of a fit -> starting values of the next model
 fm_read_fit <- function(fit_dir, est) {
@@ -185,7 +185,7 @@ fm_read_fit <- function(fit_dir, est) {
   e$V <- g("tvV", e$V); e$Cl <- g("tvCl", e$Cl); e$Ka <- g("tvKa", e$Ka)
   if (!is.na(tv["tvMTT"])) e$MTT <- unname(tv["tvMTT"]); if (!is.na(tv["tvNtr"])) e$Ntr <- unname(tv["tvNtr"])
   if (!is.na(tv["tvTlag"])) e$Tlag <- unname(tv["tvTlag"])
-  for (p in c(fm_weib_pars(3, TRUE), paste0("Ka", 1:3))) if (!is.na(tv[paste0("tv", p)])) e[[p]] <- unname(tv[paste0("tv", p)])     # Weibull / split absorption
+  for (p in c(fm_weib_pars(3, TRUE), paste0("Ka", 1:3), paste0("MDT", 1:3))) if (!is.na(tv[paste0("tv", p)])) e[[p]] <- unname(tv[paste0("tv", p)])  # Weibull / split / delay absorption
   if (!is.na(tv["tvVmax"])) e$Vmax <- unname(tv["tvVmax"]); if (!is.na(tv["tvKm"])) e$Km <- unname(tv["tvKm"])
   e$th <- tv[is.finite(tv)]                       # all thetas (covariate effects -> starting values of the next SCM step)
   for (j in 2:3) { e[[paste0("V", j)]] <- g(paste0("tvV", j), e[[paste0("V", j)]]); e[[paste0("Cl", j)]] <- g(paste0("tvCl", j), e[[paste0("Cl", j)]]) }
@@ -206,7 +206,7 @@ fm_read_fit <- function(fit_dir, est) {
        ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
 }
 #<<< QC piece S11
-#>>> QC piece S16: lines 3480-3569 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S16: lines 3606-3697 of step3_make_mmdl_from_mdl.R
 
 .fm_norm <- function(x) { x <- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x <- sub("[[:space:]]+$", "", x)
   x <- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
@@ -233,9 +233,11 @@ fm_dosing_map <- function(cols) {
 fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, mname = NULL, desc = NULL, quiet = FALSE) {
   S <- ctx$S; M <- ctx$M; elim <- fm_elim_of(elim)
   estargs <- fm_fix_ode(estargs, elim)
-  if (fm_abs_of(M$abs)$type %in% c("transit", "weibull") && grepl("ODE=MatrixExponent", estargs, fixed = TRUE)) {
-    cat("   (transit / Weibull absorption: MatrixExponent cannot be used -> ODE solver set to DVERK)\n")
-    estargs <- sub("ODE=MatrixExponent", "ODE=DVERK", estargs, fixed = TRUE)
+  if (fm_abs_of(M$abs)$type %in% c("transit", "weibull", "delay") && grepl("ODE=MatrixExponent", estargs, fixed = TRUE)) {
+    # a distributed delay needs AutoDetect (as the transit statement: it switches to a stiff solver when the shape gets large)
+    sol <- if (fm_abs_of(M$abs)$type == "weibull") "DVERK" else "AutoDetect"
+    cat(sprintf("   (transit / Weibull / distributed-delay absorption: MatrixExponent cannot be used -> ODE solver set to %s)\n", sol))
+    estargs <- sub("ODE=MatrixExponent", paste0("ODE=", sol), estargs, fixed = TRUE)
   }
   if (is.null(mname)) mname <- sprintf("%s_%dcmt%s%s", ctx$stem, ncmt, fm_elim_tag(elim), fm_abs_tag(M$abs))
   mname <- fm_short_mname(mname, ctx$mdir)                       # Windows 260-character path limit (MPI: GEN.../Shared)
@@ -298,7 +300,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6759-6945 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6920-7106 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one

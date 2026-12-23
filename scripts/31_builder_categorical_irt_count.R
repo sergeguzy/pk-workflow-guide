@@ -17,7 +17,7 @@
 #             mg_cnt_default_hazard, mg_cnt_hazard, mg_cnt_pml, mg_add_count, mg_drop_count
 ###############################################################################################
 
-#>>> QC piece G02: lines 216-503 of model_graph.R
+#>>> QC piece G02: lines 226-513 of model_graph.R
 mg_cat <- function(m) { x <- m$cat; if (is.null(x) || !is.data.frame(x)) return(mg_empty()$cat)
   if (!"logits" %in% names(x)) x$logits <- rep("", nrow(x)); x$logits[is.na(x$logits)] <- ""     # models saved before the logit windows
   if (!"form" %in% names(x)) x$form <- rep("multi", nrow(x)); x$form[is.na(x$form) | !x$form %in% c("multi", "LL")] <- "multi"

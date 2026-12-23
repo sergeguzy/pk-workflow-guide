@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Initial estimates: one method per type of data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -194,6 +194,10 @@
 <tr>
 <td>Ktr, transit statement</td>
 <td>The Ktr of the last transit model fitted, with Ntr = N − 1 (at least 0.5). None fitted: Ktr = (Ntr + 1) × Ka. Then a quick pre-fit (below)</td>
+</tr>
+<tr>
+<td>MDT, Ntr (gamma or inverse Gaussian delay)</td>
+<td>MDT around the time of the observed maximum (1 pathway: 0.7 × it; 2 pathways: 0.5 and 3 ×; 3: 0.5, 2 and 6 ×), shape n = Ntr + 1 = 2 (CV of the delay 71 %)</td>
 </tr>
 </tbody>
 </table>

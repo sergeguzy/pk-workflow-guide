@@ -1,0 +1,47 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (amount), AcD2 (amount), AcD3 (amount)
+	# flows:
+	#   A1 -> elimination : rate = Cl * C
+	# responses: CObs = C
+	# dosecol AcD2 = A1
+	# dosecol AcD3 = A1
+	C = (A1 + AcD2 + AcD3) / V
+	DF1 = ilogit(logitF1)
+	DF2 = ilogit(logitF1 + dlogitF2) - DF1
+	DF3 = 1 - ilogit(logitF1 + dlogitF2)
+	Dn1 = Ntr1 + 1
+	Dn2 = Ntr2 + 1
+	Dn3 = Ntr3 + 1
+	delayInfCpt(A1, MDT1, Dn1, out = - (Cl * C), dist = InverseGaussian)       # the dose into A1 arrives after a InverseGaussian delay (mean MDT1)
+	delayInfCpt(AcD2, MDT2, Dn2, dist = InverseGaussian)       # the dose into AcD2 arrives after a InverseGaussian delay (mean MDT2)
+	delayInfCpt(AcD3, MDT3, Dn3, dist = InverseGaussian)       # the dose into AcD3 arrives after a InverseGaussian delay (mean MDT3)
+	dosepoint(A1, bioavail = (DF1))
+	dosepoint(AcD2, bioavail = (DF2))
+	dosepoint(AcD3, bioavail = (DF3))
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(V = tvV * exp(nV))
+	stparm(logitF1 = tvlogitF1)
+	stparm(dlogitF2 = tvdlogitF2)
+	stparm(Ntr1 = tvNtr1)
+	stparm(Ntr2 = tvNtr2)
+	stparm(Ntr3 = tvNtr3)
+	stparm(MDT1 = tvMDT1 * exp(nMDT1))
+	stparm(MDT2 = tvMDT2 * exp(nMDT2))
+	stparm(MDT3 = tvMDT3 * exp(nMDT3))
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvV = c(0, 10, ))
+	fixef(tvlogitF1 = c(, 0, ))
+	fixef(tvdlogitF2 = c(0, 1.386, ))
+	fixef(tvNtr1 = c(0, 1, 49))
+	fixef(tvNtr2 = c(0, 1, 49))
+	fixef(tvNtr3 = c(0, 1, 49))
+	fixef(tvMDT1 = c(0, 1, ))
+	fixef(tvMDT2 = c(0, 1, ))
+	fixef(tvMDT3 = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nCl, nV, nMDT1, nMDT2, nMDT3) = c(0.1, 0.1, 0.1, 0.1, 0.1))
+}

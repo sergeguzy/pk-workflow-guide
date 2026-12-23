@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 11 Stepwise covariate search (SCM) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 11. Stepwise covariate search (SCM)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Forward addition, then backward elimination of covariate effects.</td></tr><tr><th>Input</th><td>The final base model, the covariates</td></tr><tr><th>Output</th><td>scm_log.csv (every step), scm_final_covariate_effects.csv</td></tr><tr><th>To check</th><td>The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 11, click Source. Expected: 0 FAIL. This build: 22 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>Forward addition, then backward elimination of covariate effects.</td></tr><tr><th>Input</th><td>The final base model, the covariates</td></tr><tr><th>Output</th><td>scm_log.csv (every step), scm_final_covariate_effects.csv</td></tr><tr><th>To check</th><td>The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 11, click Source. Expected: 0 FAIL. This build: 22 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="11_covariate_search.R" download>Download 11_covariate_search.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/11_covariate_search.R" download>11_covariate_search.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,7 +96,7 @@
 #             scm_setup, scm_fit1, scm_p, scm_run, scm_effects, run_scm
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S32: lines 6349-6758 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S32: lines 6509-6919 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # COVARIATE ANALYSIS - stepwise covariate modeling (SCM) on the final base model
@@ -171,7 +171,8 @@ scm_params &lt;- function(M, base) {
   el &lt;- fm_elim_of(base$elim); n &lt;- base$ncmt                     # fallback: the standard parameters
   ab &lt;- fm_abs_of(if (!is.null(base$abs)) base$abs else M$abs)
   ka &lt;- if (is.na(M$ev)) character(0) else if (ab$type == "weibull") paste0("Ktr", seq_len(ab$k)) else
-    if (ab$type == "split") paste0("Ka", seq_len(ab$k)) else "Ka"                                               # Weibull: no Ka
+    if (ab$type == "delay") paste0("MDT", seq_len(ab$k)) else
+    if (ab$type == "split") paste0("Ka", seq_len(ab$k)) else "Ka"                                 # Weibull / delay: no Ka
   eta &lt;- c("V", if (el == "mm") "Vmax" else "Cl", ka)
   all &lt;- c("V", if (el != "mm") "Cl", if (el != "linear") c("Vmax", "Km"), ka,
            unlist(lapply(if (n &gt;= 2) 2:n else integer(0), function(j) c(paste0("V", j), paste0("Cl", j)))))

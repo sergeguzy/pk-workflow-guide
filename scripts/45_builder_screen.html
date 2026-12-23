@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 45 Model builder: the screen - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 45. Model builder: the screen</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>The boxes, lists and buttons of tab 4. No calculation.</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>Default values shown on the screen</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 45, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>The boxes, lists and buttons of tab 4. No calculation.</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>Default values shown on the screen</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 45, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="45_builder_screen.R" download>Download 45_builder_screen.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/45_builder_screen.R" download>45_builder_screen.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -94,7 +94,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B02: lines 575-1322 of model_builder.R
+#&gt;&gt;&gt; QC piece B02: lines 606-1367 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui &lt;- function(id) {
   ns &lt;- NS(id)
@@ -274,7 +274,21 @@ mb_ui &lt;- function(id) {
               w(120, numericInput(ns("tr_rate"), "Initial Ktr (1/h) / MTT (h)", 1, min = 0)),
               w(120, textInput(ns("tr_sfx"), "Name suffix", "", placeholder = "blank (2nd: 2)"))),
           div(class = "pk-btns mt-1", actionButton(ns("tr_add"), "Add transit statement", class = "btn-sm", icon = icon("plus"),
-                                                   style = "background:#7b4fa0; color:white; border-color:#7b4fa0")))),
+                                                   style = "background:#7b4fa0; color:white; border-color:#7b4fa0")),
+          # PML delayInfCpt (as in Phoenix): the dose arrives after a delay drawn from a distribution
+          tags$hr(class = "my-2"),
+          div(class = "small fw-bold", style = "color:#00897b", icon("wave-square"), " Distributed delay (PML delayInfCpt, as in Phoenix)"),
+          div(class = "small text-muted mb-1", "The dose into the chosen compartment arrives there spread out over time: the delay of each molecule ",
+              "is drawn from a distribution with MEAN delay time MDT and shape Ntr + 1 (the spread is the same as a chain of Ntr + 1 transit stages: ",
+              "CV = 1 / sqrt(Ntr + 1)). Gamma with Ntr = 0 is the ordinary first-order absorption. Shown in the diagram as a teal density on the dose arrow."),
+          uiOutput(ns("t_dly")),
+          row(w(130, selectInput(ns("dl_cmt"), "Where (dose into)", NULL)),
+              w(170, selectInput(ns("dl_dist"), "Distribution", c("Gamma" = "Gamma", "Inverse Gaussian" = "InverseGaussian", "Weibull" = "Weibull")))),
+          row(w(110, numericInput(ns("dl_mdt"), "Initial MDT (h)", 1, min = 0)),
+              w(100, numericInput(ns("dl_ntr"), "Initial Ntr", 1, min = 0, max = 49, step = 0.5)),
+              w(120, textInput(ns("dl_sfx"), "Name suffix", "1", placeholder = "1 (2nd: 2)"))),
+          div(class = "pk-btns mt-1", actionButton(ns("dl_add"), "Add distributed delay", class = "btn-sm", icon = icon("plus"),
+                                                   style = "background:#00897b; color:white; border-color:#00897b")))),
         tabPanel("Responses", value = "obs", div(class = "mt-2",
           uiOutput(ns("t_obs")),
           div(class = "small fw-bold", textOutput(ns("o_mode"), inline = TRUE)),

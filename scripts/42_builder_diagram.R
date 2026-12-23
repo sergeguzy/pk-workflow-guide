@@ -11,7 +11,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#>>> QC piece G14: lines 3809-3995 of model_graph.R
+#>>> QC piece G14: lines 3884-4087 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW <- 140; MG_BH <- 70
@@ -32,7 +32,7 @@ mg_layout <- function(m, pos = NULL) {
     out$x[out$name == n] <- 40 + L * 210; out$y[out$name == n] <- 190 + k * 190 }
   pk <- list(); for (n in peri) { pt <- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; k <- (pk[[pt]] %||% 0); pk[[pt]] <- k + 1
     out$x[out$name == n] <- out$x[out$name == pt] + (k - 0) * 150 - (if (k == 0) 0 else 75); out$y[out$name == n] <- 40 }
-  out$y <- out$y - min(out$y) + if (nrow(mg_trans(m))) 85 else 55           # room for the dose arrows (and transit chains) above
+  out$y <- out$y - min(out$y) + if (nrow(mg_trans(m)) || nrow(mg_dly(m))) 85 else 55   # room for the dose arrows (transit chains, delays) above
   out$x <- out$x - min(out$x) + if (any(!nzchar(f$from))) 110 else 30      # room for the input markers on the left
   if (!is.null(pos) && nrow(pos)) for (i in seq_len(nrow(out))) { j <- match(out$name[i], pos$name)
     if (!is.na(j)) { out$x[i] <- pos$x[j]; out$y[i] <- pos$y[j] } }
@@ -44,6 +44,7 @@ MG_COL <- c(k = "#2b7bba", cl = "#2e7d32", mm = "#c0392b", dist = "#7b4fa0", exp
 MG_MKV_COL <- "#00897b"                                    # Markov states and their transitions (teal)
 mg_svg <- function(m, pos = NULL, drag_id = "") {
   cm <- m$cmts; f <- m$flows; fp <- mg_flow_pars(m); L <- mg_layout(m, pos); bw <- MG_BW; bh <- MG_BH; trs <- mg_trans(m); RPL <- mg_replaced(m)
+  dls <- mg_dly(m)
   # MARKOV states (Responses > Markov): teal pill-shaped boxes holding P(state), teal transition arrows, a dashed teal frame per process
   MKX <- lapply(mg_mkv(m)$obs, function(o) mg_mkv_of(m, o)); mks <- unique(unlist(lapply(MKX, `[[`, "states")))
   mk_of <- function(n) { for (X in MKX) { k <- match(n, X$states); if (!is.na(k)) return(list(o = X$obs, code = X$codes[k], abs = n %in% X$absorbing)) }; NULL }
@@ -60,7 +61,7 @@ mg_svg <- function(m, pos = NULL, drag_id = "") {
   ends <- matrix(numeric(0), ncol = 2)                      # arrow end points: the dose arrow keeps away from them
   # zones a curved arrow should avoid: the elimination arrows below a box and the dose arrow above it
   zn <- do.call(rbind, c(lapply(unique(f$from[f$to == "elim" & nzchar(f$from)]), function(n) { q <- P(n); c(q[1] - 30, q[2] + bh, q[1] + bw + 30, q[2] + bh + 95) }),
-                         lapply(unique(c(m$doses$cmt, trs$cmt)), function(n) { q <- P(n); c(q[1], q[2] - if (n %in% trs$cmt) 75 else 45, q[1] + bw, q[2]) }), list(matrix(numeric(0), ncol = 4))))
+                         lapply(unique(c(m$doses$cmt, trs$cmt, dls$cmt)), function(n) { q <- P(n); c(q[1], q[2] - if (n %in% c(trs$cmt, dls$cmt)) 75 else 45, q[1] + bw, q[2]) }), list(matrix(numeric(0), ncol = 4))))
   hit_zone <- function(pts) { if (is.null(zn) || !nrow(zn)) return(0)
     sum(vapply(seq_len(nrow(zn)), function(j) sum(pts[, 1] > zn[j, 1] & pts[, 1] < zn[j, 3] & pts[, 2] > zn[j, 2] & pts[, 2] < zn[j, 4], na.rm = TRUE), 0)) }
   el <- character(0); lab <- character(0); pairs <- list(); elimk <- list(); ink <- list()
@@ -124,8 +125,24 @@ mg_svg <- function(m, pos = NULL, drag_id = "") {
     if (!is.null(MS)) { fill <- "#e0f2f1"; rx <- bh / 2; stc <- MG_MKV_COL                  # Markov state: probability, pill shape
       sub2 <- sprintf("P(%s = %s)%s", MS$o, MS$code, if (MS$abs) ", absorbing" else "") }
     dz <- m$doses[m$doses$cmt == n, , drop = FALSE]
-    tk <- match(n, trs$cmt)
-    dose <- if (!is.na(tk)) {
+    tk <- match(n, trs$cmt); dk2 <- match(n, dls$cmt)
+    dose <- if (!is.na(dk2)) {
+      # DISTRIBUTED DELAY (delayInfCpt): the dose arrives here after a delay drawn from a distribution -
+      # a teal bell-shaped density on the dose arrow (+ a dashed teal frame)
+      d1 <- if (nrow(dz)) dz[1, ] else NULL
+      tg <- c(if (is.null(d1)) "(no dose yet)" else "dose", if (!is.null(d1) && nzchar(d1$lag)) "lag", if (!is.null(d1) && nzchar(d1$bio)) "F")
+      cx <- p[1] + bw / 2; yc <- p[2] - 40; wb <- 64; hb <- 20
+      xs <- seq(-2.2, 2.6, length.out = 24); yb <- exp(-0.5 * xs^2)        # a density curve (drawn, not computed)
+      pts <- paste(sprintf("%.1f,%.1f", cx - wb / 2 + (xs + 2.2) / 4.8 * wb, yc + hb / 2 - yb * hb), collapse = " ")
+      paste0(sprintf("<rect x='%.0f' y='%.0f' width='%d' height='%d' rx='13' fill='none' stroke='#00897b' stroke-width='1.8' stroke-dasharray='5 3'/>", p[1] - 5, p[2] - 5, bw + 10, bh + 10),
+             sprintf("<text x='%.0f' y='%.0f' font-size='10' fill='#333' text-anchor='middle' paint-order='stroke' stroke='white' stroke-width='3'>%s <tspan fill='#00897b' font-weight='bold'>&#8594; %s delay (%s)</tspan></text>",
+                     cx, p[2] - 70, paste(tg, collapse = " + "), htmltools::htmlEscape(dls$dist[dk2]), htmltools::htmlEscape(dls$mdt[dk2])),
+             sprintf("<line x1='%.0f' y1='%.0f' x2='%.0f' y2='%.0f' stroke='#333' stroke-width='2' marker-end='url(#mga_dose)'/>", cx, p[2] - 66, cx, yc - hb / 2 - 2),
+             sprintf("<polyline points='%s' fill='none' stroke='#00897b' stroke-width='1.8'/>", pts),
+             sprintf("<title>delayInfCpt(%s, %s, %s, dist = %s): the dose into %s arrives after a delay with mean %s</title>",
+                     n, htmltools::htmlEscape(dls$mdt[dk2]), htmltools::htmlEscape(dls$shape[dk2]), dls$dist[dk2], n, htmltools::htmlEscape(dls$mdt[dk2])),
+             sprintf("<line x1='%.0f' y1='%.0f' x2='%.0f' y2='%.0f' stroke='#00897b' stroke-width='2.4' marker-end='url(#mga_dist)'/>", cx, yc + hb / 2 + 1, cx, p[2] - 7))
+    } else if (!is.na(tk)) {
       # TRANSIT STATEMENT: dose -> purple chain of transit stages -> the compartment (+ dashed purple frame)
       d1 <- if (nrow(dz)) dz[1, ] else NULL
       tg <- c(if (is.null(d1)) "(no dose yet)" else if (nzchar(d1$dur %||% "")) "zero-order" else if (isTRUE(d1$inf)) "infusion" else "dose",
@@ -176,7 +193,7 @@ mg_svg <- function(m, pos = NULL, drag_id = "") {
   X0 <- 0; Y0 <- 0
   if (nrow(ext)) { X0 <- min(0, min(ext[, 1]) - 20); Y0 <- min(0, min(ext[, 2]) - 25)
     W <- max(W, max(ext[, 1]) + 30); H <- max(H, max(ext[, 2]) + 30) }
-  for (n in intersect(trs$cmt, cm$name)) { q <- P(n); Y0 <- min(Y0, q[2] - 82); W <- max(W, q[1] + bw / 2 + 260) }   # transit chain + its label
+  for (n in intersect(c(trs$cmt, dls$cmt), cm$name)) { q <- P(n); Y0 <- min(Y0, q[2] - 82); W <- max(W, q[1] + bw / 2 + 260) }   # transit chain / delay + its label
   lo <- if (length(loose)) paste(vapply(seq_along(loose), function(k) sprintf("<text x='10' y='%.0f' font-size='11' fill='#1a5fa0'>observed: %s</text>", H - 12 - 16 * (length(loose) - k), htmltools::htmlEscape(loose[k])), ""), collapse = "") else ""
   if (length(exl)) { W <- max(W, max(7 * nchar(exl)) + 50); y1 <-H - 16 * length(loose) - 26 * length(exl) - 8
     lo <- paste0(lo, paste(vapply(seq_along(exl), function(k) { y <- y1 + 26 * (k - 1); w <- 7 * nchar(exl[k]) + 24

@@ -13,10 +13,11 @@
 #             mg_pow_name, mg_act, mg_act_norm, mg_act_of, mg_set_act, mg_act_live,
 #             mg_act_lhs, mg_act_rhs, mg_avar_names, mg_avar, mg_sync_avar, mg_set_avar,
 #             mg_proc, mg_proc_norm, mg_proc_lhs, mg_set_proc, mg_proc_vars, mg_tabs,
-#             mg_csv, mg_tab_vars, mg_table_lines, mg_bql_flag_obs, mg_has_bql, mg_trans
+#             mg_csv, mg_tab_vars, mg_table_lines, mg_bql_flag_obs, mg_has_bql, mg_trans,
+#             mg_dly, mg_add_dly
 ###############################################################################################
 
-#>>> QC piece G01: lines 1-215 of model_graph.R
+#>>> QC piece G01: lines 1-225 of model_graph.R
 ###############################################################################
 #  model_graph.R - GENERIC model description -> PML (core of the graphical builder)
 #
@@ -73,6 +74,11 @@ mg_empty <- function() list(
   # PML transit statement: the dose into cmt first goes through Ntr + 1 transit stages (mean transit time mtt),
   # deriv(cmt = ...) is written transit(cmt, mtt, ntr, max = 50, out = ...); mtt / ntr = expressions or parameters
   trans = mg_df(cmt = character(0), mtt = character(0), ntr = character(0)),
+  # PML DISTRIBUTED DELAY (delayInfCpt, as in Phoenix): the dose into cmt arrives after a delay drawn from a
+  # distribution - deriv(cmt = ...) is written delayInfCpt(cmt, mdt, shape, out = ..., dist = Gamma / InverseGaussian /
+  # Weibull). mdt = MEAN delay time; shape = the shape argument of that distribution (Gamma and Weibull: the shape
+  # MINUS ONE, >= 0; inverse Gaussian: the shape itself). mdt / shape = expressions or parameters.
+  dly   = mg_df(cmt = character(0), mdt = character(0), shape = character(0), dist = character(0)),
   # CATEGORICAL responses (ordered levels, PML multi()): obs row with err = "cat", pred = the driver (e.g. C, Ce, R);
   # nlev = number of levels; eff = drug effect ft: emax b*X/(X+ec50) / linear b*X / expr (the driver IS ft) / none;
   # levels = the original values in the data, in order ("2,5,8" -> coded 0, 1, 2 for multi(); the run recodes the column);
@@ -148,6 +154,7 @@ mg_cf <- function(m) { no <- function(why) list(ok = FALSE, why = why)
   if (any(nzchar(trimws(f$factor[okf])))) return(no("closed form: no arrival factor on the PK flows"))
   if (any(nzchar(cm$init[cm$name %in% pk]))) return(no("closed form: no initial amount in the PK compartments"))
   if (any(mg_trans(m)$cmt %in% pk)) return(no("closed form: no transit statement into the PK compartments"))
+  if (any(mg_dly(m)$cmt %in% pk)) return(no("closed form: no distributed delay (delayInfCpt) into the PK compartments"))
   if (length(setdiff(m$doses$cmt[m$doses$cmt %in% pk], c(cen, dep)))) return(no("closed form: doses only into the central compartment or the depot"))
   if (any(unlist(lapply(mg_act_live(m)$code, mg_act_lhs)) %in% pk)) return(no("closed form: the action code sets a PK compartment"))
   # a PK parameter replaced by an expression may change with time / concentration: cfMicro needs constant parameters
@@ -232,4 +239,8 @@ mg_table_lines <- function(m) { x <- mg_tabs(m)
 mg_bql_flag_obs <- function(m) { x <- mg_oopt(m); x$obs[x$bql == "flag" & x$obs %in% m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]] }
 mg_has_bql <- function(m) { x <- mg_oopt(m); any(nzchar(x$bql) & x$obs %in% m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]) }
 mg_trans <- function(m) { x <- m$trans; if (is.null(x) || !is.data.frame(x)) mg_empty()$trans else x }
+MG_DIST <- c("Gamma", "InverseGaussian", "Weibull")        # distributions of delayInfCpt
+mg_dly <- function(m) { x <- m$dly; if (is.null(x) || !is.data.frame(x)) mg_empty()$dly else x }
+mg_add_dly <- function(m, cmt, mdt, shape, dist = "Gamma") {
+  m$dly <- rbind(mg_dly(m), mg_df(cmt = cmt, mdt = mdt, shape = shape, dist = dist)); m }
 #<<< QC piece G01

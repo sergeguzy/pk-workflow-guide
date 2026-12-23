@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 19 Translation NONMEM to RsNLME and back - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 19. Translation NONMEM to RsNLME and back</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Translates a control stream into PML and a model into a control stream, with a report of what could not be translated.</td></tr><tr><th>Input</th><td>NONMEM control stream and dataset, or .mdl and dataset</td></tr><tr><th>Output</th><td>.mdl or .ctl, dataset, _translation_report.txt</td></tr><tr><th>To check</th><td>Every E, U and W line of the translation report</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 19, click Source. Expected: 0 FAIL. This build: 27 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Translates a control stream into PML and a model into a control stream, with a report of what could not be translated.</td></tr><tr><th>Input</th><td>NONMEM control stream and dataset, or .mdl and dataset</td></tr><tr><th>Output</th><td>.mdl or .ctl, dataset, _translation_report.txt</td></tr><tr><th>To check</th><td>Every E, U and W line of the translation report</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 19, click Source. Expected: 0 FAIL. This build: 27 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="19_nonmem_translation.R" download>Download 19_nonmem_translation.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/19_nonmem_translation.R" download>19_nonmem_translation.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -105,7 +105,7 @@
 #             nm_export_route
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S38: lines 7838-9159 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S38: lines 7999-9320 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NONMEM &lt;-&gt; RsNLME translator (start: a NONMEM control stream -&gt; .mdl + dataset;
@@ -137,7 +137,7 @@ TR_CODES &lt;- c(
   "E-RSNLME-07" = "User Fortran subroutines (OTHER=, $INFN, user PRED/ERROR files). RsNLME cannot call Fortran.",
   "E-RSNLME-09" = "NONMEM-only internal variables (COMRES, COM(), ICALL other than simulation, MIXNUM, IREP ...).",
   # ---- RsNLME -&gt; NONMEM: no NONMEM equivalent
-  "E-NONMEM-01" = "Gamma / Weibull distributed delay (delay(), delayInfCpt()). NONMEM has no distributed delay.",
+  "E-NONMEM-01" = "Gamma / inverse Gaussian / Weibull distributed delay (delay(), delayInfCpt()). NONMEM has no distributed delay.",
   "E-NONMEM-02" = "Linear interpolation of a covariate (interpolate()). NONMEM uses the value of the record only.",
   "E-NONMEM-03" = "QRPEM / IT2S-EM estimation method. NONMEM has no such method (closest: IMP / ITS).",
   "E-NONMEM-04" = "sequence{} code with sleep() (actions at times not in the data). NONMEM needs MTIME or extra records.",

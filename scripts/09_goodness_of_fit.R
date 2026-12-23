@@ -13,7 +13,7 @@
 #  Functions: fm_gof, fm_show_gof, fm_eta_cov
 ###############################################################################################
 
-#>>> QC piece S13: lines 2844-2891 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S13: lines 2970-3017 of step3_make_mmdl_from_mdl.R
 
 # GOF from residuals.csv of a fit
 fm_gof <- function(fit_dir, gof_dir) {
@@ -63,7 +63,7 @@ fm_gof <- function(fit_dir, gof_dir) {
   invisible(allp)
 }
 #<<< QC piece S13
-#>>> QC piece S29: lines 5626-5701 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S29: lines 5786-5861 of step3_make_mmdl_from_mdl.R
 
 # GOF: plots saved, panel shown in the Plots pane AND opened in front
 fm_show_gof <- function(m, label, all = FALSE) {

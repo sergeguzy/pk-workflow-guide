@@ -11,7 +11,7 @@
 #  Functions: mg_auto_mkv_run
 ###############################################################################################
 
-#>>> QC piece G10: lines 3054-3290 of model_graph.R
+#>>> QC piece G10: lines 3129-3365 of model_graph.R
 
 # ---- AUTOMATIC CONTINUOUS-TIME MARKOV ROUTE (the builder's transition-proportion algorithm, made automatic):
 #   1. the Markov model from the data: one state per value of the column, transitions both ways between the states, one-way

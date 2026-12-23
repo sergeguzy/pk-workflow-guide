@@ -11,15 +11,17 @@
 #  Source:    03_mdl_to_mmdl/step3_make_mmdl_from_mdl.R (copied word for word; do not edit
 #             here)
 #
-#  Functions: fm_report_weibull, fm_report_split, fm_se_hint, fm_report, fm_lrt, fm_nested,
-#             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
+#  Functions: fm_report_weibull, fm_report_delay, fm_report_split, fm_se_hint, fm_report,
+#             fm_lrt, fm_nested, fm_lrt_ref, fm_best, fm_final_box, fm_secondary,
+#             fm_param_table, fm_compare
 ###############################################################################################
 
-#>>> QC piece S24: lines 4923-5138 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S24: lines 5051-5298 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull <- function(tv, fit_dir = NULL) {
   if (!is.na(tv["tvKa1"]) && !is.na(tv["tvKa2"])) return(fm_report_split(tv, fit_dir))
+  if (!is.na(tv["tvMDT1"])) return(fm_report_delay(tv, fit_dir))
   if (is.na(tv["tvKtr1"]) || is.na(tv["tvNtr1"])) return(invisible(NULL))
   k <- if (!is.na(tv["tvKtr3"])) 3L else if (!is.na(tv["tvKtr2"])) 2L else 1L
   fr <- if (k == 1) 1 else fm_weib_fracs(tv[["tvlogitF1"]], if (k == 3) tv[["tvdlogitF2"]] else NULL)
@@ -43,6 +45,36 @@ fm_report_weibull <- function(tv, fit_dir = NULL) {
   invisible(W)
 }
 
+# distributed delay (delayInfCpt): mean delay time, shape and spread of the delay of each pathway (typical values).
+#   n = Ntr + 1 = the shape; SD of the delay = MDT / sqrt(n), so CV = 1 / sqrt(n) (as a chain of n transit stages);
+#   T50 = the time by which half of that pathway has arrived (median of the distribution, found numerically).
+fm_report_delay <- function(tv, fit_dir = NULL, dist = NULL) {
+  k <- if (!is.na(tv["tvMDT3"])) 3L else if (!is.na(tv["tvMDT2"])) 2L else 1L
+  if (is.null(dist)) {                        # which distribution? read it from the model code of the fit
+    dist <- "Gamma"
+    mf <- if (is.null(fit_dir)) character(0) else list.files(fit_dir, "\\.(mmdl|mdl|txt)$", full.names = TRUE)
+    for (f in mf) if (any(grepl("InverseGaussian", readLines(f, warn = FALSE), fixed = TRUE))) { dist <- "InverseGaussian"; break }
+  }
+  ig <- dist == "InverseGaussian"
+  fr <- if (k == 1) 1 else fm_weib_fracs(tv[["tvlogitF1"]], if (k == 3) tv[["tvdlogitF2"]] else NULL)
+  bio <- if (!is.na(tv["tvlogitbio"])) 1 / (1 + exp(-tv[["tvlogitbio"]])) else NA
+  W <- do.call(rbind, lapply(seq_len(k), function(i) {
+    mu <- tv[[paste0("tvMDT", i)]]; n <- max(tv[[paste0("tvNtr", i)]] + 1, 1e-6)
+    t50 <- tryCatch(stats::uniroot(function(t) (if (ig) fm_pig(t, mu, n * mu) else stats::pgamma(t, shape = n, rate = n / mu)) - 0.5,
+                                   c(1e-8, 1000 * mu))$root, error = function(e) NA_real_)
+    data.frame(Pathway = i, MDT = signif(mu, 4), Ntr = signif(n - 1, 4), shape_n = signif(n, 4),
+               SD_delay = signif(mu / sqrt(n), 4), CV_delay = signif(100 / sqrt(n), 3), T50 = signif(t50, 4),
+               Fraction = signif(fr[i], 4), Fabs = if (is.na(bio)) NA else signif(bio * fr[i], 4))
+  }))
+  if (is.na(bio)) W$Fabs <- NULL
+  cat(sprintf("\n%s delay absorption (%d pathway%s) - spread of the delay computed from MDT, Ntr:\n",
+              if (ig) "Inverse Gaussian" else "Gamma", k, if (k > 1) "s" else ""))
+  cat("   shape n = Ntr + 1,  SD of the delay = MDT / sqrt(n),  CV_delay (%) = 100 / sqrt(n)  (the CV of a chain of n transit stages)\n")
+  cat("   T50 = time after the dose by which half of that pathway has arrived in the central compartment\n")
+  print(W, row.names = FALSE)
+  if (!is.null(fit_dir)) try(utils::write.csv(W, file.path(fit_dir, "delay_absorption_parameters.csv"), row.names = FALSE), silent = TRUE)
+  invisible(W)
+}
 # split first-order absorption: fraction, Ka, absorption half-life and start time of each site (typical values)
 fm_report_split <- function(tv, fit_dir = NULL) {
   k <- if (!is.na(tv["tvKa3"])) 3L else 2L
@@ -228,12 +260,13 @@ fm_param_table <- function(fit_dir, out_dir) {
   if (!is.null(sc)) { cat("\nSecondary parameters (secondary() of the model: functions of the fixed effects; SE by the delta method):\n")
     print(sc, row.names = FALSE); utils::write.csv(sc, file.path(out_dir, "final_secondary_parameters.csv"), row.names = FALSE) }
   W <- fm_report_weibull(stats::setNames(est, th$Parameter))           # Weibull absorption: classical parameters
-  if (!is.null(W)) utils::write.csv(W, file.path(out_dir, if ("Ka" %in% names(W)) "final_split_absorption_parameters.csv" else "final_weibull_parameters.csv"), row.names = FALSE)
+  if (!is.null(W)) utils::write.csv(W, file.path(out_dir, if ("Ka" %in% names(W)) "final_split_absorption_parameters.csv" else
+    if ("MDT" %in% names(W)) "final_delay_absorption_parameters.csv" else "final_weibull_parameters.csv"), row.names = FALSE)
   cat("   written:", f, "\n")
   f
 }
 #<<< QC piece S24
-#>>> QC piece S28: lines 5611-5625 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S28: lines 5771-5785 of step3_make_mmdl_from_mdl.R
 
 fm_compare <- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")

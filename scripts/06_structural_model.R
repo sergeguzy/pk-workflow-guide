@@ -12,17 +12,18 @@
 #             here)
 #
 #  Functions: fm_geo, fm_fmt, fm_elim_of, fm_elim_flux, fm_elim_short, fm_elim_tag, fm_lab,
-#             fm_abs_of, fm_abs_tag, fm_abs_short, fm_abs_stages, fm_ktr_start,
-#             fm_split_sites, fm_split_pars, fm_sites_of, fm_site_pars, fm_abs_nested,
-#             fm_weib_sites, fm_weib_pars, fm_weib_lags, fm_dp_map, fm_weib_ab,
-#             fm_weib_fracs, fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init,
-#             fm_add_sd0, fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase,
-#             fm_custom_lines, fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home,
-#             fm_custom_start, fm_code_names, fm_newpar_default, fm_complete_params,
-#             fm_graph_file, fm_offer_edit, fm_edit_file
+#             fm_abs_of, fm_abs_tag, fm_abs_short, fm_dly_dist, fm_dly_fam, fm_dly_name,
+#             fm_dly_sites, fm_dly_pars, fm_abs_stages, fm_ktr_start, fm_split_sites,
+#             fm_split_pars, fm_sites_of, fm_site_pars, fm_abs_nested, fm_weib_sites,
+#             fm_weib_pars, fm_weib_lags, fm_dp_map, fm_pig, fm_weib_ab, fm_weib_fracs,
+#             fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init, fm_add_sd0,
+#             fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase, fm_custom_lines,
+#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home, fm_custom_start,
+#             fm_code_names, fm_newpar_default, fm_complete_params, fm_graph_file,
+#             fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#>>> QC piece S06: lines 1886-2027 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S06: lines 1886-2062 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -82,9 +83,20 @@ fm_lab <- function(m) {
 #             first-order rate Ka1, Ka2, Ka3 into the central compartment; same fractions (logit / cumulative
 #             logits) and the same optional lag times per site (site i starts at Tlag1 + ... + Tlagi) as the
 #             Weibull. First-order depots + dose point tlag work as they are for multiple doses (no clock needed).
+#   delay   : DISTRIBUTED DELAY of the absorption (PML delayInfCpt, as in Phoenix). The dose arrives in the central
+#             compartment spread out over time: the delay of each molecule is drawn from a distribution with
+#                mean delay time MDT_i  and  shape n_i = Ntr_i + 1
+#             so the spread is the same as a chain of n_i transit stages (CV = 1 / sqrt(n_i)) and MDT is comparable
+#             with the MTT of the transit models. dist = Gamma (Ntr = 0 is the ordinary first-order absorption) or
+#             InverseGaussian (its shape argument is n_i itself, written Dn_i = Ntr_i + 1).
+#             k = 2 / 3 parallel pathways split the SAME dose, with the same logit fractions as the Weibull; the
+#             central compartment is then written in k pieces (A1, AcD2, AcD3) with C = (A1 + AcD2 + ...) / V and
+#             all the elimination / distribution on the first piece (exactly as in the Phoenix example; checked
+#             against the exact convolution with the NLME engine: agreement to 0.0003 % of the peak).
 fm_abs_of    <- function(a) if (is.null(a) || is.null(a$type)) list(type = "first") else a
 fm_abs_tag   <- function(a) { a <- fm_abs_of(a); switch(a$type, first = if (isTRUE(a$lag)) "_lag" else "", chain = sprintf("_tr%d", as.integer(a$n)), transit = "_transit",
   weibull = paste0("_weib", as.integer(a$k), if (isTRUE(a$lag)) "lag" else ""),
+  delay = paste0("_", fm_dly_fam(a), as.integer(a$k)),
   split = paste0("_split", as.integer(a$k), if (isTRUE(a$lag)) "lag" else "")) }
 fm_abs_short <- function(a) { a <- fm_abs_of(a); switch(a$type, first = if (isTRUE(a$lag)) "first-order absorption with a lag time (Tlag)" else "first-order absorption",
   split  = sprintf("first-order absorption split over %d sites (Ka1..Ka%d%s)", as.integer(a$k), as.integer(a$k),
@@ -93,9 +105,19 @@ fm_abs_short <- function(a) { a <- fm_abs_of(a); switch(a$type, first = if (isTR
   transit = "transit statement (estimated number of transit compartments) + first-order absorption",
   weibull = if (a$k == 1) sprintf("Weibull absorption (1 release site%s)", if (isTRUE(a$lag)) ", lag time" else "") else
             sprintf("%s Weibull absorption (%d release sites%s)", if (a$k == 3) "triple" else "double", as.integer(a$k),
-                    if (isTRUE(a$lag)) ", a lag time per site" else "")) }
+                    if (isTRUE(a$lag)) ", a lag time per site" else ""),
+  delay = sprintf("%s%s delay absorption (%d pathway%s, MDT and Ntr each)", if (a$k == 3) "triple " else if (a$k == 2) "double " else "",
+                  fm_dly_name(a), as.integer(a$k), if (a$k > 1) "s" else "")) }
+# the distribution of a distributed delay: "Gamma" (default) or "InverseGaussian"
+fm_dly_dist <- function(a) { d <- fm_abs_of(a)$dist; if (is.null(d) || !nzchar(d)) "Gamma" else d }
+fm_dly_fam  <- function(a) if (fm_dly_dist(a) == "InverseGaussian") "ig" else "gam"
+fm_dly_name <- function(a) if (fm_dly_dist(a) == "InverseGaussian") "inverse Gaussian" else "gamma"
+# the pieces of the central compartment, one per pathway (the first IS the central compartment)
+fm_dly_sites <- function(k) c("A1", if (k >= 2) paste0("AcD", 2:k))
+# parameters of a distributed delay with k pathways
+fm_dly_pars  <- function(k) c(as.vector(rbind(paste0("MDT", 1:k), paste0("Ntr", 1:k))), if (k >= 2) "logitF1", if (k == 3) "dlogitF2")
 fm_abs_stages <- function(a, est) { a <- fm_abs_of(a)                        # number of stages of the chain
-  switch(a$type, first = 0, chain = as.numeric(a$n), transit = as.numeric(est$Ntr) + 1, weibull = 0, split = 0) }
+  switch(a$type, first = 0, chain = as.numeric(a$n), transit = as.numeric(est$Ntr) + 1, weibull = 0, delay = 0, split = 0) }
 # starting transit rate: a chain of N transit compartments: Ktr = N x Ka; the transit statement: the Ktr of the last chain fitted
 # (cand = the models fitted so far; Ktr = N / MTT) with Ntr = N - 1 (at least 0.5), else Ntr = 3 and Ktr = (Ntr + 1) x Ka
 fm_ktr_start <- function(abs, est, cand = list()) {
@@ -109,14 +131,21 @@ fm_ktr_start <- function(abs, est, cand = list()) {
 fm_split_sites <- function(ev, k) c(ev, if (k >= 2) paste0(ev, "S", 2:k))
 fm_split_pars  <- function(k, lag = FALSE) c(paste0("Ka", seq_len(k)), if (lag) paste0("Tlag", seq_len(k)), "logitF1", if (k == 3) "dlogitF2")
 # sites (dose compartments) and parameters of a multi-site absorption (Weibull or split)
-fm_sites_of <- function(ev, ab) if (ab$type == "weibull") fm_weib_sites(ev, ab$k) else if (ab$type == "split") fm_split_sites(ev, ab$k) else ev
-fm_site_pars <- function(ab) if (ab$type == "weibull") fm_weib_pars(ab$k, isTRUE(ab$lag)) else fm_split_pars(ab$k, isTRUE(ab$lag))
+fm_sites_of <- function(ev, ab) if (ab$type == "weibull") fm_weib_sites(ev, ab$k) else if (ab$type == "split") fm_split_sites(ev, ab$k) else
+  if (ab$type == "delay") fm_dly_sites(ab$k) else ev
+fm_site_pars <- function(ab) if (ab$type == "weibull") fm_weib_pars(ab$k, isTRUE(ab$lag)) else if (ab$type == "delay") fm_dly_pars(ab$k) else
+  fm_split_pars(ab$k, isTRUE(ab$lag))
 # is the absorption of model a nested in that of model b?  first in chain / transit; chain(n) in transit (Ntr = n - 1)
 # (Weibull models: not nested in the others -> compared with the AIC)
 fm_abs_nested <- function(aa, ab) { ta <- fm_abs_of(aa)$type; tb <- fm_abs_of(ab)$type
   la <- isTRUE(fm_abs_of(aa)$lag); lb <- isTRUE(fm_abs_of(ab)$lag)
+  ka <- as.integer(fm_abs_of(aa)$k %||% 0); kb <- as.integer(fm_abs_of(ab)$k %||% 0)
   (ta == "first" && tb == "first" && !la && lb) ||                      # first-order in first-order + Tlag (Tlag = 0)
-  (ta == "first" && !la && tb %in% c("chain", "transit")) || (ta == "chain" && tb == "transit") }
+  (ta == "first" && !la && tb %in% c("chain", "transit")) || (ta == "chain" && tb == "transit") ||
+  # distributed delay: 1 pathway nested in 2 nested in 3 (a fraction set to 0 / 1), same distribution;
+  # the first-order absorption is the gamma delay with Ntr = 0 (NOT a special case of the inverse Gaussian)
+  (ta == "delay" && tb == "delay" && identical(fm_dly_dist(aa), fm_dly_dist(ab)) && ka < kb) ||
+  (ta == "first" && !la && tb == "delay" && fm_dly_dist(ab) == "Gamma" && kb == 1) }
 # release sites (dose compartments) of a Weibull absorption: Aa, AaW2, AaW3
 fm_weib_sites <- function(ev, k) c(ev, if (k >= 2) paste0(ev, "W", 2:k))
 # parameters of a Weibull absorption with k sites
@@ -129,9 +158,16 @@ fm_weib_lags <- function(est, k, lag) if (!isTRUE(lag)) rep(0, k) else
 # dataset mapping of the dose points (+ the extra Weibull sites, fed by the same dose column)
 fm_dp_map <- function(ctx, M = ctx$M) {
   ab <- fm_abs_of(M$abs)
+  if (ab$type == "delay" && !is.na(M$ev)) {               # the pieces of the central compartment are the dose points:
+    other <- setdiff(ctx$dp, M$ev)                                          # the oral dose column feeds every one of them
+    return(c(if (length(other)) paste0(other, "=", other), paste0(fm_dly_sites(as.integer(ab$k)), "=", M$ev))) }
   c(paste0(ctx$dp, "=", ctx$dp),
     if (ab$type %in% c("weibull", "split") && !is.na(M$ev) && ab$k >= 2) { s <- fm_sites_of(M$ev, ab)[-1]; paste0(s, "=", M$ev) })
 }
+# CDF of the inverse Gaussian distribution (mean mu, shape parameter lambda; variance mu^3 / lambda)
+fm_pig <- function(x, mu, lambda) { x <- pmax(x, 0); s <- sqrt(lambda / pmax(x, 1e-12))
+  p <- stats::pnorm(s * (x / mu - 1)) + exp(pmin(2 * lambda / mu, 700)) * stats::pnorm(-s * (x / mu + 1))
+  ifelse(x <= 0, 0, pmin(pmax(p, 0), 1)) }
 # classical Weibull parameters from (Ntr, Ktr):  b = (Ntr + 1)^0.543,  a = MTT / Gamma(1 + 1/b)
 fm_weib_ab <- function(ntr, ktr) { n <- ntr + 1; b <- n^0.543; c(n = n, MTT = n / ktr, b = b, a = (n / ktr) / gamma(1 + 1 / b)) }
 # fractions from the logit parameters (double: 1 logit; triple: 2 cumulative logits, d = increment >= 0)
@@ -166,7 +202,7 @@ fm_elim_init <- function(est, elim, km0, init = NULL) {
   est
 }
 #<<< QC piece S06
-#>>> QC piece S08: lines 2124-2157 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S08: lines 2159-2192 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -202,7 +238,7 @@ fm_fix_ode <- function(estargs, elim) {
   estargs
 }
 #<<< QC piece S08
-#>>> QC piece S10: lines 2451-2753 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S10: lines 2501-2879 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -230,7 +266,16 @@ fm_absorption_phase <- function(ctx, base, estargs, host, yscale) {
              weib2 = "Double Weibull: dose split over 2 release sites (Ntr, Ktr each; fraction F1 in the logit domain)",
              weib3 = "Triple Weibull: dose split over 3 release sites (Ntr, Ktr each; 2 cumulative logits for the fractions)",
              split2 = "Split first-order: dose split over 2 absorption sites (Ka1, Ka2; fraction F1 in the logit domain)",
-             split3 = "Split first-order: dose split over 3 absorption sites (Ka1, Ka2, Ka3; 2 cumulative logits for the fractions)")
+             split3 = "Split first-order: dose split over 3 absorption sites (Ka1, Ka2, Ka3; 2 cumulative logits for the fractions)",
+             # distributed delay (delayInfCpt, as in Phoenix): only without an IV dose point, because the pathways
+             # ARE the central compartment (an IV dose would land in the same A1)
+             gam1 = "Gamma delay (Phoenix delayInfCpt): the whole dose arrives spread out (MDT, Ntr; no Ka)",
+             gam2 = "Double gamma delay: the same dose over 2 pathways (MDT, Ntr each; fraction F1 in the logit domain)",
+             gam3 = "Triple gamma delay: the same dose over 3 pathways (MDT, Ntr each; 2 cumulative logits for the fractions)",
+             ig1  = "Inverse Gaussian delay: the whole dose arrives spread out (MDT, Ntr; no Ka)",
+             ig2  = "Double inverse Gaussian delay: 2 pathways (MDT, Ntr each; fraction F1 in the logit domain)",
+             ig3  = "Triple inverse Gaussian delay: 3 pathways (MDT, Ntr each; 2 cumulative logits for the fractions)")
+    if (!is.na(M$iv)) tst <- tst[!grepl("^(gam|ig)[123]$", names(tst))]
     opts <- c(fin, unname(tst), "Stop here")
     def <- if (length(cand) > 1L) opts[grep("SUGGESTED", opts)[1]] else opts[1]
     ch <- match(ask_choice(sprintf("Absorption of the oral dose (%s) - what next?", M$ev), opts, def), opts)
@@ -245,7 +290,10 @@ fm_absorption_phase <- function(ctx, base, estargs, host, yscale) {
                   n = list(type = "chain", n = as.integer(ask_number("  Number of transit compartments n (integer)", 4, integer = TRUE, min = 1))),
                   trans = list(type = "transit"), weib1 = list(type = "weibull", k = 1L),
                   weib2 = list(type = "weibull", k = 2L), weib3 = list(type = "weibull", k = 3L),
-                  split2 = list(type = "split", k = 2L), split3 = list(type = "split", k = 3L))
+                  split2 = list(type = "split", k = 2L), split3 = list(type = "split", k = 3L),
+                  gam1 = list(type = "delay", k = 1L, dist = "Gamma"), gam2 = list(type = "delay", k = 2L, dist = "Gamma"),
+                  gam3 = list(type = "delay", k = 3L, dist = "Gamma"), ig1 = list(type = "delay", k = 1L, dist = "InverseGaussian"),
+                  ig2 = list(type = "delay", k = 2L, dist = "InverseGaussian"), ig3 = list(type = "delay", k = 3L, dist = "InverseGaussian"))
     if (abs$type %in% c("weibull", "split"))
       abs$lag <- if (abs$k == 1) ask_yn("A lag time (Tlag1 >= 0: the release starts Tlag1 after each dose)?", FALSE) else
         ask_yn(sprintf("A lag time per %s site? (site 1 starts at Tlag1, site 2 at Tlag1 + Tlag2%s; all >= 0)",
@@ -321,6 +369,32 @@ fm_absorption_phase <- function(ctx, base, estargs, host, yscale) {
         lg <- fm_weib_logits(f1, f2); e2$logitF1 <- unname(lg["logitF1"]); e2$dlogitF2 <- unname(lg["dlogitF2"])
         cat(sprintf("  -> F3 = %.2f;  logitF1 = %.3f, dlogitF2 = %.3f\n", 1 - f1 - f2, e2$logitF1, e2$dlogitF2))
       }
+    }
+    if (abs$type == "delay") {
+      # starting values: mean delay time around the time of the observed maximum (tmx), the pathways from fast to
+      #   slow (single: 0.7 x tmx; double: 0.5 and 3 x tmx; triple: 0.5, 2 and 6 x tmx), shape n = 2 (Ntr = 1)
+      #   - the same rule as the Weibull, so the two families start from the same spread
+      k <- abs$k; mn <- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
+      tmx <- max(mn[[1]][which.max(mn$.y)], 0.05)
+      mdt <- tmx * (if (k == 1) 0.7 else if (k == 2) c(0.5, 3) else c(0.5, 2, 6))
+      for (i in seq_len(k)) {
+        if (is.null(e2[[paste0("MDT", i)]]) || !is.finite(e2[[paste0("MDT", i)]])) e2[[paste0("MDT", i)]] <- signif(mdt[i], 3)
+        if (is.null(e2[[paste0("Ntr", i)]]) || !is.finite(e2[[paste0("Ntr", i)]]) || e2[[paste0("Ntr", i)]] < 0) e2[[paste0("Ntr", i)]] <- 1
+      }
+      for (i in 1:3) e2[[paste0("Tlag", i)]] <- NULL
+      if (k == 1) { e2$logitF1 <- NULL; e2$dlogitF2 <- NULL                        # single: the whole dose, no fraction
+      } else if (k == 2) {
+        if (is.null(e2$logitF1) || !is.null(e2$dlogitF2)) e2$logitF1 <- 0          # always proposed: 0 = 50 %
+        e2$dlogitF2 <- NULL
+      } else {
+        cat("\nInitial fractions of the dose (they become 2 cumulative logits, so F1 + F2 + F3 = 1, none negative):\n")
+        f1 <- ask_number("  Initial fraction F1 (pathway 1, fast)", 0.33, min = 0.01, max = 0.98)
+        f2 <- ask_number("  Initial fraction F2 (pathway 2)", signif(min(0.33, (1 - f1) / 2), 2), min = 0.005, max = 0.99 - f1)
+        lg <- fm_weib_logits(f1, f2); e2$logitF1 <- unname(lg["logitF1"]); e2$dlogitF2 <- unname(lg["dlogitF2"])
+        cat(sprintf("  -> F3 = %.2f;  logitF1 = %.3f, dlogitF2 = %.3f\n", 1 - f1 - f2, e2$logitF1, e2$dlogitF2))
+      }
+      cat(sprintf("\nMean delay time%s: %s h (shape n = Ntr + 1 = 2, so the CV of the delay is %.0f %%).\n",
+                  if (k > 1) "s" else "", paste(signif(mdt, 3), collapse = ", "), 100 / sqrt(2)))
     }
     ei <- e2; e2 <- fm_tune_abs(ctx, e2, base$ncmt, base$elim, abs, obs, yscale, gsub("[^a-z0-9]", "", fm_abs_tag(abs)))
     if (!ask_yn("Same estimation settings as the previous fit?", TRUE)) estargs <- ask_estargs(ode_default = "DVERK")
@@ -416,6 +490,27 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
                          "\tCL1 = logitF1                         # logit(F1)",
                          "\tCL2 = logitF1 + dlogitF2              # logit(F1 + F2)",
                          "\tF1 = ilogit(CL1)", "\tF2 = ilogit(CL2) - ilogit(CL1)", "\tF3 = 1 - ilogit(CL2)")) },
+    delay   = { k <- as.integer(ab$k); s <- fm_dly_sites(k); ig <- fm_dly_dist(ab) == "InverseGaussian"
+                c(sprintf("\t# absorption: %s (PML delayInfCpt, as in Phoenix).", fm_abs_short(ab)),
+                  sprintf("\t# The dose arrives in the central compartment spread out over time: the delay of each molecule is drawn"),
+                  sprintf("\t# from a %s distribution with MEAN delay time MDT_i and shape n_i = Ntr_i + 1, so its CV is", fm_dly_name(ab)),
+                  "\t# 1 / sqrt(n_i): the same spread as a chain of n_i transit stages (MDT is comparable with the MTT of those models).",
+                  if (!ig) "\t# Gamma: delayInfCpt takes the shape MINUS ONE (= Ntr); Ntr = 0 is the ordinary first-order absorption."
+                  else "\t# Inverse Gaussian: delayInfCpt takes the shape itself (Dn = Ntr + 1).",
+                  "\t# delayInfCpt handles multiple doses itself (every dose is spread out the same way: no dose clock needed).",
+                  if (k >= 2) c(sprintf("\t# %d parallel pathways share the SAME dose: the central compartment is written in %d pieces (%s),",
+                                        k, k, paste(s, collapse = ", ")),
+                                "\t# C = the sum / V, and all the elimination (and distribution) is written on the first piece - exactly",
+                                "\t# as in the Phoenix 2-pathway example; only the total has to be right (checked with the NLME engine)."),
+                  if (ig) sprintf("\tDn%1$d = Ntr%1$d + 1                      # shape of pathway %1$d", seq_len(k)),
+                  if (k == 1) NULL
+                  else if (k == 2) c("\t# fractions of the dose: logit domain, F1 + F2 = 1",
+                                "\tF1 = ilogit(logitF1)", "\tF2 = 1 - F1")
+                  else c("\t# fractions of the dose: 2 cumulative logits CL1 <= CL2 (dlogitF2 >= 0)",
+                         "\t#   -> F1, F2, F3 >= 0 and F1 + F2 + F3 = 1",
+                         "\tCL1 = logitF1                         # logit(F1)",
+                         "\tCL2 = logitF1 + dlogitF2              # logit(F1 + F2)",
+                         "\tF1 = ilogit(CL1)", "\tF2 = ilogit(CL2) - ilogit(CL1)", "\tF3 = 1 - ilogit(CL2)")) },
     split   = { k <- as.integer(ab$k); s <- fm_split_sites(ev, k); lag <- isTRUE(ab$lag)
                 c(sprintf("\t# absorption: %s -", fm_abs_short(ab)),
                   sprintf("\t# the oral dose is split over %d depots (%s), each absorbed first-order (Ka1..Ka%d) into the central compartment.", k, paste(s, collapse = ", "), k),
@@ -434,10 +529,14 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
   ssites <- if (spl) fm_split_sites(ev, ks) else character(0)
   weib <- ab$type == "weibull"; kw <- if (weib) as.integer(ab$k) else 0L
   wsites <- if (weib) fm_weib_sites(ev, kw) else character(0)
-  msite <- weib || spl; nsite <- max(kw, ks)                    # multi-site absorption: Lag / fraction parameters
-  a1_in <- if (is.na(ev)) "" else if (weib) paste0(paste(sprintf("h%d * %s", seq_len(kw), wsites), collapse = " + "), " ") else
+  dly <- ab$type == "delay"; kd <- if (dly) as.integer(ab$k) else 0L    # distributed delay: the dose points are
+  dsites <- if (dly) fm_dly_sites(kd) else character(0)                 # the pieces of the central compartment
+  msite <- weib || spl || dly; nsite <- max(kw, ks, kd)         # multi-site absorption: Lag / fraction parameters
+  a1_in <- if (is.na(ev) || dly) "" else if (weib) paste0(paste(sprintf("h%d * %s", seq_len(kw), wsites), collapse = " + "), " ") else
     if (spl) paste0(paste(sprintf("Ka%d * %s", seq_len(ks), ssites), collapse = " + "), " ") else paste0("Ka * ", aa, " ")
-  ev_dose <- if (is.na(ev)) NULL else if (spl) vapply(seq_len(ks), function(i)
+  ev_dose <- if (is.na(ev)) NULL else if (dly) vapply(seq_len(kd), function(i)
+      sprintf("\tdosepoint(%s%s)", dsites[i], if (kd >= 2) sprintf(", bioavail = (%sF%d)", if (bio) "bio * " else "", i) else
+                if (bio) ", bioavail = (bio)" else ""), "") else if (spl) vapply(seq_len(ks), function(i)
       sprintf("\tdosepoint(%s, %sbioavail = (%sF%d))", ssites[i], if (isTRUE(ab$lag)) sprintf("tlag = (Lag%d), ", i) else "",
               if (bio) "bio * " else "", i), "") else if (weib) vapply(seq_len(kw), function(i)
       sprintf("\tdosepoint(%s, %s%sdoafter = {tad%d = 0})", wsites[i], if (isTRUE(ab$lag)) sprintf("tlag = (Lag%d), ", i) else "",
@@ -447,7 +546,8 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
       if (length(args)) sprintf("\tdosepoint(%s, %s)", ev, paste(args, collapse = ", ")) else sprintf("\tdosepoint(%s)", ev) }
   # random effects: on Cl (linear, linear + MM) or on Vmax (MM only); Km (and Vmax in linear + MM) without eta
   om <- est$om; etas <- c("nV", if (elim == "mm") "nVmax" else "nCl", if (!is.na(ev) && !msite) "nKa",
-                          if (ab$type %in% c("chain", "transit")) "nMTT", if (weib) paste0("nKtr", seq_len(kw)), if (spl) paste0("nKa", seq_len(ks)))
+                          if (ab$type %in% c("chain", "transit")) "nMTT", if (weib) paste0("nKtr", seq_len(kw)), if (spl) paste0("nKa", seq_len(ks)),
+                          if (dly) paste0("nMDT", seq_len(kd)))
   wv <- function(n, d) { x <- est[[n]]; if (is.null(x) || !is.finite(x)) d else x }
   omv <- vapply(etas, function(e) if (!is.null(om) && !is.na(om[e])) om[[e]] else 0.1, numeric(1))
   c("test(){",
@@ -455,9 +555,15 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
             switch(elim, linear = "first-order (Cl)", mm = "Michaelis-Menten (Vmax, Km)", both = "first-order (Cl) + Michaelis-Menten (Vmax, Km)"),
             if (ncmt == 1) " - initial estimates from the NCA" else sprintf(" - initial estimates from the %d-compartment fit", ncmt - 1)),
     abs_lines,
-    sprintf("\tderiv(A1 = %s%s%s)", a1_in, elim_rhs, dist),
+    # the distributed delay replaces deriv(A1): the dose into each piece arrives after the delay; everything that
+    # leaves the central compartment (elimination, distribution) is written in the out = of the first piece
+    if (dly) c(sprintf("\tdelayInfCpt(%s, MDT1, %s, out = %s%s, dist = %s)", dsites[1], if (fm_dly_dist(ab) == "InverseGaussian") "Dn1" else "Ntr1",
+                       sub("^ ", "", paste0(elim_rhs, dist)), "", fm_dly_dist(ab)),
+               if (kd >= 2) sprintf("\tdelayInfCpt(%s, MDT%d, %s, dist = %s)", dsites[-1], 2:kd,
+                                    if (fm_dly_dist(ab) == "InverseGaussian") paste0("Dn", 2:kd) else paste0("Ntr", 2:kd), fm_dly_dist(ab)))
+    else sprintf("\tderiv(A1 = %s%s%s)", a1_in, elim_rhs, dist),
     vapply(per, function(j) sprintf("\tderiv(A%d = Cl%d * (C - C%d))", j, j, j), ""),
-    "\tC = A1 / V",
+    if (dly && kd >= 2) sprintf("\tC = (%s) / V", paste(dsites, collapse = " + ")) else "\tC = A1 / V",
     vapply(per, function(j) sprintf("\tC%d = A%d / V%d", j, j, j), ""),
     if (!is.na(iv)) (if (M$inf) "\tdosepoint(A1, duration = (Dur))" else "\tdosepoint(A1)"),
     ev_dose,
@@ -476,6 +582,8 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     if (ab$type == "transit") "\tstparm(Ntr = tvNtr)",
     if (weib) unlist(lapply(seq_len(kw), function(i) c(sprintf("\tstparm(Ntr%1$d = tvNtr%1$d)", i),
                                                       sprintf("\tstparm(Ktr%1$d = tvKtr%1$d * exp(nKtr%1$d))", i)))),
+    if (dly) unlist(lapply(seq_len(kd), function(i) c(sprintf("\tstparm(MDT%1$d = tvMDT%1$d * exp(nMDT%1$d))", i),
+                                                      sprintf("\tstparm(Ntr%1$d = tvNtr%1$d)", i)))),
     if (msite && isTRUE(ab$lag)) sprintf("\tstparm(Tlag%1$d = tvTlag%1$d)", seq_len(nsite)),
     if (msite && nsite >= 2) "\tstparm(logitF1 = tvlogitF1)",
     if (msite && nsite == 3) "\tstparm(dlogitF2 = tvdlogitF2)",
@@ -495,6 +603,10 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     if (weib) unlist(lapply(seq_len(kw), function(i) c(
       sprintf("\tfixef(tvNtr%d = c(-0.9, %s, 49))       # Weibull %d: n - 1 (shape b = (Ntr + 1)^0.543)", i, fm_fmt(wv(paste0("Ntr", i), i)), i),
       sprintf("\tfixef(tvKtr%d = c(0, %s, ))", i, fm_fmt(wv(paste0("Ktr", i), 1)))))),
+    if (dly) unlist(lapply(seq_len(kd), function(i) c(
+      sprintf("\tfixef(tvMDT%d = c(0, %s, ))       # pathway %d: MEAN delay time", i, fm_fmt(wv(paste0("MDT", i), 1)), i),
+      sprintf("\tfixef(tvNtr%d = c(0, %s, 49))       # pathway %d: shape n - 1 (CV of the delay = 1 / sqrt(n))", i,
+              fm_fmt(wv(paste0("Ntr", i), 1)), i)))),
     if (msite && isTRUE(ab$lag)) vapply(seq_len(nsite), function(i) sprintf("\tfixef(tvTlag%d = c(0, %s, ))      # %s", i,
       fm_fmt(wv(paste0("Tlag", i), 0.01)), if (i == 1) "lag time of site 1" else sprintf("extra lag of site %d after site %d (>= 0)", i, i - 1)), ""),
     if (msite && nsite >= 2) sprintf("\tfixef(tvlogitF1 = c(, %s, ))      # logit(F1)%s", fm_fmt(wv("logitF1", 0)), if (nsite == 2) " (0 = 50 %)" else ""),
@@ -507,7 +619,7 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #<<< QC piece S10
-#>>> QC piece S15: lines 3050-3479 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S15: lines 3176-3605 of step3_make_mmdl_from_mdl.R
 run_first_model <- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 <- nca$res[[r0]]
@@ -939,7 +1051,7 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #<<< QC piece S15
-#>>> QC piece S17: lines 3570-3700 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S17: lines 3698-3828 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) ->
@@ -1072,7 +1184,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 4909-4922 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 5037-5050 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

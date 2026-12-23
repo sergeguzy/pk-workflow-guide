@@ -57,7 +57,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1323-4499 of model_builder.R
+#>>> QC piece B03: lines 1368-4566 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -552,6 +552,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       updateSelectInput(session, "d_cmt", choices = cm, selected = keep("d_cmt", cm, if (length(cm)) cm[1] else ""))
       tc <- setdiff(unique(c(m$doses$cmt, cm)), mg_trans(m)$cmt)          # transit: dosed compartments first, not one that has one already
       updateSelectInput(session, "tr_cmt", choices = tc, selected = keep("tr_cmt", tc, if (length(tc)) tc[1] else ""))
+      dc2 <- setdiff(tc, mg_dly(m)$cmt)                                   # delay: not one that has a delay already either
+      updateSelectInput(session, "dl_cmt", choices = dc2, selected = keep("dl_cmt", dc2, if (length(dc2)) dc2[1] else ""))
       vc <- m$cmts$name[m$cmts$kind == "volume"]; c0 <- if ("A1" %in% vc) "A1" else if (length(vc)) vc[1] else ""
       updateSelectInput(session, "q_from", choices = vc, selected = c0)      # back to the central compartment after each change
       pc <- unique(c(m$cmts$conc[nzchar(m$cmts$conc)], m$defs$name, cm))
@@ -1187,6 +1189,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       m$cmts <- m$cmts[m$cmts$name != n, , drop = FALSE]; m$flows <- m$flows[m$flows$from != n & m$flows$to != n, , drop = FALSE]
       m$doses <- m$doses[m$doses$cmt != n, , drop = FALSE]
       tr <- mg_trans(m); if (nrow(tr)) m$trans <- tr[tr$cmt != n, , drop = FALSE]          # its transit statement goes too
+      dl <- mg_dly(m); if (nrow(dl)) for (i in rev(which(dl$cmt == n))) m <- mb_del_dly(m, i)   # its distributed delay too
       ids <- c(n, if (nzchar(cr$conc)) cr$conc)
       gone <- vapply(m$obs$pred, function(p) any(mg_ids(p) %in% ids), TRUE)
       if (any(gone)) { showNotification(paste("Removed the response(s) using", n, ":", paste(m$obs$name[gone], collapse = ", ")), type = "warning")
@@ -1196,6 +1199,9 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       if (what == "trans") { tr <- mg_trans(m); if (i > nrow(tr)) return()
         if (identical(a$act, "edit")) { showNotification("To change a transit statement: remove it (x) and add it again with the new settings.", type = "message"); return() }
         m <- mb_del_trans(m, i); setm(m); return() }
+      if (what == "dly") { dl <- mg_dly(m); if (i > nrow(dl)) return()
+        if (identical(a$act, "edit")) { showNotification("To change a distributed delay: remove it (x) and add it again with the new settings.", type = "message"); return() }
+        m <- mb_del_dly(m, i); setm(m); return() }
       if (i > nrow(m[[what]])) return()
       if (identical(a$act, "edit")) return(edit_row(what, i))
       if (what == "covs") m$covrel <- m$covrel[m$covrel$cov != m$covs$name[i], , drop = FALSE]      # its relationships go too
@@ -1222,7 +1228,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       if (!is.null(old)) {          # rename everywhere
         if (old$name != n) { f <- m$flows; f$from[f$from == old$name] <- n; f$to[f$to == old$name] <- n; m$flows <- f
           m$doses$col[m$doses$col == old$name] <- n; m$doses$cmt[m$doses$cmt == old$name] <- n
-          tr <- mg_trans(m); if (nrow(tr)) { tr$cmt[tr$cmt == old$name] <- n; m$trans <- tr } }
+          tr <- mg_trans(m); if (nrow(tr)) { tr$cmt[tr$cmt == old$name] <- n; m$trans <- tr }
+      dl <- mg_dly(m); if (nrow(dl)) { dl$cmt[dl$cmt == old$name] <- n; m$dly <- dl } }
         for (pr in list(c(old$name, n), c(old$conc, conc), c(old$vol, vol))) if (nzchar(pr[1]) && nzchar(pr[2]) && pr[1] != pr[2]) {
           m$obs$pred <- mb_word(m$obs$pred, pr[1], pr[2]); m$defs$expr <- mb_word(m$defs$expr, pr[1], pr[2]); m$flows$expr <- mb_word(m$flows$expr, pr[1], pr[2])
           m$doses$lag <- mb_word(m$doses$lag, pr[1], pr[2]); m$doses$bio <- mb_word(m$doses$bio, pr[1], pr[2]); m$cmts$init <- mb_word(m$cmts$init, pr[1], pr[2]) } }
@@ -1257,6 +1264,19 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       mb_table(ns, "trans", c("Dose into", "Mean transit time", "Ntr (stages - 1)"),
                lapply(seq_len(nrow(tr)), function(i) { d <- rv$m$defs$expr[rv$m$defs$name == tr$mtt[i]]
                  list(tags$code(tr$cmt[i]), if (length(d)) paste(tr$mtt[i], "=", d[1]) else tr$mtt[i], tr$ntr[i]) })) })
+    observeEvent(input$dl_add, { m <- rv$m; cm <- input$dl_cmt %||% ""
+      if (!nzchar(cm) || !cm %in% m$cmts$name) { showNotification("Choose the compartment the dose goes into.", type = "error"); return() }
+      r <- mb_add_dly(m, cm, input$dl_dist %||% "Gamma", input$dl_mdt, input$dl_ntr, trimws(input$dl_sfx %||% "1"))
+      if (is.character(r)) { showNotification(r, type = "error", duration = 8); return() }
+      if (!cm %in% m$doses$cmt) showNotification(sprintf("No dose goes into %s yet: the delay acts on the doses - add a dose point into %s (Doses tab).", cm, cm),
+                                                 type = "warning", duration = 10)
+      if (try_set(r, "dly")) showNotification(sprintf("%s delay added on %s (mean %s, shape %s)", input$dl_dist %||% "Gamma", cm,
+                                                      utils::tail(mg_dly(r), 1)$mdt, utils::tail(mg_dly(r), 1)$shape), type = "message") })
+    output$t_dly <- renderUI({ dl <- mg_dly(rv$m)
+      if (!nrow(dl)) return(div(class = "text-muted small mb-1", "No distributed delay."))
+      mb_table(ns, "dly", c("Dose into", "Distribution", "Mean delay time", "Shape"),
+               lapply(seq_len(nrow(dl)), function(i) { d <- rv$m$defs$expr[rv$m$defs$name == dl$shape[i]]
+                 list(tags$code(dl$cmt[i]), dl$dist[i], dl$mdt[i], if (length(d)) paste(dl$shape[i], "=", d[1]) else dl$shape[i]) })) })
     # ---- cores: one value, shown in the Run tab AND the Automatic tab (each box updates the other)
     observeEvent(input$auto_cores, { v <- max(1L, as.integer(input$auto_cores %||% 1))
       if (!identical(as.integer(input$run_cores %||% 1), v)) updateNumericInput(session, "run_cores", value = v) }, ignoreInit = TRUE)
@@ -2602,7 +2622,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       sel <- if (length(intersect(cur, L$id)) > 1L) intersect(cur, L$id) else L$id[L$kind == "cmt"]
       tagList(div(class = "small text-muted mb-1", "Pick the models in the order you want them tested (click them one after the other; x removes one; ",
                   "to change the order remove and pick again). Nested models: e.g. 1 compartment, 1 compartment + lag time, 2 compartments ...",
-                  if (any(L$kind == "abs")) " Absorption models (oral bolus): click in the box to add them (1 or 2 transit compartments, transit statement, Weibull, double or triple Weibull)."
+                  if (any(L$kind == "abs")) paste(" Absorption models (oral bolus): click in the box to add them (1 or 2 transit compartments, transit statement,",
+                                                  "Weibull, double or triple Weibull, gamma delay and inverse Gaussian delay - single, double or triple - as in Phoenix).")
                   else if (R$route == "ivoral") " (IV + oral: the traditional models; the lag time is on the oral dose; F estimated.)"
                   else if (R$route == "oral") " (Infusion into the depot: the traditional models only.)" else " (IV: the traditional models.)"),
               selectizeInput(ns("auto_mod"), NULL, stats::setNames(L$id, L$label), sel, multiple = TRUE, width = "100%",
@@ -2614,7 +2635,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
           div(class = "text-muted", "Rule: each model is compared with the best one so far (likelihood ratio test when nested, else AIC). For each number of compartments the lag time ",
               "choice of the best model is used first, then the other variant is tested; more compartments not significant = no more compartments.",
               if (any(L$kind[match(s, L$id)] == "abs", na.rm = TRUE)) paste(" Absorption models go on the number of compartments of the best model so far (initial Ktr = N x Ka for N transit compartments; transit statement:",
-                "the Ktr of the last chain tested and Ntr = N - 1, else Ntr = 1 and Ktr = 2 x Ka); one rejected by the likelihood ratio test (nested) stops its family (transit / Weibull),",
+                "the Ktr of the last chain tested and Ntr = N - 1, else Ntr = 1 and Ktr = 2 x Ka); one rejected by the likelihood ratio test (nested) stops its family",
+                "(transit / Weibull / gamma delay / inverse Gaussian delay),",
                 "one that only loses on AIC does not. Once one is kept,",
                 "later compartment models keep that absorption."))) })
     output$auto_covs <- renderUI({ cv <- auto_cv()

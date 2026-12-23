@@ -13,7 +13,7 @@
 #             mg_strip_val
 ###############################################################################################
 
-#>>> QC piece G05: lines 1631-1859 of model_graph.R
+#>>> QC piece G05: lines 1652-1880 of model_graph.R
 
 # ---- covariate search (SCM) of a drawn model. Runs in the step 3 process (tab 3): the step 3 SCM (scm_run:
 # forward inclusion / backward elimination, chi-square on the drop in -2LL) with step 3 fits (fm2_fit: validation,

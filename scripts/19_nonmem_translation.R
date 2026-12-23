@@ -22,7 +22,7 @@
 #             nm_export_route
 ###############################################################################################
 
-#>>> QC piece S38: lines 7838-9159 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S38: lines 7999-9320 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NONMEM <-> RsNLME translator (start: a NONMEM control stream -> .mdl + dataset;
@@ -54,7 +54,7 @@ TR_CODES <- c(
   "E-RSNLME-07" = "User Fortran subroutines (OTHER=, $INFN, user PRED/ERROR files). RsNLME cannot call Fortran.",
   "E-RSNLME-09" = "NONMEM-only internal variables (COMRES, COM(), ICALL other than simulation, MIXNUM, IREP ...).",
   # ---- RsNLME -> NONMEM: no NONMEM equivalent
-  "E-NONMEM-01" = "Gamma / Weibull distributed delay (delay(), delayInfCpt()). NONMEM has no distributed delay.",
+  "E-NONMEM-01" = "Gamma / inverse Gaussian / Weibull distributed delay (delay(), delayInfCpt()). NONMEM has no distributed delay.",
   "E-NONMEM-02" = "Linear interpolation of a covariate (interpolate()). NONMEM uses the value of the record only.",
   "E-NONMEM-03" = "QRPEM / IT2S-EM estimation method. NONMEM has no such method (closest: IMP / ITS).",
   "E-NONMEM-04" = "sequence{} code with sleep() (actions at times not in the data). NONMEM needs MTIME or extra records.",

@@ -162,6 +162,17 @@ mb-dat_path-label
 mb-dat_strat
 mb-dat_strat-label
 mb-dl
+mb-dl_add
+mb-dl_cmt
+mb-dl_cmt-label
+mb-dl_dist
+mb-dl_dist-label
+mb-dl_mdt
+mb-dl_mdt-label
+mb-dl_ntr
+mb-dl_ntr-label
+mb-dl_sfx
+mb-dl_sfx-label
 mb-ed_graph
 mb-ed_info
 mb-ed_sl
@@ -504,6 +515,7 @@ mb-t_cmts
 mb-t_covrel
 mb-t_covs
 mb-t_defs
+mb-t_dly
 mb-t_doses
 mb-t_flows
 mb-t_obs

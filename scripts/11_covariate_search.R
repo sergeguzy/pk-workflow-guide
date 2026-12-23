@@ -13,7 +13,7 @@
 #             scm_setup, scm_fit1, scm_p, scm_run, scm_effects, run_scm
 ###############################################################################################
 
-#>>> QC piece S32: lines 6349-6758 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S32: lines 6509-6919 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # COVARIATE ANALYSIS - stepwise covariate modeling (SCM) on the final base model
@@ -88,7 +88,8 @@ scm_params <- function(M, base) {
   el <- fm_elim_of(base$elim); n <- base$ncmt                     # fallback: the standard parameters
   ab <- fm_abs_of(if (!is.null(base$abs)) base$abs else M$abs)
   ka <- if (is.na(M$ev)) character(0) else if (ab$type == "weibull") paste0("Ktr", seq_len(ab$k)) else
-    if (ab$type == "split") paste0("Ka", seq_len(ab$k)) else "Ka"                                               # Weibull: no Ka
+    if (ab$type == "delay") paste0("MDT", seq_len(ab$k)) else
+    if (ab$type == "split") paste0("Ka", seq_len(ab$k)) else "Ka"                                 # Weibull / delay: no Ka
   eta <- c("V", if (el == "mm") "Vmax" else "Cl", ka)
   all <- c("V", if (el != "mm") "Cl", if (el != "linear") c("Vmax", "Km"), ka,
            unlist(lapply(if (n >= 2) 2:n else integer(0), function(j) c(paste0("V", j), paste0("Cl", j)))))

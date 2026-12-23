@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 42 Model builder: the picture of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 42. Model builder: the picture of the model</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Places the boxes and draws the diagram. No calculation.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>The diagram</td></tr><tr><th>To check</th><td>The diagram shows every compartment and flow of the PML</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 42, click Source. Expected: 0 FAIL. This build: 29 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Places the boxes and draws the diagram. No calculation.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>The diagram</td></tr><tr><th>To check</th><td>The diagram shows every compartment and flow of the PML</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 42, click Source. Expected: 0 FAIL. This build: 29 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="42_builder_diagram.R" download>Download 42_builder_diagram.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/42_builder_diagram.R" download>42_builder_diagram.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -94,7 +94,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G14: lines 3809-3995 of model_graph.R
+#&gt;&gt;&gt; QC piece G14: lines 3884-4087 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW &lt;- 140; MG_BH &lt;- 70
@@ -115,7 +115,7 @@ mg_layout &lt;- function(m, pos = NULL) {
     out$x[out$name == n] &lt;- 40 + L * 210; out$y[out$name == n] &lt;- 190 + k * 190 }
   pk &lt;- list(); for (n in peri) { pt &lt;- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; k &lt;- (pk[[pt]] %||% 0); pk[[pt]] &lt;- k + 1
     out$x[out$name == n] &lt;- out$x[out$name == pt] + (k - 0) * 150 - (if (k == 0) 0 else 75); out$y[out$name == n] &lt;- 40 }
-  out$y &lt;- out$y - min(out$y) + if (nrow(mg_trans(m))) 85 else 55           # room for the dose arrows (and transit chains) above
+  out$y &lt;- out$y - min(out$y) + if (nrow(mg_trans(m)) || nrow(mg_dly(m))) 85 else 55   # room for the dose arrows (transit chains, delays) above
   out$x &lt;- out$x - min(out$x) + if (any(!nzchar(f$from))) 110 else 30      # room for the input markers on the left
   if (!is.null(pos) &amp;&amp; nrow(pos)) for (i in seq_len(nrow(out))) { j &lt;- match(out$name[i], pos$name)
     if (!is.na(j)) { out$x[i] &lt;- pos$x[j]; out$y[i] &lt;- pos$y[j] } }
@@ -127,6 +127,7 @@ MG_COL &lt;- c(k = "#2b7bba", cl = "#2e7d32", mm = "#c0392b", dist = "#7b4fa0", 
 MG_MKV_COL &lt;- "#00897b"                                    # Markov states and their transitions (teal)
 mg_svg &lt;- function(m, pos = NULL, drag_id = "") {
   cm &lt;- m$cmts; f &lt;- m$flows; fp &lt;- mg_flow_pars(m); L &lt;- mg_layout(m, pos); bw &lt;- MG_BW; bh &lt;- MG_BH; trs &lt;- mg_trans(m); RPL &lt;- mg_replaced(m)
+  dls &lt;- mg_dly(m)
   # MARKOV states (Responses &gt; Markov): teal pill-shaped boxes holding P(state), teal transition arrows, a dashed teal frame per process
   MKX &lt;- lapply(mg_mkv(m)$obs, function(o) mg_mkv_of(m, o)); mks &lt;- unique(unlist(lapply(MKX, `[[`, "states")))
   mk_of &lt;- function(n) { for (X in MKX) { k &lt;- match(n, X$states); if (!is.na(k)) return(list(o = X$obs, code = X$codes[k], abs = n %in% X$absorbing)) }; NULL }
@@ -143,7 +144,7 @@ mg_svg &lt;- function(m, pos = NULL, drag_id = "") {
   ends &lt;- matrix(numeric(0), ncol = 2)                      # arrow end points: the dose arrow keeps away from them
   # zones a curved arrow should avoid: the elimination arrows below a box and the dose arrow above it
   zn &lt;- do.call(rbind, c(lapply(unique(f$from[f$to == "elim" &amp; nzchar(f$from)]), function(n) { q &lt;- P(n); c(q[1] - 30, q[2] + bh, q[1] + bw + 30, q[2] + bh + 95) }),
-                         lapply(unique(c(m$doses$cmt, trs$cmt)), function(n) { q &lt;- P(n); c(q[1], q[2] - if (n %in% trs$cmt) 75 else 45, q[1] + bw, q[2]) }), list(matrix(numeric(0), ncol = 4))))
+                         lapply(unique(c(m$doses$cmt, trs$cmt, dls$cmt)), function(n) { q &lt;- P(n); c(q[1], q[2] - if (n %in% c(trs$cmt, dls$cmt)) 75 else 45, q[1] + bw, q[2]) }), list(matrix(numeric(0), ncol = 4))))
   hit_zone &lt;- function(pts) { if (is.null(zn) || !nrow(zn)) return(0)
     sum(vapply(seq_len(nrow(zn)), function(j) sum(pts[, 1] &gt; zn[j, 1] &amp; pts[, 1] &lt; zn[j, 3] &amp; pts[, 2] &gt; zn[j, 2] &amp; pts[, 2] &lt; zn[j, 4], na.rm = TRUE), 0)) }
   el &lt;- character(0); lab &lt;- character(0); pairs &lt;- list(); elimk &lt;- list(); ink &lt;- list()
@@ -207,8 +208,24 @@ mg_svg &lt;- function(m, pos = NULL, drag_id = "") {
     if (!is.null(MS)) { fill &lt;- "#e0f2f1"; rx &lt;- bh / 2; stc &lt;- MG_MKV_COL                  # Markov state: probability, pill shape
       sub2 &lt;- sprintf("P(%s = %s)%s", MS$o, MS$code, if (MS$abs) ", absorbing" else "") }
     dz &lt;- m$doses[m$doses$cmt == n, , drop = FALSE]
-    tk &lt;- match(n, trs$cmt)
-    dose &lt;- if (!is.na(tk)) {
+    tk &lt;- match(n, trs$cmt); dk2 &lt;- match(n, dls$cmt)
+    dose &lt;- if (!is.na(dk2)) {
+      # DISTRIBUTED DELAY (delayInfCpt): the dose arrives here after a delay drawn from a distribution -
+      # a teal bell-shaped density on the dose arrow (+ a dashed teal frame)
+      d1 &lt;- if (nrow(dz)) dz[1, ] else NULL
+      tg &lt;- c(if (is.null(d1)) "(no dose yet)" else "dose", if (!is.null(d1) &amp;&amp; nzchar(d1$lag)) "lag", if (!is.null(d1) &amp;&amp; nzchar(d1$bio)) "F")
+      cx &lt;- p[1] + bw / 2; yc &lt;- p[2] - 40; wb &lt;- 64; hb &lt;- 20
+      xs &lt;- seq(-2.2, 2.6, length.out = 24); yb &lt;- exp(-0.5 * xs^2)        # a density curve (drawn, not computed)
+      pts &lt;- paste(sprintf("%.1f,%.1f", cx - wb / 2 + (xs + 2.2) / 4.8 * wb, yc + hb / 2 - yb * hb), collapse = " ")
+      paste0(sprintf("&lt;rect x='%.0f' y='%.0f' width='%d' height='%d' rx='13' fill='none' stroke='#00897b' stroke-width='1.8' stroke-dasharray='5 3'/&gt;", p[1] - 5, p[2] - 5, bw + 10, bh + 10),
+             sprintf("&lt;text x='%.0f' y='%.0f' font-size='10' fill='#333' text-anchor='middle' paint-order='stroke' stroke='white' stroke-width='3'&gt;%s &lt;tspan fill='#00897b' font-weight='bold'&gt;&amp;#8594; %s delay (%s)&lt;/tspan&gt;&lt;/text&gt;",
+                     cx, p[2] - 70, paste(tg, collapse = " + "), htmltools::htmlEscape(dls$dist[dk2]), htmltools::htmlEscape(dls$mdt[dk2])),
+             sprintf("&lt;line x1='%.0f' y1='%.0f' x2='%.0f' y2='%.0f' stroke='#333' stroke-width='2' marker-end='url(#mga_dose)'/&gt;", cx, p[2] - 66, cx, yc - hb / 2 - 2),
+             sprintf("&lt;polyline points='%s' fill='none' stroke='#00897b' stroke-width='1.8'/&gt;", pts),
+             sprintf("&lt;title&gt;delayInfCpt(%s, %s, %s, dist = %s): the dose into %s arrives after a delay with mean %s&lt;/title&gt;",
+                     n, htmltools::htmlEscape(dls$mdt[dk2]), htmltools::htmlEscape(dls$shape[dk2]), dls$dist[dk2], n, htmltools::htmlEscape(dls$mdt[dk2])),
+             sprintf("&lt;line x1='%.0f' y1='%.0f' x2='%.0f' y2='%.0f' stroke='#00897b' stroke-width='2.4' marker-end='url(#mga_dist)'/&gt;", cx, yc + hb / 2 + 1, cx, p[2] - 7))
+    } else if (!is.na(tk)) {
       # TRANSIT STATEMENT: dose -&gt; purple chain of transit stages -&gt; the compartment (+ dashed purple frame)
       d1 &lt;- if (nrow(dz)) dz[1, ] else NULL
       tg &lt;- c(if (is.null(d1)) "(no dose yet)" else if (nzchar(d1$dur %||% "")) "zero-order" else if (isTRUE(d1$inf)) "infusion" else "dose",
@@ -259,7 +276,7 @@ mg_svg &lt;- function(m, pos = NULL, drag_id = "") {
   X0 &lt;- 0; Y0 &lt;- 0
   if (nrow(ext)) { X0 &lt;- min(0, min(ext[, 1]) - 20); Y0 &lt;- min(0, min(ext[, 2]) - 25)
     W &lt;- max(W, max(ext[, 1]) + 30); H &lt;- max(H, max(ext[, 2]) + 30) }
-  for (n in intersect(trs$cmt, cm$name)) { q &lt;- P(n); Y0 &lt;- min(Y0, q[2] - 82); W &lt;- max(W, q[1] + bw / 2 + 260) }   # transit chain + its label
+  for (n in intersect(c(trs$cmt, dls$cmt), cm$name)) { q &lt;- P(n); Y0 &lt;- min(Y0, q[2] - 82); W &lt;- max(W, q[1] + bw / 2 + 260) }   # transit chain / delay + its label
   lo &lt;- if (length(loose)) paste(vapply(seq_along(loose), function(k) sprintf("&lt;text x='10' y='%.0f' font-size='11' fill='#1a5fa0'&gt;observed: %s&lt;/text&gt;", H - 12 - 16 * (length(loose) - k), htmltools::htmlEscape(loose[k])), ""), collapse = "") else ""
   if (length(exl)) { W &lt;- max(W, max(7 * nchar(exl)) + 50); y1 &lt;-H - 16 * length(loose) - 26 * length(exl) - 8
     lo &lt;- paste0(lo, paste(vapply(seq_along(exl), function(k) { y &lt;- y1 + 26 * (k - 1); w &lt;- 7 * nchar(exl[k]) + 24

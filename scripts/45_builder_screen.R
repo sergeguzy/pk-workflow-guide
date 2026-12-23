@@ -11,7 +11,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#>>> QC piece B02: lines 575-1322 of model_builder.R
+#>>> QC piece B02: lines 606-1367 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui <- function(id) {
   ns <- NS(id)
@@ -191,7 +191,21 @@ mb_ui <- function(id) {
               w(120, numericInput(ns("tr_rate"), "Initial Ktr (1/h) / MTT (h)", 1, min = 0)),
               w(120, textInput(ns("tr_sfx"), "Name suffix", "", placeholder = "blank (2nd: 2)"))),
           div(class = "pk-btns mt-1", actionButton(ns("tr_add"), "Add transit statement", class = "btn-sm", icon = icon("plus"),
-                                                   style = "background:#7b4fa0; color:white; border-color:#7b4fa0")))),
+                                                   style = "background:#7b4fa0; color:white; border-color:#7b4fa0")),
+          # PML delayInfCpt (as in Phoenix): the dose arrives after a delay drawn from a distribution
+          tags$hr(class = "my-2"),
+          div(class = "small fw-bold", style = "color:#00897b", icon("wave-square"), " Distributed delay (PML delayInfCpt, as in Phoenix)"),
+          div(class = "small text-muted mb-1", "The dose into the chosen compartment arrives there spread out over time: the delay of each molecule ",
+              "is drawn from a distribution with MEAN delay time MDT and shape Ntr + 1 (the spread is the same as a chain of Ntr + 1 transit stages: ",
+              "CV = 1 / sqrt(Ntr + 1)). Gamma with Ntr = 0 is the ordinary first-order absorption. Shown in the diagram as a teal density on the dose arrow."),
+          uiOutput(ns("t_dly")),
+          row(w(130, selectInput(ns("dl_cmt"), "Where (dose into)", NULL)),
+              w(170, selectInput(ns("dl_dist"), "Distribution", c("Gamma" = "Gamma", "Inverse Gaussian" = "InverseGaussian", "Weibull" = "Weibull")))),
+          row(w(110, numericInput(ns("dl_mdt"), "Initial MDT (h)", 1, min = 0)),
+              w(100, numericInput(ns("dl_ntr"), "Initial Ntr", 1, min = 0, max = 49, step = 0.5)),
+              w(120, textInput(ns("dl_sfx"), "Name suffix", "1", placeholder = "1 (2nd: 2)"))),
+          div(class = "pk-btns mt-1", actionButton(ns("dl_add"), "Add distributed delay", class = "btn-sm", icon = icon("plus"),
+                                                   style = "background:#00897b; color:white; border-color:#00897b")))),
         tabPanel("Responses", value = "obs", div(class = "mt-2",
           uiOutput(ns("t_obs")),
           div(class = "small fw-bold", textOutput(ns("o_mode"), inline = TRUE)),

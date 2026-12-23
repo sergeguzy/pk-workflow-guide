@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 12 Visual predictive check (VPC) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -100,7 +100,7 @@
 #             fm_vpc_existing
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S30: lines 5702-6260 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S30: lines 5862-6420 of step3_make_mmdl_from_mdl.R
 
 # categorical columns of any dataset (2..12 levels, not structural / time-like) -&gt; VPC strata candidates
 fm_cats_of &lt;- function(d, idcol, excl = character(0)) {
@@ -661,7 +661,7 @@ fm_add_catcovs &lt;- function(mmdl, mdl = NULL, cols, inplace = FALSE) {
   invisible(c(mdl = out_mdl, mmdl = out_mm))
 }
 #&lt;&lt;&lt; QC piece S30
-#&gt;&gt;&gt; QC piece S34: lines 6946-7001 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S34: lines 7107-7162 of step3_make_mmdl_from_mdl.R
 
 # VPC OF A FINISHED FIT, without fitting again: the fitted model of the fit folder (its .rds: model, final estimates, dataset,
 # mapping incl. ADDL / II, engine settings) is simulated nrep times; only the strata are asked. Works for any RsNLME fit folder

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 30 Model builder: how a drawn model is stored - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.75</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 30. Model builder: how a drawn model is stored</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>The model as tables: compartments, flows, doses, responses, expressions, action code, output tables, options.</td></tr><tr><th>Input</th><td>The drawing of the user</td></tr><tr><th>Output</th><td>The model description used by all the scripts 31 to 46</td></tr><tr><th>To check</th><td>The kinds of flow and their equations (top of the script)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 30, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>The model as tables: compartments, flows, doses, responses, expressions, action code, output tables, options.</td></tr><tr><th>Input</th><td>The drawing of the user</td></tr><tr><th>Output</th><td>The model description used by all the scripts 31 to 46</td></tr><tr><th>To check</th><td>The kinds of flow and their equations (top of the script)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 30, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
 <p><a href="30_builder_model_description.R" download>Download 30_builder_model_description.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/30_builder_model_description.R" download>30_builder_model_description.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,10 +96,11 @@
 #             mg_pow_name, mg_act, mg_act_norm, mg_act_of, mg_set_act, mg_act_live,
 #             mg_act_lhs, mg_act_rhs, mg_avar_names, mg_avar, mg_sync_avar, mg_set_avar,
 #             mg_proc, mg_proc_norm, mg_proc_lhs, mg_set_proc, mg_proc_vars, mg_tabs,
-#             mg_csv, mg_tab_vars, mg_table_lines, mg_bql_flag_obs, mg_has_bql, mg_trans
+#             mg_csv, mg_tab_vars, mg_table_lines, mg_bql_flag_obs, mg_has_bql, mg_trans,
+#             mg_dly, mg_add_dly
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G01: lines 1-215 of model_graph.R
+#&gt;&gt;&gt; QC piece G01: lines 1-225 of model_graph.R
 ###############################################################################
 #  model_graph.R - GENERIC model description -&gt; PML (core of the graphical builder)
 #
@@ -156,6 +157,11 @@ mg_empty &lt;- function() list(
   # PML transit statement: the dose into cmt first goes through Ntr + 1 transit stages (mean transit time mtt),
   # deriv(cmt = ...) is written transit(cmt, mtt, ntr, max = 50, out = ...); mtt / ntr = expressions or parameters
   trans = mg_df(cmt = character(0), mtt = character(0), ntr = character(0)),
+  # PML DISTRIBUTED DELAY (delayInfCpt, as in Phoenix): the dose into cmt arrives after a delay drawn from a
+  # distribution - deriv(cmt = ...) is written delayInfCpt(cmt, mdt, shape, out = ..., dist = Gamma / InverseGaussian /
+  # Weibull). mdt = MEAN delay time; shape = the shape argument of that distribution (Gamma and Weibull: the shape
+  # MINUS ONE, &gt;= 0; inverse Gaussian: the shape itself). mdt / shape = expressions or parameters.
+  dly   = mg_df(cmt = character(0), mdt = character(0), shape = character(0), dist = character(0)),
   # CATEGORICAL responses (ordered levels, PML multi()): obs row with err = "cat", pred = the driver (e.g. C, Ce, R);
   # nlev = number of levels; eff = drug effect ft: emax b*X/(X+ec50) / linear b*X / expr (the driver IS ft) / none;
   # levels = the original values in the data, in order ("2,5,8" -&gt; coded 0, 1, 2 for multi(); the run recodes the column);
@@ -231,6 +237,7 @@ mg_cf &lt;- function(m) { no &lt;- function(why) list(ok = FALSE, why = why)
   if (any(nzchar(trimws(f$factor[okf])))) return(no("closed form: no arrival factor on the PK flows"))
   if (any(nzchar(cm$init[cm$name %in% pk]))) return(no("closed form: no initial amount in the PK compartments"))
   if (any(mg_trans(m)$cmt %in% pk)) return(no("closed form: no transit statement into the PK compartments"))
+  if (any(mg_dly(m)$cmt %in% pk)) return(no("closed form: no distributed delay (delayInfCpt) into the PK compartments"))
   if (length(setdiff(m$doses$cmt[m$doses$cmt %in% pk], c(cen, dep)))) return(no("closed form: doses only into the central compartment or the depot"))
   if (any(unlist(lapply(mg_act_live(m)$code, mg_act_lhs)) %in% pk)) return(no("closed form: the action code sets a PK compartment"))
   # a PK parameter replaced by an expression may change with time / concentration: cfMicro needs constant parameters
@@ -315,6 +322,10 @@ mg_table_lines &lt;- function(m) { x &lt;- mg_tabs(m)
 mg_bql_flag_obs &lt;- function(m) { x &lt;- mg_oopt(m); x$obs[x$bql == "flag" &amp; x$obs %in% m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]] }
 mg_has_bql &lt;- function(m) { x &lt;- mg_oopt(m); any(nzchar(x$bql) &amp; x$obs %in% m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]) }
 mg_trans &lt;- function(m) { x &lt;- m$trans; if (is.null(x) || !is.data.frame(x)) mg_empty()$trans else x }
+MG_DIST &lt;- c("Gamma", "InverseGaussian", "Weibull")        # distributions of delayInfCpt
+mg_dly &lt;- function(m) { x &lt;- m$dly; if (is.null(x) || !is.data.frame(x)) mg_empty()$dly else x }
+mg_add_dly &lt;- function(m, cmt, mdt, shape, dist = "Gamma") {
+  m$dly &lt;- rbind(mg_dly(m), mg_df(cmt = cmt, mdt = mdt, shape = shape, dist = dist)); m }
 #&lt;&lt;&lt; QC piece G01
 </pre>
 <div class="pn"><span><a href="29_trial_simulation.html">&larr; 29. Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7)</a></span><span><a href="31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses &rarr;</a></span></div>
