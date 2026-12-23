@@ -14,8 +14,8 @@
 #
 #  Functions: ask_estargs, ask_simargs, mpi_available, ask_cores, host_json_lines,
 #             run_bat_lines, fm_read_fit, .fm_norm, fm_short_mname, fm_dosing_map, fm_fit,
-#             .stop_bat_lines, .request_stop_early, run_metamodel_stoppable,
-#             fm_run_existing
+#             .stop_bat_lines, .request_stop_early, run_metamodel_stoppable, fm_iter_read,
+#             fm_stop_now_mmdl, fm_stop_now, fm_run_existing
 ###############################################################################################
 
 #>>> QC piece S03: lines 982-1133 of step3_make_mmdl_from_mdl.R
@@ -298,7 +298,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6757-6869 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6759-6945 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one
@@ -338,7 +338,9 @@ run_metamodel_stoppable <- function(mmdl_file, json) {
       normalizePath(bat, winslash = "\\", mustWork = FALSE), "\n\n", sep = "")
   flush.console()
   on.exit(if (!is.null(bd)) unlink(file.path(bd, "fit_running.txt")), add = TRUE)
-  res <- Certara.RsNLME::run_metamodel(mmdlfile = mmdl_file, nlme_hostPath = json)
+  sn <- file.path(root, "stop_now.txt"); unlink(sn)                  # written only by the button "Stop now" of the app
+  res <- tryCatch(Certara.RsNLME::run_metamodel(mmdlfile = mmdl_file, nlme_hostPath = json),
+                  error = function(e) if (file.exists(sn)) NULL else stop(e))
   # early stop? (RetCode 6) - and remove the request file so it never affects another run
   fd <- list.dirs(root, recursive = FALSE); fd <- fd[grepl("^fitmodel_", basename(fd))]
   if (length(fd)) {
@@ -351,7 +353,79 @@ run_metamodel_stoppable <- function(mmdl_file, json) {
           "- the results of the last iteration are used.\n      (refine later in Pirana with the .mmdl if needed)\n")
     }
   }
+  if (file.exists(sn)) { if (!is.null(bd)) unlink(file.path(bd, "fit_running.txt")); fm_stop_now(mmdl_file, json, root, sn) }
   invisible(res)
+}
+
+# ---- STOP NOW, use the last FINISHED iteration (a fit stuck inside an iteration: "Stop early" would wait for ever).
+# The engine writes -2LL and the fixed effects of every finished iteration in progress.txt; the omegas, sigma, etas and tables
+# only at the end. The button of the app copies that file to stop_now.txt and stops this engine only. Then, by choice:
+#   1) the SAME fit again from the same starting values, limited to the finished iterations, no standard errors: the engine
+#      repeats the same steps and writes ALL the results of the last finished iteration (-2LL compared with the saved one);
+#   2) a NEW fit that starts from the fixed effects of that iteration (omegas and sigma: their starting values).
+# progress.txt -> one row per finished iteration: Iteration, LL (log-likelihood), fixed effects
+fm_iter_read <- function(txt) {
+  b <- strsplit(paste(txt, collapse = " "), "(Iteration =", fixed = TRUE)[[1]][-1]
+  cnt <- function(z, ch) lengths(regmatches(z, gregexpr(ch, z, fixed = TRUE)))
+  b <- b[cnt(b, ")") > cnt(b, "(")]                                  # a block still being written is left out
+  r <- lapply(b, function(z) { m <- regmatches(z, gregexpr("\\([A-Za-z_][A-Za-z0-9_]* = [^()]+\\)", z))[[1]]
+    v <- suppressWarnings(as.numeric(sub("^.* = ([^()]+)\\)$", "\\1", m)))
+    c(Iteration = suppressWarnings(as.numeric(sub("^\\s*([0-9]+).*$", "\\1", z))), stats::setNames(v, sub("^\\(([A-Za-z0-9_]+) = .*$", "\\1", m))) })
+  r <- r[vapply(r, function(v) all(is.finite(v[c("Iteration", "LL")])), NA)]
+  if (!length(r)) return(NULL)
+  r <- r[lengths(r) == length(r[[1]])]
+  as.data.frame(do.call(rbind, r), check.names = FALSE)
+}
+# the .mmdl of the fit after the stop. how = "same": at most k iterations (k = NA: number kept, the minimisation had ended), no
+# standard errors; how = "restart": the starting values of the fixed effects = par (frozen ones and values outside the bounds: kept)
+fm_stop_now_mmdl <- function(mm, how, k = NA, par = NULL) {
+  if (how == "same") {
+    i <- grep("^##ESTARGS", mm)[1]; j <- grep("^##", mm); e <- c(j[j > i], length(mm) + 1L)[1] - 1L; s <- seq.int(i + 1L, e)
+    put <- function(key, val) { h <- s[grepl(paste0("\\b", key, "="), mm[s])]
+      if (length(h)) mm[h] <<- sub(paste0("\\b", key, "=\\S+"), paste0(key, "=", val), mm[h]) else { h <- s[nzchar(trimws(mm[s]))][1]; mm[h] <<- paste0(mm[h], " ", key, "=", val) } }
+    if (is.finite(k)) put("numIterations", as.integer(k)); put("stdErr", "None")
+    return(mm)
+  }
+  bd <- fm_profile_fixefs(mm)
+  for (nm in intersect(names(par), bd$name[!bd$freeze])) { b <- bd[match(nm, bd$name), ]; v <- par[[nm]]
+    if (!is.finite(v) || (is.finite(b$lo) && v <= b$lo) || (is.finite(b$hi) && v >= b$hi)) next
+    mm <- sub(sprintf("fixef\\(\\s*%s\\s*=\\s*c\\(([^,()]*),([^,()]*),([^,()]*)\\)\\s*\\)", nm), sprintf("fixef(%s = c(\\1, %s, \\3))", nm, format(v, digits = 6)), mm, perl = TRUE) }
+  mm
+}
+fm_stop_now <- function(mmdl_file, json, root, sn) {
+  it <- fm_iter_read(readLines(sn, warn = FALSE)); unlink(sn); .S3$stop_n <- n0 <- (.S3$stop_n %||% 0L) + 1L
+  newest <- function() { d <- list.dirs(root, recursive = FALSE); d <- d[grepl("^fitmodel_", basename(d))]; if (length(d)) d[order(file.info(d)$mtime, decreasing = TRUE)][1] else "" }
+  f <- newest()
+  if (!nzchar(f) || file.exists(file.path(f, "theta.csv"))) { cat("\n  >>> The fit had just finished when you clicked Stop now: its results are complete.\n"); return(invisible()) }
+  orig <- readLines(mmdl_file, warn = FALSE)
+  if (is.null(it) || length(grep("^##ESTARGS", orig)) != 1L) { cat("\n  >>> STOPPED NOW on your request: no finished iteration can be used.\n"); return(invisible()) }
+  lg <- file.path(f, "nlme7engine.log")                              # stuck AFTER the minimisation (standard errors, tables)?
+  ended <- file.exists(lg) && any(grepl("optimization for engine .* terminated", readLines(lg, warn = FALSE)))
+  g <- list.dirs(f, recursive = FALSE); unlink(g[grepl("^GEN", basename(g))], recursive = TRUE)     # working files of the stopped engine
+  unlink(file.path(f, "Overall.csv")); utils::write.csv(it, file.path(f, "iterations_before_stop.csv"), row.names = FALSE)
+  .s3_unmute()
+  la <- it[nrow(it), ]; k <- la$Iteration; ofv <- -2 * la$LL; par <- unlist(la[setdiff(names(la), c("Iteration", "LL"))])
+  cat(sprintf("\n  >>> STOPPED NOW on your request. Last finished iteration: %d, -2LL %s\n", as.integer(k), format(round(ofv, 3), nsmall = 3)))
+  if (ended) cat("      The minimisation had already ended: the engine was busy with the next step (standard errors, tables).\n")
+  cat("      Fixed effects of that iteration:\n"); print(data.frame(Parameter = names(par), Value = signif(unname(par), 6)), row.names = FALSE)
+  o <- c(sprintf("All the results of iteration %d (the same fit again, limited to these iterations, no standard errors)", as.integer(k)),
+         "Restart: a new fit from these fixed effects (omegas and sigma from their starting values)", "Neither: no results for this fit")
+  old <- .S3$nolog; .S3$nolog <- TRUE; on.exit(.S3$nolog <- old, add = TRUE)      # not recorded: a replay of the answers finds the finished fit
+  ch <- match(ask_choice("The fit was stopped. What do you want to do?", o), o); .S3$nolog <- old
+  if (ch == 3L) return(invisible())
+  on.exit(writeLines(orig, mmdl_file), add = TRUE)                   # the model file keeps its own settings
+  new <- fm_stop_now_mmdl(orig, c("same", "restart")[ch], if (ended) NA else k, par); writeLines(new, mmdl_file)
+  run_metamodel_stoppable(mmdl_file, json)
+  f2 <- newest(); ov <- tryCatch(utils::read.csv(file.path(f2, "Overall.csv"), check.names = FALSE), error = function(e) NULL)
+  if (identical(f2, f) || is.null(ov) || !file.exists(file.path(f2, "theta.csv")) || .S3$stop_n != n0) return(invisible())
+  d <- ov[["-2LL"]][1] - ofv
+  msg <- if (ch == 2L) sprintf("Fit restarted from the fixed effects of iteration %d of a fit that was stopped (-2LL %.3f there). -2LL now %.3f, RetCode %s.", as.integer(k), ofv, ov[["-2LL"]][1], ov$RetCode[1]) else
+    c(sprintf("%s: results of iteration %d of a fit that was stopped. No standard errors.", if (ended) "MINIMISATION ENDED" else "NOT CONVERGED", as.integer(k)),
+      if (isTRUE(abs(d) < 0.01)) sprintf("Check: -2LL %.3f = the value saved at that iteration.", ov[["-2LL"]][1]) else
+        sprintf("WARNING: -2LL %.3f, but %.3f was saved at that iteration (difference %.3f): not exactly the same iteration.", ov[["-2LL"]][1], ofv, d))
+  cat("\n", paste0("  >>> ", msg, "\n"), sep = "")
+  try({ writeLines(msg, file.path(f2, "STOPPED_FIT_NOTE.txt")); writeLines(new, file.path(f2, "settings_of_this_run.txt")) }, silent = TRUE)
+  invisible()
 }
 
 # run an existing .mmdl now (results + GOF), next to the .mmdl

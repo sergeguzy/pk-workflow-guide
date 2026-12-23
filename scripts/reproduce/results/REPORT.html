@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-23 02:17, R 4.5.2, x86_64-w64-mingw32. 1266 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-23 09:37, R 4.5.2, x86_64-w64-mingw32. 1275 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -222,6 +222,15 @@
 <tr><td>08_run_fit</td><td>ADDL / II / SS mapping</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 <tr><td>08_run_fit</td><td>ADDL without II -> nothing mapped</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>08_run_fit</td><td>.fm_norm: trailing spaces, empty lines and '##DATA ../' removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>hand: 2 finished iterations (the third is still being written)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>hand: LL, tvCL, tvV of iteration 2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>no finished iteration -> NULL</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>hand: same fit, 2 iterations, no standard errors</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>hand: minimisation ended -> iterations kept, no standard errors</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>hand: restart -> tvCL changed; outside its bounds or frozen: kept</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>choice 1 runs the limited fit; choice 2 the restart; choice 3 and a finished fit run nothing</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>the model file is put back and the request removed, every time</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>08_run_fit</td><td>marked: not converged / minimisation ended / different -2LL = warning</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>09_goodness_of_fit</td><td>GOF files written</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
 <tr><td>09_goodness_of_fit</td><td>plots made</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td>NA</td></tr>
 <tr><td>09_goodness_of_fit</td><td>DV vs PRED: x = PRED, y = DV of residuals.csv</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>

@@ -15,7 +15,7 @@
 #             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
 ###############################################################################################
 
-#>>> QC piece S24: lines 4923-5136 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S24: lines 4923-5138 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull <- function(tv, fit_dir = NULL) {
@@ -65,6 +65,8 @@ fm_report_split <- function(tv, fit_dir = NULL) {
 # no standard errors at all after a real fit: say so, and point at the parameters that ran away (a part of the
 # model the data cannot see - e.g. a needless peripheral compartment whose volume goes to 0)
 fm_se_hint <- function(th, fit_dir) {
+  sf <- file.path(fit_dir, "STOPPED_FIT_NOTE.txt")                   # button "Stop now": no standard errors were asked, nothing failed
+  if (file.exists(sf) && any(grepl("No standard errors.", n <- readLines(sf, warn = FALSE), fixed = TRUE))) { cat("\nNOTE: ", paste(n, collapse = "\n      "), "\n", sep = ""); return(invisible(NULL)) }
   est <- eda_num(th$Estimate); se <- eda_num(th$Stderr)
   if (!length(est) || any(is.finite(se))) return(invisible(NULL))
   ini <- tryCatch(utils::read.csv(file.path(fit_dir, "iniest.csv"), check.names = FALSE), error = function(e) NULL)
@@ -231,7 +233,7 @@ fm_param_table <- function(fit_dir, out_dir) {
   f
 }
 #<<< QC piece S24
-#>>> QC piece S28: lines 5609-5623 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S28: lines 5611-5625 of step3_make_mmdl_from_mdl.R
 
 fm_compare <- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")

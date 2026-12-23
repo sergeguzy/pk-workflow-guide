@@ -219,6 +219,15 @@
 "08_run_fit","ADDL / II / SS mapping","PASS",NA,""
 "08_run_fit","ADDL without II -> nothing mapped","PASS",0,""
 "08_run_fit",".fm_norm: trailing spaces, empty lines and '##DATA ../' removed","PASS",0,""
+"08_run_fit","hand: 2 finished iterations (the third is still being written)","PASS",0,""
+"08_run_fit","hand: LL, tvCL, tvV of iteration 2","PASS",0,""
+"08_run_fit","no finished iteration -> NULL","PASS",0,""
+"08_run_fit","hand: same fit, 2 iterations, no standard errors","PASS",0,""
+"08_run_fit","hand: minimisation ended -> iterations kept, no standard errors","PASS",0,""
+"08_run_fit","hand: restart -> tvCL changed; outside its bounds or frozen: kept","PASS",0,""
+"08_run_fit","choice 1 runs the limited fit; choice 2 the restart; choice 3 and a finished fit run nothing","PASS",0,""
+"08_run_fit","the model file is put back and the request removed, every time","PASS",0,""
+"08_run_fit","marked: not converged / minimisation ended / different -2LL = warning","PASS",0,""
 "09_goodness_of_fit","GOF files written","PASS",NA,NA
 "09_goodness_of_fit","plots made","PASS",NA,NA
 "09_goodness_of_fit","DV vs PRED: x = PRED, y = DV of residuals.csv","PASS",0,NA

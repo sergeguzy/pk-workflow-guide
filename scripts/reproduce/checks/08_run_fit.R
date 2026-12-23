@@ -11,6 +11,7 @@
 source(file.path(.d, "qc_framework.R"))
 qc_begin("08_run_fit", "estimation settings, cores / run files and reading of a stored fit (no fit is run)")
 for (s in c("00_shared_questions_and_files.R", "03_exploratory_data_analysis.R", "06_structural_model.R", "07_parameter_settings.R")) qc_step(s)
+qc_step("15_likelihood_profile.R")                                   # fm_profile_fixefs: the bounds of the fixed effects (part 6)
 qc_step("08_run_fit.R")
 # answers to the console questions: taken in order from .qa ("" = Enter = the default); the questions asked are kept
 .qa <- character(0); .qasked <- character(0)
@@ -77,4 +78,36 @@ qc_expect_text("ADDL / II / SS mapping", c(fm_dosing_map(c("ID", "TIME", "AMT", 
 qc_truth("ADDL without II -> nothing mapped", length(fm_dosing_map(c("ID", "ADDL", "SS"))), 0, 0)
 qc_truth(".fm_norm: trailing spaces, empty lines and '##DATA ../' removed",
          as.numeric(identical(.fm_norm(c("##DATA ../d.csv  ", "", "x = 1 ")), c("##DATA d.csv", "x = 1"))), 1, 0)
+
+# 6. "Stop now, use last finished iteration": the engine is never called (run_metamodel_stoppable is replaced by a stand-in)
+pg <- c("(nSubj = 72)", "(nObs = 1020)", "(Iteration = 1", "\t(LL = -363.172607)", "\t(tvCL = 3.71735)", "\t(tvV = 57.4805)", "\t)",
+        "(Iteration = 2", "\t(LL = -353.732555)", "\t(tvCL = 3.78676)", "\t(tvV = -5.95205e+01)", "\t)", "(Iteration = 3", "\t(LL = -347.5")
+it <- fm_iter_read(pg)
+qc_truth("hand: 2 finished iterations (the third is still being written)", c(nrow(it), it$Iteration), c(2, 1, 2), 0)
+qc_truth("hand: LL, tvCL, tvV of iteration 2", unlist(it[2, c("LL", "tvCL", "tvV")]), c(-353.732555, 3.78676, -59.5205), 1e-12)
+qc_truth("no finished iteration -> NULL", as.numeric(is.null(fm_iter_read(pg[1:4]))), 1, 0)
+mm <- c("##MODEL", "test(){", "\tfixef(tvCL = c(0, 5, ))", "\tfixef(tvV = c(0, 50, 60))", "\tfixef(tvW(freeze) = c(, 0.75, ))", "\tranef(diag(nCL) = c(0.1))", "}", "",
+        "##ESTARGS", "sort=FALSE method=FOCE-ELS numIterations=1000 stdErr=Fisher-Score", "")
+g1 <- mm; g1[10] <- "sort=FALSE method=FOCE-ELS numIterations=2 stdErr=None"; g2 <- mm; g2[10] <- "sort=FALSE method=FOCE-ELS numIterations=1000 stdErr=None"
+g3 <- mm; g3[3] <- "\tfixef(tvCL = c(0, 3.78676,  ))"
+qc_truth("hand: same fit, 2 iterations, no standard errors", as.numeric(identical(fm_stop_now_mmdl(mm, "same", 2), g1)), 1, 0)
+qc_truth("hand: minimisation ended -> iterations kept, no standard errors", as.numeric(identical(fm_stop_now_mmdl(mm, "same", NA), g2)), 1, 0)
+qc_truth("hand: restart -> tvCL changed; outside its bounds or frozen: kept", as.numeric(identical(fm_stop_now_mmdl(mm, "restart", par = c(tvCL = 3.78676, tvV = 61, tvW = 1)), g3)), 1, 0)
+.stop_case <- function(tag, answer, ended = FALSE, ofv = 707.46511, done = FALSE) {
+  w <- qc_tmp(paste0("stopnow_", tag)); m <- file.path(w, "m.mmdl"); writeLines(mm, m); f1 <- file.path(w, "fitmodel_m_01"); dir.create(file.path(f1, "GEN1"), recursive = TRUE)
+  if (ended) writeLines(" Main umdriver optimization for engine 5 terminated", file.path(f1, "nlme7engine.log"))
+  if (done) writeLines("x", file.path(f1, "theta.csv"))
+  sn <- file.path(w, "stop_now.txt"); writeLines(pg, sn); Sys.setFileTime(f1, Sys.time() - 60); used <- NULL
+  old <- run_metamodel_stoppable; on.exit(run_metamodel_stoppable <<- old)
+  run_metamodel_stoppable <<- function(mmdl_file, json) { used <<- readLines(mmdl_file); f2 <- file.path(w, "fitmodel_m_02"); dir.create(f2); writeLines("x", file.path(f2, "theta.csv"))
+    utils::write.csv(data.frame(RetCode = 4, `-2LL` = ofv, check.names = FALSE), file.path(f2, "Overall.csv"), row.names = FALSE); Sys.setFileTime(f1, Sys.time() - 60) }
+  .qa <<- answer; utils::capture.output(fm_stop_now(m, "h.json", w, sn)); .qa <<- character(0)
+  nf <- file.path(w, "fitmodel_m_02", "STOPPED_FIT_NOTE.txt")
+  list(used = used, note = if (file.exists(nf)) readLines(nf) else "", clean = !file.exists(sn) && identical(readLines(m), mm), gen = dir.exists(file.path(f1, "GEN1"))) }
+a <- .stop_case("same", "1"); b <- .stop_case("restart", "2"); d <- .stop_case("none", "3"); e <- .stop_case("ended", "", ended = TRUE); h <- .stop_case("other", "1", ofv = 700); z <- .stop_case("done", "1", done = TRUE)
+qc_truth("choice 1 runs the limited fit; choice 2 the restart; choice 3 and a finished fit run nothing",
+         as.numeric(c(identical(a$used, g1), identical(b$used[3], g3[3]), is.null(d$used), is.null(z$used), identical(e$used, g2))), rep(1, 5), 0)
+qc_truth("the model file is put back and the request removed, every time", as.numeric(c(a$clean, b$clean, d$clean, e$clean, h$clean, z$clean)), rep(1, 6), 0)
+qc_truth("marked: not converged / minimisation ended / different -2LL = warning",
+         as.numeric(c(grepl("^NOT CONVERGED: results of iteration 2 ", a$note[1]), grepl("^Check", a$note[2]), grepl("^MINIMISATION ENDED", e$note[1]), grepl("^WARNING", h$note[2]))), rep(1, 4), 0)
 qc_end()

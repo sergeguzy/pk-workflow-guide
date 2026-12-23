@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How tabs 2 and 3 work: questions and answers - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.73</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.74</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -84,6 +84,40 @@
 <h1>6. How tabs 2 and 3 work: questions and answers</h1>
 <p>Tabs 2 and 3 run the step 2 and step 3 scripts in the background and show their questions one at a time.</p>
 <p><strong>Buttons at the top:</strong> Start; Restart; Stop; and “Stop fit early” while a fit runs (the engine stops at its next iteration and keeps what it has). The status line says “Not started”, “Working …”, “Waiting for your answer”, “Finished” or “Stopped”.</p>
+<p><strong>A fit that is stuck: “Stop now, use last finished iteration”.</strong> With a complex model, a fit can run well for a while and then stay inside one iteration for ever. “Stop fit early” cannot help there, because it waits for the end of that iteration. This second button does not wait. It shows the last finished iteration, its -2LL and how long ago it finished; if you confirm, it stops this fit only. Then you choose:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All the results of that iteration</td>
+<td>The same fit runs again from the same starting values, limited to the finished iterations, and writes all its results (omegas, sigma, etas, tables). There are no standard errors. The app compares its -2LL with the saved one and warns you if they differ</td>
+</tr>
+<tr>
+<td>Restart</td>
+<td>A new fit that starts from the fixed effects of that iteration. The omegas and sigma start again from their starting values</td>
+</tr>
+<tr>
+<td>Neither</td>
+<td>This fit has no results</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The results of the first choice are not converged</strong> (RetCode 4): use them to see where the model was going, not as final results. The file <code>STOPPED_FIT_NOTE.txt</code> in the fit folder says so.</li>
+<li>The first choice takes about the time of the finished iterations.</li>
+<li><code>iterations_before_stop.csv</code>, in the folder of the stopped fit, has -2LL and the fixed effects of every finished iteration.</li>
+<li>If the fit still moves forward, use “Stop fit early”.</li>
+<li>If the engine had finished the iterations and was stuck in the standard errors, the first choice runs the whole fit again without them.</li>
+</ul>
 <p><strong>The question card</strong> adapts to the question:</p>
 <table>
 <colgroup>

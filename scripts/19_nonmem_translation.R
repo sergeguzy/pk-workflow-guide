@@ -22,7 +22,7 @@
 #             nm_export_route
 ###############################################################################################
 
-#>>> QC piece S38: lines 7762-9083 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S38: lines 7838-9159 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NONMEM <-> RsNLME translator (start: a NONMEM control stream -> .mdl + dataset;
