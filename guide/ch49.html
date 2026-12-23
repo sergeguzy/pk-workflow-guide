@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 5 Report: the model-development table and the report - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,16 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Model development table and report</b></p><ul>
+<li><a href="../scripts/26_report.html">26. Report of the analysis</a> (<a href="../scripts/26_report.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 5.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 26: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 10: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "26"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The table against Overall.csv of each fit.</p></div></details>
 <h1>49. Tab 5 Report: the model-development table and the report</h1>
 <p>The Report tab writes the population PK report from the fits of the project. It needs the packages officer, flextable and DT.</p>
 <p><strong>The quick way: one click.</strong> At the top right, <strong>“Create the report: final model + every fit tested”</strong> writes the whole report (Word + HTML) at once: the final model and every fit of the project, in the order they were run, with the decision behind each one (the audit trail of the model development). Above the button: which run is the final model and how many fits are in the report. When the report is written, Word, “Open the HTML” and “Open folder” appear under the button.</p>

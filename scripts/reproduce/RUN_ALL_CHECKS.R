@@ -9,6 +9,7 @@
 #  To run only some steps: ONLY <- c("04_nca", "28_data_tools")
 ###############################################################################################
 ONLY <- character(0)
+if (nzchar(Sys.getenv("QC_ONLY"))) ONLY <- strsplit(Sys.getenv("QC_ONLY"), ",")[[1]]      # set by QC_ONE_STEP.R
 
 here <- local({ f <- tryCatch(sys.frame(1)$ofile, error = function(e) NULL)
   if (is.null(f)) f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))[1]
@@ -16,7 +17,8 @@ here <- local({ f <- tryCatch(sys.frame(1)$ofile, error = function(e) NULL)
   if (length(f) && !is.na(f) && nzchar(f)) dirname(normalizePath(f, winslash = "/")) else getwd() })
 mode <- Sys.getenv("QC_MODE", "verify"); out <- Sys.getenv("QC_OUT", file.path(here, "results"))
 checks <- sort(list.files(file.path(here, "checks"), "^[0-9][0-9]_.*[.]R$", full.names = TRUE))
-if (length(ONLY)) checks <- checks[sub("[.]R$", "", basename(checks)) %in% ONLY]
+if (nzchar(Sys.getenv("QC_HERE"))) { here <- Sys.getenv("QC_HERE"); checks <- sort(list.files(file.path(here, "checks"), "^[0-9][0-9]_.*[.]R$", full.names = TRUE)) }
+if (length(ONLY)) checks <- checks[sub("[.]R$", "", basename(checks)) %in% ONLY | substr(basename(checks), 1, 2) %in% ONLY]
 dir.create(out, showWarnings = FALSE, recursive = TRUE); unlink(file.path(out, "*.csv"))
 rs <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
 cat(sprintf("%s %d checks (R %s) ...\n", if (mode == "record") "Recording" else "Running", length(checks), getRversion()))

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Count response, and the cumulative count - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,16 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Count response</b></p><ul>
+<li><a href="../scripts/31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses</a> (<a href="../scripts/31_builder_categorical_irt_count.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 31, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "31"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The probabilities of the counts against R's own functions.</p></div></details>
 <h1>18. Count response, and the cumulative count</h1>
 <p><strong>Question.</strong> Events are counted every day (seizures, episodes). The drug produces them and its effect fades with time. What is the event rate as a function of exposure and time?</p>
 <p><strong>Data.</strong> <code>02_count/data.csv</code>: - 80 subjects; daily oral doses of 30, 100, 300 or 1000 mg for 14 days (AMT with ADDL = 13 and II = 24). - COUNT = the events of the previous 24 h, once a day up to 504 h. - Truth: hazard = h0·exp(−k·t)·C/(C + EC50), with h0 = 0.4 /h, k = 0.003 /h and EC50 = 2 (30 % variability on h0 and EC50). The PK here is CL = 5, V = 50, Ka = 1.</p>

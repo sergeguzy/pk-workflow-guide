@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 5 Report: does the covariate search prove what it says? - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,16 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Audit of the covariate search</b></p><ul>
+<li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/26_report.html">26. Report of the analysis</a> (<a href="../scripts/26_report.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+</ul><p><b>In the app:</b> tab 5.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 11: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Script 26: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "11"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> Each p-value and decision found again by QC_THIS_RUN.R.</p></div></details>
 <h1>51. Tab 5 Report: does the covariate search prove what it says?</h1>
 <p>A stepwise covariate search (SCM) is the part of an analysis a reviewer reads most carefully, because it is the part where the computer chose. The search writes one row per fit into <code>scm_log.csv</code>: the relation it tried, the −2LL it got, the drop, the df, the p-value, and whether that relation was taken.</p>
 <p>Those rows look like a result. But a row only means something if two things are true, and neither is visible in the table:</p>

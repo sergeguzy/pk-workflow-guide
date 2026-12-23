@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo: NONMEM control stream + NONMEM dataset -&gt; RsNLME dataset + PML -&gt; EDA, NCA -&gt; mapping, sliders, parameter settings, FOCE-ELS fit, GOF, VPC -&gt; back to NONMEM - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,18 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>NONMEM model to RsNLME model</b></p><ul>
+<li><a href="../../scripts/19_nonmem_translation.html">19. Translation NONMEM to RsNLME and back</a> (<a href="../../scripts/19_nonmem_translation.R" download>.R</a>)<br><span class="ok">27 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/01_dataset_conversion.html">01. Dataset: NONMEM layout to RsNLME layout</a> (<a href="../../scripts/01_dataset_conversion.R" download>.R</a>)<br><span class="ok">25 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+</ul><p><b>In the app:</b> tabs 2 and 3.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 19, 02, 08: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Script 01: on its own: open it in RStudio and click Source.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "19"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The same equations in both languages.</p></div></details>
 <h1>Example 67</h1><p><b>Demo: NONMEM control stream + NONMEM dataset -&gt; RsNLME dataset + PML -&gt; EDA, NCA -&gt; mapping, sliders, parameter settings, FOCE-ELS fit, GOF, VPC -&gt; back to NONMEM</b></p>
 <p class="files"><b>Files:</b> <a href="A_final_run1.mmdl">A_final_run1.mmdl</a> <a href="A_run1.mdl">A_run1.mdl</a> <a href="A_run1_nonmem.csv">A_run1_nonmem.csv</a> <a href="A_run1_rsnlme.csv">A_run1_rsnlme.csv</a> <a href="A_run1_translation_report.txt">A_run1_translation_report.txt</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="reference_fit.csv">reference_fit.csv</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="67_nonmem_full_workflow.zip"><b>Download all (67_nonmem_full_workflow.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-21 (tools.ps1); they are made again when the app changes.</p>

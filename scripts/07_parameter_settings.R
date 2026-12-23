@@ -16,7 +16,7 @@
 #             fm_set_omegas
 ###############################################################################################
 
-#>>> QC piece S19: lines 3531-3733 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S19: lines 3658-3860 of step3_make_mmdl_from_mdl.R
 # ============================================================================================
 # PARAMETER SETTINGS (before a fit): freeze fixed effects, random effects on/off per parameter,
 # the whole omega matrix (initial variances AND covariances) as diagonal / full / blocks, each
@@ -221,7 +221,7 @@ fm_ps_console <- function(stt) {
   list(fix = fx, eta = eta, struct = struct, blk = blk, frz_eta = fe, frz_blk = fb, om = NULL)
 }
 #<<< QC piece S19
-#>>> QC piece S21: lines 4623-4664 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S21: lines 4750-4791 of step3_make_mmdl_from_mdl.R
 
 # the omega matrix of the between-subject etas from the text inside ranef(...): diag(nA, nB) = c(..), block(nA, nB) =
 # c(lower triangle row by row), nA = value; (freeze) kept as a value; same(...) / occasion etas are left out (0 in the curve)

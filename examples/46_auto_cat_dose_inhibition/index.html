@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic categorical: no PK, score 0-3 driven by DOSE, Emax lowering (inhibition) - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,17 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Automatic categorical model</b></p><ul>
+<li><a href="../../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/37_builder_automatic_categorical.html">37. Model builder: automatic route, categorical data</a> (<a href="../../scripts/37_builder_automatic_categorical.R" download>.R</a>)<br><span class="ok">10 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses</a> (<a href="../../scripts/31_builder_categorical_irt_count.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4, Automatic.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 36, 37, 31: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "36"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The logits by group.</p></div></details>
 <h1>Example 46</h1><p><b>Automatic categorical: no PK, score 0-3 driven by DOSE, Emax lowering (inhibition)</b></p>
 <p class="files"><b>Files:</b> <a href="A_expected.mdl">A_expected.mdl</a> <a href="A_expected.mmdl">A_expected.mmdl</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="46_auto_cat_dose_inhibition.zip"><b>Download all (46_auto_cat_dose_inhibition.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-21 (tools.ps1); they are made again when the app changes.</p>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From raw files to the dataset of the model</b></p><ul>
+<li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">79 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 11.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 28: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "28"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The numbers of rows before and after each operation.</p></div></details>
 <h1>8. Tab 11 Data tools: from raw files to the dataset of the model</h1>
 <p><strong>When to use it.</strong> If you already have a NONMEM dataset, tab 2 converts it, and you can skip this tab. If the data come as several raw files (concentrations from the laboratory, doses from the clinic, demographics in another file, values written as “BQL” or “&lt;0.5”), this tab turns them into one dataset that is ready for the model. It does what the data objects of Phoenix do: filter, transform, join, merge, BQL rules, stack, pivot, statistics, and more.</p>
 <p><strong>The picture.</strong> Think of a kitchen recipe. The files are the ingredients. Each <strong>step</strong> takes one or more datasets and makes a new one, for example “conc2 = the concentrations with BQL replaced by 0”, then “pk = conc2 joined with the demographics”. The list of steps is the <strong>recipe</strong>. It is saved with the project, it can be run again when new files arrive, and it writes an R script that does exactly the same, so anyone can check it (QC).</p>

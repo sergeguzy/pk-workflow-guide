@@ -14,11 +14,11 @@
 #             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_trans, mb_del_trans,
 #             mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io, mb_map_model, mb_auto_map,
 #             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
-#             mb_last_fit, mb_take_est, mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat,
-#             mb_curve_win, mb_curve_plot
+#             mb_last_fit, mb_fit_ntransit, mb_take_est, mb_add_cat, mb_drop_cat,
+#             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-557 of model_builder.R
+#>>> QC piece B01: lines 1-574 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -377,10 +377,15 @@ mb_last_fit <- function(run_dir, stem) {
   fd <- list.dirs(run_dir, recursive = FALSE); fd <- fd[grepl(paste0("^fitmodel_", stem, "_[0-9]+$"), basename(fd))]
   fd <- fd[file.exists(file.path(fd, "theta.csv"))]
   if (length(fd)) fd[order(file.info(fd)$mtime, decreasing = TRUE)][1] else NA_character_ }
+# number of transit compartments (loss = Ktr x amount) of the model of a fit; NA = unknown
+mb_fit_ntransit <- function(fit_dir) { f <- file.path(fit_dir, "fitted_model.mmdl"); if (!file.exists(f)) return(NA_integer_)
+  l <- grep("deriv\\(", readLines(f, warn = FALSE), value = TRUE); nm <- sub("^.*deriv\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=.*$", "\\1", l)
+  sum(mapply(function(x, n) grepl(sprintf("-\\s*\\(?\\s*Ktr\\s*\\*\\s*%s\\b", n), x), l, nm)) }
 # theta.csv / omega.csv of a fit -> initial values of the drawn model (typical values, covariate effects,
 # residual SDs, omegas, IOV variances); returns list(m, done)
 # tv = named values instead of a fit (e.g. the NCA: c(tvCl = , tvV = , tvKa = 1)) -> fit_dir = NULL, no omegas
-mb_take_est <- function(m, fit_dir, tv = NULL) {
+# strip = the curve stripping of the data (mg_strip_of()$strip): V2, Cl2, V3, Cl3 of compartments the earlier model did not have
+mb_take_est <- function(m, fit_dir, tv = NULL, strip = NULL) {
   if (is.null(tv)) { th <- utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE)
     tv <- stats::setNames(suppressWarnings(as.numeric(th$Estimate)), th$Parameter) }
   tv <- tv[is.finite(tv)]
@@ -394,13 +399,17 @@ mb_take_est <- function(m, fit_dir, tv = NULL) {
     else if (length(o <- which(mg_eps(m$obs$name) == n))) {
       if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] <- abs(v) else m$obs$sd[o] <- abs(v); done <- c(done, n) } }
   # parameters the earlier model did not have: proposals as in step 3 - a new peripheral compartment k gets
+  # Vk and Clk from the curve stripping; when that is not possible (negative values ...) the earlier rule:
   # Vk = average of V, V2 .. V(k-1) and Clk (or Q) = average of Cl, Cl2 .. Cl(k-1)
   # (1 -> 2 compartments: V2 = V, Cl2 = Cl; 2 -> 3: V3 = (V + V2)/2, Cl3 = (Cl + Cl2)/2);
   # the others (e.g. Tlag) keep their value -> sliders
   pv <- mg_params(m); known <- intersect(pv$name, sub("^tv", "", names(tv)))
   new <- which(!pv$name %in% known & ((pv$role == "volume" & grepl("^V[0-9]+$", pv$name)) | (pv$role == "dist" & grepl("^(Cl|Q)[0-9]*$", pv$name))))
   kk <- suppressWarnings(as.integer(sub("^\\D+", "", pv$name[new]))); kk[!is.finite(kk)] <- 2L
+  kn0 <- known
   for (j in order(kk)) { i <- new[j]; n <- pv$name[i]; k <- kk[j]
+    if (!is.null(sv <- mg_strip_val(strip, pv, new, i, k, kn0))) { m <- mg_set_par(m, n, value = sv); known <- c(known, n)
+      done <- c(done, paste0(n, " = ", sv, " (curve stripping)")); next }
     src <- if (pv$role[i] == "volume") c("V", if (k > 2) paste0("V", 2:(k - 1L))) else
            c("Cl", "Clo", if (k > 2) c(paste0("Cl", 2:(k - 1L)), paste0("Q", c("", 2:(k - 1L)))))
     src <- intersect(src, known)
@@ -408,6 +417,14 @@ mb_take_est <- function(m, fit_dir, tv = NULL) {
     cur <- mg_params(m); v <- mean(cur$value[match(src, cur$name)])
     m <- mg_set_par(m, n, value = signif(v, 4)); known <- c(known, n)
     done <- c(done, paste0(n, " = ", if (length(src) == 1) src else paste0("average of ", paste(src, collapse = ", ")), " (proposed)")) }
+  # transit chain: Ktr = N x Ka (N = number of transit compartments), also when the earlier model had another N;
+  # transit statement: the Ktr of the earlier model (a chain) stays, without one Ktr = (Ntr + 1) x Ka
+  pv <- mg_params(m)
+  if ("Ktr" %in% pv$name && "Ka" %in% known) { ka <- pv$value[pv$name == "Ka"]; N <- sum(m$flows$par == "Ktr"); had <- "Ktr" %in% known
+    n0 <- if (had && N > 0 && !is.null(fit_dir)) mb_fit_ntransit(fit_dir) else N; nt <- pv$value[pv$name == "Ntr"]
+    v <- if (N > 0) { if (!had || (is.finite(n0) && n0 != N)) N * ka else NA_real_ } else if (!had && length(nt) == 1L) (nt + 1) * ka else NA_real_
+    if (is.finite(v) && v > 0) { m <- mg_set_par(m, "Ktr", value = signif(v, 4))
+      done <- c(setdiff(done, "Ktr"), sprintf("Ktr = %s x Ka = %s", if (N > 0) N else signif(nt + 1, 3), signif(v, 4))) } }
   om <- if (is.null(fit_dir) || !file.exists(file.path(fit_dir, "omega.csv"))) NULL else
     tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
   if (!is.null(om) && "Label" %in% names(om)) {
@@ -431,7 +448,7 @@ mb_take_est <- function(m, fit_dir, tv = NULL) {
 
 # the step 3 engine functions used by the builder (live curve, fixef parsing, engine check) - read from the
 # step 3 script itself (single engine, nothing duplicated); loaded once
-MB_E3_FUNS <- c("fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
+MB_E3_FUNS <- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
                 # sequential fit (Run tab): the responses of the PML and the model of each stage
                 "strip_pml_comments", ".seq_rx_id", "seq_ids", "seq_args", ".seq_lhs", ".SEQ_OBS_KW", "seq_parse", "fm_seq_obs", "fm_seq_stage")
 mb_e3 <- local({ env <- NULL; function() {

@@ -12,6 +12,7 @@
 source(file.path(.d, "qc_framework.R"))
 qc_begin("35_builder_automatic_pk", "automatic PK route: ladder, covariates, ETA screening, carry-over, absorption variants (no fit)")
 # script 35 is one piece of model_graph.R: the whole file (scripts 30 - 43, functions only) is read
+for (f in c("00_shared_questions_and_files.R", "03_exploratory_data_analysis.R", "06_structural_model.R", "05_initial_estimates.R")) qc_step(f)      # curve stripping
 for (f in c("30_builder_model_description.R", "31_builder_categorical_irt_count.R", "32_builder_time_to_event_and_markov.R", "33_builder_pml_code.R",
             "34_builder_covariates_bootstrap_scenarios.R", "35_builder_automatic_pk.R", "36_builder_quick_nca_and_pd_models.R",
             "37_builder_automatic_categorical.R", "38_builder_automatic_count.R", "39_builder_automatic_markov.R", "40_builder_automatic_time_to_event.R",
@@ -60,8 +61,14 @@ qc_expect("initial values as estimates (mg_est_of)", mg_est_of(mg_tpl_pk(1, "ora
 # 6. absorption variants and their starting values
 for (ab in c("tr1", "tr2", "transit", "weib1", "weib2", "weib3")) qc_expect_text(paste("absorption variant", ab), mg_pml(mg_abs_variant(mg_tpl_pk(1, "oral"), ab)))
 a1 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr1"), "tr1", list(th = c(tvKa = 1.5, tvTlag = 0.5)))
-at <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "transit"), "transit", list(th = c(tvKa = 1.5, tvTlag = 0.6)), ntr = 2)
-qc_truth("hand: Ktr = stages / Tlag: 1 / 0.5 = 2; transit Ntr 2: 3 / 0.6 = 5", c(val(a1, "Ktr"), val(at, "Ktr"), val(at, "Ntr")), c(2, 5, 2), 1e-12)
+b2 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr2"), "tr2", list(th = c(tvKa = 1.7)))
+qc_truth("hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4 (Ka of the model before)", c(val(a1, "Ktr"), val(b2, "Ktr")), c(1.5, 3.4), 1e-12)
+TS <- function(...) { m <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "transit"), "transit", list(th = c(tvKa = 1.5)), ...); c(val(m, "Ktr"), val(m, "Ntr")) }
+qc_truth("hand: transit statement: the last fitted Ktr 4.4 of the chain of 2 (Ntr = 1); without a chain Ktr = (1 + 1) x 1.5 = 3", c(TS(ntr = 2, last_ktr = 4.4), TS()), c(4.4, 1, 3, 1), 1e-12)
+ST <- c(V2 = 40, Cl2 = 5, V2.3 = 12, Cl2.3 = 6, V3 = 80, Cl3 = 2); g2 <- mg_carry(mg_tpl_pk(2, "iv"), list(th = c(tvV = 20, tvCl = 3), strip = ST)); g3 <- mg_carry(mg_tpl_pk(3, "iv"), list(th = c(tvV = 20, tvCl = 3, tvV2 = 33, tvCl2 = 4), strip = ST))
+qc_truth("hand: with curve stripping: new V2, Cl2 = 40, 5; new V3, Cl3 = 80, 2 while the fitted V2, Cl2 stay 33, 4", c(val(g2, "V2"), val(g2, "Cl2"), val(g3, "V3"), val(g3, "Cl3"), val(g3, "V2"), val(g3, "Cl2")), c(40, 5, 80, 2, 33, 4), 0)
+g4 <- mg_carry(mg_tpl_pk(2, "iv"), list(th = c(tvV = 20, tvCl = 3), strip = ST * NA))
+qc_truth("hand: stripping not possible: the earlier rule V2 = V, Cl2 = Cl", c(val(g4, "V2"), val(g4, "Cl2")), c(20, 3), 0)
 w3 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list(th = c(tvKa = 1.5)))
 qc_truth("hand: triple Weibull starts: Ktr 1.5, 0.3, 0.06; Ntr 0; fractions 1/3, 1/3, 1/3", c(val(w3, "Ktr1"), val(w3, "Ktr2"), val(w3, "Ktr3"), val(w3, "Ntr1"),
           val(w3, "logitF1"), val(w3, "dlogitF2")), c(1.5, 0.3, 0.06, 0, signif(qlogis(1 / 3), 4), signif(qlogis(2 / 3) - qlogis(1 / 3), 4)), 1e-12)

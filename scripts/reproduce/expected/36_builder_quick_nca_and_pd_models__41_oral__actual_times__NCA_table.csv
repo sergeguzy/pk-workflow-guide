@@ -1,2 +1,2 @@
-"Stratum","Subjects","Dose","Times","Cmax","Tmax","lambda_z","AUC basis","CL","V","Ka","Tlag"
-"all subjects","              40","             100","binned: 6 bins (times differ between subjects)","            2.39","            2.42","           0.101","first dose, AUCinf (8 % extrapolated)","            2.98","            29.7","            1.55","            0.54"
+"Stratum","Subjects","Dose","Times","Cmax","Tmax","lambda_z","AUC basis","CL","V","Ka","Tlag","V2","Cl2","V3","Cl3"
+"all subjects","              40","             100","binned: 6 bins (times differ between subjects)","            2.39","            2.42","           0.101","first dose, AUCinf (8 % extrapolated)","            2.98","            29.7","            1.55","            0.54",NA,NA,NA,NA

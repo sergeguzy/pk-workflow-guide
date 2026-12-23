@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 08 Fit of the model with the NLME engine (Certara.RsNLME) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 08. Fit of the model with the NLME engine (Certara.RsNLME)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Estimation settings, cores, the .mmdl file, the run itself, reading of the results, early stop.</td></tr><tr><th>Input</th><td>Model (.mdl), mapping, dataset</td></tr><tr><th>Output</th><td>The .mmdl and the fit folder fitmodel_&lt;model&gt;_NN (Overall.csv, theta.csv, omega.csv, residuals.csv ...)</td></tr><tr><th>To check</th><td>Estimation method, iterations, standard error method and return code of the run</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Estimation settings, cores, the .mmdl file, the run itself, reading of the results, early stop.</td></tr><tr><th>Input</th><td>Model (.mdl), mapping, dataset</td></tr><tr><th>Output</th><td>The .mmdl and the fit folder fitmodel_&lt;model&gt;_NN (Overall.csv, theta.csv, omega.csv, residuals.csv ...)</td></tr><tr><th>To check</th><td>Estimation method, iterations, standard error method and return code of the run</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 08, click Source. Expected: 0 FAIL. This build: 29 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
 <p><a href="08_run_fit.R" download>Download 08_run_fit.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/08_run_fit.R" download>08_run_fit.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -255,7 +255,7 @@ run_bat_lines &lt;- function(mmdl_name, json_name, cores, sim) c(
   "echo Finished. Results are in the newest fitmodel_* folder.",
   "pause")
 #&lt;&lt;&lt; QC piece S03
-#&gt;&gt;&gt; QC piece S11: lines 2737-2768 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S11: lines 2748-2779 of step3_make_mmdl_from_mdl.R
 
 # final estimates of a fit -&gt; starting values of the next model
 fm_read_fit &lt;- function(fit_dir, est) {
@@ -289,7 +289,7 @@ fm_read_fit &lt;- function(fit_dir, est) {
        ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
 }
 #&lt;&lt;&lt; QC piece S11
-#&gt;&gt;&gt; QC piece S16: lines 3297-3386 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S16: lines 3424-3513 of step3_make_mmdl_from_mdl.R
 
 .fm_norm &lt;- function(x) { x &lt;- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x &lt;- sub("[[:space:]]+$", "", x)
   x &lt;- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
@@ -381,7 +381,7 @@ fm_fit &lt;- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL
   res
 }
 #&lt;&lt;&lt; QC piece S16
-#&gt;&gt;&gt; QC piece S33: lines 6572-6683 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S33: lines 6700-6812 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one
@@ -410,6 +410,7 @@ fm_fit &lt;- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL
   length(d)
 }
 run_metamodel_stoppable &lt;- function(mmdl_file, json) {
+  if (basename(dirname(mmdl_file)) != "scm") fm_qc_files(dirname(mmdl_file))      # QC_THIS_RUN.R next to every fit
   root &lt;- normalizePath(dirname(mmdl_file), winslash = "/")
   bat &lt;- file.path(root, "STOP_FIT_EARLY.bat")
   try(writeLines(.stop_bat_lines(), bat), silent = TRUE)

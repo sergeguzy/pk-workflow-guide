@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bootstrap: confidence intervals when the standard errors fail - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Bootstrap</b></p><ul>
+<li><a href="../scripts/34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</a> (<a href="../scripts/34_builder_covariates_bootstrap_scenarios.R" download>.R</a>)<br><span class="ok">13 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 34: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "34"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The percentiles of the replicates, recomputed.</p></div></details>
 <h1>42. Bootstrap: confidence intervals when the standard errors fail</h1>
 <p><strong>What it is.</strong> A <em>bootstrap</em> makes many new datasets (the <em>replicates</em>) by drawing subjects from your dataset at random, <strong>with replacement</strong>: a replicate has as many subjects as your data, some of them twice or more and some not at all. The model is refitted on every replicate. The spread of the estimates over the replicates measures their uncertainty: the 2.5th and 97.5th percentiles give the 95 % confidence interval (CI).</p>
 <p><strong>When to use it.</strong> - The <strong>standard errors failed</strong>: no Stderr in <code>theta.csv</code>, a condition number of NA, or a message that the Fisher score / Hessian matrix is not positive definite (the engine could not invert the matrix of second derivatives). - The standard errors look <strong>doubtful</strong>: a relative standard error (RSE) far too small or too large. - To give the <strong>final model</strong> confidence intervals that do not assume a normal distribution of the estimates.</p>

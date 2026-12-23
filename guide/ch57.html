@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 10 Optimal sampling: D-optimal design of a clinical study - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Optimal sampling times</b></p><ul>
+<li><a href="../scripts/25_bioequivalence_and_sampling_design.html">25. Bioequivalence and optimal sampling times</a> (<a href="../scripts/25_bioequivalence_and_sampling_design.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 10.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 25: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "25"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The information matrix of a known model.</p></div></details>
 <h1>57. Tab 10 Optimal sampling: D-optimal design of a clinical study</h1>
 <p><strong>Question.</strong> We have a population model and a new regimen. The clinical study allows only a few samples per patient, at times the clinic can manage. <strong>When</strong> should the samples be taken, so that the model can be fitted to the new data with the best precision?</p>
 <p><strong>The picture.</strong> A sample taken at the peak tells a lot about the absorption and little about the elimination; a trough the opposite. The <strong>Fisher information matrix</strong> (FIM) adds up, for every sample of every patient, how much it tells about each parameter. Its inverse is the expected variance of the estimates (the squared standard errors), with no simulation and no fit. A <strong>D-optimal</strong> design is the set of times that makes the determinant of the FIM as large as possible: the smallest joint confidence region of all the parameters. Same method as PFIM and PopED (first-order approximation, block-diagonal FIM).</p>

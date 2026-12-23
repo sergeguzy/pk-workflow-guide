@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 04 Non-compartmental analysis (NCA) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 04. Non-compartmental analysis (NCA)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>AUC, Cmax, Tmax, terminal slope, CL and V for each subject, plus the naive pooled NCA for sparse data.</td></tr><tr><th>Input</th><td>The observations and doses set up in step 03</td></tr><tr><th>Output</th><td>NCA_&lt;response&gt;_individual.csv, _summary.csv, _naive_pooled.csv, NCA_settings.txt, mean profiles</td></tr><tr><th>To check</th><td>One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>AUC, Cmax, Tmax, terminal slope, CL and V for each subject, plus the naive pooled NCA for sparse data.</td></tr><tr><th>Input</th><td>The observations and doses set up in step 03</td></tr><tr><th>Output</th><td>NCA_&lt;response&gt;_individual.csv, _summary.csv, _naive_pooled.csv, NCA_settings.txt, mean profiles</td></tr><tr><th>To check</th><td>One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 04, click Source. Expected: 0 FAIL. This build: 6 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="04_nca.R" download>Download 04_nca.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/04_nca.R" download>04_nca.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################

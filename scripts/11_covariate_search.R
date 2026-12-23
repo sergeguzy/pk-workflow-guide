@@ -13,7 +13,7 @@
 #             scm_setup, scm_fit1, scm_p, scm_run, scm_effects, run_scm
 ###############################################################################################
 
-#>>> QC piece S32: lines 6163-6571 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S32: lines 6290-6699 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # COVARIATE ANALYSIS - stepwise covariate modeling (SCM) on the final base model
@@ -346,6 +346,7 @@ run_scm <- function(S, fm, yscale) {
   }
   res <- scm_run(ctx, base, spec, estargs, host)
   logf <- file.path(ctx$mdir, "scm_log.csv"); utils::write.csv(res$log, logf, row.names = FALSE)
+  utils::write.csv(data.frame(afwd = spec$afwd, abwd = spec$abwd, base_ofv = base$ofv), file.path(ctx$mdir, "scm_settings.csv"), row.names = FALSE)   # for QC_THIS_RUN.R
   hr("SCM SUMMARY")
   cat(sprintf("Base model     : %s%s, -2LL = %.3f\n", fm_lab(base),
               if (length(frz)) paste0(" + frozen ", paste(vapply(frz, scm_rid, ""), collapse = ", ")) else "", base$ofv))

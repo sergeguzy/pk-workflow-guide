@@ -71,4 +71,10 @@ qc_truth("standard errors present -> no warning (fm_se_hint NULL)", as.numeric(i
 W <- fm_report_weibull(c(tvNtr1 = 3, tvKtr1 = 2))
 b <- 4^0.543; a <- 2 / gamma(1 + 1 / b)
 qc_truth("hand: Weibull shape b, scale a, MTT, T50", c(W$shape_b, W$scale_a, W$MTT, W$T50), signif(c(b, a, 2, a * log(2)^(1 / b)), 4), 1e-12)
+# the per-run QC script (QC_THIS_RUN.R, put by the app in every run folder): it must accept the stored run and catch a number that was changed
+qr <- function(change) { d <- qc_tmp(if (change) "run_changed" else "run_ok"); invisible(file.copy(list.files(P, full.names = TRUE), d, recursive = TRUE))
+  if (change) { f <- file.path(d, "scm_log.csv"); L <- utils::read.csv(f, stringsAsFactors = FALSE); L$OFV[1] <- L$OFV[1] + 10; utils::write.csv(L, f, row.names = FALSE) }
+  Sys.setenv(QC_RUN_FOLDER = d); on.exit(Sys.unsetenv("QC_RUN_FOLDER")); utils::capture.output(source(file.path(QC$steps, "QC_THIS_RUN.R"), local = new.env()))
+  sum(utils::read.csv(file.path(d, "QC_RESULT.csv"))$Status == "FAIL") }
+qc_truth("QC_THIS_RUN.R: 0 FAIL on the stored run", qr(FALSE), 0, 0); qc_truth("QC_THIS_RUN.R: a changed -2LL is found (FAIL)", as.numeric(qr(TRUE) > 0), 1, 0)
 qc_end()

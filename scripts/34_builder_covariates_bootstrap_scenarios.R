@@ -9,10 +9,11 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run
+#  Functions: mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run, mg_s3,
+#             mg_strip_val
 ###############################################################################################
 
-#>>> QC piece G05: lines 1621-1820 of model_graph.R
+#>>> QC piece G05: lines 1621-1849 of model_graph.R
 
 # ---- covariate search (SCM) of a drawn model. Runs in the step 3 process (tab 3): the step 3 SCM (scm_run:
 # forward inclusion / backward elimination, chi-square on the drop in -2LL) with step 3 fits (fm2_fit: validation,
@@ -213,4 +214,33 @@ mg_scen_run <- function(spec_file) {
   saveRDS(list(table = T, fits = lapply(res, function(x) list(fit_dir = x$fit_dir, covrel = x$covrel)), t = Sys.time()), file.path(B$rd, "scen_result.rds"))
   invisible(T)
 }
+
+# ==== AUTOMATIC ROUTE: structural models in order (LRT) -> ETA-covariate screening -> SCM -> final run -> report ====
+# Rules (placeholders, to refine):
+#   structure : the models chosen, IN THE ORDER the user picked them, each compared with the best so far. At each
+#               number of compartments the lag time variant (if chosen) is tested against the variant without (LRT,
+#               alpha a_str); the Tlag choice of the best model carries to the next number of compartments; one more
+#               compartment is kept only if the LRT says so, else no more compartments. Absorption models (oral bolus:
+#               1 / 2 transit compartments, transit statement, single / double / triple Weibull) go on the number of
+#               compartments of the best model: nested -> LRT, not nested -> AIC; rejected by the LRT -> the next
+#               models of the same family are not tested (an AIC loss does not stop the family). Once one is the
+#               best, more compartments keep that absorption.
+#   screening : every ETA of the best structural model versus every chosen covariate: continuous = linear regression
+#               (H0: slope = 0), categorical = one-way ANOVA (H0: same mean in every group; = t-test for 2 groups);
+#               p < a_eta -> the parameter-covariate relation goes into the SCM.
+#   SCM       : forward p < afwd, backward p < abwd (mg_scm_run); continuous = power (centred on the median),
+#               categorical = one effect per level other than the most frequent (reference).
+#   final     : refit with the final estimates; GOF (also by the categorical covariates kept), ETA vs covariates,
+#               SE table, VPC stratified by the categorical covariates kept, FINAL_MODEL folder; report (Word + HTML).
+
+# estimates of a fit (est$th: tvV, CEps, dCldWT ...; est$om: nV ...) -> initial values of model m; new peripheral
+# compartments: Vk and Clk from the curve stripping of the data (est$strip, see fm_strip_all in step 3); when it is not
+# possible (negative values ...): Vk = average of V .. V(k-1), Clk = average of Cl .. Cl(k-1) (1 -> 2: V2 = V, Cl2 = Cl)
+mg_s3 <- function(f) if (exists(f, mode = "function")) get(f, mode = "function") else if (exists("mb_e3", mode = "function")) mb_e3()[[f]] else NULL
+# starting value of a new peripheral parameter p (V2, Cl2, Q, V3 ...) from the stripping; NULL = not available
+mg_strip_val <- function(strip, pv, new, i, k, known) { if (is.null(strip)) return(NULL)
+  kk <- suppressWarnings(as.integer(sub("^\\D+", "", pv$name[new]))); kk[!is.finite(kk)] <- 2L
+  if (!all(c("volume", "dist") %in% pv$role[new[kk == k]])) return(NULL)              # both V and Cl of the compartment must be new
+  v <- mg_s3("fm_strip_get")(strip, k, 1L + sum(pv$role == "volume" & grepl("^V[0-9]+$", pv$name)), "V2" %in% known)
+  if (is.null(v)) NULL else v[[if (pv$role[i] == "volume") "V" else "Cl"]] }
 #<<< QC piece G05

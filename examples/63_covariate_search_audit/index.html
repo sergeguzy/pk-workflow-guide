@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>covariate search audit - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,17 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Covariate search</b></p><ul>
+<li><a href="../../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</a> (<a href="../../scripts/34_builder_covariates_bootstrap_scenarios.R" download>.R</a>)<br><span class="ok">13 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/26_report.html">26. Report of the analysis</a> (<a href="../../scripts/26_report.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 11: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Scripts 34, 26: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "11"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> Each p-value and decision found again by QC_THIS_RUN.R.</p></div></details>
 <h1>Example 63</h1><p><b>covariate search audit</b></p>
 <p class="files"><b>Files:</b> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a><br><a href="63_covariate_search_audit.zip"><b>Download all (63_covariate_search_audit.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-21 (tools.ps1); they are made again when the app changes.</p>

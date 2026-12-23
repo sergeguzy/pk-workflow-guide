@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,23 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From the data to the final model</b></p><ul>
+<li><a href="../scripts/03_exploratory_data_analysis.html">03. Exploratory data analysis (EDA)</a> (<a href="../scripts/03_exploratory_data_analysis.R" download>.R</a>)<br><span class="ok">17 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">42 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/09_goodness_of_fit.html">09. Goodness-of-fit plots (GOF)</a> (<a href="../scripts/09_goodness_of_fit.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/13_final_model.html">13. Final model folder</a> (<a href="../scripts/13_final_model.R" download>.R</a>)<br><span class="ok">10 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 3 (step by step) or tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 03, 04, 05, 06, 08, 09, 10, 11, 12, 13: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "03"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> Each starting value, test and decision found again by QC_THIS_RUN.R.</p></div></details>
 <h1>4. Tutorial: a complete population PK analysis, step by step</h1>
 <p>This tutorial takes one dataset through the whole workflow in the app. Do it once before your own data: every later chapter details one of its steps.</p>
 <p><strong>The study</strong> (simulated, so the truth is known): - 72 subjects in 3 arms of 24: one oral dose of 50, 100 or 200 mg at time 0. - Plasma concentrations at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48 and 72 h. - Covariates: body weight WT (kg), SEX (0 = male, 1 = female), AGE (years), and the design variables DOSE and ARM.</p>
@@ -156,7 +173,7 @@
 </ol>
 <h3 id="step-6.-a-better-structure-2-compartments-with-a-lag-time">Step 6. A better structure: 2 compartments with a lag time</h3>
 <ol type="1">
-<li>Library: “PK - 2 compartments, oral with lag time”, build it. “Start from the final estimates of the previous model?” <strong>Yes</strong> (V2 = V and Cl2 = Cl proposed; Tlag keeps its default).</li>
+<li>Library: “PK - 2 compartments, oral with lag time”, build it. “Start from the final estimates of the previous model?” <strong>Yes</strong> (V2 and Cl2 proposed from the curve stripping of the data; Tlag keeps its default).</li>
 <li>Initial estimates: the live curve now follows both phases and the delayed rise. “A. Pre-fit the PK”, “Write these values into the model”, then Run.</li>
 <li>Compare in tab <strong>6 My work</strong>: the −2LL drops by far more than 3.84 per added parameter (the 5 % likelihood ratio test for one parameter), so the 2-compartment model with lag time is kept. The GOF plots (observed vs predicted, residuals vs time) lose the trends the 1-compartment model had.</li>
 </ol>
@@ -182,7 +199,7 @@
 <li>Tab 3 Model: Start; .mdl? No; R; ‘Use the dataset of step 2: …?’ Yes; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.</li>
 <li>‘Use the Model builder?’ Yes; NCA: first dose, extravascular, stratum DOSE -&gt; the Model builder opens with the data, the mapping, the covariates and CL, V, Ka of the NCA.</li>
 <li>Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the NCA?’ Yes; covariates kept) = A_1cmt_oral.mdl (values aside); 3 Initial estimates: ‘A. Pre-fit the PK’, Write these values; Run (FOCE-ELS); answer step 3 (SE, VPC by DOSE).</li>
-<li>Library: PK model ‘PK - 2 compartments, oral with lag time’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the final estimates of the previous model?’ Yes: V2 = V, Cl2 = Cl) = B_2cmt_tlag.mdl (values aside); Run - a Run while step 3 still asks: ‘Start it when step 3 is done’. -2LL far lower than 1 compartment.</li>
+<li>Library: PK model ‘PK - 2 compartments, oral with lag time’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the final estimates of the previous model?’ Yes: V2, Cl2 from the curve stripping) = B_2cmt_tlag.mdl (values aside); Run - a Run while step 3 still asks: ‘Start it when step 3 is done’. -2LL far lower than 1 compartment.</li>
 <li>6 Covariate search: WT, SEX, AGE on Cl and V (not DOSE, ARM); expected WT and SEX on Cl, not AGE; Take the SCM result = C_final_WT_SEX_on_Cl.mdl (values aside; residual SDs positive).</li>
 <li>7 Final model: GOF, VPC by DOSE (one bin per time, 72 h included); tab 6 My work ‘Report on these runs’; tab 5 Report: Base / Final, ‘Create full report (Word + HTML)’.</li>
 <li>Truth: true_parameters.csv (Ka 1.5, Tlag 0.4, V 30, CL 4, V2 50, Q 6; CL x (WT/70)^0.75 x 0.70 for SEX = 1; AGE no effect).</li>

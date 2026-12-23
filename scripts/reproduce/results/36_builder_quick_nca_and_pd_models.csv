@@ -1,6 +1,7 @@
 "check","item","status","max_rel_diff","note"
 "36_builder_quick_nca_and_pd_models","hand: lambda_z = 0.2 (exact log-linear decline)","PASS",0,""
 "36_builder_quick_nca_and_pd_models","hand: CL = dose / AUCinf (3 significant digits)","PASS",0,"AUCinf 49.9001"
+"36_builder_quick_nca_and_pd_models","hand: two exponentials: V2 = k12 V / k21, Cl2 = k12 V in the quick NCA (2 %)","PASS",1.8124897017442e-05,""
 "36_builder_quick_nca_and_pd_models","truth: CL = 2, V = 10 of the profile (within 1 %)","PASS",0,""
 "36_builder_quick_nca_and_pd_models","39 IV bolus, 3 doses: NCA table","PASS",0,""
 "36_builder_quick_nca_and_pd_models","39 steps.txt: CL about 2","PASS",0.0249999999999999,""

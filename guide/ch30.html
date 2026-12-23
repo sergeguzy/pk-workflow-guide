@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuous-time Markov process - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,18 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Continuous-time Markov model</b></p><ul>
+<li><a href="../scripts/32_builder_time_to_event_and_markov.html">32. Model builder: time-to-event and Markov responses</a> (<a href="../scripts/32_builder_time_to_event_and_markov.R" download>.R</a>)<br><span class="ok">62 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/39_builder_automatic_markov.html">39. Model builder: automatic route, Markov data</a> (<a href="../scripts/39_builder_automatic_markov.R" download>.R</a>)<br><span class="ok">10 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">97 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 32, 39, 43, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "32"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The probabilities against the matrix exponential.</p></div></details>
 <h1>30. Continuous-time Markov process</h1>
 <p><strong>Question.</strong> A patient is in exactly one state at a time (awake / asleep; non-responder / responder / dropped out) and moves between states at rates. The states are observed only at visits. What are the transition rates?</p>
 <p><strong>Data.</strong> - <code>11_markov_2states/data.csv</code>: - Awake (1) / Asleep (0); 80 subjects; everybody awake at 0; every hour to 16 h. - Truth: Awake → Asleep 0.6 /h, Asleep → Awake 1.2 /h. - <code>11b_markov_dropout/data.csv</code>: - NonResp (0) / Resp (1) / Drop (2); 150 subjects; a visit every 2 weeks to week 24; nothing after a dropout. - Truth: NonResp → Resp 0.25, Resp → NonResp 0.08, dropout 0.03 and 0.01 per week. - <code>11c_markov_4states/data.csv</code>: - Severity 0 / 1 / 2 / 3, all reversible; 200 subjects observed every day to day 28; subjects start in 0, 1 or 2. - Truth per day: 0→1 0.20, 1→0 0.30, 1→2 0.15, 2→1 0.25, 2→3 0.10, 3→2 0.20, a direct jump 0→2 0.03; the 5 other transitions 0.</p>

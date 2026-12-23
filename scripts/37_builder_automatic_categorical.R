@@ -11,7 +11,7 @@
 #  Functions: mg_auto_cat_run
 ###############################################################################################
 
-#>>> QC piece G08: lines 2612-2763 of model_graph.R
+#>>> QC piece G08: lines 2663-2814 of model_graph.R
 
 # ---- AUTOMATIC CATEGORICAL ROUTE (ordered scores), the method of the multi-level deck:
 #   1. the categorical response added to the model of the builder (PK part kept; its PK observations fitted with it):

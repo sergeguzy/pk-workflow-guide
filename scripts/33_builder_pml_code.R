@@ -748,7 +748,7 @@ mg_from_text <- function(txt, old = NULL) {
     if (!is.null(op) && mg_same_frame(txt, op)) { m <- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #<<< QC piece G04
-#>>> QC piece G13: lines 3733-3741 of model_graph.R
+#>>> QC piece G13: lines 3784-3792 of model_graph.R
 
 mg_read <- function(file) { l <- readLines(file, warn = FALSE); j <- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }

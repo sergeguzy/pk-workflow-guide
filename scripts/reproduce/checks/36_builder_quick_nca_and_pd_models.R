@@ -13,6 +13,7 @@
 source(file.path(.d, "qc_framework.R"))
 qc_begin("36_builder_quick_nca_and_pd_models", "quick NCA (exact profile, simulated studies) and PD models -> expected PML")
 # script 36 is one piece of model_graph.R: the whole file (scripts 30 - 43, functions only) is read
+for (f in c("00_shared_questions_and_files.R", "03_exploratory_data_analysis.R", "06_structural_model.R", "05_initial_estimates.R")) qc_step(f)      # curve stripping
 for (f in c("30_builder_model_description.R", "31_builder_categorical_irt_count.R", "32_builder_time_to_event_and_markov.R", "33_builder_pml_code.R",
             "34_builder_covariates_bootstrap_scenarios.R", "35_builder_automatic_pk.R", "36_builder_quick_nca_and_pd_models.R",
             "37_builder_automatic_categorical.R", "38_builder_automatic_count.R", "39_builder_automatic_markov.R", "40_builder_automatic_time_to_event.R",
@@ -35,6 +36,9 @@ r <- suppressWarnings(mb_quick_nca(ex, "ID", "TIME", "A1", "CObs", route = "iv")
 auc_hand <- sum((10 * exp(-0.2 * tt[-length(tt)]) - 10 * exp(-0.2 * tt[-1])) / 0.2) + 10 * exp(-0.2 * 48) / 0.2     # log-down trapezoids from the first sample + extrapolation
 qc_truth("hand: lambda_z = 0.2 (exact log-linear decline)", r$tab$lambda_z, 0.2, 1e-12)
 qc_truth("hand: CL = dose / AUCinf (3 significant digits)", r$tv[["tvCl"]], signif(100 / auc_hand, 3), 1e-12, note = sprintf("AUCinf %.4f", auc_hand))
+z <- function(t) 100 / 20 * (0.7 * exp(-0.9 * t) + 0.3 * exp(-0.05 * t)); k21 <- 0.7 * 0.05 + 0.3 * 0.9; k10 <- 0.9 * 0.05 / k21; k12 <- 0.95 - k21 - k10      # two exponentials, V = 20
+e2 <- do.call(rbind, lapply(1:3, function(i) rbind(data.frame(ID = i, TIME = 0, A1 = 100, CObs = NA), data.frame(ID = i, TIME = tt, A1 = NA, CObs = z(tt)))))
+qc_truth("hand: two exponentials: V2 = k12 V / k21, Cl2 = k12 V in the quick NCA (2 %)", suppressWarnings(mb_quick_nca(e2, "ID", "TIME", "A1", "CObs", route = "iv"))$strip[c("V2", "Cl2")], c(k12 * 20 / k21, k12 * 20), 0.02)
 qc_truth("truth: CL = 2, V = 10 of the profile (within 1 %)", r$tv[c("tvCl", "tvV")], c(2, 10), 0.01)
 
 # 2. the simulated studies of the automatic routes: full NCA tables recorded; CL, V as written in testing_shiny steps.txt

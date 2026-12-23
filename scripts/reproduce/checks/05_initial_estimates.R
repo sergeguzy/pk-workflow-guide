@@ -2,7 +2,8 @@
 # Data: no dataset for the prediction functions (exact parameter values); data/expected_builder_1cmt_oral.mdl +
 #       data/tutorial_pk.csv (example 00: 1-compartment oral model of the Model builder and its simulated single-dose data);
 #       data/expected_builder_1cmt_oral_from_NCA.mdl (example 18: the same model with the NCA starting values written in)
-# Proves: the predicted typical curves (fm_pred, fm_pred_ode, fm_pred_abs, fm_pred_iv, the fast R curve fm_fast_sim) equal
+# Proves: curve stripping (V2, Cl2, V3, Cl3) finds the known parameters of exact profiles and goes back to the earlier rule when it cannot;
+#         Ktr = N x Ka. And: the predicted typical curves (fm_pred, fm_pred_ode, fm_pred_abs, fm_pred_iv, the fast R curve fm_fast_sim) equal
 #         the EXACT solutions computed here independently: published closed forms (1 compartment, bolus / infusion / oral,
 #         lag time), the matrix exponential of the linear compartment equations (2 / 3 compartments, transit chains, split
 #         absorption) and the implicit Michaelis-Menten solution; AUC = F x dose / CL; Ka from Tmax and lambda_z; the
@@ -116,4 +117,30 @@ qc_truthL("fm_fast_sim: typical curve of the first dose group = closed form (dos
 cv2 <- fs$curve(list(tvV = 30, tvCl = 4)); c2 <- cv2[cv2$dose == cv2$dose[1] & cv2$t > 0, ]
 qc_truthL("fm_fast_sim: with tvV = 30, tvCl = 4 = closed form", c2$p, cf_oral(c2$t, 50, 30, 4, 1), 1e-6)
 qc_expect("fm_fast_sim groups and curve (every 25th point)", cv[seq(1, nrow(cv), 25), ])
+
+# ---- 9. curve stripping (V2, Cl2, V3, Cl3) on exact profiles whose parameters are known; the profiles come from the eigenvalues of the
+#         rate matrix written here, not from the app
+expo <- function(V, Cl, Vp, Qp, dose) { M <- diag(c(-(Cl + sum(Qp)) / V, -Qp / Vp)); M[1, -1] <- Qp / Vp; M[-1, 1] <- Qp / V; e <- eigen(M)
+  list(l = -Re(e$values), w = Re(e$vectors[1, ] * solve(e$vectors, c(dose, 0 * Vp))) / V) }
+crv <- function(z, t) colSums(z$w * exp(-outer(z$l, t)))
+ts2 <- c(0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72); ts3 <- c(0.05, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96, 144, 192, 240)
+z2 <- expo(20, 3, 50, 8, 100); z3 <- expo(10, 2, c(20, 100), c(10, 2), 100)
+qc_truthL("truth: stripping of an IV bolus, 2 compartments: V 20, Cl 3, V2 50, Cl2 8 (2 %)", fm_strip(ts2, crv(z2, ts2), 100, 1)$par, c(20, 3, 50, 8), 0.02)
+qc_truthL("truth: stripping of an IV bolus, 3 compartments: V2 20, Cl2 10, V3 100, Cl3 2 (5 %)", fm_strip(ts3, crv(z3, ts3), 100, 2)$par[c("V2", "Cl2", "V3", "Cl3")], c(20, 10, 100, 2), 0.05)
+zi <- z2; zi$w <- zi$w * (exp(zi$l) - 1) / zi$l; ti <- ts2[ts2 >= 1]
+qc_truthL("truth: stripping after a 1 h infusion: the same values (2 %)", fm_strip(ti, crv(zi, ti), 100, 1, tinf = 1)$par, c(20, 3, 50, 8), 0.02)
+yo <- vapply(ts2, function(t) sum(z2$w * 1.5 / (1.5 - z2$l) * (exp(-z2$l * t) - exp(-1.5 * t))), 0)
+qc_truthL("truth: stripping of an oral profile, Ka 1.5 known: V2 50, Cl2 8 (15 %)", fm_strip(ts2, yo, 100, 1, ka = 1.5)$par[c("V2", "Cl2")], c(50, 8), 0.15)
+one <- fm_strip_all(ts2, 5 * exp(-0.15 * ts2), 100)
+qc_truthL("hand: an exact 1-compartment curve gives no V2 (the earlier rule is used)", sum(is.finite(one)), 0, 0)
+f2 <- fm_periph_init(list(V = 20, Cl = 3), 2L, one); f3 <- fm_periph_init(list(V = 20, Cl = 3, V2 = 50, Cl2 = 8), 3L, one)
+qc_truthL("hand: earlier rule: V2 = V 20, Cl2 = Cl 3; V3 = V2 50, Cl3 = Cl2 8", c(f2$V, f2$Cl, f3$V, f3$Cl), c(20, 3, 50, 8), 0)
+
+# ---- 10. transit absorption: Ktr = N x Ka for N transit compartments; the transit statement starts from the last chain fitted
+kt <- function(n, ka = 1.5) fm_ktr_start(list(type = "chain", n = n), list(Ka = ka))$Ktr
+qc_truthL("hand: Ktr = N x Ka: Ka 1.5, N = 1, 2, 3, 5", c(kt(1L), kt(2L), kt(3L), kt(5L)), c(1.5, 3, 4.5, 7.5), 1e-12)
+lst <- fm_ktr_start(list(type = "transit"), list(Ka = 1.5), list(list(abs = list(type = "chain", n = 2L), est = list(MTT = 0.5)), list(abs = list(type = "chain", n = 3L), est = list(MTT = 0.6))))
+qc_truthL("hand: transit statement after chains of 2 and 3: the last Ktr = 3 / 0.6 = 5, Ntr = 2", c(lst$Ktr, lst$Ntr), c(5, 2), 1e-12)
+qc_truthL("hand: transit statement without a chain: Ntr 3, Ktr = (3 + 1) x 1.5 = 6", unlist(fm_ktr_start(list(type = "transit"), list(Ka = 1.5))[c("Ntr", "Ktr")]), c(3, 6), 1e-12)
+qc_truthL("hand: a negative Ka gives no Ktr (the earlier rule is used)", as.numeric(is.na(kt(2L, -1))), 1, 0)
 qc_end()

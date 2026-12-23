@@ -13,12 +13,14 @@
 #
 #  Functions: fm_mm_table, fm_mm_regression, fm_mm_setup, fm_pred, fm_pred_ode,
 #             fm_pred_abs, fm_pred_iv, fm_par_specs, fm_tlag_label, fm_tune_gen,
-#             .portable_env, fm_tune_abs, fm_route_obs, fm_preview, nca_ka_tmax, fm_fixefs,
-#             fm_set_fixefs, fm_slider_spec, fm_engine_preview, fm_pml_to_r, fm_fast_sim,
-#             fm_tune_custom
+#             .portable_env, fm_tune_abs, fm_route_obs, fm_preview, nca_ka_tmax,
+#             fm_strip_peel, fm_strip, fm_strip_all, fm_strip_row, fm_qc_files,
+#             fm_qc_start, fm_qc_models, fm_strip_get, fm_strip_mean, fm_strip_obs,
+#             fm_periph_init, fm_fixefs, fm_set_fixefs, fm_slider_spec, fm_engine_preview,
+#             fm_pml_to_r, fm_fast_sim, fm_tune_custom
 ###############################################################################################
 
-#>>> QC piece S07: lines 2019-2114 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S07: lines 2028-2123 of step3_make_mmdl_from_mdl.R
 
 # NCA clearance per dose level vs average concentration per dose level:
 #   both : CL = CLbase + Vmax / (Km + Cavg)        mm : CL = Vmax / (Km + Cavg)
@@ -116,7 +118,7 @@ fm_mm_setup <- function(N, clc, elim, out_dir) {
   r
 }
 #<<< QC piece S07
-#>>> QC piece S09: lines 2149-2441 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S09: lines 2158-2450 of step3_make_mmdl_from_mdl.R
 
 # typical concentration, 1 compartment: closed form if linear, else numerical (RK4)
 fm_pred <- function(t, amt, dur, ev, V, Cl, Ka, F, elim = "linear", Vmax = NA, Km = NA) {
@@ -411,7 +413,7 @@ fm_tune_abs <- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
   est
 }
 #<<< QC piece S09
-#>>> QC piece S12: lines 2769-2826 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S12: lines 2780-2837 of step3_make_mmdl_from_mdl.R
 
 # observed first-dose profiles of one route, restricted to the chosen stratum when possible
 fm_route_obs <- function(S, ob, rt, routes, st, src) {
@@ -471,7 +473,7 @@ fm_preview <- function(S, M, est, route_obs, yscale, out_dir, tag, elim = "linea
   invisible(NULL)
 }
 #<<< QC piece S12
-#>>> QC piece S14: lines 2875-2886 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S14: lines 2886-2994 of step3_make_mmdl_from_mdl.R
 
 # Ka of an extravascular dose from the NCA: 1-compartment oral, tmax = ln(a/b)/(a - b) with b = lambda_z (slowest rate)
 # -> a = the faster rate (uniroot, per profile; geometric mean). Usual case ka = a; FLIP-FLOP (ka < k, not identifiable
@@ -484,8 +486,105 @@ nca_ka_tmax <- function(tmax, lambda_z) {
     tryCatch(stats::uniroot(function(x) log(x / b) / (x - b) - t, c(b * (1 + 1e-6), b * 1e4))$root, error = function(e) NA_real_) }, tm, lz)
   g <- function(v) { v <- v[is.finite(v) & v > 0]; if (length(v)) signif(exp(mean(log(v))), 4) else NA_real_ }
   r <- c(g(a), g(lz)); if (all(is.finite(r))) r else NULL }
+
+# ---- CURVE STRIPPING (method of residuals): starting values of the peripheral compartments (V2, Cl2, V3, Cl3) ----
+# The mean profile after the peak is a sum of exponentials. The slowest one is the straight line through the last points of
+# log(concentration); it is subtracted, the residuals give the next one. Every division of the points into phases is tried
+# (last phase >= 3 points, the others >= 2); the one closest to the data (log scale) is kept.
+# C(t) = sum(B_i exp(-l_i t)) after a bolus -> V = D / sum(B); k21 (k31) = the zeros of the transfer function; k10, k12 (k13);
+# Cl2 = k12 V, V2 = Cl2 / k21 (Cl3, V3 the same). ORAL: B_i = A_i (Ka - l_i) / Ka; infusion of length T: B_i = A_i l_i T / (exp(l_i T) - 1).
+# Any value negative, zero, not finite or absurd (below 1 % or above 100 times V / Cl) -> ok = FALSE: the caller goes back to its earlier rule (V2 = V, Cl2 = Cl ...).
+fm_strip_peel <- function(t, y, nexp) {
+  n <- length(t); best <- NULL; ln <- function(i, v) { f <- stats::lm.fit(cbind(1, t[i]), log(v)); unname(f$coefficients) }
+  if (n < 2 * nexp + 1) return(NULL)
+  sp <- if (nexp == 2) lapply(3:(n - 2), function(a) c(n - a, 0)) else
+    unlist(lapply(3:(n - 4), function(a) lapply(2:(n - a - 2), function(b) c(n - a, n - a - b))), recursive = FALSE)
+  for (s in sp) {                                          # points 1..s2 | s2+1..s1 | s1+1..n (fast | middle | slow)
+    ends <- c(n, s[seq_len(nexp - 1)], 0); r <- y; A <- L <- numeric(0)
+    for (j in seq_len(nexp)) { i <- (ends[j + 1] + 1):ends[j]; if (any(r[i] <= 0)) break
+      cf <- ln(i, r[i]); if (!all(is.finite(cf)) || cf[2] >= 0) break
+      A <- c(A, exp(cf[1])); L <- c(L, -cf[2]); r <- r - exp(cf[1] + cf[2] * t) }
+    if (length(L) < nexp || any(diff(L) <= 0.2 * L[-nexp])) next              # each phase clearly faster than the one after it
+    p <- colSums(A * exp(-outer(L, t))); sse <- sum((log(y) - log(p))^2)
+    if (is.null(best) || sse < best$sse) best <- list(A = A, L = L, sse = sse) }
+  best }
+# t = time after the dose, y = mean concentration, dose = its dose; ka = absorption rate (NA = IV); tinf = infusion time
+fm_strip <- function(t, y, dose, nper = 1, ka = NA, tinf = 0) {
+  no <- function(w) list(ok = FALSE, why = w); w <- is.finite(t) & is.finite(y) & y > 0; t <- t[w]; y <- y[w]; o <- order(t); t <- t[o]; y <- y[o]
+  if (length(t) < 5 || !is.finite(dose) || dose <= 0) return(no("fewer than 5 mean concentrations"))
+  pk <- t[which.max(y)]; i <- if (is.finite(ka)) t > pk else t >= max(pk, tinf); nexp <- nper + 1
+  if (sum(i) < 2 * nexp + 1) return(no(sprintf("%d points after the peak, %d needed", sum(i), 2 * nexp + 1)))
+  b <- fm_strip_peel(t[i], y[i], nexp); if (is.null(b)) return(no(sprintf("no %d separate phases after the peak", nexp)))
+  l <- b$L; B <- b$A
+  if (is.finite(ka)) { if (any(ka <= l)) return(no("a phase as fast as the absorption")); B <- B * (ka - l) / ka }
+  if (is.finite(tinf) && tinf > 0) B <- B * l * tinf / (exp(l * tinf) - 1)
+  V <- dose / sum(B)
+  if (nper == 1) k <- (B[1] * l[2] + B[2] * l[1]) / sum(B) else {
+    p <- c(B[1] * l[2] * l[3] + B[2] * l[1] * l[3] + B[3] * l[1] * l[2], B[1] * (l[2] + l[3]) + B[2] * (l[1] + l[3]) + B[3] * (l[1] + l[2]), sum(B))
+    k <- polyroot(p); if (any(abs(Im(k)) > 1e-6 * Mod(k))) return(no("complex rate constants")); k <- sort(-Re(k), decreasing = TRUE) }   # fast tissue first
+  k10 <- prod(l) / prod(k)
+  k1 <- if (nper == 1) sum(l) - k - k10 else vapply(1:2, function(j) -prod(l - k[j]) / ((k[3 - j] - k[j]) * k[j]), 0)
+  v <- c(V = V, Cl = k10 * V); for (j in seq_len(nper)) v[paste0(c("V", "Cl"), j + 1)] <- c(k1[j] * V / k[j], k1[j] * V)
+  if (!all(is.finite(v)) || any(v <= 0)) return(no(paste("negative or impossible:", paste(names(v)[!is.finite(v) | v <= 0], collapse = ", "))))
+  rr <- c(v[grepl("^V.", names(v))] / v[["V"]], v[grepl("^Cl.", names(v))] / v[["Cl"]]); if (any(rr < 0.01 | rr > 100)) return(no("values out of proportion (noise)"))
+  list(ok = TRUE, why = "", par = signif(v, 4), lambda = rev(l), rms = sqrt(b$sse / sum(i))) }
+# 1 and 2 peripheral compartments of one mean profile -> c(V2, Cl2 [2 compartments], V2.3, Cl2.3, V3, Cl3 [3 compartments]); NA = not possible
+fm_strip_all <- function(t, y, dose, ka = NA, tinf = 0) {
+  a <- fm_strip(t, y, dose, 1, ka, tinf); b <- fm_strip(t, y, dose, 2, ka, tinf); g <- function(s, n) if (s$ok) s$par[[n]] else NA_real_
+  structure(c(V2 = g(a, "V2"), Cl2 = g(a, "Cl2"), V2.3 = g(b, "V2"), Cl2.3 = g(b, "Cl2"), V3 = g(b, "V3"), Cl3 = g(b, "Cl3")),
+            why = c(if (!a$ok) paste("V2, Cl2:", a$why), if (!b$ok) paste("V3, Cl3:", b$why)), fits = list(a, b)) }
+# everything one stripping gave, one row of curve_stripping.csv (recomputed by QC_THIS_RUN.R): the volumes and clearances of the 2- and
+# 3-compartment curve, the slopes (fast to slow, 1/h) and the distance to the mean profile (root mean square of the log differences)
+fm_strip_row <- function(stratum, route, dose, ka, tlag, tinf, sp) { r <- data.frame(Stratum = stratum, Route = route, Dose = dose, Ka = ka, Tlag = tlag, Tinf = tinf, stringsAsFactors = FALSE)
+  for (n in 2:3) { a <- attr(sp, "fits")[[n - 1L]]; ok <- isTRUE(a$ok)
+    for (p in c("V", "Cl", "V2", "Cl2", if (n == 3) c("V3", "Cl3"))) r[[sprintf("%s_%dcmt", p, n)]] <- if (ok) a$par[[p]] else NA_real_
+    r[[sprintf("Slopes_%dcmt", n)]] <- if (ok) paste(signif(a$lambda, 6), collapse = "; ") else ""; r[[sprintf("RMS_%dcmt", n)]] <- if (ok) signif(a$rms, 4) else NA_real_ }
+  r$Note <- paste(attr(sp, "why"), collapse = "; "); r }
+# files next to the fits for an independent check: curve_stripping.csv + mean_profiles.csv, and the script QC_THIS_RUN.R itself
+fm_qc_files <- function(dir, strip = NULL, prof = NULL) try({
+  if (!is.null(strip)) utils::write.csv(strip, file.path(dir, "curve_stripping.csv"), row.names = FALSE)
+  if (!is.null(prof)) utils::write.csv(prof, file.path(dir, "mean_profiles.csv"), row.names = FALSE)
+  q <- getOption("pkwf.qc_script", ""); if (length(q) == 1L && nzchar(q) && file.exists(q)) file.copy(q, file.path(dir, "QC_THIS_RUN.R"), overwrite = TRUE) }, silent = TRUE)
+# initial_estimates.csv (step by step models): every starting value of a fit and where it comes from. m = the fitted model, e = the values it
+# started from, ref = the model before it, rules = list(parameter = list(value, rule)) proposed by the app; another value = set by the user
+fm_qc_start <- function(dir, m, e, ref = NULL, rules = list()) try({ f <- file.path(dir, "initial_estimates.csv"); lab <- fm_lab(m)
+  ini <- utils::read.csv(file.path(m$fit_dir, "iniest.csv"), stringsAsFactors = FALSE); p <- intersect(sub("^tv", "", ini$parameter), names(e))
+  eq <- function(a, b) length(a) == 1L && length(b) == 1L && isTRUE(abs(a - b) <= 1e-6 * abs(b))
+  ru <- vapply(p, function(x) if (eq(e[[x]], rules[[x]][[1]])) rules[[x]][[2]] else if (!is.null(ref) && eq(e[[x]], ref$est[[x]])) paste("value of", fm_lab(ref)) else "set by the user", "")
+  new <- data.frame(Model = lab, Parameter = p, Start = vapply(p, function(x) as.numeric(e[[x]]), 0), Rule = ru, stringsAsFactors = FALSE)
+  old <- if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE); utils::write.csv(rbind(old[old$Model != lab, ], new), f, row.names = FALSE) }, silent = TRUE)
+# structural_models.csv: the models fitted step by step, each with its likelihood ratio test (the choice is the user's)
+fm_qc_models <- function(dir, models) try({ rf <- vapply(models, function(m) m$lrt$ref_fit %||% "", ""); fd <- vapply(models, function(m) m$fit_dir, ""); k <- match(rf, fd)
+  g <- function(f, d) vapply(models, function(m) as.numeric(if (is.null(m$lrt)) d else f(m$lrt)), 0)
+  x <- data.frame(Step = seq_along(models), Model = vapply(models, fm_lab, ""), `Compared with` = ifelse(is.na(k), "", vapply(models, fm_lab, "")[k]),
+    Test = ifelse(is.na(k), "", "LRT"), NPar = vapply(models, function(m) as.numeric(m$npar), 0), `-2LL` = round(vapply(models, function(m) as.numeric(m$ofv), 0), 3), dOFV = round(-g(function(l) l$d, NA), 3),
+    df = g(function(l) l$df, NA), p = signif(g(function(l) l$p, NA), 4), RetCode = NA, Decision = "chosen by the user", Fit = basename(fd), check.names = FALSE, stringsAsFactors = FALSE)
+  utils::write.csv(x[!duplicated(x$Fit), ], file.path(dir, "structural_models.csv"), row.names = FALSE) }, silent = TRUE)
+# starting value of a NEW peripheral compartment k (2, 3) of a model with ncmt compartments: c(V, Cl) from the stripping, or NULL
+# (NULL = the earlier rule). has2 = V2 and Cl2 already known (from a fit); then only V3 and Cl3 are taken.
+fm_strip_get <- function(s, k, ncmt, has2 = FALSE) { if (is.null(s)) return(NULL)
+  n <- if (k == 3) c("V3", "Cl3") else if (k == 2 && ncmt >= 3 && !has2 && is.finite(s["V3"])) c("V2.3", "Cl2.3") else c("V2", "Cl2")
+  if (k == 3 && !is.finite(s["V3"])) return(NULL); v <- unname(s[n]); if (all(is.finite(v)) && all(v > 0)) stats::setNames(v, c("V", "Cl")) else NULL }
+# mean profile of several subjects / doses: concentrations at the median dose, mean per time (times within 10 % together)
+fm_strip_mean <- function(t, y, dose) { w <- is.finite(t) & is.finite(y) & is.finite(dose) & dose > 0 & t >= 0; t <- t[w]; y <- y[w]; dose <- dose[w]
+  if (!length(t)) return(NULL); D <- stats::median(dose); y <- y * D / dose; u <- sort(unique(t)); g <- cumsum(c(TRUE, diff(u) > pmax(0.1 * u[-1], 1e-6)))[match(t, u)]
+  list(t = unname(tapply(t, g, stats::median)), y = unname(tapply(y, g, mean)), dose = D) }
+# the stripping of the step by step models: first-dose profiles of the IV dose point (else the oral one, with the starting Ka)
+fm_strip_obs <- function(S, M, route_obs, ka) {
+  nm <- if (!is.na(M$iv) && !is.null(route_obs[[M$iv]])) M$iv else if (!is.na(M$ev) && !is.null(route_obs[[M$ev]])) M$ev else return(NULL)
+  o <- route_obs[[nm]]; p <- fm_strip_mean(o$.tad_nca, o$.y, o$.dose); if (is.null(p)) return(NULL); iv <- identical(nm, M$iv)
+  ti <- if (iv && isTRUE(M$inf)) stats::median(eda_num(S$data[[M$durcol]][unique(o$.dose_row)]), na.rm = TRUE) else 0
+  if (!iv && !is.finite(ka)) return(NULL)
+  ti <- if (is.finite(ti)) ti else 0; ka <- if (iv) NA_real_ else ka; sp <- fm_strip_all(p$t, p$y, p$dose, ka, ti)
+  structure(sp, row = fm_strip_row("NCA stratum", if (iv) "iv" else "oral", p$dose, ka, 0, ti, sp),
+            prof = data.frame(Stratum = "NCA stratum", Dose = p$dose, Time = p$t, Mean = p$y, stringsAsFactors = FALSE)) }
+# starting V and Cl of the peripheral compartment k of a k-compartment model: the stripping, else the earlier rule
+# (2 compartments: V2 = V, Cl2 = Cl; 3 compartments: V3 = V2, Cl3 = Cl2)
+fm_periph_init <- function(est, k, strip) { v <- fm_strip_get(strip, k, k, has2 = k == 3)
+  if (!is.null(v)) return(list(V = v[["V"]], Cl = v[["Cl"]], how = "from curve stripping"))
+  p <- if (k == 2) "" else k - 1; list(V = est[[paste0("V", p)]], Cl = est[[paste0("Cl", p)]], from = p, how = sprintf("= V%s, Cl%s: curve stripping not possible", p, p)) }
 #<<< QC piece S14
-#>>> QC piece S18: lines 3518-3530 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S18: lines 3645-3657 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -> data.frame(name, lower, value, upper, freeze)
@@ -500,7 +599,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 3734-4622 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 3861-4749 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -1391,7 +1490,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4665-4724 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 4792-4851 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

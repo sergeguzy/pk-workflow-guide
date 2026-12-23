@@ -9,33 +9,12 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_carry, mg_est_of, mg_auto_covs, mg_auto_screen, mg_auto_gof_strata,
-#             mg_auto_ladder, mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run,
-#             mg_auto_report
+#  Functions: mg_carry, mg_est_of, mg_start_rows, mg_auto_covs, mg_auto_screen,
+#             mg_auto_gof_strata, mg_auto_ladder, mg_abs_variant, mg_abs_init,
+#             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1821-2362 of model_graph.R
-
-# ==== AUTOMATIC ROUTE: structural models in order (LRT) -> ETA-covariate screening -> SCM -> final run -> report ====
-# Rules (placeholders, to refine):
-#   structure : the models chosen, IN THE ORDER the user picked them, each compared with the best so far. At each
-#               number of compartments the lag time variant (if chosen) is tested against the variant without (LRT,
-#               alpha a_str); the Tlag choice of the best model carries to the next number of compartments; one more
-#               compartment is kept only if the LRT says so, else no more compartments. Absorption models (oral bolus:
-#               1 / 2 transit compartments, transit statement, single / double / triple Weibull) go on the number of
-#               compartments of the best model: nested -> LRT, not nested -> AIC; rejected by the LRT -> the next
-#               models of the same family are not tested (an AIC loss does not stop the family). Once one is the
-#               best, more compartments keep that absorption.
-#   screening : every ETA of the best structural model versus every chosen covariate: continuous = linear regression
-#               (H0: slope = 0), categorical = one-way ANOVA (H0: same mean in every group; = t-test for 2 groups);
-#               p < a_eta -> the parameter-covariate relation goes into the SCM.
-#   SCM       : forward p < afwd, backward p < abwd (mg_scm_run); continuous = power (centred on the median),
-#               categorical = one effect per level other than the most frequent (reference).
-#   final     : refit with the final estimates; GOF (also by the categorical covariates kept), ETA vs covariates,
-#               SE table, VPC stratified by the categorical covariates kept, FINAL_MODEL folder; report (Word + HTML).
-
-# estimates of a fit (est$th: tvV, CEps, dCldWT ...; est$om: nV ...) -> initial values of model m; new peripheral
-# compartments: Vk = average of V .. V(k-1), Clk = average of Cl .. Cl(k-1) (1 -> 2: V2 = V, Cl2 = Cl)
+#>>> QC piece G06: lines 1850-2387 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -46,7 +25,9 @@ mg_carry <- function(m, est) {
     else if (length(o <- which(mg_eps(m$obs$name) == n))) { if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] <- v else m$obs$sd[o] <- v } }
   new <- which(!pv$name %in% known & ((pv$role == "volume" & grepl("^V[0-9]+$", pv$name)) | (pv$role == "dist" & grepl("^(Cl|Q)[0-9]*$", pv$name))))
   kk <- suppressWarnings(as.integer(sub("^\\D+", "", pv$name[new]))); kk[!is.finite(kk)] <- 2L
+  kn0 <- known
   for (j in order(kk)) { i <- new[j]; k <- kk[j]
+    if (!is.null(sv <- mg_strip_val(est$strip, pv, new, i, k, kn0))) { m <- mg_set_par(m, pv$name[i], value = sv); known <- c(known, pv$name[i]); next }
     src <- if (pv$role[i] == "volume") c("V", if (k > 2) paste0("V", 2:(k - 1L))) else c("Cl", if (k > 2) paste0("Cl", 2:(k - 1L)))
     src <- intersect(src, known); if (!length(src)) next
     cur <- mg_params(m); m <- mg_set_par(m, pv$name[i], value = signif(mean(cur$value[match(src, cur$name)]), 4)); known <- c(known, pv$name[i]) }
@@ -56,6 +37,15 @@ mg_carry <- function(m, est) {
 # initial values of a drawn model, written like the estimates of a fit (for mg_carry)
 mg_est_of <- function(m) { pv <- mg_params(m)
   list(th = stats::setNames(pv$value, paste0("tv", pv$name)), om = stats::setNames(pv$omega[pv$eta], paste0("n", pv$name[pv$eta]))) }
+
+# the starting values of one model of the automatic route and the rule each one comes from (initial_estimates.csv, for QC)
+mg_start_rows <- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv <- mg_params(m); th <- est$th; has <- paste0("tv", pv$name) %in% names(th)
+  per <- grepl("^(V|Cl|Q)[0-9]+$", pv$name) & !has; w <- which(has); has[w] <- abs(pv$value[w] - th[paste0("tv", pv$name[w])]) <= 1e-6 * abs(pv$value[w]) + 1e-12; s <- unlist(est$strip)
+  rule <- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", "earlier rule: average of the compartments before"), "default"))
+  if (abs %in% c("tr1", "tr2", "transit") && !same_ab) { lk <- is.finite(last_ktr) && last_ktr > 0
+    rule[pv$name == "Ktr"] <- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
+    rule[pv$name == "Ntr"] <- if (lk) "N - 1 of that chain (at least 0.5)" else "1" }
+  mg_df(Model = lab, Parameter = pv$name, Start = pv$value, Rule = rule) }
 
 # subject covariates of a dataset (one value per subject, numeric, valid PML name): proposed type
 # continuous (> 6 values) / categorical (2-6 values), centre = median, reference level = the most frequent
@@ -195,22 +185,19 @@ mg_abs_variant <- function(m, abs) {
   m
 }
 # initial values of the absorption parameters of a candidate (after mg_carry with the estimates est of the model
-# it starts from): Ktr = Ka of that model (transit chain and statement), Ntr of the transit statement = number of
-# transit compartments of the last chain fitted (ntr); Weibull: a new site i starts from site i-1 (same Ntr,
+# it starts from): N transit compartments: Ktr = N x Ka of that model, computed again for every N; the transit statement
+# takes the Ktr of the last chain fitted (last_ktr, ntr = its N) with Ntr = N - 1 (at least 0.5); no chain fitted: Ntr = ntr,
+# Ktr = (Ntr + 1) x Ka. keep = the model it starts from has the same absorption: its fitted values stay. Weibull: a new site i starts from site i-1 (same Ntr,
 # Ktr / 5), the first from Ntr = 0, Ktr = Ka (= the first-order absorption); new fractions shared out.
-mg_abs_init <- function(m, abs, est, ntr = 1) {
+mg_abs_init <- function(m, abs, est, ntr = 1, last_ktr = NA, keep = FALSE) {
   th <- est$th; if (is.null(th)) th <- numeric(0)
   g <- function(n) { v <- suppressWarnings(unname(th[paste0("tv", n)])); if (length(v) && is.finite(v)) v else NA_real_ }
   ka <- g("Ka"); if (!is.finite(ka)) ka <- g("Ktr1"); if (!is.finite(ka)) ka <- 1
-  # Ktr: the Ktr of the best model so far (a transit chain), else from its lag time (the mean transit time ~ Tlag:
-  # Ktr = stages / Tlag), else Ka. A start far away (e.g. Ktr = Ka while the delay says otherwise) makes the
-  # transit statement crawl for many iterations.
-  if (abs %in% c("tr1", "tr2", "transit")) { st <- switch(abs, tr1 = 1, tr2 = 2, transit = ntr + 1)
-    kt <- g("Ktr"); tl <- g("Tlag")
-    if (!is.finite(kt) && is.finite(tl) && tl > 0) kt <- st / tl
-    if (!is.finite(kt) || kt <= 0) kt <- ka
+  if (abs %in% c("tr1", "tr2", "transit") && !(keep && is.finite(g("Ktr")))) {
+    if (abs == "transit") { lk <- is.finite(last_ktr) && last_ktr > 0; nt <- if (lk) max(ntr - 1, 0.5) else ntr
+      m <- mg_set_par(m, "Ntr", value = nt); kt <- if (lk) last_ktr else (nt + 1) * ka }
+    else kt <- c(tr1 = 1, tr2 = 2)[[abs]] * ka
     m <- mg_set_par(m, "Ktr", value = signif(kt, 4)) }
-  if (abs == "transit") m <- mg_set_par(m, "Ntr", value = ntr)
   if (grepl("^weib[123]$", abs)) { k <- as.integer(sub("weib", "", abs)); pv <- mg_params(m)
     val <- function(n) pv$value[pv$name == n][1]
     for (i in seq_len(k)) if (!is.finite(g(paste0("Ktr", i)))) {
@@ -294,7 +281,11 @@ mg_auto_run <- function(spec_file) {
   L <- A$ladder
   if (is.null(L$kind)) { L$kind <- "cmt"; L$abs <- ifelse(L$lag, "lag", "first") }          # spec of an earlier version
   labof <- function(n, ab) sprintf("%d compartment%s%s", n, if (n > 1) "s" else "", MG_ABS_LAB[[ab]])
-  last_tr <- 1L                           # transit compartments of the last chain fitted -> Ntr of the transit statement
+  last_tr <- 1L; last_ktr <- NA_real_     # transit compartments and Ktr of the last chain fitted -> start of the transit statement
+  # peripheral compartments: starting values from the curve stripping of the mean first-dose profile
+  qn <- tryCatch(mg_strip_of(cur, sdat, A$map, cur$obs$name[1], A$strata %||% character(0)), error = function(e) NULL); STRIP <- qn$strip
+  mg_strip_say(qn); START <- NULL
+  fm_qc_files(rd, qn$strip_tab, qn$strip_prof)      # curve_stripping.csv, mean_profiles.csv, QC_THIS_RUN.R (the check of this run)
   # a fit that did not minimise (RetCode > 3) can sit at a nonsense set of estimates and still have the
   # better likelihood; its numbers must NOT become the starting values of everything after it (a lag-time
   # model at V = 2.6 L and Ka = 0.07 /h makes the next model fight for its whole iteration budget).
@@ -306,9 +297,12 @@ mg_auto_run <- function(spec_file) {
     if (bad_from) cat(sprintf("   (%s did not minimise (RetCode %s): its estimates are not carried over - starting from the values of the data)\n",
                               from$label, from$fit$ret))
     est <- if (is.null(from) || bad_from) A$est0 else from$fit$est
-    m <- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr)
+    est$strip <- STRIP; same_ab <- !is.null(from) && !bad_from && identical(from$abs, ab)
+    m <- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
+    START <<- rbind(START, mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab))
+    utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f <- fitm(m, paste0("auto_", n, "c", MG_ABS_TAG[[ab]]), paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est)
-    if (!is.null(f) && ab %in% c("tr1", "tr2")) last_tr <<- if (ab == "tr1") 1L else 2L
+    if (!is.null(f) && ab %in% c("tr1", "tr2")) { last_tr <<- if (ab == "tr1") 1L else 2L; last_ktr <<- unname(f$est$th["tvKtr"]) }
     list(label = lab, ncmt = n, abs = ab, lag = ab == "lag", fit = f) }
   # nesting: a model is nested in another with as many or more compartments and an absorption that contains it
   # (first-order in every other absorption; transit chain in the transit statement; Weibull k in Weibull k + 1, k + 2)
@@ -516,6 +510,8 @@ mg_auto_run <- function(spec_file) {
     "Base model: ", paste0("  ", best$label), "Covariates kept:", paste0("  ", if (length(kept)) paste(unique(kept), collapse = ", ") else "none"), "",
     "OTHER FILES IN THIS FOLDER:",
     "  auto_structural_models.csv       the structural models in the order tested, tests and decisions",
+    "  QC_THIS_RUN.R                    CHECK OF THIS RUN: open it in RStudio, click Source -> PASS / FAIL (no app, no engine needed)",
+    "  initial_estimates.csv            every starting value and the rule it comes from; curve_stripping.csv: V2, Cl2, V3, Cl3",
     "  auto_eta_covariate_screening.csv every ETA versus every covariate (regression / ANOVA) and the candidates",
     "  scm\\                             the covariate search (scm_log.csv = every SCM fit and p-value)",
     "  fitmodel_auto_*                  every fit (theta, omega, residuals, Overall.csv ...)",

@@ -57,7 +57,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1306-4478 of model_builder.R
+#>>> QC piece B03: lines 1323-4499 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -154,8 +154,10 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
             type = "message", duration = 15)
         offer_est(sub("\\.(mdl|mmdl)$", "", basename(f))) } })
     # a model opened from the library -> offer the final estimates of the latest fit of ANOTHER model as initial values
-    # (same parameters taken; new ones proposed: V2 = V, Cl2 = Cl, V3 = average of V and V2 ...; others e.g. Tlag keep their value)
+    # (same parameters taken; new ones proposed: V2, Cl2, V3, Cl3 from the curve stripping, else V2 = V, Cl2 = Cl ...; Ktr = N x Ka; others e.g. Tlag keep their value)
     offer_fd <- reactiveVal("")
+    # curve stripping of the loaded dataset with the present mapping (V2, Cl2, V3, Cl3); NULL = not possible -> the earlier rule
+    strip_now <- function() isolate(tryCatch({ m <- rv$m; mp <- bmap(); mg_strip_of(m, dat()$d, mp, m$obs$name[1])$strip }, error = function(e) NULL))
     nca_tv <- reactiveVal(NULL)      # NCA of step 3 (list(tv = c(tvCl, tvV, tvKa = 1), txt)): used while no model of this dataset is fitted yet
     offer_est <- function(stem) {
       dd <- list.dirs(MB_RUNS, recursive = TRUE); dd <- dd[grepl("^fitmodel_", basename(dd)) & file.exists(file.path(dd, "theta.csv"))]
@@ -165,7 +167,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       if (length(dd) && !is.null(nc$time)) dd <- dd[file.info(dd)$mtime > nc$time]
       if (!length(dd) && is.null(nc)) return(invisible())
       fd <- if (length(dd)) dd[order(file.info(dd)$mtime, decreasing = TRUE)][1] else "NCA"
-      r <- tryCatch(if (fd == "NCA") mb_take_est(isolate(rv$m), NULL, nc$tv) else mb_take_est(isolate(rv$m), fd), error = function(e) NULL)
+      r <- tryCatch(if (fd == "NCA") mb_take_est(isolate(rv$m), NULL, nc$tv, strip_now()) else mb_take_est(isolate(rv$m), fd, strip = strip_now()), error = function(e) NULL)
       if (is.null(r) || !length(r$done)) return(invisible())
       pv <- mg_params(isolate(rv$m)); hit <- sub(" .*$", "", sub("^omega ", "", r$done)); keep <- setdiff(pv$name, hit)
       offer_fd(fd)
@@ -179,11 +181,11 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         footer = tagList(modalButton("No, keep the default values"), actionButton(ns("offer_yes"), "Yes, take them", class = "btn-primary"))))
     }
     observeEvent(input$offer_yes, { removeModal(); fd <- offer_fd()
-      if (identical(fd, "NCA")) { nc <- nca_tv(); r <- tryCatch(mb_take_est(rv$m, NULL, nc$tv), error = function(e) NULL); if (is.null(r)) return()
+      if (identical(fd, "NCA")) { nc <- nca_tv(); r <- tryCatch(mb_take_est(rv$m, NULL, nc$tv, strip_now()), error = function(e) NULL); if (is.null(r)) return()
         rv$m <- r$m; rv$gen <- rv$gen + 1L
         showNotification(paste0("Initial values from the ", nc$txt, ": ", paste(r$done, collapse = ", ")), type = "message", duration = 8); return() }
       if (!nzchar(fd) || !dir.exists(fd)) return()
-      r <- tryCatch(mb_take_est(rv$m, fd), error = function(e) NULL); if (is.null(r)) return()
+      r <- tryCatch(mb_take_est(rv$m, fd, strip = strip_now()), error = function(e) NULL); if (is.null(r)) return()
       lineage(list(opened = sub("_[0-9]+$", "", sub("^fitmodel_", "", basename(fd))), base = ""))
       rv$m <- r$m; rv$gen <- rv$gen + 1L; updateSelectInput(session, "run_from", selected = fd)
       showNotification(paste0("Initial values from ", basename(fd), ": ", paste(r$done, collapse = ", ")), type = "message", duration = 8) })
@@ -2299,7 +2301,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         sdn <- grepl("Stdev$|^CEps|Eps$", names(par)); par[sdn] <- lapply(par[sdn], abs)   # residual SDs: sign not identified
         updateTextAreaInput(session, "code", value = paste(E3$fm_set_fixefs(l, par), collapse = "\n"))
         showNotification(paste("Estimates written into the hand-edited PML:", paste(names(par), collapse = ", ")), type = "message"); return() }
-      r <- tryCatch(mb_take_est(model(), fd), error = function(e) e)
+      r <- tryCatch(mb_take_est(model(), fd, strip = strip_now()), error = function(e) e)
       if (inherits(r, "error")) { showNotification(paste("Cannot read the estimates:", conditionMessage(r)), type = "error"); return() }
       rv$m <- r$m; rv$gen <- rv$gen + 1L
       showNotification(paste0("Estimates of ", basename(fd), " are now the initial values: ", paste(r$done, collapse = ", ")), type = "message", duration = 8) })
@@ -2611,8 +2613,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       div(class = "small mb-2", tags$b("Order of the test: "), paste(sprintf("%d) %s", seq_along(s), L$label[match(s, L$id)]), collapse = "   "),
           div(class = "text-muted", "Rule: each model is compared with the best one so far (likelihood ratio test when nested, else AIC). For each number of compartments the lag time ",
               "choice of the best model is used first, then the other variant is tested; more compartments not significant = no more compartments.",
-              if (any(L$kind[match(s, L$id)] == "abs", na.rm = TRUE)) paste(" Absorption models go on the number of compartments of the best model so far (initial Ktr = Ka; transit statement:",
-                "Ntr = number of transit compartments of the last chain tested, else 1); one rejected by the likelihood ratio test (nested) stops its family (transit / Weibull),",
+              if (any(L$kind[match(s, L$id)] == "abs", na.rm = TRUE)) paste(" Absorption models go on the number of compartments of the best model so far (initial Ktr = N x Ka for N transit compartments; transit statement:",
+                "the Ktr of the last chain tested and Ntr = N - 1, else Ntr = 1 and Ktr = 2 x Ka); one rejected by the likelihood ratio test (nested) stops its family (transit / Weibull),",
                 "one that only loses on AIC does not. Once one is kept,",
                 "later compartment models keep that absorption."))) })
     output$auto_covs <- renderUI({ cv <- auto_cv()
@@ -3016,9 +3018,9 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       # the strata: the user's choice (dialog), else the dose / arm columns found; none = all subjects together
       st <- if (!is.null(strata)) intersect(strata, cand) else tryCatch(mb_strata_cols(D$d, mp[["id"]], skip = skp), error = function(e) character(0))
       po <- R$route != "iv"
-      r <- tryCatch(if (R$route == "ivoral") mb_quick_nca_ivpo(D$d, mp[["id"]], mp[["time"]], mp[["A1"]], mp[["Aa"]], oc, mp["ADDL"], mp["II"], st)
-                    else mb_quick_nca(D$d, mp[["id"]], mp[["time"]], dc, oc, mp["ADDL"], mp["II"], st, R$route), error = function(e) list(ok = FALSE, notes = conditionMessage(e)))
-      qn_res(r)
+      r <- tryCatch(if (R$route == "ivoral") mb_quick_nca_ivpo(D$d, mp[["id"]], mp[["time"]], mp[["A1"]], mp[["Aa"]], oc, mp["ADDL"], mp["II"], st, inf = isTRUE(R$inf))
+                    else mb_quick_nca(D$d, mp[["id"]], mp[["time"]], dc, oc, mp["ADDL"], mp["II"], st, R$route, inf = isTRUE(R$inf)), error = function(e) list(ok = FALSE, notes = conditionMessage(e)))
+      r$strat <- st; qn_res(r)
       if (!isTRUE(r$ok)) {
         showModal(modalDialog(title = "Initial estimates could not be found automatically", easyClose = FALSE,
           tags$p("The quick NCA of the data did not work: ", tags$b(paste(r$notes, collapse = "; ")), "."),
@@ -3038,7 +3040,9 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         tags$p(class = "small text-muted", "Descriptive statistics per stratum: concentrations of the FIRST dose (single or multiple dosing), dose-normalised to the median dose of the stratum, ",
                "mean per time point - at the nominal times when most subjects share them, otherwise in automatic bins (as many as the typical number of samples per profile). ",
                "CL = dose / AUCinf of the first dose (the last dosing interval at steady state only when AUCinf is more than 30 % extrapolated); ",
-               "V = CL / lambda_z; Ka from Tmax and lambda_z. Proposed = median over the strata. Rough values are fine: every later model starts from the estimates of the best model so far."),
+               "V = CL / lambda_z; Ka from Tmax and lambda_z. Proposed = median over the strata. ",
+               "V2, Cl2, V3, Cl3: curve stripping (method of residuals) of the same mean profiles, used when a model gets a 2nd or 3rd compartment; ",
+               "NA = not possible (a negative value or too few points): the model then starts from V2 = V, Cl2 = Cl. Rough values are fine: every later model starts from the estimates of the best model so far."),
         if (length(r$notes)) tags$p(class = "small", icon("circle-info"), paste(r$notes, collapse = "; ")),
         fluidRow(column(4, numericInput(ns("qn_cl"), "CL (clearance)", r$tv[["tvCl"]], min = 0)),
                  column(4, numericInput(ns("qn_v"), "V (central volume)", r$tv[["tvV"]], min = 0)),
@@ -3057,7 +3061,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       showModal(modalDialog(title = "Do the NCA first", qn_tab3_txt, easyClose = TRUE, footer = modalButton("OK"))) })
     observeEvent(input$qn_go, { r <- qn_res(); removeModal(); if (is.null(r)) return()
       tv <- c(tvCl = input$qn_cl, tvV = input$qn_v, tvKa = if (!is.null(input$qn_ka)) input$qn_ka else NA_real_)
-      e <- tryCatch(mb_take_est(rv$m, NULL, tv[is.finite(tv) & tv > 0]), error = function(e) NULL)
+      e <- tryCatch(mb_take_est(rv$m, NULL, tv[is.finite(tv) & tv > 0], r$strip), error = function(e) NULL)
       if (is.null(e)) { showNotification("Could not set the initial values.", type = "error"); return() }
       m <- e$m; tl <- r$tv[["tvTlag"]]; if (is.finite(tl) && tl > 0) m <- mg_set_par(m, "Tlag", value = tl)     # for the lag-time models of the route
       f <- input$qn_f; if (!is.null(f) && is.finite(f) && f > 0 && f < 1 && "logitF" %in% mg_params(m)$name) m <- mg_set_par(m, "logitF", value = signif(log(f / (1 - f)), 4))
@@ -3081,7 +3085,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                    data_file = normalizePath(df, winslash = "/"), estargs = RS$est, host = list(cores = RS$cores, mode = RS$mode), rd = rd,
                    a_str = input$auto_astr %||% 0.05, rse_on = isTRUE(input$auto_rse) && !identical(input$auto_how, "mine"), rse_max = input$auto_rse_max %||% 50,
                    ask_final = isTRUE(input$auto_ask), a_eta = input$auto_aeta %||% 0.01, afwd = input$auto_fwd %||% 0.05, abwd = input$auto_bwd %||% 0.01,
-                   covs = cv, covdecl = cv[, c("name", "type", "center", "levels", "ref"), drop = FALSE], est0 = mg_est_of(m), docs = unname(auto_docs()),
+                   covs = cv, covdecl = cv[, c("name", "type", "center", "levels", "ref"), drop = FALSE], est0 = mg_est_of(m), strata = qn_res()$strat, docs = unname(auto_docs()),
                    drug = trimws(input$auto_drug %||% ""), study = trimws(input$auto_study %||% ""), title = "", author = Sys.getenv("USERNAME", ""),
                    pkr_file = normalizePath(file.path(ad, "pk_report.R"), winslash = "/")), sf)
       auto_dir(rd)
@@ -3223,7 +3227,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         fft <- if (ka_nca && all(is.finite(ff) & ff > 0)) sprintf(" Flip-flop alternative (absorption slower than elimination; not identifiable without IV data): Ka = %s, V = %s", ff[1], ff[2]) else ""
         nca_tv(list(tv = tv, time = Sys.time(), ff = fft,
                     txt = sprintf("NCA of %s (%s, %s)", h$nca_resp[1] %||% "", h$nca_route[1] %||% "", h$nca_type[1] %||% "")))
-        r <- tryCatch(mb_take_est(m, NULL, tv), error = function(e) NULL)
+        r <- tryCatch(mb_take_est(m, NULL, tv, strip_now()), error = function(e) NULL)
         if (!is.null(r)) { m <- r$m; ntxt <- paste0("; initial values from the NCA: Cl ", ncl[1], ", V ", nv[1], ", Ka ", tv[["tvKa"]],
                                                      if (ka_nca) " (from Tmax and lambda_z)" else " (default)", ".", fft) } }
       rv$m <- m; rv$gen <- rv$gen + 1L; go_step(1L)

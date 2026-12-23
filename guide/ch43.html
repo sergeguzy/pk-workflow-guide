@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Likelihood profile: confidence intervals from the −2LL - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Likelihood profile</b></p><ul>
+<li><a href="../scripts/15_likelihood_profile.html">15. Likelihood profile</a> (<a href="../scripts/15_likelihood_profile.R" download>.R</a>)<br><span class="ok">11 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 3 or tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 15: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "15"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The limit where the -2LL rises by 3.84.</p></div></details>
 <h1>43. Likelihood profile: confidence intervals from the −2LL</h1>
 <p><strong>The idea in plain words.</strong> The usual confidence interval of a parameter is <em>estimate ± 1.96 × SE</em> (the <strong>Wald</strong> interval). It assumes that the −2LL around the estimate has the shape of a symmetric bowl. When the data say little about a parameter, the bowl is lopsided or flat on one side, and the Wald interval is wrong (or missing, when the standard errors fail).</p>
 <p>The <strong>likelihood profile</strong> looks at the bowl directly. One fixed effect at a time is <strong>fixed</strong> at values around its estimate; at each value the model is fitted again with all the other parameters free, and the −2LL is recorded. The 95 % interval is where the −2LL has risen by <strong>3.84</strong> above the −2LL of the fit (3.84 = the 95 % point of a chi-square with 1 degree of freedom, the same rule as the likelihood ratio test). It is the Phoenix <em>Profile</em> run.</p>

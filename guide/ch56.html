@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 9 Bioequivalence: modelling + simulation for BE studies - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Bioequivalence</b></p><ul>
+<li><a href="../scripts/25_bioequivalence_and_sampling_design.html">25. Bioequivalence and optimal sampling times</a> (<a href="../scripts/25_bioequivalence_and_sampling_design.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 9.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 25: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "25"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The 90 % confidence interval.</p></div></details>
 <h1>56. Tab 9 Bioequivalence: modelling + simulation for BE studies</h1>
 <p><strong>Question.</strong> A new formulation (test) must be shown bioequivalent to the reference: the 90 % confidence interval of the ratio test / reference of AUC and Cmax must lie inside 80-125 %. How many subjects? Which sampling times? What if only a few samples per subject are possible? And is the study we already have bioequivalent?</p>
 <p><strong>The picture.</strong> The classic sample size formula knows two numbers: a within-subject CV and an expected ratio. A population model fitted to earlier data knows much more: the shape of the profiles, the variability of each parameter between subjects and between periods, the residual error, and how a faster absorption of the test (higher KA) moves Cmax but not AUC. So we <strong>simulate the BE study from the model</strong> many times and analyse every simulated study exactly like the real one (NCA, then ANOVA on the logs, then the 90 % CI). The fraction of studies that pass is the power. It is like a flight simulator for the study: change the design, see the result, before any subject is dosed.</p>

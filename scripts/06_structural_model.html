@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 06 Structural model: compartments, absorption, elimination, residual error - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 06. Structural model: compartments, absorption, elimination, residual error</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</td></tr><tr><th>Input</th><td>The starting values of step 05, the choices of the user</td></tr><tr><th>Output</th><td>Model files (.mdl)</td></tr><tr><th>To check</th><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</td></tr><tr><th>Input</th><td>The starting values of step 05, the choices of the user</td></tr><tr><th>Output</th><td>Model files (.mdl)</td></tr><tr><th>To check</th><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 06, click Source. Expected: 0 FAIL. This build: 35 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
 <p><a href="06_structural_model.R" download>Download 06_structural_model.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/06_structural_model.R" download>06_structural_model.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -95,17 +95,17 @@
 #             here)
 #
 #  Functions: fm_geo, fm_fmt, fm_elim_of, fm_elim_flux, fm_elim_short, fm_elim_tag, fm_lab,
-#             fm_abs_of, fm_abs_tag, fm_abs_short, fm_abs_stages, fm_split_sites,
-#             fm_split_pars, fm_sites_of, fm_site_pars, fm_abs_nested, fm_weib_sites,
-#             fm_weib_pars, fm_weib_lags, fm_dp_map, fm_weib_ab, fm_weib_fracs,
-#             fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init, fm_add_sd0,
-#             fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase, fm_custom_lines,
-#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home, fm_custom_start,
-#             fm_code_names, fm_newpar_default, fm_complete_params, fm_graph_file,
-#             fm_offer_edit, fm_edit_file
+#             fm_abs_of, fm_abs_tag, fm_abs_short, fm_abs_stages, fm_ktr_start,
+#             fm_split_sites, fm_split_pars, fm_sites_of, fm_site_pars, fm_abs_nested,
+#             fm_weib_sites, fm_weib_pars, fm_weib_lags, fm_dp_map, fm_weib_ab,
+#             fm_weib_fracs, fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init,
+#             fm_add_sd0, fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase,
+#             fm_custom_lines, fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home,
+#             fm_custom_start, fm_code_names, fm_newpar_default, fm_complete_params,
+#             fm_graph_file, fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S06: lines 1886-2018 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S06: lines 1886-2027 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -179,6 +179,15 @@ fm_abs_short &lt;- function(a) { a &lt;- fm_abs_of(a); switch(a$type, first = if
                     if (isTRUE(a$lag)) ", a lag time per site" else "")) }
 fm_abs_stages &lt;- function(a, est) { a &lt;- fm_abs_of(a)                        # number of stages of the chain
   switch(a$type, first = 0, chain = as.numeric(a$n), transit = as.numeric(est$Ntr) + 1, weibull = 0, split = 0) }
+# starting transit rate: a chain of N transit compartments: Ktr = N x Ka; the transit statement: the Ktr of the last chain fitted
+# (cand = the models fitted so far; Ktr = N / MTT) with Ntr = N - 1 (at least 0.5), else Ntr = 3 and Ktr = (Ntr + 1) x Ka
+fm_ktr_start &lt;- function(abs, est, cand = list()) {
+  ka &lt;- suppressWarnings(as.numeric(est$Ka)[1]); if (!length(ka) || !is.finite(ka) || ka &lt;= 0) ka &lt;- NA_real_
+  if (abs$type == "chain") return(list(N = abs$n, Ktr = abs$n * ka, Ntr = NULL, rule = "MTT = N / Ktr, Ktr = N x Ka", how = sprintf("(= %d x Ka, Ka = %s)", abs$n, signif(ka, 4))))
+  p &lt;- Filter(function(m) fm_abs_of(m$abs)$type == "chain", cand); p &lt;- if (length(p)) p[[length(p)]]
+  k &lt;- if (!is.null(p) &amp;&amp; isTRUE(is.finite(p$est$MTT) &amp;&amp; p$est$MTT &gt; 0)) p$abs$n / p$est$MTT else NA_real_
+  if (is.finite(k)) { n &lt;- max(p$abs$n - 1, 0.5); return(list(N = n + 1, Ktr = k, Ntr = n, rule = "MTT = (Ntr + 1) / Ktr, Ktr of the last chain", how = sprintf("(= the fitted Ktr of the model with %d transit compartment%s)", p$abs$n, if (p$abs$n &gt; 1) "s" else ""))) }
+  list(N = 4, Ktr = 4 * ka, Ntr = 3, rule = "MTT = (Ntr + 1) / Ktr, Ktr = (Ntr + 1) x Ka", how = sprintf("(= (Ntr + 1) x Ka, Ka = %s)", signif(ka, 4))) }
 # split absorption: depots (Aa, AaS2, AaS3) and parameters (Ka_i, Tlag_i, fractions)
 fm_split_sites &lt;- function(ev, k) c(ev, if (k &gt;= 2) paste0(ev, "S", 2:k))
 fm_split_pars  &lt;- function(k, lag = FALSE) c(paste0("Ka", seq_len(k)), if (lag) paste0("Tlag", seq_len(k)), "logitF1", if (k == 3) "dlogitF2")
@@ -240,7 +249,7 @@ fm_elim_init &lt;- function(est, elim, km0, init = NULL) {
   est
 }
 #&lt;&lt;&lt; QC piece S06
-#&gt;&gt;&gt; QC piece S08: lines 2115-2148 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S08: lines 2124-2157 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -276,7 +285,7 @@ fm_fix_ode &lt;- function(estargs, elim) {
   estargs
 }
 #&lt;&lt;&lt; QC piece S08
-#&gt;&gt;&gt; QC piece S10: lines 2442-2736 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S10: lines 2451-2747 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -325,21 +334,20 @@ fm_absorption_phase &lt;- function(ctx, base, estargs, host, yscale) {
         ask_yn(sprintf("A lag time per %s site? (site 1 starts at Tlag1, site 2 at Tlag1 + Tlag2%s; all &gt;= 0)",
                        if (abs$type == "split") "absorption" else "Weibull",
                        if (abs$k == 3) ", site 3 at Tlag1 + Tlag2 + Tlag3" else ""), FALSE)
-    # starting values: from the base fit; MTT = about half the time of the observed maximum; Ntr = n - 1 of the chain or 3
-    e2 &lt;- cand[[bestc]]$est
-    if (is.null(e2$MTT) || !is.finite(e2$MTT)) {
-      mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
-      e2$MTT &lt;- signif(max(0.5 * mn[[1]][which.max(mn$.y)], 0.05), 3)
-    }
+    # starting values: from the best fit so far. Transit models: Ktr = N x Ka for N transit compartments, computed again for
+    # every N tried; transit statement: the Ktr of the last transit chain fitted (Ntr = N - 1), without one Ktr = (Ntr + 1) x Ka.
+    # The model is written with MTT = N / Ktr. Without a usable Ka: MTT = half the time of the observed maximum
+    e2 &lt;- cand[[bestc]]$est; s0 &lt;- NULL
+    if (abs$type %in% c("chain", "transit")) { s0 &lt;- fm_ktr_start(abs, e2, cand)
+      if (!is.null(s0$Ntr)) e2$Ntr &lt;- s0$Ntr
+      if (is.finite(s0$Ktr)) { e2$MTT &lt;- signif(s0$N / s0$Ktr, 4); cat(sprintf("Starting value: Ktr = %s /h %s -&gt; MTT = %s h\n", signif(s0$Ktr, 4), s0$how, e2$MTT)) }
+      else { mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean)
+        e2$MTT &lt;- signif(max(0.5 * mn[[1]][which.max(mn$.y)], 0.05), 3) } }
     if (abs$type == "first" &amp;&amp; isTRUE(abs$lag) &amp;&amp; (is.null(e2$Tlag) || !is.finite(e2$Tlag))) {
       # starting lag time: the time of the first observation with a concentration above 1 % of the maximum, x 0.5 (else 0.1 x tmax)
       mn &lt;- stats::aggregate(.y ~ signif(.tad_nca, 2), data = obs, FUN = mean); tt &lt;- mn[[1]]
       t1 &lt;- suppressWarnings(min(tt[tt &gt; 0 &amp; mn$.y &gt; 0.01 * max(mn$.y)]))
       e2$Tlag &lt;- signif(if (is.finite(t1)) 0.5 * t1 else max(0.1 * tt[which.max(mn$.y)], 0.01), 2)
-    }
-    if (abs$type == "transit" &amp;&amp; (is.null(e2$Ntr) || !is.finite(e2$Ntr))) {
-      prev &lt;- Filter(function(m) fm_abs_of(m$abs)$type == "chain", cand)
-      e2$Ntr &lt;- if (length(prev)) max(prev[[length(prev)]]$abs$n - 1, 0.5) else 3
     }
     if (abs$type == "split") {
       # starting values: Ka of the sites from fast to slow around the Ka of the base fit (x 2, / 3, / 10)
@@ -391,7 +399,7 @@ fm_absorption_phase &lt;- function(ctx, base, estargs, host, yscale) {
         cat(sprintf("  -&gt; F3 = %.2f;  logitF1 = %.3f, dlogitF2 = %.3f\n", 1 - f1 - f2, e2$logitF1, e2$dlogitF2))
       }
     }
-    e2 &lt;- fm_tune_abs(ctx, e2, base$ncmt, base$elim, abs, obs, yscale, gsub("[^a-z0-9]", "", fm_abs_tag(abs)))
+    ei &lt;- e2; e2 &lt;- fm_tune_abs(ctx, e2, base$ncmt, base$elim, abs, obs, yscale, gsub("[^a-z0-9]", "", fm_abs_tag(abs)))
     if (!ask_yn("Same estimation settings as the previous fit?", TRUE)) estargs &lt;- ask_estargs(ode_default = "DVERK")
     ctx2 &lt;- ctx; ctx2$M$abs &lt;- abs
     lab &lt;- fm_lab(list(ncmt = base$ncmt, elim = base$elim, abs = abs))
@@ -400,6 +408,9 @@ fm_absorption_phase &lt;- function(ctx, base, estargs, host, yscale) {
     if (is.null(nw)) { cat("The fit of the", lab, "model failed.\n"); next }
     nw$lrt &lt;- fm_lrt_ref(cand, base, nw)
     nw &lt;- fm_show_gof(nw, lab)
+    if (!is.null(s0)) s0 &lt;- if (is.finite(s0$Ktr) &amp;&amp; isTRUE(all.equal(ei$Ka, e2$Ka))) s0$rule else "a default"
+    fm_qc_start(ctx$mdir, nw, e2, cand[[bestc]], c(if (!is.null(s0)) list(MTT = list(ei$MTT, s0), Ntr = list(ei$Ntr, "N - 1 of the last chain (at least 0.5), else 3")),
+      lapply(ei[setdiff(names(ei), c("MTT", "Ntr", names(cand[[bestc]]$est)))], function(v) list(v, "computed from the time of the peak and Ka"))))
     cand[[length(cand) + 1L]] &lt;- nw; new[[length(new) + 1L]] &lt;- nw
   }
 }
@@ -573,7 +584,7 @@ fm_mdl_lines &lt;- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #&lt;&lt;&lt; QC piece S10
-#&gt;&gt;&gt; QC piece S15: lines 2887-3296 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S15: lines 2995-3423 of step3_make_mmdl_from_mdl.R
 
 run_first_model &lt;- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
@@ -693,6 +704,9 @@ run_first_model &lt;- function(S, nca, yscale) {
   route_all &lt;- list()
   for (nm in names(route_obs)) route_all[[nm]] &lt;- fm_route_obs(S, ob, nca$routes[[nm]], nca$routes, character(0), "All")
 
+  # peripheral compartments: starting values from the curve stripping of the mean first-dose profile (same data as the NCA)
+  strip0 &lt;- tryCatch(fm_strip_obs(S, M, route_obs, est$Ka), error = function(e) NULL); est_nca &lt;- est
+  fm_qc_files(mdir, attr(strip0, "row"), attr(strip0, "prof"))
   # app: sliders + live curve of every route and dose (console: the preview / type-the-values loop below)
   if (!cust &amp;&amp; !is.null(getOption("pkwf.bridge_dir"))) {
     ctx0 &lt;- list(S = S, M = M, mdir = mdir)
@@ -729,7 +743,7 @@ run_first_model &lt;- function(S, nca, yscale) {
   if (!requireNamespace("Certara.RsNLME", quietly = TRUE)) { cat("Certara.RsNLME is not installed -&gt; cannot fit here.\n"); return(invisible(NULL)) }
   ctx &lt;- list(S = S, M = M, dp = dp, r = r, src = src, nca = nca, mdir = mdir, stem = stem)
   if (cust) {                                   # ---- model drawn in the Model builder (or any PML .mdl)
-    cs &lt;- fm_custom_start(ctx, est, route_all)
+    cs &lt;- fm_custom_start(ctx, est, route_all, strip0)
     if (is.null(cs)) return(invisible(list(dir = mdir, est = est)))
     ctx &lt;- cs$ctx
   }
@@ -746,13 +760,21 @@ run_first_model &lt;- function(S, nca, yscale) {
                                  if (!is.null(m$lrt)) sprintf(", p vs %s = %s", m$lrt$ref_lab, format.pval(m$lrt$p, digits = 3)) else "")
   final &lt;- NULL; base &lt;- NULL
   if (cust) final &lt;- cur                       # drawn model: no step-by-step phases -&gt; its fit is the final model
+  if (!cust) { fm_qc_models(mdir, models)
+    fm_qc_start(mdir, cur, est, NULL, list(V = list(est_nca$V, "the NCA"), Cl = list(est_nca$Cl, "the NCA"), Ka = list(est_nca$Ka, "the NCA (Tmax and lambda_z)")))
+    if (is.null(strip0)) cat("\nCurve stripping: no usable mean profile -&gt; V2 = V, Cl2 = Cl (V3 = V2, Cl3 = Cl2)\n") else {
+    sg &lt;- function(n, v) if (is.finite(strip0[[v]])) sprintf("%s = %s, Cl%s = %s", v, strip0[[v]], n, strip0[[paste0("Cl", n)]]) else NULL
+    s2 &lt;- sg(2, "V2"); s3 &lt;- sg(3, "V3")
+    cat("\nCurve stripping of the mean profile (starting values of the peripheral compartments): ", paste(c(s2, s3), collapse = "; "), "\n", sep = "")
+    for (w in attr(strip0, "why")) cat("   not possible for", w, "-&gt; the earlier rule\n") } }
   # ---- PHASE 1: number of compartments (linear elimination) -----------------
   if (!cust) repeat {
     n &lt;- cur$ncmt
     best &lt;- fm_best(models)    # simplest model unless the LRT says the next one is significantly better
     if (length(models) &gt; 1L) fm_compare(models)
-    test_lab &lt;- if (n &lt; 3) sprintf("Test %d compartments  (V%d = %s, Cl%d = %s; other parameters from the %d-compartment fit)",
-                                   n + 1, n + 1, if (n == 1) "V" else paste0("V", n), n + 1, if (n == 1) "Cl" else paste0("Cl", n), n) else NULL
+    pin &lt;- if (n &lt; 3) fm_periph_init(cur$est, n + 1L, strip0) else NULL
+    test_lab &lt;- if (n &lt; 3) sprintf("Test %d compartments  (V%d = %s, Cl%d = %s %s; other parameters from the %d-compartment fit)",
+                                   n + 1, n + 1, signif(pin$V, 3), n + 1, signif(pin$Cl, 3), pin$how, n) else NULL
     fin_lab &lt;- vapply(models, function(m) sprintf("Keep %d compartment%s  %s -&gt; next: the elimination (keep linear / add nonlinear / nonlinear only)",
                                                   m$ncmt, if (m$ncmt &gt; 1) "s" else "", sub("^[^(]*", "", fin_txt(m))), "")
     # 1 compartment: test 2 first (default); later: the models, then the next test
@@ -766,8 +788,7 @@ run_first_model &lt;- function(S, nca, yscale) {
     ch &lt;- match(ask_choice(sprintf("Number of compartments - what next? (fitted: %s)", paste0(vapply(models, `[[`, 1L, "ncmt"), "C", collapse = ", ")), opts, def), opts)
     if (!is.null(test_lab) &amp;&amp; identical(opts[ch], test_lab)) {
       e2 &lt;- cur$est
-      e2[[paste0("V", n + 1)]]  &lt;- if (n == 1) e2$V  else e2[[paste0("V", n)]]
-      e2[[paste0("Cl", n + 1)]] &lt;- if (n == 1) e2$Cl else e2[[paste0("Cl", n)]]
+      e2[[paste0("V", n + 1)]] &lt;- pin$V; e2[[paste0("Cl", n + 1)]] &lt;- pin$Cl
       e3 &lt;- fm_tune_gen(ctx, M, e2, n + 1L, "linear", route_all, yscale, sprintf("cmt%d", n + 1),
                         sprintf("%d compartments, linear elimination (other parameters from the %d-compartment fit)", n + 1, n))
       if (!is.null(e3)) e2 &lt;- e3
@@ -777,7 +798,9 @@ run_first_model &lt;- function(S, nca, yscale) {
       if (is.null(nw)) { cat("The", n + 1, "compartment fit failed - you stay with", n, "compartment(s).\n"); next }
       nw$lrt &lt;- fm_lrt_ref(models, cur, nw)
       nw &lt;- fm_show_gof(nw, fm_lab(nw))
-      models[[length(models) + 1L]] &lt;- nw
+      ru &lt;- if (is.null(pin$from)) "curve stripping" else NULL
+      fm_qc_start(mdir, nw, e2, cur, stats::setNames(list(list(pin$V, ru %||% paste0("earlier rule: = V", pin$from)), list(pin$Cl, ru %||% paste0("earlier rule: = Cl", pin$from))), paste0(c("V", "Cl"), n + 1)))
+      models[[length(models) + 1L]] &lt;- nw; fm_qc_models(mdir, models)
       cur &lt;- nw
       next
     }
@@ -789,7 +812,7 @@ run_first_model &lt;- function(S, nca, yscale) {
   if (!is.null(base) &amp;&amp; !is.na(M$ev)) {
     ab &lt;- fm_absorption_phase(ctx, base, estargs, host, yscale)
     base &lt;- ab$base; ctx &lt;- ab$ctx; M &lt;- ctx$M
-    models &lt;- c(models, ab$new)
+    models &lt;- c(models, ab$new); fm_qc_models(mdir, models)
   }
   # ---- PHASE 2: elimination of the agreed number of compartments --------------
   #   keep linear / linear + Michaelis-Menten / Michaelis-Menten only; starting values of the
@@ -813,7 +836,7 @@ run_first_model &lt;- function(S, nca, yscale) {
       if (opts[ch] == "Stop here") break
       if (ch &lt;= length(fin)) { final &lt;- cand[[ch]]; break }
       elim_new &lt;- names(tst)[ch - length(fin)]
-      e2 &lt;- fm_elim_init(base$est, elim_new, km0, mm_init(elim_new))   # peripheral / other parameters from the linear fit
+      e2 &lt;- ei &lt;- fm_elim_init(base$est, elim_new, km0, mm_init(elim_new))   # peripheral / other parameters from the linear fit
       cat("\nStarting values:", if (elim_new == "both") sprintf("Cl = %s,", signif(e2$Cl, 4)) else "",
           sprintf("Vmax = %s, Km = %s\n", signif(e2$Vmax, 4), signif(e2$Km, 4)))
       if (is.null(base$custom)) {
@@ -830,7 +853,9 @@ run_first_model &lt;- function(S, nca, yscale) {
       nw$lrt &lt;- fm_lrt_ref(cand, base, nw)
       nw &lt;- fm_show_gof(nw, lab)
       cand[[length(cand) + 1L]] &lt;- nw
-      models[[length(models) + 1L]] &lt;- nw
+      models[[length(models) + 1L]] &lt;- nw; fm_qc_models(mdir, models)
+      fm_qc_start(mdir, nw, e2, base, list(Vmax = list(ei$Vmax, "regression of the clearance on the concentration (NCA)"), Km = list(ei$Km, "regression of the clearance on the concentration (NCA)"),
+                                           Cl = list(ei$Cl, "regression of the clearance on the concentration (NCA)")))
     }
   }
   repeat {
@@ -888,7 +913,7 @@ pkwf_project_home &lt;- function() {
     for (x in l) if (length(x) &gt;= 2 &amp;&amp; identical(x[1], n) &amp;&amp; dir.exists(x[2])) return(x[2]) }
   if (dir.exists(file.path(root, "projects", n))) file.path(root, "projects", n) else root
 }
-fm_custom_start &lt;- function(ctx, est, route_obs) {
+fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   S &lt;- ctx$S; cols &lt;- names(S$data)
   home &lt;- pkwf_root()
   mbd &lt;-file.path(pkwf_project_home(), "model_builder"); lib &lt;- file.path(home, "model_library")   # my models: of the project; library: shared
@@ -954,6 +979,11 @@ fm_custom_start &lt;- function(ctx, est, route_obs) {
   nmv &lt;- fx$name[tolower(fx$name) == "tvv"][1]; nmc &lt;- fx$name[tolower(fx$name) == "tvcl"][1]   # tvCL / TVV of a translated model too
   if (!is.na(nmv) &amp;&amp; is.finite(est$V)) nca[[nmv]] &lt;- signif(est$V, 4)
   if (!is.na(nmc) &amp;&amp; is.finite(est$Cl)) nca[[nmc]] &lt;- signif(est$Cl, 4)
+  # its peripheral compartments (tvV2 / tvCl2 or tvQ, tvV3 / tvCl3 or tvQ3): from the curve stripping; not possible = the values of the model
+  # stay (a model translated from NONMEM keeps its own peripheral values)
+  if (is.null(.S3$tr_preset) &amp;&amp; !is.null(strip)) { lw &lt;- tolower(fx$name); n3 &lt;- "tvv3" %in% lw
+    for (k in 2:3) { p &lt;- c(match(paste0("tvv", k), lw), stats::na.omit(match(paste0(c("tvcl", "tvq", if (k == 2) "tvq"), c(k, k, if (k == 2) "")), lw))[1])
+      v &lt;- if (!anyNA(p)) fm_strip_get(strip, k, if (n3) 3L else 2L); if (!is.null(v)) { nca[[fx$name[p[1]]]] &lt;- signif(v[["V"]], 4); nca[[fx$name[p[2]]]] &lt;- signif(v[["Cl"]], 4) } } }
   if (length(nca) &amp;&amp; ask_yn(sprintf("Start %s from the NCA?", paste(sprintf("%s = %s", names(nca), unlist(nca)), collapse = ", ")), TRUE))
     txt &lt;- fm_set_fixefs(txt, nca)
   # working copy next to the dataset in the models folder (the sliders write the accepted values into it)
@@ -985,7 +1015,7 @@ fm_custom_start &lt;- function(ctx, est, route_obs) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #&lt;&lt;&lt; QC piece S15
-#&gt;&gt;&gt; QC piece S17: lines 3387-3517 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S17: lines 3514-3644 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) -&gt;
@@ -1118,7 +1148,7 @@ fm_offer_edit &lt;- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #&lt;&lt;&lt; QC piece S17
-#&gt;&gt;&gt; QC piece S23: lines 4725-4738 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S23: lines 4852-4865 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

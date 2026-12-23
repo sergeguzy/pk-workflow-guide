@@ -28,3 +28,5 @@
 "10_results_and_model_comparison","no Secondary.csv -> no secondary parameters","PASS",0,""
 "10_results_and_model_comparison","standard errors present -> no warning (fm_se_hint NULL)","PASS",0,""
 "10_results_and_model_comparison","hand: Weibull shape b, scale a, MTT, T50","PASS",0,""
+"10_results_and_model_comparison","QC_THIS_RUN.R: 0 FAIL on the stored run","PASS",0,""
+"10_results_and_model_comparison","QC_THIS_RUN.R: a changed -2LL is found (FAIL)","PASS",0,""

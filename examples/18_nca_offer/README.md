@@ -2,7 +2,7 @@
 
 Everything needed to test this case is in this folder. Nothing else has to be opened.
 
-- **Variants (expected files):** A 1 compartment oral (NCA values), B 2 compartments oral (NCA values, V2 = V, Cl2 = Cl)
+- **Variants (expected files):** A 1 compartment oral (NCA values), B 2 compartments oral (NCA values, V2 and Cl2 from curve stripping)
 - **Estimation method:** FOCE-ELS
 
 ## Files
@@ -39,7 +39,7 @@ The short version is below.
 3. 'Save the results next to the dataset?' No -> the project folder (keeps this folder clean). 'Use the Model builder?' Yes.
 4. NCA: Yes; strata: No to SEX and ARM (the NCA is split by dose level by itself); first dose only; Extravascular; all levels (DOSE 50, 100, 200). Expected NCA: Cl 3.509, V 97.89, Ka 2.472.
 5. The Model builder opens with A_1cmt_oral_from_NCA.mdl (V, Ka, Cl of the NCA) and the covariates WT, AGE, SEX, DOSE, ARM declared (no relation).
-6. Library: PK model 'PK - 2 compartments, oral', PD 'No PD' -> 'Build the PK/PD model': window 'Start from the NCA?' (Cl 3.509, V 97.89, Ka 2.472; V2 = V, Cl2 = Cl proposed) -> 'Yes, take them'; message 'Covariates kept'.
+6. Library: PK model 'PK - 2 compartments, oral', PD 'No PD' -> 'Build the PK/PD model': window 'Start from the NCA?' (Cl 3.509, V 97.89, Ka 2.472; V2 = 53.08, Cl2 = 5.166 from the curve stripping) -> 'Yes, take them'; message 'Covariates kept'.
 7. Compare with B_2cmt_oral_from_NCA.mdl. Run (FOCE-ELS): -2LL about -1284; V about 31, V2 50, Ka 1.0, Cl2 6.1, Cl 3.5 (true_parameters.csv: 30, 50, 1, 6, 4).
 8. Also try: 'No, keep the default values' gives B with the library defaults (V 5, Ka 1.5, Cl 1 ...).
 ```

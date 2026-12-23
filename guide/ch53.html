@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The scripts of steps 1 to 5, without the app - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,21 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>The step scripts without the app</b></p><ul>
+<li><a href="../scripts/00_shared_questions_and_files.html">00. Shared tools: questions, answers, files</a> (<a href="../scripts/00_shared_questions_and_files.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/01_dataset_conversion.html">01. Dataset: NONMEM layout to RsNLME layout</a> (<a href="../scripts/01_dataset_conversion.R" download>.R</a>)<br><span class="ok">25 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/21_run_a_model_file.html">21. Stand-alone: run an existing .mmdl</a> (<a href="../scripts/21_run_a_model_file.R" download>.R</a>)<br><span class="ok">8 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/22_gof_and_vpc_of_a_fit.html">22. Stand-alone: GOF and VPC of an existing fit</a> (<a href="../scripts/22_gof_and_vpc_of_a_fit.R" download>.R</a>)<br><span class="ok">19 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/20_main_workflow.html">20. The order of the steps</a> (<a href="../scripts/20_main_workflow.R" download>.R</a>)<br><span class="ok">12 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> no app needed.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 00, 02, 08, 20: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Scripts 01, 21, 22: on its own: open it in RStudio and click Source.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "00"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The same files as the app writes.</p></div></details>
 <h1>53. The scripts of steps 1 to 5, without the app</h1>
 <p>Each script is run with <strong>Source</strong> in RStudio (or Ctrl+A then Run). Its questions appear in the Console: Enter takes the default; in step 3, <code>b</code> goes back one question.</p>
 <table>

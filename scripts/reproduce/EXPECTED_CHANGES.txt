@@ -16,3 +16,5 @@
 
 2026-12-21 23:55  new or changed: 29_trial_simulation_enrollment__the_example__months_to_300_patients__5_replicates__seed_9_.txt
 
+2026-12-22 20:22  new or changed: 36_builder_quick_nca_and_pd_models__39_IV_bolus__3_doses__NCA_table.csv, 36_builder_quick_nca_and_pd_models__41_oral__actual_times__NCA_table.csv, 36_builder_quick_nca_and_pd_models__42_oral__7_daily_doses__NCA_table.csv, 36_builder_quick_nca_and_pd_models__44_IV___oral_crossover__NCA_table.csv
+

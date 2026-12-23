@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 36 Model builder: quick NCA, PD models, average PK - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 36. Model builder: quick NCA, PD models, average PK</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Starting values from a quick NCA; direct and indirect response models; the PK used by the automatic response routes.</td></tr><tr><th>Input</th><td>Dataset and mapping</td></tr><tr><th>Output</th><td>Starting values, PML code of the PD model</td></tr><tr><th>To check</th><td>CL and V against script 04; the indirect response equations</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Starting values from a quick NCA; direct and indirect response models; the PK used by the automatic response routes.</td></tr><tr><th>Input</th><td>Dataset and mapping</td></tr><tr><th>Output</th><td>Starting values, PML code of the PD model</td></tr><tr><th>To check</th><td>CL and V against script 04; the indirect response equations</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 36, click Source. Expected: 0 FAIL. This build: 40 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
 <p><a href="36_builder_quick_nca_and_pd_models.R" download>Download 36_builder_quick_nca_and_pd_models.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/36_builder_quick_nca_and_pd_models.R" download>36_builder_quick_nca_and_pd_models.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -92,17 +92,18 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mb_quick_nca, mb_quick_nca_ivpo, mb_add_pd, mg_auto_pk_start, mg_auto_seq_on
+#  Functions: mb_quick_nca, mb_quick_nca_ivpo, mg_strip_of, mg_strip_txt, mg_strip_say,
+#             mb_add_pd, mg_auto_pk_start, mg_auto_seq_on
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G07: lines 2363-2611 of model_graph.R
+#&gt;&gt;&gt; QC piece G07: lines 2388-2662 of model_graph.R
 
 # ---- QUICK NCA of the data (moved here from model_builder.R: used by the builder AND by the automatic routes run in tab 3,
 # which load this file only) - the average PK of every route (IV, oral, IV + oral, infusions)
 # d: dataset (RsNLME format: dose column with the amounts on dose rows, response column), route "oral" / "iv"
 # returns list(ok, tv = c(tvCl, tvV, tvKa), tab (per stratum), how (text), notes)
 # othc = the dose column of the OTHER route (IV + oral crossover): each profile ends at the next dose of the other route
-mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat = character(0), route = "oral", othc = NA) {
+mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat = character(0), route = "oral", othc = NA, inf = FALSE) {
   num &lt;- function(x) suppressWarnings(as.numeric(as.character(x)))
   id &lt;- as.character(d[[idc]]); tt &lt;- num(d[[tc]]); am &lt;- num(d[[dosec]]); y &lt;- num(d[[obsc]])
   oa &lt;- if (!is.na(othc) &amp;&amp; othc %in% names(d)) num(d[[othc]]) else rep(NA_real_, nrow(d))
@@ -155,7 +156,7 @@ mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat
     for (k in 3:min(6, n - im)) { if (k &lt; 3 || n - k + 1 &lt;= im) next; j &lt;- (n - k + 1):n; f &lt;- stats::lm(log(c[j]) ~ t[j]); b &lt;- -stats::coef(f)[[2]]
       r2 &lt;- summary(f)$adj.r.squared; if (is.finite(b) &amp;&amp; b &gt; 0 &amp;&amp; (is.null(best) || r2 &gt; best$r2 - 1e-4)) best &lt;- list(k = b, r2 = r2, n = k) }
     best }
-  rows &lt;- list()
+  rows &lt;- SP &lt;- SR &lt;- PR &lt;- list()
   for (s in unique(lab)) {
     a1 &lt;- meanp(P1[P1$st == s, , drop = FALSE]); aL &lt;- meanp(PL[PL$st == s, , drop = FALSE])
     dose &lt;- stats::median((if (!is.null(P1)) P1$amt[P1$st == s] else numeric(0)), na.rm = TRUE); tau &lt;- if (!is.null(PL)) stats::median(PL$tau[PL$st == s], na.rm = TRUE) else NA
@@ -182,9 +183,15 @@ mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat
       if (tlag &lt;= 0) { ft &lt;- a1$tad[a1$tad &gt; 0]; if (length(ft)) tlag &lt;- min(ft, na.rm = TRUE) }
       f &lt;- function(x) log(x / k) / (x - k) - (tmax - tlag)
       ka &lt;- tryCatch(stats::uniroot(f, c(k * 1.001, 200))$root, error = function(e) NA_real_) }
+    # CURVE STRIPPING of the same mean profile: V2, Cl2, V3, Cl3 (Ka and lag of this stratum; infusion: its end = the peak)
+    sp &lt;- if (route == "oral" &amp;&amp; !is.finite(ka)) structure(stats::setNames(rep(NA_real_, 6), c("V2", "Cl2", "V2.3", "Cl2.3", "V3", "Cl3")), why = "V2, Cl2, V3, Cl3: no Ka", fits = list(NULL, NULL)) else
+      mg_s3("fm_strip_all")(a1$tad - if (route == "oral") tlag else 0, a1$y, dose, if (route == "oral") ka else NA, if (route != "oral" &amp;&amp; inf) tmax else 0)
+    SP[[s]] &lt;- as.numeric(sp); SR[[s]] &lt;- mg_s3("fm_strip_row")(s, route, dose, ka, if (route == "oral") tlag else 0, if (route != "oral" &amp;&amp; inf) tmax else 0, sp)
+    PR[[s]] &lt;- data.frame(Stratum = s, Dose = dose, Time = a1$tad, Mean = a1$y, N = a1$n, stringsAsFactors = FALSE)
     rows[[s]] &lt;- data.frame(Stratum = s, Subjects = length(unique(P1$id[P1$st == s])), Dose = signif(dose, 4), Times = attr(a1, "how"), Cmax = signif(cmax, 3), Tmax = signif(tmax, 3),
                             lambda_z = signif(k, 3), `AUC basis` = if (is.finite(auct)) "last interval (steady state)" else sprintf("first dose, AUCinf (%.0f %% extrapolated)", 100 * ext),
-                            CL = signif(cl, 3), V = signif(v, 3), Ka = signif(ka, 3), Tlag = signif(tlag, 2), check.names = FALSE, stringsAsFactors = FALSE)
+                            CL = signif(cl, 3), V = signif(v, 3), Ka = signif(ka, 3), Tlag = signif(tlag, 2),
+                            V2 = signif(sp[["V2"]], 3), Cl2 = signif(sp[["Cl2"]], 3), V3 = signif(sp[["V3"]], 3), Cl3 = signif(sp[["Cl3"]], 3), check.names = FALSE, stringsAsFactors = FALSE)
   }
   if (!length(rows)) return(list(ok = FALSE, how = how, notes = "fewer than 3 time points per profile: no NCA possible"))
   tab &lt;- do.call(rbind, rows); rownames(tab) &lt;- NULL
@@ -194,13 +201,16 @@ mb_quick_nca &lt;- function(d, idc, tc, dosec, obsc, addlc = NA, iic = NA, strat
   notes &lt;- character(0)
   if (is.finite(tv[["tvTlag"]])) notes &lt;- c(notes, sprintf("the lag-time models start from Tlag = %s h (half the time of the first concentration above 5 %% of Cmax where a delay is visible, else the first sampling time); Ka computed from Tmax - Tlag", tv[["tvTlag"]]))
   if (route == "oral" &amp;&amp; !is.finite(tv[["tvKa"]])) { tv[["tvKa"]] &lt;- 1; notes &lt;- c(notes, "Ka could not be found from Tmax and lambda_z: Ka = 1 proposed") }
-  list(ok = is.finite(tv[["tvCl"]]) &amp;&amp; is.finite(tv[["tvV"]]), tv = tv, tab = tab, how = how, notes = notes)
+  list(ok = is.finite(tv[["tvCl"]]) &amp;&amp; is.finite(tv[["tvV"]]), tv = tv, tab = tab, how = how, notes = notes,
+       strip = stats::setNames(apply(do.call(rbind, SP), 2, function(x) { x &lt;- x[is.finite(x)]; if (length(x)) signif(stats::median(x), 4) else NA_real_ }), c("V2", "Cl2", "V2.3", "Cl2.3", "V3", "Cl3")),
+       strip_tab = do.call(rbind, c(SR, make.row.names = FALSE)), strip_prof = do.call(rbind, c(PR, make.row.names = FALSE)))
 }
 
 # IV + oral in the same study: the IV doses are the REFERENCE (CL, V from the IV profiles); the oral profiles give
 # Ka, the lag and CL/F -&gt; absolute bioavailability F = CL(IV) / (CL/F)(oral), dose-normalised by the NCA (CL = dose / AUC)
-mb_quick_nca_ivpo &lt;- function(d, idc, tc, ivc, poc, obsc, addlc = NA, iic = NA, strat = character(0)) {
-  iv &lt;- mb_quick_nca(d, idc, tc, ivc, obsc, addlc, iic, strat, "iv", othc = poc)
+# (V2, Cl2, V3, Cl3: curve stripping of the IV profiles)
+mb_quick_nca_ivpo &lt;- function(d, idc, tc, ivc, poc, obsc, addlc = NA, iic = NA, strat = character(0), inf = FALSE) {
+  iv &lt;- mb_quick_nca(d, idc, tc, ivc, obsc, addlc, iic, strat, "iv", othc = poc, inf = inf)
   po &lt;- mb_quick_nca(d, idc, tc, poc, obsc, addlc, iic, strat, "oral", othc = ivc)
   if (!isTRUE(iv$ok)) return(list(ok = FALSE, notes = c("IV profiles (the reference):", iv$notes)))
   notes &lt;- c(iv$notes, po$notes); F &lt;- NA_real_; ka &lt;- NA_real_; tl &lt;- NA_real_
@@ -211,7 +221,24 @@ mb_quick_nca_ivpo &lt;- function(d, idc, tc, ivc, poc, obsc, addlc = NA, iic = N
   if (!is.finite(ka)) ka &lt;- 1
   tab &lt;- rbind(cbind(Route = "IV (reference)", iv$tab), if (!is.null(po$tab)) cbind(Route = "oral", po$tab))
   list(ok = TRUE, tv = c(tvCl = iv$tv[["tvCl"]], tvV = iv$tv[["tvV"]], tvKa = ka, tvTlag = tl, F = signif(F, 3)), tab = tab,
+       strip = iv$strip, strip_tab = iv$strip_tab, strip_prof = iv$strip_prof,
        how = iv$how, notes = c(notes, sprintf("F = CL(IV) / CL/F(oral) = %s / %s = %.2f", iv$tv[["tvCl"]], if (!is.null(po$tv)) po$tv[["tvCl"]] else "?", F))) }
+
+# the quick NCA + curve stripping for the dose points of a drawn model m, whatever its route (mp = names of the dataset columns);
+# NULL when a column is missing. The builder and the automatic routes take $strip (V2, Cl2, V3, Cl3) from it
+mg_strip_of &lt;- function(m, d, mp, obs, strata = character(0)) {
+  col &lt;- function(k) if (length(k) &amp;&amp; !is.na(k) &amp;&amp; k %in% names(mp) &amp;&amp; isTRUE(mp[[k]] %in% names(d))) mp[[k]] else NA_character_
+  if (!nrow(m$doses) || is.na(col("id")) || is.na(col("time")) || is.na(col(obs))) return(NULL)
+  dcm &lt;- m$doses$cmt; cen &lt;- m$cmts$name[m$cmts$kind == "volume"]; ivc &lt;- intersect(dcm, cen)[1]; poc &lt;- setdiff(dcm, cen)[1]
+  inf &lt;- !is.na(ivc) &amp;&amp; isTRUE(m$doses$inf[match(ivc, dcm)]); st &lt;- intersect(strata, names(d)); a &lt;- col(ivc); b &lt;- col(poc)
+  if (!is.na(a) &amp;&amp; !is.na(b)) mb_quick_nca_ivpo(d, col("id"), col("time"), a, b, col(obs), col("ADDL"), col("II"), st, inf = inf)
+  else if (!is.na(a)) mb_quick_nca(d, col("id"), col("time"), a, col(obs), col("ADDL"), col("II"), st, "iv", inf = inf)
+  else if (!is.na(b)) mb_quick_nca(d, col("id"), col("time"), b, col(obs), col("ADDL"), col("II"), st, "oral") else NULL }
+mg_strip_txt &lt;- function(s) { if (is.null(s)) return("curve stripping not possible: V2 = V, Cl2 = Cl (V3, Cl3 = averages)")
+  f &lt;- function(k) if (is.finite(s[[paste0("V", k)]])) sprintf("V%d = %s, Cl%d = %s", k, s[[paste0("V", k)]], k, s[[paste0("Cl", k)]]) else
+    sprintf("V%d, Cl%d: not possible (negative or too few points), %s", k, k, if (k == 2) "V2 = V, Cl2 = Cl" else "averages of the compartments before")
+  paste("curve stripping:", f(2), "|", f(3)) }
+mg_strip_say &lt;- function(q) { cat("Starting values of the peripheral compartments -", mg_strip_txt(q$strip), "\n"); if (!is.null(q$strip_tab)) print(q$strip_tab, row.names = FALSE) }
 
 # ---- PD MODELS (moved here from model_builder.R: the builder AND the automatic PK/PD route of tab 3 use them)
 # ---- PD models (traditional), built from the usual pieces so that PML, diagram, sliders and fits need nothing special:
@@ -308,7 +335,7 @@ mg_auto_pk_start &lt;- function(m, sdat, mp, pk_o, strata = character(0)) {
   cat(sprintf("Average PK, step 1 - quick NCA (%s dosing, profiles %s), the same algorithm as the automatic PK route:\n", lab, r$how))
   print(r$tab, row.names = FALSE); if (length(r$notes)) cat("  ", paste(r$notes, collapse = "; "), "\n")
   tv &lt;- r$tv[intersect(names(r$tv), c("tvCl", "tvV", "tvKa"))]; tv &lt;- tv[is.finite(tv) &amp; tv &gt; 0]
-  m &lt;- mg_carry(m, list(th = tv))
+  m &lt;- mg_carry(m, list(th = tv, strip = r$strip))
   if (is.finite(r$tv[["tvTlag"]] %||% NA) &amp;&amp; r$tv[["tvTlag"]] &gt; 0 &amp;&amp; "Tlag" %in% mg_params(m)$name) m &lt;- mg_set_par(m, "Tlag", value = r$tv[["tvTlag"]])
   f &lt;- r$tv["F"]; if (length(f) &amp;&amp; is.finite(f) &amp;&amp; f &gt; 0 &amp;&amp; f &lt; 1 &amp;&amp; "logitF" %in% mg_params(m)$name) m &lt;- mg_set_par(m, "logitF", value = signif(log(f / (1 - f)), 4))
   cat(sprintf("  starting values of the PK: %s%s. Step 2: the typical curve of each stratum fitted to the PK data (the average PK), then FIXED for the response.\n",

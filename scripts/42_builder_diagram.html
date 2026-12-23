@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 42 Model builder: the picture of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 42. Model builder: the picture of the model</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Places the boxes and draws the diagram. No calculation.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>The diagram</td></tr><tr><th>To check</th><td>The diagram shows every compartment and flow of the PML</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Places the boxes and draws the diagram. No calculation.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>The diagram</td></tr><tr><th>To check</th><td>The diagram shows every compartment and flow of the PML</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 42, click Source. Expected: 0 FAIL. This build: 29 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="42_builder_diagram.R" download>Download 42_builder_diagram.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/42_builder_diagram.R" download>42_builder_diagram.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -94,7 +94,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G14: lines 3742-3928 of model_graph.R
+#&gt;&gt;&gt; QC piece G14: lines 3793-3979 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW &lt;- 140; MG_BH &lt;- 70

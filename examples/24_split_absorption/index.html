@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>oral dose split over 2 absorption sites (fractions, lags), single and multiple dose - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,17 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Absorption models</b></p><ul>
+<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">42 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">97 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 05, 06: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Scripts 33, 43: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "05"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> Ktr = N x Ka; the model code of the expected .mdl files.</p></div></details>
 <h1>Example 24</h1><p><b>oral dose split over 2 absorption sites (fractions, lags), single and multiple dose</b></p>
 <p class="files"><b>Files:</b> <a href="A_split_absorption.mdl">A_split_absorption.mdl</a> <a href="A_split_absorption.mmdl">A_split_absorption.mmdl</a> <a href="data.csv">data.csv</a> <a href="data_nonmem.csv">data_nonmem.csv</a> <a href="README.md">README.md</a> <a href="reference_fit.csv">reference_fit.csv</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="24_split_absorption.zip"><b>Download all (24_split_absorption.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-21 (tools.ps1); they are made again when the app changes.</p>

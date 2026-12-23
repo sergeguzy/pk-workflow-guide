@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 14 Another response (for example a metabolite) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 14. Another response (for example a metabolite)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Adds a second response to the final model of the first one.</td></tr><tr><th>Input</th><td>The final model of the first response, the dataset</td></tr><tr><th>Output</th><td>Model files, fits, final model of the joint analysis</td></tr><tr><th>To check</th><td>Which parameters are fixed and which are estimated again</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Adds a second response to the final model of the first one.</td></tr><tr><th>Input</th><td>The final model of the first response, the dataset</td></tr><tr><th>Output</th><td>Model files, fits, final model of the joint analysis</td></tr><tr><th>To check</th><td>Which parameters are fixed and which are estimated again</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 14, click Source. Expected: 0 FAIL. This build: 16 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="14_next_response.R" download>Download 14_next_response.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/14_next_response.R" download>14_next_response.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,7 +96,7 @@
 #             fm_expand_response, run_next_responses
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S36: lines 7077-7469 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S36: lines 7206-7598 of step3_make_mmdl_from_mdl.R
 
 # parameters of the first (parent) model that can come from the post hoc table
 fm2_parent_pars &lt;- function(M, pn, pelim = "linear") { pelim &lt;- fm_elim_of(pelim)

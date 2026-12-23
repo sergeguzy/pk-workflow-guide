@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Item response theory (IRT) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,15 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Item response theory</b></p><ul>
+<li><a href="../scripts/31_builder_categorical_irt_count.html">31. Model builder: categorical, item response and count responses</a> (<a href="../scripts/31_builder_categorical_irt_count.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">97 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 31, 33, 43: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "31"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The probabilities of one item against the formula.</p></div></details>
 <h1>32. Item response theory (IRT)</h1>
 <p><strong>Question.</strong> - A questionnaire has several items, each scored 0 to K. - All items reflect one underlying disease severity D(t), which progresses in time and may be slowed by the drug. (Items that follow different progressions, such as motor and non-motor symptoms: see “Several disease progressions” below.) - How do the patients progress, and how does each item relate to D?</p>
 <p><strong>The model</strong> (the course deck’s algorithm, a direct extension of the categorical algorithm): - <strong>One latent disease progression D(t) per patient</strong>, shared by every item. - <strong>Item j:</strong> logit P(item = highest level) = a_j + b_j·D. Each lower cumulative logit adds a positive shift (d_j, e_j, …). - <strong>Between-patient variability only in D:</strong> an additive eta on Dint, log-normal etas on Dslope and DEC50. - <strong>Dint = 0 and Dslope = 0.1 are frozen.</strong> They set the origin and the unit of D; otherwise D and the items’ a and b could trade off without limit.</p>

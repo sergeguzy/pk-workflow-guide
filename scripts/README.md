@@ -3,6 +3,12 @@
 Each script holds the code of one step, copied word for word from the app. The top of each script says what the step does,
 what goes in, what comes out and what to check.
 
+## The quickest checks
+
+- **One step script:** open `QC_ONE_STEP.R`, set `STEP <- "05"` (the number of the script), click Source. The last line must say 0 FAIL.
+- **Your own model run:** the app puts `QC_THIS_RUN.R` in the folder of every run. Open it there, click Source: it computes the starting
+  values, likelihoods, p-values, covariate decisions and the final table again, without the app, and writes `QC_RESULT.html`.
+
 ## How to use it
 
 1. Run `CHECK_SAME_AS_APP.R` first. It must end with `OK`: the scripts are the code of the app, nothing changed.
@@ -26,13 +32,13 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 02 | `02_column_mapping.R` | Column mapping: the dataset columns the model uses | ID, time, dose and observation columns; units; covariates | 411 | 2026-12-21 |
 | 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 454 | 2026-12-21 |
 | 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-21 |
-| 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,421 | 2026-12-21 |
-| 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,017 | 2026-12-21 |
+| 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,518 | 2026-12-22 |
+| 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,047 | 2026-12-22 |
 | 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 245 | 2026-12-21 |
-| 08 | `08_run_fit.R` | Fit of the model with the NLME engine (Certara.RsNLME) | Estimation method, iterations, standard error method and return code of the run | 386 | 2026-12-21 |
+| 08 | `08_run_fit.R` | Fit of the model with the NLME engine (Certara.RsNLME) | Estimation method, iterations, standard error method and return code of the run | 387 | 2026-12-22 |
 | 09 | `09_goodness_of_fit.R` | Goodness-of-fit plots (GOF) | The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv | 124 | 2026-12-21 |
 | 10 | `10_results_and_model_comparison.R` | Parameter estimates and comparison of models | LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best) | 229 | 2026-12-21 |
-| 11 | `11_covariate_search.R` | Stepwise covariate search (SCM) | The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv | 409 | 2026-12-21 |
+| 11 | `11_covariate_search.R` | Stepwise covariate search (SCM) | The p-value limits (SCM_FWD, SCM_BWD) and each decision of scm_log.csv | 410 | 2026-12-22 |
 | 12 | `12_vpc.R` | Visual predictive check (VPC) | Number of replicates, seed, strata, percentiles, time bins | 615 | 2026-12-21 |
 | 13 | `13_final_model.R` | Final model folder | The estimates of FINAL_MODEL/ are those of the chosen fit folder | 88 | 2026-12-21 |
 | 14 | `14_next_response.R` | Another response (for example a metabolite) | Which parameters are fixed and which are estimated again | 393 | 2026-12-21 |
@@ -47,7 +53,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 23 | `23_categorical_data_analysis.R` | Ordered categorical data: exploratory analysis | The proportions of one stratum recomputed by hand | 424 | 2026-12-21 |
 | 24 | `24_mixture_model.R` | Mixture model (sub-populations), EM algorithm in R | The simulated example 66 against its true parameters | 354 | 2026-12-21 |
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
-| 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-21 |
+| 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-22 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
 | 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 944 | 2026-12-21 |
 | 29 | `29_trial_simulation.R` | Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7) | Run the R script of the simulation and compare its csv with the one of the app | 1,584 | 2026-12-21 |
@@ -55,9 +61,9 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
 | 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 393 | 2026-12-21 |
 | 33 | `33_builder_pml_code.R` | Model builder: from the drawing to the PML code | The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml) | 733 | 2026-12-21 |
-| 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 200 | 2026-12-21 |
-| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 542 | 2026-12-21 |
-| 36 | `36_builder_quick_nca_and_pd_models.R` | Model builder: quick NCA, PD models, average PK | CL and V against script 04; the indirect response equations | 249 | 2026-12-21 |
+| 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 229 | 2026-12-22 |
+| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 538 | 2026-12-22 |
+| 36 | `36_builder_quick_nca_and_pd_models.R` | Model builder: quick NCA, PD models, average PK | CL and V against script 04; the indirect response equations | 275 | 2026-12-22 |
 | 37 | `37_builder_automatic_categorical.R` | Model builder: automatic route, categorical data | Starting values against final estimates; the VPC proportions | 152 | 2026-12-21 |
 | 38 | `38_builder_automatic_count.R` | Model builder: automatic route, count data | The rates of one group; the choice between count models | 223 | 2026-12-21 |
 | 39 | `39_builder_automatic_markov.R` | Model builder: automatic route, Markov data | The observed transition table recomputed for one group | 237 | 2026-12-21 |
@@ -65,9 +71,9 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 41 | `41_builder_automatic_pkpd.R` | Model builder: automatic route, PK/PD | Which PK parameters are fixed in the sequential fit | 312 | 2026-12-21 |
 | 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 187 | 2026-12-21 |
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 283 | 2026-12-21 |
-| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 557 | 2026-12-21 |
+| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 574 | 2026-12-22 |
 | 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 748 | 2026-12-21 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,173 | 2026-12-21 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,177 | 2026-12-22 |
 
 ## Not in this folder
 

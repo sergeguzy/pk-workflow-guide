@@ -172,7 +172,7 @@ run_bat_lines <- function(mmdl_name, json_name, cores, sim) c(
   "echo Finished. Results are in the newest fitmodel_* folder.",
   "pause")
 #<<< QC piece S03
-#>>> QC piece S11: lines 2737-2768 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S11: lines 2748-2779 of step3_make_mmdl_from_mdl.R
 
 # final estimates of a fit -> starting values of the next model
 fm_read_fit <- function(fit_dir, est) {
@@ -206,7 +206,7 @@ fm_read_fit <- function(fit_dir, est) {
        ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
 }
 #<<< QC piece S11
-#>>> QC piece S16: lines 3297-3386 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S16: lines 3424-3513 of step3_make_mmdl_from_mdl.R
 
 .fm_norm <- function(x) { x <- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x <- sub("[[:space:]]+$", "", x)
   x <- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
@@ -298,7 +298,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6572-6683 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6700-6812 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one
@@ -327,6 +327,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   length(d)
 }
 run_metamodel_stoppable <- function(mmdl_file, json) {
+  if (basename(dirname(mmdl_file)) != "scm") fm_qc_files(dirname(mmdl_file))      # QC_THIS_RUN.R next to every fit
   root <- normalizePath(dirname(mmdl_file), winslash = "/")
   bat <- file.path(root, "STOP_FIT_EARLY.bat")
   try(writeLines(.stop_bat_lines(), bat), silent = TRUE)

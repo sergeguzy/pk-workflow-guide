@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic route: time to event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,17 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Automatic time-to-event model</b></p><ul>
+<li><a href="../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/40_builder_automatic_time_to_event.html">40. Model builder: automatic route, time to event</a> (<a href="../scripts/40_builder_automatic_time_to_event.R" download>.R</a>)<br><span class="ok">11 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/32_builder_time_to_event_and_markov.html">32. Model builder: time-to-event and Markov responses</a> (<a href="../scripts/32_builder_time_to_event_and_markov.R" download>.R</a>)<br><span class="ok">62 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4, Automatic.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 36, 40, 32: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "36"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The Kaplan-Meier curve; the distance to it after the search.</p></div></details>
 <h1>38. Automatic route: time to event</h1>
 <p><strong>What it does.</strong> Your data record when something happens: death, relapse, a seizure, an adverse event. Some patients have it once, some several times, some never (they are <em>censored</em>). The app builds the hazard model, <strong>searches the starting values for you</strong> (the job you would do by hand with the sliders of the Kaplan-Meier plot), fits the model, tests the time factor and the drug effect, checks the model with a Kaplan-Meier VPC and writes the report.</p>
 <p><strong>Where.</strong> Model builder (tab 4) &gt; tab <strong>Automatic</strong> &gt; <em>What do you want the app to do automatically?</em> &gt; <strong>Time to event</strong>.</p>

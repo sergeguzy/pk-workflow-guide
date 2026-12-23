@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 00 Shared tools: questions, answers, files - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 00. Shared tools: questions, answers, files</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Asks the questions (console or app), records every answer with its question, replays saved answers, picks files and folders, writes the index of the results. No calculation.</td></tr><tr><th>Input</th><td>The answers of the user</td></tr><tr><th>Output</th><td>step3_rerun_all_answers.R (all the answers), RESULTS_INDEX.txt</td></tr><tr><th>To check</th><td>A saved answer is reused only when its question is unchanged (function .read_line)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Asks the questions (console or app), records every answer with its question, replays saved answers, picks files and folders, writes the index of the results. No calculation.</td></tr><tr><th>Input</th><td>The answers of the user</td></tr><tr><th>Output</th><td>step3_rerun_all_answers.R (all the answers), RESULTS_INDEX.txt</td></tr><tr><th>To check</th><td>A saved answer is reused only when its question is unchanged (function .read_line)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 00, click Source. Expected: 0 FAIL. This build: 20 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="00_shared_questions_and_files.R" download>Download 00_shared_questions_and_files.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/00_shared_questions_and_files.R" download>00_shared_questions_and_files.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bioequivalence by modelling + simulation (tab 9): power of a 2x2 crossover simulated from a population model (NCA + TOST), NCA vs population model with sparse sampling, model-based power (Fisher information), BE test of the study data (AUC 90.6 %, CI 81.7-100.4 %), assurance - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Bioequivalence and sampling times</b></p><ul>
+<li><a href="../../scripts/25_bioequivalence_and_sampling_design.html">25. Bioequivalence and optimal sampling times</a> (<a href="../../scripts/25_bioequivalence_and_sampling_design.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tabs 9 and 10.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 25: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "25"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The 90 % confidence interval; the information matrix.</p></div></details>
 <h1>Example 73</h1><p><b>Bioequivalence by modelling + simulation (tab 9): power of a 2x2 crossover simulated from a population model (NCA + TOST), NCA vs population model with sparse sampling, model-based power (Fisher information), BE test of the study data (AUC 90.6 %, CI 81.7-100.4 %), assurance</b></p>
 <p class="files"><b>Files:</b> <a href="A_be_formulation.mdl">A_be_formulation.mdl</a> <a href="A_be_test.csv">A_be_test.csv</a> <a href="A_model_based_be.csv">A_model_based_be.csv</a> <a href="A_power.csv">A_power.csv</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="73_bioequivalence_crossover.zip"><b>Download all (73_bioequivalence_crossover.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-18 (tools.ps1); they are made again when the app changes.</p>

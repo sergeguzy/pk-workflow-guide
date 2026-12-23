@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,18 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Model code and fits of the examples</b></p><ul>
+<li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">29 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Scripts 06, 08, 10: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "33"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>47. More worked examples</h1>
 <p>Each example below is a folder of <code>testing_shiny</code> with its dataset, the expected models (<code>A_*.mdl</code>, <code>B_*.mdl</code> …), <code>steps.txt</code> and <code>WALKTHROUGH.html</code>. The pictures show where to click, in order (red arrows 1, 2, 3 …).</p>
 <h3 id="nca-values-as-the-starting-point-of-the-model-18_nca_offer">NCA values as the starting point of the model (<code>18_nca_offer</code>)</h3>
@@ -86,7 +98,7 @@
 <li>‘Save the results next to the dataset?’ No -&gt; the project folder (keeps this folder clean). ‘Use the Model builder?’ Yes.</li>
 <li>NCA: Yes; strata: No to SEX and ARM (the NCA is split by dose level by itself); first dose only; Extravascular; all levels (DOSE 50, 100, 200). Expected NCA: Cl 3.509, V 97.89, Ka 2.472.</li>
 <li>The Model builder opens with A_1cmt_oral_from_NCA.mdl (V, Ka, Cl of the NCA) and the covariates WT, AGE, SEX, DOSE, ARM declared (no relation).</li>
-<li>Library: PK model ‘PK - 2 compartments, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’: window ‘Start from the NCA?’ (Cl 3.509, V 97.89, Ka 2.472; V2 = V, Cl2 = Cl proposed) -&gt; ‘Yes, take them’; message ‘Covariates kept’.</li>
+<li>Library: PK model ‘PK - 2 compartments, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’: window ‘Start from the NCA?’ (Cl 3.509, V 97.89, Ka 2.472; V2 = 53.08, Cl2 = 5.166 from the curve stripping) -&gt; ‘Yes, take them’; message ‘Covariates kept’.</li>
 <li>Compare with B_2cmt_oral_from_NCA.mdl. Run (FOCE-ELS): -2LL about -1284; V about 31, V2 50, Ka 1.0, Cl2 6.1, Cl 3.5 (true_parameters.csv: 30, 50, 1, 6, 4).</li>
 <li>Also try: ‘No, keep the default values’ gives B with the library defaults (V 5, Ka 1.5, Cl 1 …).</li>
 </ol>

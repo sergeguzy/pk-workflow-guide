@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 44. Model builder: files, dataset, mapping, results of a fit</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
 <p><a href="44_builder_data_and_mapping.R" download>Download 44_builder_data_and_mapping.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/44_builder_data_and_mapping.R" download>44_builder_data_and_mapping.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -97,11 +97,11 @@
 #             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_trans, mb_del_trans,
 #             mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io, mb_map_model, mb_auto_map,
 #             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
-#             mb_last_fit, mb_take_est, mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat,
-#             mb_curve_win, mb_curve_plot
+#             mb_last_fit, mb_fit_ntransit, mb_take_est, mb_add_cat, mb_drop_cat,
+#             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B01: lines 1-557 of model_builder.R
+#&gt;&gt;&gt; QC piece B01: lines 1-574 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -460,10 +460,15 @@ mb_last_fit &lt;- function(run_dir, stem) {
   fd &lt;- list.dirs(run_dir, recursive = FALSE); fd &lt;- fd[grepl(paste0("^fitmodel_", stem, "_[0-9]+$"), basename(fd))]
   fd &lt;- fd[file.exists(file.path(fd, "theta.csv"))]
   if (length(fd)) fd[order(file.info(fd)$mtime, decreasing = TRUE)][1] else NA_character_ }
+# number of transit compartments (loss = Ktr x amount) of the model of a fit; NA = unknown
+mb_fit_ntransit &lt;- function(fit_dir) { f &lt;- file.path(fit_dir, "fitted_model.mmdl"); if (!file.exists(f)) return(NA_integer_)
+  l &lt;- grep("deriv\\(", readLines(f, warn = FALSE), value = TRUE); nm &lt;- sub("^.*deriv\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=.*$", "\\1", l)
+  sum(mapply(function(x, n) grepl(sprintf("-\\s*\\(?\\s*Ktr\\s*\\*\\s*%s\\b", n), x), l, nm)) }
 # theta.csv / omega.csv of a fit -&gt; initial values of the drawn model (typical values, covariate effects,
 # residual SDs, omegas, IOV variances); returns list(m, done)
 # tv = named values instead of a fit (e.g. the NCA: c(tvCl = , tvV = , tvKa = 1)) -&gt; fit_dir = NULL, no omegas
-mb_take_est &lt;- function(m, fit_dir, tv = NULL) {
+# strip = the curve stripping of the data (mg_strip_of()$strip): V2, Cl2, V3, Cl3 of compartments the earlier model did not have
+mb_take_est &lt;- function(m, fit_dir, tv = NULL, strip = NULL) {
   if (is.null(tv)) { th &lt;- utils::read.csv(file.path(fit_dir, "theta.csv"), check.names = FALSE, stringsAsFactors = FALSE)
     tv &lt;- stats::setNames(suppressWarnings(as.numeric(th$Estimate)), th$Parameter) }
   tv &lt;- tv[is.finite(tv)]
@@ -477,13 +482,17 @@ mb_take_est &lt;- function(m, fit_dir, tv = NULL) {
     else if (length(o &lt;- which(mg_eps(m$obs$name) == n))) {
       if (m$obs$err[o] %in% c("prop", "log", "pow")) m$obs$psd[o] &lt;- abs(v) else m$obs$sd[o] &lt;- abs(v); done &lt;- c(done, n) } }
   # parameters the earlier model did not have: proposals as in step 3 - a new peripheral compartment k gets
+  # Vk and Clk from the curve stripping; when that is not possible (negative values ...) the earlier rule:
   # Vk = average of V, V2 .. V(k-1) and Clk (or Q) = average of Cl, Cl2 .. Cl(k-1)
   # (1 -&gt; 2 compartments: V2 = V, Cl2 = Cl; 2 -&gt; 3: V3 = (V + V2)/2, Cl3 = (Cl + Cl2)/2);
   # the others (e.g. Tlag) keep their value -&gt; sliders
   pv &lt;- mg_params(m); known &lt;- intersect(pv$name, sub("^tv", "", names(tv)))
   new &lt;- which(!pv$name %in% known &amp; ((pv$role == "volume" &amp; grepl("^V[0-9]+$", pv$name)) | (pv$role == "dist" &amp; grepl("^(Cl|Q)[0-9]*$", pv$name))))
   kk &lt;- suppressWarnings(as.integer(sub("^\\D+", "", pv$name[new]))); kk[!is.finite(kk)] &lt;- 2L
+  kn0 &lt;- known
   for (j in order(kk)) { i &lt;- new[j]; n &lt;- pv$name[i]; k &lt;- kk[j]
+    if (!is.null(sv &lt;- mg_strip_val(strip, pv, new, i, k, kn0))) { m &lt;- mg_set_par(m, n, value = sv); known &lt;- c(known, n)
+      done &lt;- c(done, paste0(n, " = ", sv, " (curve stripping)")); next }
     src &lt;- if (pv$role[i] == "volume") c("V", if (k &gt; 2) paste0("V", 2:(k - 1L))) else
            c("Cl", "Clo", if (k &gt; 2) c(paste0("Cl", 2:(k - 1L)), paste0("Q", c("", 2:(k - 1L)))))
     src &lt;- intersect(src, known)
@@ -491,6 +500,14 @@ mb_take_est &lt;- function(m, fit_dir, tv = NULL) {
     cur &lt;- mg_params(m); v &lt;- mean(cur$value[match(src, cur$name)])
     m &lt;- mg_set_par(m, n, value = signif(v, 4)); known &lt;- c(known, n)
     done &lt;- c(done, paste0(n, " = ", if (length(src) == 1) src else paste0("average of ", paste(src, collapse = ", ")), " (proposed)")) }
+  # transit chain: Ktr = N x Ka (N = number of transit compartments), also when the earlier model had another N;
+  # transit statement: the Ktr of the earlier model (a chain) stays, without one Ktr = (Ntr + 1) x Ka
+  pv &lt;- mg_params(m)
+  if ("Ktr" %in% pv$name &amp;&amp; "Ka" %in% known) { ka &lt;- pv$value[pv$name == "Ka"]; N &lt;- sum(m$flows$par == "Ktr"); had &lt;- "Ktr" %in% known
+    n0 &lt;- if (had &amp;&amp; N &gt; 0 &amp;&amp; !is.null(fit_dir)) mb_fit_ntransit(fit_dir) else N; nt &lt;- pv$value[pv$name == "Ntr"]
+    v &lt;- if (N &gt; 0) { if (!had || (is.finite(n0) &amp;&amp; n0 != N)) N * ka else NA_real_ } else if (!had &amp;&amp; length(nt) == 1L) (nt + 1) * ka else NA_real_
+    if (is.finite(v) &amp;&amp; v &gt; 0) { m &lt;- mg_set_par(m, "Ktr", value = signif(v, 4))
+      done &lt;- c(setdiff(done, "Ktr"), sprintf("Ktr = %s x Ka = %s", if (N &gt; 0) N else signif(nt + 1, 3), signif(v, 4))) } }
   om &lt;- if (is.null(fit_dir) || !file.exists(file.path(fit_dir, "omega.csv"))) NULL else
     tryCatch(utils::read.csv(file.path(fit_dir, "omega.csv"), check.names = FALSE, stringsAsFactors = FALSE), error = function(e) NULL)
   if (!is.null(om) &amp;&amp; "Label" %in% names(om)) {
@@ -514,7 +531,7 @@ mb_take_est &lt;- function(m, fit_dir, tv = NULL) {
 
 # the step 3 engine functions used by the builder (live curve, fixef parsing, engine check) - read from the
 # step 3 script itself (single engine, nothing duplicated); loaded once
-MB_E3_FUNS &lt;- c("fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
+MB_E3_FUNS &lt;- c("fm_strip_peel", "fm_strip", "fm_strip_all", "fm_strip_get", "fm_strip_row", "fm_fast_sim", "fm_pml_to_r","fm_ranef_items", "fm_ranef_omega", "fm_set_omegas", "fm_fixefs", "fm_set_fixefs", "fm_fmt", "fm_slider_spec", "fm_engine_preview",
                 # sequential fit (Run tab): the responses of the PML and the model of each stage
                 "strip_pml_comments", ".seq_rx_id", "seq_ids", "seq_args", ".seq_lhs", ".SEQ_OBS_KW", "seq_parse", "fm_seq_obs", "fm_seq_stage")
 mb_e3 &lt;- local({ env &lt;- NULL; function() {

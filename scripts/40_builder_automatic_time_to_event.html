@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 40 Model builder: automatic route, time to event - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 40. Model builder: automatic route, time to event</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Hazard model, Kaplan-Meier search of the starting values, fit, Kaplan-Meier VPC.</td></tr><tr><th>Input</th><td>Dataset with an event column</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>The Kaplan-Meier curve of one group; how censoring is coded</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Hazard model, Kaplan-Meier search of the starting values, fit, Kaplan-Meier VPC.</td></tr><tr><th>Input</th><td>Dataset with an event column</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>The Kaplan-Meier curve of one group; how censoring is coded</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 40, click Source. Expected: 0 FAIL. This build: 11 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="40_builder_automatic_time_to_event.R" download>Download 40_builder_automatic_time_to_event.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/40_builder_automatic_time_to_event.R" download>40_builder_automatic_time_to_event.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -95,7 +95,7 @@
 #  Functions: mg_auto_tte_run
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G11: lines 3224-3420 of model_graph.R
+#&gt;&gt;&gt; QC piece G11: lines 3275-3471 of model_graph.R
 
 # ---- AUTOMATIC TIME-TO-EVENT ROUTE (the builder's Kaplan-Meier fit of the initial estimates, made automatic):
 #   1. the TTE model: hazard = h0 x time factor x drug factor (event()); h0 starts at the crude event rate (events / follow-up),

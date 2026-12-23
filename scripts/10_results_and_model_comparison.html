@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 10 Parameter estimates and comparison of models - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 10. Parameter estimates and comparison of models</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Estimates with standard errors, -2LL, AIC, likelihood ratio test (LRT) between nested models, choice of the best model.</td></tr><tr><th>Input</th><td>Overall.csv, theta.csv, omega.csv of the fits</td></tr><tr><th>Output</th><td>final_parameter_estimates.csv, final_random_effects.csv, comparison table</td></tr><tr><th>To check</th><td>LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best)</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Estimates with standard errors, -2LL, AIC, likelihood ratio test (LRT) between nested models, choice of the best model.</td></tr><tr><th>Input</th><td>Overall.csv, theta.csv, omega.csv of the fits</td></tr><tr><th>Output</th><td>final_parameter_estimates.csv, final_random_effects.csv, comparison table</td></tr><tr><th>To check</th><td>LRT: difference in -2LL, degrees of freedom, p-value recomputed with pchisq (functions fm_lrt, fm_nested, fm_best)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 10, click Source. Expected: 0 FAIL. This build: 31 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="10_results_and_model_comparison.R" download>Download 10_results_and_model_comparison.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/10_results_and_model_comparison.R" download>10_results_and_model_comparison.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -98,7 +98,7 @@
 #             fm_lrt_ref, fm_best, fm_final_box, fm_secondary, fm_param_table, fm_compare
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S24: lines 4739-4952 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S24: lines 4866-5079 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull &lt;- function(tv, fit_dir = NULL) {
@@ -314,7 +314,7 @@ fm_param_table &lt;- function(fit_dir, out_dir) {
   f
 }
 #&lt;&lt;&lt; QC piece S24
-#&gt;&gt;&gt; QC piece S28: lines 5425-5439 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S28: lines 5552-5566 of step3_make_mmdl_from_mdl.R
 
 fm_compare &lt;- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Procedure blocks: code that runs at given times - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,16 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Model code written by the builder</b></p><ul>
+<li><a href="../scripts/30_builder_model_description.html">30. Model builder: how a drawn model is stored</a> (<a href="../scripts/30_builder_model_description.R" download>.R</a>)<br><span class="ok">30 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 30, 33: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
 <h1>26. Procedure blocks: code that runs at given times</h1>
 <p><strong>The idea in plain words.</strong> Action code (<code>dobefore</code> / <code>doafter</code>, previous chapter) runs at a <strong>record of the data</strong>: just before a dose, just after an observation. Some events happen at a <strong>clock time</strong> that is not in the data. A meal empties the gallbladder, a patient lies down, a pump switches on. A <strong>procedure block</strong> is a short piece of code for such events. It runs for each subject from time 0 and goes down its lines: - <code>sleep(4)</code> waits 4 time units, then the next line runs; - <code>while (t &lt; 10000) { ... }</code> repeats the lines inside (<code>t</code> = the time); - <code>if (...) { ... } else { ... }</code> chooses; - a line <code>name = expression</code> sets a compartment (<code>Aa = Aa + Gb</code>) or a variable of its own (<code>nMeal = nMeal + 1</code>).</p>
 <p>It is the Phoenix <strong>procedure</strong> block. In the PML it is a <code>sequence { }</code> block. Its own variables are declared <code>real()</code> and can be used in any expression. New names in its code become parameters, so a meal time can be estimated too (start it close: a sleep is a jump, hard for the fit).</p>

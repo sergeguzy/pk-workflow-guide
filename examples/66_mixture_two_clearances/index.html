@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Population mixture (tab 8, EM algorithm in R, like NONMEM $MIX): two sub-populations of clearance (70 % CL 5, 30 % CL 1.5); one vs two populations, probability of each sub-population per subject; VPC of both fits (RsNLME simulation) - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,13 @@
 <div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Population mixture</b></p><ul>
+<li><a href="../../scripts/24_mixture_model.html">24. Mixture model (sub-populations), EM algorithm in R</a> (<a href="../../scripts/24_mixture_model.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 8.</p>
+<p><b>In RStudio:</b> <a href="../../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Script 24: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "24"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The two simulated groups.</p></div></details>
 <h1>Example 66</h1><p><b>Population mixture (tab 8, EM algorithm in R, like NONMEM $MIX): two sub-populations of clearance (70 % CL 5, 30 % CL 1.5); one vs two populations, probability of each sub-population per subject; VPC of both fits (RsNLME simulation)</b></p>
 <p class="files"><b>Files:</b> <a href="A_mixture_parameters.csv">A_mixture_parameters.csv</a> <a href="A_mixture_report.txt">A_mixture_report.txt</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a> <a href="true_subpopulation.csv">true_subpopulation.csv</a><br><a href="66_mixture_two_clearances.zip"><b>Download all (66_mixture_two_clearances.zip)</b></a></p>
 <p>Pictures made automatically from the app on 2026-12-17 (tools.ps1); they are made again when the app changes.</p>

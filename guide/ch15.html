@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Initial estimates: one method per type of data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -76,6 +76,16 @@
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Starting values: NCA, curve stripping, Ktr = N x Ka</b></p><ul>
+<li><a href="../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">42 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+</ul><p><b>In the app:</b> tab 3, or tab 4 'Start from the NCA?'.</p>
+<p><b>In RStudio:</b> <a href="../scripts/QC_step_scripts.zip">download all the scripts</a>, unzip, then:</p><ul>
+<li>Scripts 04, 05: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+<li>Script 36: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "04"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> The known parameters of exact profiles are found; a negative value gives back V2 = V, Cl2 = Cl.</p></div></details>
 <h1>15. Initial estimates: one method per type of data</h1>
 <p>A population fit starts from the initial estimates. Far from the solution, the optimizer can stop in a local minimum or fail. The builder gives every type of data a method that puts the starting values close to the data before the engine runs.</p>
 <table>
@@ -140,6 +150,61 @@
 </table>
 <p>The principle is the same everywhere: 1. Describe the data on the scale where the model is simple: logits, survival, proportions. 2. Fix what is already known. The PK is fitted first and then kept fixed, because the PK drives the response and not the other way round. 3. Fit only the parameters of the response, with the typical subject of each stratum. 4. Write these values into the model, then let the engine estimate everything together.</p>
 <p>When there is a PK response, the buttons come as <strong>A</strong> (the PK), <strong>B</strong> (the response) and <strong>A then B</strong>. A PK-only model has the <strong>A. Pre-fit the PK</strong> button alone, under the sliders. The PK pre-fit estimates the structural parameters only: the residual SDs and the covariate effects (dCldWT …) keep their values, since one typical subject per stratum cannot estimate them. With a lag time, the observations before Tlag (predicted 0) count with a floor of 1 % of the smallest observation, so Tlag is moved below them.</p>
+<h3 id="pk-where-each-starting-value-comes-from">PK: where each starting value comes from</h3>
+<p>The same rules hold in the step-by-step route (tab 3), the Model builder and the automatic routes (tab 4).</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Starting value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V, Cl</td>
+<td>The NCA</td>
+</tr>
+<tr>
+<td>Ka</td>
+<td>Tmax and the terminal slope of the NCA</td>
+</tr>
+<tr>
+<td>V2, Cl2 (2nd compartment)</td>
+<td>Curve stripping of the mean first-dose profile</td>
+</tr>
+<tr>
+<td>V3, Cl3 (3rd compartment)</td>
+<td>Curve stripping of the same profile, with three slopes</td>
+</tr>
+<tr>
+<td>Ktr, with N transit compartments</td>
+<td>Ktr = N × Ka, computed again for each N</td>
+</tr>
+<tr>
+<td>Ktr, transit statement</td>
+<td>The Ktr of the last transit model fitted, with Ntr = N − 1 (at least 0.5). None fitted: Ktr = (Ntr + 1) × Ka</td>
+</tr>
+</tbody>
+</table>
+<p>Once a parameter has been estimated in a fit, the next model starts from that estimate.</p>
+<p><strong>Curve stripping, in plain words.</strong> On a log scale, the curve after the peak is made of straight parts: a steep one while the drug spreads into the tissues, then a flat one while it leaves the body.</p>
+<ol type="1">
+<li>The last points give the flat line.</li>
+<li>That line is subtracted from the data. What is left gives the steep line.</li>
+<li>The two slopes and the two heights give V2 and Cl2. Three lines give V3 and Cl3.</li>
+</ol>
+<p>After an oral dose the heights are corrected for Ka; after an infusion, for its duration.</p>
+<p><strong>When stripping does not work.</strong> If any value is negative, impossible, or out of proportion (below 1 % or above 100 times V or Cl), or if there are too few points, the earlier rule is used:</p>
+<ul>
+<li>V2 = V and Cl2 = Cl;</li>
+<li>for the 3rd compartment, tab 3 takes V3 = V2 and Cl3 = Cl2; tab 4 takes the averages of V and V2, and of Cl and Cl2.</li>
+</ul>
+<p><strong>How close is it?</strong> On exact curves with known values (V2 = 50, Cl2 = 8), stripping gives 50 and 8 after an IV dose, and 48.4 and 8.9 after an oral dose with Ka known. With noisy data the values are rougher.</p>
+<p><strong>Check it yourself.</strong> The folder of a PK run holds <code>initial_estimates.csv</code> (each starting value and its rule), <code>curve_stripping.csv</code>, <code>mean_profiles.csv</code> and the script <code>QC_THIS_RUN.R</code>. Open the script in RStudio and click <strong>Source</strong>: it computes the starting values, the likelihoods, the p-values and the decisions again, without the app. Each line is PASS or FAIL, or LOOK when a person must decide.</p>
 <h3 id="time-to-event-the-search-of-the-good-region">Time to event: the search of the good region</h3>
 <p>A survival curve is flat at both ends. If the hazard is far too low, the predicted survival stays at 1; if it is far too high, it falls to 0 before the first Kaplan-Meier step. Either way, a small change of the parameters does not change the fit, so a plain local fit does not move. <strong>Fit the hazard to the Kaplan-Meier</strong> therefore searches first:</p>
 <ol type="1">

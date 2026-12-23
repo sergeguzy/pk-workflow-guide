@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 07 Parameter settings: fixed effects, random effects, omega matrix - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.67</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.68</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 <main>
 <h1>Step 07. Parameter settings: fixed effects, random effects, omega matrix</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Freezes or frees the fixed effects, sets the random effects and the omega matrix before a fit.</td></tr><tr><th>Input</th><td>Model file (.mdl)</td></tr><tr><th>Output</th><td>The same model file with the chosen fixef / ranef lines</td></tr><tr><th>To check</th><td>The fixef() and ranef() lines of the model file against the choices made</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Freezes or frees the fixed effects, sets the random effects and the omega matrix before a fit.</td></tr><tr><th>Input</th><td>Model file (.mdl)</td></tr><tr><th>Output</th><td>The same model file with the chosen fixef / ranef lines</td></tr><tr><th>To check</th><td>The fixef() and ranef() lines of the model file against the choices made</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 07, click Source. Expected: 0 FAIL. This build: 21 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
 <p><a href="07_parameter_settings.R" download>Download 07_parameter_settings.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/07_parameter_settings.R" download>07_parameter_settings.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -99,7 +99,7 @@
 #             fm_set_omegas
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S19: lines 3531-3733 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S19: lines 3658-3860 of step3_make_mmdl_from_mdl.R
 # ============================================================================================
 # PARAMETER SETTINGS (before a fit): freeze fixed effects, random effects on/off per parameter,
 # the whole omega matrix (initial variances AND covariances) as diagonal / full / blocks, each
@@ -304,7 +304,7 @@ fm_ps_console &lt;- function(stt) {
   list(fix = fx, eta = eta, struct = struct, blk = blk, frz_eta = fe, frz_blk = fb, om = NULL)
 }
 #&lt;&lt;&lt; QC piece S19
-#&gt;&gt;&gt; QC piece S21: lines 4623-4664 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S21: lines 4750-4791 of step3_make_mmdl_from_mdl.R
 
 # the omega matrix of the between-subject etas from the text inside ranef(...): diag(nA, nB) = c(..), block(nA, nB) =
 # c(lower triangle row by row), nA = value; (freeze) kept as a value; same(...) / occasion etas are left out (0 in the curve)

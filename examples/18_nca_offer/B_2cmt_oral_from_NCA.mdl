@@ -21,9 +21,9 @@ test(){
 	stparm(Cl = tvCl * exp(nCl))
 	stparm(CMultStdev = tvCMultStdev)
 	fixef(tvV = c(0, 97.89, ))
-	fixef(tvV2 = c(0, 97.89, ))
+	fixef(tvV2 = c(0, 53.08, ))
 	fixef(tvKa = c(0, 2.472, ))
-	fixef(tvCl2 = c(0, 3.509, ))
+	fixef(tvCl2 = c(0, 5.166, ))
 	fixef(tvCl = c(0, 3.509, ))
 	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
 	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
