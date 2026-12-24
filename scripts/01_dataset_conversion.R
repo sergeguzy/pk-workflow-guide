@@ -932,8 +932,10 @@ nm_to_rsnlme <- function(answers = NULL) {
   cat("\n  Overall QC:", if (ok) "ALL CHECKS PASSED" else "SOME CHECKS FAILED - review above", "\n")
 
   dsc <- function(k) .nm_define_get(def, k); un <- function(k) .nm_define_get(def, k, "units")
-  dv_units <- .nm_define_codes(un(col$DV)); amt_unit <- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { v <- .nm_define_codes(un(col$AMT))[as.character(d$CMT)]; if (is.na(v)) un(col$AMT) else unname(v) }
-  obs_unit <- function(r) { v <- dv_units[as.character(r$value)]; if (is.na(v)) un(col$DV) else unname(v) }
+  # units written per code ("2 = mg/L; 3 = events"): a code that is not in the list has no unit
+  by_code <- function(v, k, all) if (!length(v)) all else { u <- v[as.character(k)]; if (is.na(u)) "" else unname(u) }
+  dv_units <- .nm_define_codes(un(col$DV)); amt_unit <- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { by_code(.nm_define_codes(un(col$AMT)), d$CMT, un(col$AMT)) }
+  obs_unit <- function(r) by_code(dv_units, r$value, un(col$DV))
   cat("\n  Preview:\n")
   show <- unique(c("ID", tname, "RECORD_TYPE", sapply(dosing, `[[`, "dosepoint"),
                    unlist(lapply(dosing, function(d) c(d$rate_col, d$dur_col))),
@@ -991,7 +993,7 @@ nm_to_rsnlme <- function(answers = NULL) {
   base <- sub("\\.csv$", "", out_file, ignore.case = TRUE)
 
   # the define file of the RsNLME dataset (every column: name, description, units). Units or descriptions that you wrote in an
-  # earlier version of it are kept where this run has none.
+  # earlier version of it are kept where this run has none - only when it was made from the SAME NONMEM dataset.
   oneline <- function(...) gsub("[[:space:]]+", " ", trimws(paste0(...)))
   per <- function(a, b) if (nzchar(a) && nzchar(b)) paste0(a, "/", b) else ""
   D <- list(); add <- function(k, d, u = "") D[[length(D) + 1L]] <<- data.frame(name = k, description = d, units = u, stringsAsFactors = FALSE)
@@ -1007,7 +1009,9 @@ nm_to_rsnlme <- function(answers = NULL) {
     add(v, if (v == "ORIG_ROW") "Row number in the NONMEM dataset" else if (v == "MDV_NM") "MDV of the NONMEM dataset, before the rule of step 2" else
              if (o != v) oneline("NONMEM column ", o, if (nzchar(dsc(o))) paste0(": ", dsc(o))) else dsc(v), un(o)) }
   D <- do.call(rbind, D); D <- D[match(names(out), D$name), , drop = FALSE]; own <- paste0(base, "_define.csv")
-  old <- if (file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
+  mf0 <- paste0(base, "_mapping.rds"); src0 <- if (file.exists(mf0)) tryCatch(readRDS(mf0)$input_file, error = function(e) NULL)
+  same_src <- length(src0) == 1L && identical(tolower(normalizePath(src0, winslash = "/", mustWork = FALSE)), tolower(normalizePath(in_file, winslash = "/", mustWork = FALSE)))
+  old <- if (same_src && file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
   if (!is.null(old)) for (w in c("description", "units")) { i <- match(D$name, old$name); k <- !nzchar(D[[w]]) & !is.na(i); D[[w]][k] <- old[[w]][i[k]] }
   .nm_define_write(D, own); def_path <- normalizePath(own, winslash = "/"); snapshot(2, "RsNLME dataset", out_file)
   # units: dose against concentration (the first response, and any other one described as a concentration). A warning only

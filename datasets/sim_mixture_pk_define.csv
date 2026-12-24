@@ -1,0 +1,7 @@
+"name","description","units"
+"ID","Subject identifier",""
+"TIME","Time since the first dose","h"
+"AMT","Oral dose amount, on the dose rows only","mg"
+"DV","Plasma concentration","mg/L"
+"MDV","Missing dependent variable: 1 = no observation on this row (dose row); 0 = observation",""
+"TRUE_POP","True sub-population of the simulation: 1 = fast (CL 5 L/h); 2 = slow (CL 1.5 L/h). For checking only, never in a model",""

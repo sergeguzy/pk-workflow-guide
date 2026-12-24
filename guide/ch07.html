@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.84</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.85</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -199,12 +199,47 @@
 <ul>
 <li><strong>name</strong>: the header of the column, exactly as in the dataset.</li>
 <li><strong>description</strong>: what it is. For a column of codes, write each code as <code>1 = meaning</code>, separated by <code>;</code>. When the same code means one thing for a dose and another for an observation, use <code>Doses:</code> and <code>Observations:</code> as above.</li>
-<li><strong>units</strong>: when they are known; empty is allowed.</li>
+<li><strong>units</strong>: when they are known; empty is allowed. When DV holds several responses, give one unit per code: <code>2 = mg/L; 3 = events</code>.</li>
 </ul>
 <p>Save it next to the dataset as <code>&lt;dataset&gt;_define.csv</code> and the app finds it by itself. Its descriptions are then shown beside every column you choose, and over the mapping of tab 4. Step 2 also writes a define file for the RsNLME dataset, with every column.</p>
 <p><strong>Units.</strong> When the define file gives the units, they are shown with the column names, as in Phoenix: <code>TIME (h)</code>, <code>CObs (mg/L)</code>. You see them in the lists of columns, in the preview of the RsNLME dataset, in the mapping of tab 4 and on the axes of the exploratory plots, the NCA profiles and the live curves. The columns of the dataset itself keep their names: the unit is only displayed.</p>
 <p>The app compares the unit of the dose with the unit of the concentration. When they match (mg and mg/L), it says nothing. When they do not (mg and ng/mL), you get a <strong>warning</strong>: the volume would come out in units of 1000 L, not in L. It is only a warning. You can go on as you are, or answer Yes to the Data tools question and convert the concentration there (Properties, Convert the values). Tab 4 gives the same warning, with a button that opens the Data tools. The app never converts anything by itself.</p>
 <p><strong>To try it:</strong> <code>sim_three_routes_coded_nonmem.csv</code> with its define file (oral, SC and IV doses coded as CMT 1, 2 and 3), and <code>sim_three_routes_split_transit.csv</code> with its define file (the same data, one amount column per route), both on the page of the practice datasets. Put each dataset and its define file in the same folder.</p>
+<p>Every simulated NONMEM dataset of that page now has its define file, with the same name plus <code>_define</code>: <code>sim_2cmt_cov_nonmem.csv</code> and <code>sim_2cmt_cov_nonmem_define.csv</code>. When the unit of a dataset is not documented, its cell is empty. Good ones to start with:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>What to look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_2cmt_cov_nonmem</code></td>
+<td>One oral dose, covariates with units and codes</td>
+</tr>
+<tr>
+<td><code>sim_2cmt_lin_mm_sex_wt_nonmem</code></td>
+<td>Oral and IV doses: the app names Aa and A1 without asking</td>
+</tr>
+<tr>
+<td><code>sim_parent_metabolite_nonmem</code></td>
+<td>Two drugs, two responses, IV doses of the metabolite. The app proposes A1 for them: type M1</td>
+</tr>
+<tr>
+<td><code>sim_1cmt_oral_count_time_emax_md_nonmem</code></td>
+<td>A concentration and a count in the same DV column, each with its own unit</td>
+</tr>
+<tr>
+<td><code>sim_1cmt_zero_order_nonmem</code></td>
+<td>The route is not known: the app asks</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Written</strong></p>
 <table>
 <colgroup>

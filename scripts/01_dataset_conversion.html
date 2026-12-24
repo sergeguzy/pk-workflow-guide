@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 01 Dataset: NONMEM layout to RsNLME layout - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.84</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.85</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -1016,8 +1016,10 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   cat("\n  Overall QC:", if (ok) "ALL CHECKS PASSED" else "SOME CHECKS FAILED - review above", "\n")
 
   dsc &lt;- function(k) .nm_define_get(def, k); un &lt;- function(k) .nm_define_get(def, k, "units")
-  dv_units &lt;- .nm_define_codes(un(col$DV)); amt_unit &lt;- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { v &lt;- .nm_define_codes(un(col$AMT))[as.character(d$CMT)]; if (is.na(v)) un(col$AMT) else unname(v) }
-  obs_unit &lt;- function(r) { v &lt;- dv_units[as.character(r$value)]; if (is.na(v)) un(col$DV) else unname(v) }
+  # units written per code ("2 = mg/L; 3 = events"): a code that is not in the list has no unit
+  by_code &lt;- function(v, k, all) if (!length(v)) all else { u &lt;- v[as.character(k)]; if (is.na(u)) "" else unname(u) }
+  dv_units &lt;- .nm_define_codes(un(col$DV)); amt_unit &lt;- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { by_code(.nm_define_codes(un(col$AMT)), d$CMT, un(col$AMT)) }
+  obs_unit &lt;- function(r) by_code(dv_units, r$value, un(col$DV))
   cat("\n  Preview:\n")
   show &lt;- unique(c("ID", tname, "RECORD_TYPE", sapply(dosing, `[[`, "dosepoint"),
                    unlist(lapply(dosing, function(d) c(d$rate_col, d$dur_col))),
@@ -1075,7 +1077,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   base &lt;- sub("\\.csv$", "", out_file, ignore.case = TRUE)
 
   # the define file of the RsNLME dataset (every column: name, description, units). Units or descriptions that you wrote in an
-  # earlier version of it are kept where this run has none.
+  # earlier version of it are kept where this run has none - only when it was made from the SAME NONMEM dataset.
   oneline &lt;- function(...) gsub("[[:space:]]+", " ", trimws(paste0(...)))
   per &lt;- function(a, b) if (nzchar(a) &amp;&amp; nzchar(b)) paste0(a, "/", b) else ""
   D &lt;- list(); add &lt;- function(k, d, u = "") D[[length(D) + 1L]] &lt;&lt;- data.frame(name = k, description = d, units = u, stringsAsFactors = FALSE)
@@ -1091,7 +1093,9 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     add(v, if (v == "ORIG_ROW") "Row number in the NONMEM dataset" else if (v == "MDV_NM") "MDV of the NONMEM dataset, before the rule of step 2" else
              if (o != v) oneline("NONMEM column ", o, if (nzchar(dsc(o))) paste0(": ", dsc(o))) else dsc(v), un(o)) }
   D &lt;- do.call(rbind, D); D &lt;- D[match(names(out), D$name), , drop = FALSE]; own &lt;- paste0(base, "_define.csv")
-  old &lt;- if (file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
+  mf0 &lt;- paste0(base, "_mapping.rds"); src0 &lt;- if (file.exists(mf0)) tryCatch(readRDS(mf0)$input_file, error = function(e) NULL)
+  same_src &lt;- length(src0) == 1L &amp;&amp; identical(tolower(normalizePath(src0, winslash = "/", mustWork = FALSE)), tolower(normalizePath(in_file, winslash = "/", mustWork = FALSE)))
+  old &lt;- if (same_src &amp;&amp; file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
   if (!is.null(old)) for (w in c("description", "units")) { i &lt;- match(D$name, old$name); k &lt;- !nzchar(D[[w]]) &amp; !is.na(i); D[[w]][k] &lt;- old[[w]][i[k]] }
   .nm_define_write(D, own); def_path &lt;- normalizePath(own, winslash = "/"); snapshot(2, "RsNLME dataset", out_file)
   # units: dose against concentration (the first response, and any other one described as a concentration). A warning only

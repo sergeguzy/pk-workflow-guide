@@ -28,7 +28,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | Step | Script | What it is | What to check | Lines | Code last changed |
 |---|---|---|---|---|---|
 | 00 | `00_shared_questions_and_files.R` | Shared tools: questions, answers, files | A saved answer is reused only when its question is unchanged (function .read_line) | 570 | 2026-12-21 |
-| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,051 | 2026-12-24 |
+| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,055 | 2026-12-24 |
 | 02 | `02_column_mapping.R` | Column mapping: the dataset columns the model uses | ID, time, dose and observation columns; units; covariates | 411 | 2026-12-21 |
 | 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 463 | 2026-12-24 |
 | 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-24 |
