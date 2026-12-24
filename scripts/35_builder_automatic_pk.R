@@ -14,7 +14,7 @@
 #             mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1881-2478 of model_graph.R
+#>>> QC piece G06: lines 1881-2525 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -298,10 +298,15 @@ mg_auto_run <- function(spec_file) {
   sdat <- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
   cur <- A$m; dkey <- cur$doses$cmt[1]
   # the map of a candidate model: id, time, its dose point, its response(s), the optional columns, its covariates
-  mapof <- function(m) { mp <- A$map; dcol <- mp[[dkey]]
+  mapof <- function(m, dmap = NULL) { mp <- A$map; dcol <- mp[[dkey]]
     mp <- mp[!names(mp) %in% c(cur$doses$cmt, cur$obs$name, cur$covs$name, A$covs$name)]   # not the covariates of the builder model: each model maps its own
     # a dose point of the builder model (IV + oral: A1 and Aa) keeps its own column; a new one (Weibull sites) = the first dose column
-    for (dc in m$doses$cmt) mp[dc] <- if (dc %in% cur$doses$cmt && dc %in% names(A$map)) A$map[[dc]] else dcol
+    # dmap (candidates from the components): the column of EVERY dose point, worked out in the app. It is needed
+    # because such a candidate may rename a dose point while still reading the same column - a route with transit
+    # compartments doses into AtR1_1 instead of Aa1 - and because with several routes the fallback below would give
+    # them all the first dose column, silently turning three routes into one.
+    for (dc in m$doses$cmt) mp[dc] <- if (!is.null(dmap) && dc %in% names(dmap)) dmap[[dc]]
+                                      else if (dc %in% cur$doses$cmt && dc %in% names(A$map)) A$map[[dc]] else dcol
     for (o in cur$obs$name) mp[o] <- A$map[[o]]
     u <- names(mg_cov_model(m)$decl); if (length(u)) mp[setdiff(u, names(mp))] <- setdiff(u, names(mp))
     paste0(names(mp), "=", mp) }
@@ -311,9 +316,9 @@ mg_auto_run <- function(spec_file) {
   # transit statement: AutoDetect (switches to a stiff solver when the stages get fast; DVERK alone hits its step limit)
   ea_of <- function(m) if (nrow(mg_trans(m)) || nrow(mg_dly(m))) sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", A$estargs)
     else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) sub("ODE=MatrixExponent", "ODE=DVERK", A$estargs, fixed = TRUE) else A$estargs
-  fitm <- function(m, mname, desc, est, dir = rd, data = A$data_file, ea = NULL) {
+  fitm <- function(m, mname, desc, est, dir = rd, data = A$data_file, ea = NULL, dmap = NULL) {
     l <- mg_pml(m); l[1] <- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
-    r <- tryCatch(fm2_fit(list(mdir = dir), mname, l, mapof(m), desc, data, ea %||% ea_of(m), A$host, est, list()),
+    r <- tryCatch(fm2_fit(list(mdir = dir), mname, l, mapof(m, dmap), desc, data, ea %||% ea_of(m), A$host, est, list()),
                   error = function(e) { cat("   fit error:", conditionMessage(e), "\n"); NULL })
     if (!is.null(r)) { r$model <- r$model0 <- m; r$fit_dir <- normalizePath(r$fit_dir, winslash = "/") }
     r }
@@ -340,6 +345,28 @@ mg_auto_run <- function(spec_file) {
   # model at V = 2.6 L and Ka = 0.07 /h makes the next model fight for its whole iteration budget).
   # It may still win the comparison - that is the likelihood's business - but the next model starts from
   # the values the data gave us (the quick NCA) instead.
+  # a candidate the built-in ladder cannot express (3 routes, a split dose, a saturable peripheral ...): the model
+  # was BUILT IN THE APP from the components of the Guided panel and travels in the spec file ready to fit, because
+  # this process sources model_graph.R only - it has no model_spec.R and must not need one.
+  run1s <- function(e, from) { lab <- e$label
+    status(sprintf("structural model: %s", lab))
+    bad_from <- !is.null(from) && !is.null(from$fit) && isTRUE(is.finite(from$fit$ret) && from$fit$ret > 3)
+    if (bad_from) cat(sprintf("   (%s did not minimise (RetCode %s): its estimates are not carried over - starting from the values of the data)\n",
+                              from$label, from$fit$ret))
+    est <- if (is.null(from) || bad_from) A$est0 else from$fit$est
+    est$strip <- STRIP
+    m <- e$model
+    if (is.null(m)) { cat("   this model could not be built from its components\n")
+      return(list(label = lab, ncmt = NA_integer_, abs = "spec", lag = FALSE, fit = NULL, spec = e$spec)) }
+    m$obs <- cur$obs; m$obs$pred <- "C"; m$covs <- A$covdecl      # the response and its error model: the builder's
+    m <- mg_carry(m, est)
+    START <<- rbind(START, mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label,
+                                         "first", last_tr, last_ktr, FALSE))
+    utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
+    f <- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
+              paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est,
+              dmap = e$dmap)
+    list(label = lab, id = e$id, ncmt = e$ncmt %||% NA_integer_, abs = "spec", lag = FALSE, fit = f, spec = e$spec) }
   run1 <- function(n, ab, from) { lab <- labof(n, ab)
     status(sprintf("structural model: %s", lab))
     bad_from <- !is.null(from) && !is.null(from$fit) && isTRUE(is.finite(from$fit$ret) && from$fit$ret > 3)
@@ -366,7 +393,17 @@ mg_auto_run <- function(spec_file) {
                                  (a == "weib1" && b %in% c("weib2", "weib3")) || (a == "weib2" && b == "weib3") ||
                                  (a == "gam1" && b %in% c("gam2", "gam3")) || (a == "gam2" && b == "gam3") ||
                                  (a == "ig1" && b %in% c("ig2", "ig3")) || (a == "ig2" && b == "ig3")
-  nested <- function(s, b) s$ncmt <= b$ncmt && nest_abs(s$abs, b$abs) && !(s$ncmt == b$ncmt && identical(s$abs, b$abs))
+  # A candidate built from the components (kind "spec") knows its own structure, which the two axes below cannot
+  # describe. The app worked out which of those are restrictions of which (mspec_nested) and put the answer in
+  # A$nest, a logical matrix over the spec ids - this process has no model_spec.R to ask. A spec candidate against
+  # a built-in rung is never called nested: they are compared by AIC, as the engine already does for a Weibull
+  # against an inverse Gaussian.
+  nested <- function(s, b) {
+    if (!is.null(s$spec) || !is.null(b$spec)) {
+      if (is.null(s$id) || is.null(b$id) || is.null(A$nest)) return(FALSE)
+      if (!(s$id %in% rownames(A$nest)) || !(b$id %in% colnames(A$nest))) return(FALSE)
+      return(isTRUE(A$nest[s$id, b$id])) }
+    s$ncmt <= b$ncmt && nest_abs(s$abs, b$abs) && !(s$ncmt == b$ncmt && identical(s$abs, b$abs)) }
   # nested bigger model: kept if the LRT is significant; nested smaller model: kept if NOT significantly worse;
   # not nested (or the same number of parameters): kept if its AIC is lower
   # optional (box ticked in the Automatic tab): a bigger model accepted by the LRT is still rejected when one of its NEW
@@ -389,8 +426,8 @@ mg_auto_run <- function(spec_file) {
   famof <- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
     if (grepl("^gam", ab)) "gamma delay" else if (grepl("^ig", ab)) "inverse Gaussian delay" else "first-order"
   step <- 0L; best <- NULL; fatal <- FALSE
-  try1 <- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED") {
-    step <<- step + 1L; cand <- run1(n, ab, best)
+  try1 <- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED", sp = NULL) {
+    step <<- step + 1L; cand <- if (is.null(sp)) run1(n, ab, best) else run1s(sp, best)
     if (is.null(cand$fit)) { addlog(step, cand, best, what, NULL, paste("FIT FAILED", if (nzchar(rej)) sub("^REJECTED", "", rej)))
       if (is.null(best)) fatal <<- TRUE; return(FALSE) }
     if (is.null(best)) { addlog(step, cand, NULL, "first model", NULL, "starting model"); best <<- cand; return(TRUE) }
@@ -411,6 +448,16 @@ mg_auto_run <- function(spec_file) {
   #   family (transit: 1, 2 compartments, statement; Weibull: single, double, triple) are not tested
   done_n <- integer(0); cmt_stop <- FALSE; fam_stop <- character(0)
   for (i in seq_len(nrow(L))) { r <- L[i, , drop = FALSE]
+    if (identical(r$kind, "spec")) {
+      # a model from the components, tested at this point of the ladder like any other candidate: it is compared
+      # with the best so far (LRT when A$nest says one restricts the other, else AIC) and becomes the best when it
+      # wins. It does not stop the compartment ladder and belongs to no absorption family - it is one more model.
+      e <- A$spec_models[[r$id]]
+      if (is.null(e)) { cat("\n(", r$label, ": not tested, its model is missing from the run specification)\n"); next }
+      e$id <- r$id; e$label <- r$label; e$ncmt <- r$ncmt
+      try1(NA_integer_, "spec", paste("from the components:", r$label), sp = e)
+      if (fatal) { status("STOPPED: the first model could not be fitted"); return(invisible(NULL)) }
+      next }
     if (r$kind == "cmt") { n <- r$ncmt
       if (n %in% done_n) next
       if (cmt_stop) { cat("\n(", labof(n, r$abs), ": not tested, a model with fewer compartments was kept)\n"); next }

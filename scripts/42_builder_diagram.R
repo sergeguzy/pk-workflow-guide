@@ -11,7 +11,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#>>> QC piece G14: lines 3884-4089 of model_graph.R
+#>>> QC piece G14: lines 3931-4136 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW <- 140; MG_BH <- 70

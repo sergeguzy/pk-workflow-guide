@@ -1,7 +1,7 @@
 "check","item","status","max_rel_diff","note"
 "46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in","PASS",0,""
 "46_builder_actions","hand: the server is a module (moduleServer) - started only by the app, never here","PASS",0,""
-"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"416 inputs, 296 on the static screen, 120 created by the server; missing: "
+"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"422 inputs, 297 on the static screen, 125 created by the server; missing: "
 "46_builder_actions","inputs read by the server (sorted)","PASS",NA,""
 "46_builder_actions","hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)","PASS",0,""
 "46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"87 placeholders; not filled: "

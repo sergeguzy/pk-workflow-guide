@@ -13,6 +13,7 @@
 #
 #  Sections (search for the text in this script):
 #    - library
+#    - GUIDED (model_spec.R): the model described by its components, question by question
 #    - PK/PD from two lists: the PK built-in + the PD model, combined here (no fixed combinatio
 #    - MARKOV + EXPOSURE from the Library (mg_tpl_mkv_expo in model_graph.R)
 #    - My work tab: reopen a saved / run model (+ the final estimates of one of its fits)
@@ -47,6 +48,7 @@
 #    - LIKELIHOOD PROFILE of a finished fit (mg_prof_run -> fm_profile, tab 3): folder <run fol
 #    - SIMULATION OF NEW DOSING REGIMENS with a finished fit (mg_sim_run -> fm_simulate, tab 3)
 #    - AUTOMATIC ROUTE: structural models in order -> ETA-covariate tests -> SCM -> final run -
+#    - models from the components (Guided panel) as candidates of the structural search
 #    - AUTOMATIC CATEGORICAL SCORE (mg_auto_cat_run): the score column, what drives it, the sha
 #    - AUTOMATIC COUNT DATA (mg_auto_cnt_run): empirical rates -> continuous fit of the rate ->
 #    - AUTOMATIC CONTINUOUS-TIME MARKOV (mg_auto_mkv_run): states from the data -> transition-p
@@ -57,7 +59,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1368-4566 of model_builder.R
+#>>> QC piece B03: lines 1395-4729 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -81,6 +83,61 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     load_model <- function(m, pos, name) { rv$m <- m; rv$pos <- pos; rv$gen <- rv$gen + 1L; rv$name <- name; cur_file("")
       updateTextInput(session, "mname", value = name); if (isTRUE(isolate(input$hand))) hand_going_back(TRUE); updateCheckboxInput(session, "hand", value = FALSE)
       for (k in names(rv$ed)) rv$ed[[k]] <- NULL; lineage(list(opened = "", base = "")) }
+    # ---- GUIDED (model_spec.R): the model described by its components, question by question --------------------
+    # The questions come from mspec_questions(spec) and GROW with the answers, so the form is drawn again only when
+    # an answer changes WHICH questions exist; every other answer just goes into the spec. "Build" hands the model
+    # to load_model(), the same call the Library and the PK/PD builder use, so the diagram appears and everything
+    # downstream (sliders, mapping, fit) works on it unchanged.
+    # the spec the Guided panel currently describes, for the Automatic tab: it offers those models as candidates of
+    # the structural search too, so a structure the built-in ladder cannot express (3 routes, a split dose, a
+    # saturable peripheral) can be tested at any point of the model development. Defined unconditionally: the
+    # Automatic tab reads it whether or not model_spec.R is there.
+    mspec_cur <- reactiveVal(NULL)
+    if (exists("mspec_questions")) {
+      gq <- reactiveValues(spec = mspec_default(), ver = 0L, msg = "")
+      # Every redraw of the form gives its inputs a NEW id (gq<ver>_<question>), the same trick as mapid() for the
+      # mapping selectors. Without it "Start again" loses: the form is drawn again with the defaults, but the
+      # observer can still read the PREVIOUS inputs and write the old answers straight back into the fresh spec.
+      gqid <- function(v, id) paste0("gq", v, "_", id)
+      gq_input <- function(q, v) {
+        lab <- tags$span(q$label, if (nzchar(q$help)) tags$span(class = "text-muted fw-normal", HTML(paste0("<br>", q$help))))
+        if (identical(q$type, "check")) checkboxInput(ns(gqid(v, q$id)), lab, isTRUE(q$default))
+        else if (identical(q$type, "count"))
+          radioButtons(ns(gqid(v, q$id)), lab, stats::setNames(as.character(q$choices), as.character(q$choices)), as.character(q$default), inline = TRUE)
+        else radioButtons(ns(gqid(v, q$id)), lab, q$choices, q$default)
+      }
+      output$gq_ui <- renderUI({ v <- gq$ver
+        Q <- isolate(mspec_questions(gq$spec)); secs <- unique(vapply(Q, function(q) q$section, ""))
+        lapply(secs, function(sc) div(class = "border rounded px-2 pt-1 mb-2", style = "background:#fffdf5;",
+          div(class = "fw-bold small mb-1", sc),
+          lapply(Filter(function(q) identical(q$section, sc), Q), gq_input, v = v))) })
+      observe({
+        v <- gq$ver                  # run again after the form changed, to depend on the NEW questions' inputs too
+        Q <- isolate(mspec_questions(gq$spec)); s <- isolate(gq$spec); ch <- FALSE
+        for (q in Q) { a <- input[[gqid(v, q$id)]]
+          if (is.null(a) || identical(as.character(a), as.character(q$default))) next
+          # an answer the spec refuses (out of range) leaves it unchanged: not a change, or this would never settle
+          s2 <- mspec_set(s, q$id, if (identical(q$type, "count")) as.integer(a) else a)
+          if (!identical(s2, s)) { s <- s2; ch <- TRUE } }
+        if (!ch) return()
+        was <- vapply(Q, function(q) q$id, ""); now <- vapply(mspec_questions(s), function(q) q$id, "")
+        gq$spec <- s; if (!identical(was, now)) gq$ver <- isolate(gq$ver) + 1L })
+      output$gq_sum <- renderText(mspec_label(gq$spec))
+      observe(mspec_cur(gq$spec))                      # keep the Automatic tab's candidate list in step
+      observeEvent(input$gq_reset, { gq$spec <- mspec_default(); gq$ver <- gq$ver + 1L; gq$msg <- "" })
+      observeEvent(input$gq_go, { m <- mspec_build(gq$spec)
+        if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
+        load_model(m, tryCatch(mg_layout(m), error = function(e) NULL),
+                   substr(mb_slug(paste("Guided", mspec_label(gq$spec))), 1, 80))
+        showNotification("Model built: the diagram is on the right. Change anything as usual.", type = "message", duration = 6) })
+      observeEvent(input$gq_save, { nm <- trimws(input$gq_name %||% ""); if (!nzchar(nm)) nm <- mspec_label(gq$spec)
+        f <- mspec_save(gq$spec, nm, overwrite = isTRUE(input$gq_over))
+        if (is.character(f) && !file.exists(f)) { gq$msg <- f; showNotification(f, type = "error", duration = 10); return() }
+        rv$files <- mb_model_files()                       # the new model appears in the Library list at once
+        gq$msg <- paste("Saved in the Library as", basename(f))
+        showNotification(gq$msg, type = "message", duration = 6) })
+      output$gq_msg <- renderUI(if (nzchar(gq$msg)) div(class = "small text-success", gq$msg))
+    }
     # a text into the PML editor (hand mode on)
     show_text <- function(txt) { hand_going_back(FALSE); hand_pending(paste(txt, collapse = "\n")); updateCheckboxInput(session, "hand", value = TRUE)
       if (isTRUE(isolate(input$hand))) { updateTextAreaInput(session, "code", value = hand_pending()); hand_pending(NULL) } }   # already in the editor: no toggle event
@@ -2598,11 +2655,71 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       ex <- mp[names(mp) %in% c("id", "time", rv$m$doses$cmt, rv$m$obs$name, MB_OPTIONAL)]        # not the covariates of the model
       tryCatch(mg_auto_covs(D$d, mp[["id"]], excl = unname(ex)), error = function(e) NULL) })
     auto_docs <- reactiveVal(list()); auto_dir <- reactiveVal(NULL)
+    # ---- models from the components (Guided panel) as candidates of the structural search ------------------------
+    # Only models with ONE response can take part. Every candidate of a search must be fitted to the SAME
+    # observations: a model with a metabolite or a PD response is fitted to more data than one without, and then
+    # neither the likelihood ratio test nor AIC means anything. Such a model is fitted from the Guided panel or the
+    # Library instead - whether its extra response belongs in the model is a question about the data, not one this
+    # search can answer. Everything else the components can describe IS offered here: 3 routes, a split dose, a
+    # saturable peripheral, a one-way peripheral - none of which the built-in ladder can express.
+    auto_spec_cands <- reactive({
+      if (!exists("mspec_ladder", mode = "function")) return(list())
+      s <- mspec_cur(); if (is.null(s)) return(list())
+      nv <- max(0L, as.integer(input$auto_spec_n %||% 0L))
+      L <- tryCatch(mspec_ladder(s), error = function(err) NULL) %||% list()
+      if (nv > 0L && exists("mspec_variants", mode = "function"))                 # alternatives, compared by AIC
+        L <- c(L, lapply(tryCatch(mspec_variants(s, nv + 1L, seed = 7L), error = function(err) NULL) %||% list(),
+                         function(e) { e$id <- paste0("v_", e$id); e }))
+      if (!length(L)) return(list())
+      # the responses the BUILDER model has are the ones the Data tab maps, so a candidate must have exactly those:
+      # a model fitted to other observations has a -2LL and an AIC that cannot be compared with the rest. Dropping
+      # the chi-square frees the STRUCTURE (no nesting needed), not the data.
+      want <- sort(rv$m$obs$name)
+      out <- list(); seen <- list()
+      for (e in L) { m <- tryCatch(mspec_build(e$spec), error = function(err) "")
+        if (is.null(m) || is.character(m)) next
+        if (!identical(sort(m$obs$name), want)) next
+        if (any(vapply(seen, function(x) identical(x, e$spec), TRUE))) next       # the ladder and the draws overlap
+        seen[[length(seen) + 1L]] <- e$spec
+        out[[length(out) + 1L]] <- list(id = paste0("spec_", e$id), label = paste0("components: ", e$label),
+                                        spec = e$spec, model = m, ncmt = sum(m$cmts$kind == "volume"),
+                                        dcol = stats::setNames(m$doses$col, m$doses$cmt)) }
+      out })
+    # the data column of every dose point of a candidate. The dose COMPARTMENT changes from rung to rung (a route
+    # with transit compartments doses into AtR1_1 instead of Aa1) but the COLUMN it reads does not, so the builder
+    # model's own dose points give the lookup: its column name -> the column the Data tab mapped to it. Parts of a
+    # split route share one column, which is how a split dose is meant to read.
+    auto_dmap <- function(e) { mp <- bmap(); cur <- rv$m
+      key <- stats::setNames(as.character(mp[cur$doses$cmt]), cur$doses$col)
+      key <- key[!is.na(key) & nzchar(key)]
+      v <- unname(key[e$dcol]); stats::setNames(v, names(e$dcol))[!is.na(v)] }
+    # the whole candidate list of the tab: the built-in ladder of the route, then the models from the components
+    auto_rows <- reactive({ R <- auto_route(); if (is.null(R)) return(NULL)
+      L <- mg_auto_ladder(R$route, R$inf); SC <- auto_spec_cands()
+      if (length(SC)) L <- rbind(L, mg_df(id = vapply(SC, function(e) e$id, ""), kind = "spec",
+                                          ncmt = vapply(SC, function(e) as.integer(e$ncmt), 1L), lag = FALSE,
+                                          abs = "spec", label = vapply(SC, function(e) e$label, "")))
+      L })
+    auto_spec_sel <- reactive({ C <- auto_spec_cands(); if (!length(C)) return(list())
+      ids <- input$auto_mod %||% character(0); C[vapply(C, function(e) e$id %in% ids, TRUE)] })
     auto_problems <- reactive({ p <- setdiff(run_problems(), chk()$errors); m <- rv$m
-      R <- auto_route(); W <- rt_wanted()
-      if (is.null(R) || !identical(R[c("route", "inf", "po_inf")], W[c("route", "inf", "po_inf")]))
-        p <- c(p, "The model in the builder does not match how the drug is given: click 'Use this route'.")
-      else if (nrow(m$doses) != (if (R$route == "ivoral") 2L else 1L)) p <- c(p, "The automatic route needs a standard PK model: one dose point (IV + oral: one IV and one oral).")
+      R <- auto_route(); W <- rt_wanted(); SP <- auto_spec_sel()
+      # the route questions describe the BUILT-IN ladder; with models from the components in the list the builder
+      # model is allowed to be one of them (3 routes, a split dose ...), so those two checks do not apply
+      if (!length(SP)) {
+        if (is.null(R) || !identical(R[c("route", "inf", "po_inf")], W[c("route", "inf", "po_inf")]))
+          p <- c(p, "The model in the builder does not match how the drug is given: click 'Use this route'.")
+        else if (nrow(m$doses) != (if (R$route == "ivoral") 2L else 1L)) p <- c(p, "The automatic route needs a standard PK model: one dose point (IV + oral: one IV and one oral).")
+      } else {
+        # every dose point of every candidate needs its OWN column: without one, mapof() would read the first dose
+        # column for all of them and the routes would silently become the same route
+        miss <- unique(unlist(lapply(SP, function(e) {
+          d <- auto_dmap(e); setdiff(names(e$dcol), names(d)) })))
+        if (length(miss)) p <- c(p, sprintf(paste("The models from the components dose into %s and the Data tab has no column for that yet.",
+                                                  "Build that model (Guided tab) so the builder holds it, then give every dose point its own column in the Data tab",
+                                                  "- with several routes each one needs its own, or they would all read the same doses."),
+                                            paste(miss, collapse = ", ")))
+      }
       if (nrow(m$obs) != 1L) p <- c(p, "The automatic route needs ONE response (standard PK model).")
       if (!length(input$auto_mod)) p <- c(p, "Tick at least one structural model.")
       p })
@@ -2614,22 +2731,30 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
             sprintf(" Cores for every fit: %d%s (this computer: %s). Change it in the Run tab (Cores) before starting; more than 1 = MPI, the subjects split over the cores.",
                     nc, if (nc == 1L) " = no parallelization" else "", if (is.na(na)) "unknown" else na))) })
     output$auto_models <- renderUI({ R <- auto_route(); if (is.null(R)) return(div(class = "small text-muted", "Choose how the drug is given (above), then 'Use this route'."))
-      L <- mg_auto_ladder(R$route, R$inf); cur <- isolate(input$auto_mod)
+      L <- auto_rows(); cur <- isolate(input$auto_mod)
       if (identical(input$auto_how, "mine")) {             # one model, chosen by the user: no structural search
         sel <- if (length(intersect(cur, L$id))) intersect(cur, L$id)[1] else L$id[1]
         return(tagList(div(class = "small text-muted mb-1", sprintf("The structural models of the %s route. The app fits this one, then tests the covariates, runs the final model and writes the report.", rt_label(R))),
                        selectInput(ns("auto_mod"), NULL, stats::setNames(L$id, L$label), sel, width = "100%"))) }
-      sel <- if (length(intersect(cur, L$id)) > 1L) intersect(cur, L$id) else L$id[L$kind == "cmt"]
+      sel <- if (length(intersect(cur, L$id))) intersect(cur, L$id) else L$id[L$kind == "cmt"]
       tagList(div(class = "small text-muted mb-1", "Pick the models in the order you want them tested (click them one after the other; x removes one; ",
                   "to change the order remove and pick again). Nested models: e.g. 1 compartment, 1 compartment + lag time, 2 compartments ...",
                   if (any(L$kind == "abs")) paste(" Absorption models (oral bolus): click in the box to add them (1 or 2 transit compartments, transit statement,",
                                                   "Weibull, double or triple Weibull, gamma delay and inverse Gaussian delay - single, double or triple - as in Phoenix).")
                   else if (R$route == "ivoral") " (IV + oral: the traditional models; the lag time is on the oral dose; F estimated.)"
                   else if (R$route == "oral") " (Infusion into the depot: the traditional models only.)" else " (IV: the traditional models.)"),
+              if (any(L$kind == "spec")) div(class = "small mb-1", style = "color:#5b3b8c;",
+                  icon("diagram-project"), tags$b(" From the components: "),
+                  sprintf("%d model(s) of the Guided tab are in the list (\"components: ...\"). ", sum(L$kind == "spec")),
+                  "They are tested like any other candidate, so a structure the built-in ladder cannot express - 3 routes, a split dose, ",
+                  "a saturable or one-way peripheral - can be compared at any point of the model development. Two of them are compared by ",
+                  "the likelihood ratio test when one is the other with something switched off, otherwise by AIC; a component model against ",
+                  "a built-in rung is always AIC. Only models with ONE response are offered: a metabolite or PD response would be fitted to ",
+                  "more data than the others, and then neither test means anything."),
               selectizeInput(ns("auto_mod"), NULL, stats::setNames(L$id, L$label), sel, multiple = TRUE, width = "100%",
                              options = list(plugins = list("remove_button"))),
               uiOutput(ns("auto_order"))) })
-    output$auto_order <- renderUI({ R <- auto_route(); req(R); L <- mg_auto_ladder(R$route, R$inf); s <- input$auto_mod
+    output$auto_order <- renderUI({ R <- auto_route(); req(R); L <- auto_rows(); s <- input$auto_mod
       if (!length(s) || identical(input$auto_how, "mine")) return(NULL)
       div(class = "small mb-2", tags$b("Order of the test: "), paste(sprintf("%d) %s", seq_along(s), L$label[match(s, L$id)]), collapse = "   "),
           div(class = "text-muted", "Rule: each model is compared with the best one so far (likelihood ratio test when nested, else AIC). For each number of compartments the lag time ",
@@ -3092,7 +3217,19 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                        type = "message", duration = 8)
       start_auto() })
     start_auto <- function() {
-      m <- rv$m; R <- auto_route(); L <- mg_auto_ladder(R$route, R$inf); L <- L[stats::na.omit(match(input$auto_mod, L$id)), , drop = FALSE]   # the user's order
+      m <- rv$m; R <- auto_route(); L <- auto_rows(); L <- L[stats::na.omit(match(input$auto_mod, L$id)), , drop = FALSE]   # the user's order
+      # the candidates from the components travel READY TO FIT: mg_auto_run() runs in its own R process that sources
+      # model_graph.R only, so it has no model_spec.R to build them with, and no mspec_nested() to ask which of them
+      # restricts which. Both are worked out here and go into the spec file as plain data (SM: the models, NST: the
+      # nesting over their ids). A spec candidate against a built-in rung is left FALSE on purpose: they are
+      # compared by AIC.
+      SM <- list(); NST <- NULL
+      if (any(L$kind == "spec")) { C <- auto_spec_cands(); names(C) <- vapply(C, function(e) e$id, "")
+        sid <- L$id[L$kind == "spec"]; SM <- C[sid]
+        SM <- lapply(SM, function(e) { e$dmap <- auto_dmap(e); e })     # the column of each of its dose points
+        NST <- matrix(FALSE, length(sid), length(sid), dimnames = list(sid, sid))
+        for (a in sid) for (b in sid) if (!identical(a, b))
+          NST[a, b] <- isTRUE(tryCatch(mspec_nested(C[[a]]$spec, C[[b]]$spec), error = function(err) FALSE)) }
       mp <- bmap(); cv <- auto_cv(); if (is.null(cv)) cv <- mg_auto_covs(data.frame(), "", character(0))
       cv <- cv[cv$name %in% (input$auto_cov %||% character(0)), , drop = FALSE]
       cv$type <- ifelse(cv$name %in% (input$auto_cat %||% character(0)), "cat", "cont")
@@ -3103,7 +3240,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       rd <- normalizePath(rd, winslash = "/")
       df <- tryCatch(put_data(rd), error = function(e) { showNotification(conditionMessage(e), type = "error", duration = 10); NULL }); if (is.null(df)) return(); RS <- run_settings()
       sf <- file.path(rd, "auto_spec.rds"); ad <- get0("APP_DIR", ifnotfound = getwd())
-      saveRDS(list(m = m, route = R$route, inf = R$inf, po_inf = isTRUE(R$po_inf), ladder = L, map = mp, idcol = mp[["id"]], tcol = mp[["time"]],
+      saveRDS(list(m = m, route = R$route, inf = R$inf, po_inf = isTRUE(R$po_inf), ladder = L, spec_models = SM, nest = NST,
+                   map = mp, idcol = mp[["id"]], tcol = mp[["time"]],
                    data_file = normalizePath(df, winslash = "/"), estargs = RS$est, host = list(cores = RS$cores, mode = RS$mode), rd = rd,
                    a_str = input$auto_astr %||% 0.05, rse_on = isTRUE(input$auto_rse) && !identical(input$auto_how, "mine"), rse_max = input$auto_rse_max %||% 50,
                    ask_final = isTRUE(input$auto_ask), a_eta = input$auto_aeta %||% 0.01, afwd = input$auto_fwd %||% 0.05, abwd = input$auto_bwd %||% 0.01,

@@ -44,6 +44,8 @@ mb-auto_rt_info
 mb-auto_seq
 mb-auto_seq-label
 mb-auto_setup
+mb-auto_spec_n
+mb-auto_spec_n-label
 mb-auto_study
 mb-auto_study-label
 mb-auto_top

@@ -66,6 +66,7 @@ auto_rse_max
 auto_rt
 auto_seq
 auto_setup
+auto_spec_n
 auto_study
 auto_t_ask
 auto_t_col
@@ -157,6 +158,11 @@ g_jump
 g_next
 g_tab3
 go_data
+gq_go
+gq_name
+gq_over
+gq_reset
+gq_save
 hand
 hand_back
 hand_draw

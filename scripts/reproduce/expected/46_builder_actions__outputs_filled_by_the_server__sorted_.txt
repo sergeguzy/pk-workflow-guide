@@ -27,6 +27,9 @@ dl
 ed_info
 eqs
 f_mode
+gq_msg
+gq_sum
+gq_ui
 guide
 irt_count
 irt_info

@@ -11,7 +11,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#>>> QC piece B02: lines 606-1367 of model_builder.R
+#>>> QC piece B02: lines 606-1394 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui <- function(id) {
   ns <- NS(id)
@@ -95,6 +95,27 @@ mb_ui <- function(id) {
               div(style = "width:260px;", numericInput(ns("lm_x0"), "Typical exposure (starting values)", 1, min = 0))),
             uiOutput(ns("lm_eq")),
             div(class = "pk-btns", actionButton(ns("lm_go"), "Build the Markov model", class = "btn-primary btn-sm", icon = icon("circle-nodes")))))),
+        # GUIDED (model_spec.R): the model described by its COMPONENTS instead of drawn. The questions are asked in
+        # order and the list grows with the answers (3 routes -> 3 blocks of route questions); at the end the diagram
+        # is drawn and the model goes into the Library, from where it is opened, mapped and fitted like any other.
+        # Nothing of the drawing or of the Library changes: this is a second way in, not a replacement.
+        if (exists("mspec_questions")) tabPanel("Guided", value = "guided", div(class = "mt-2",
+          div(class = "small text-muted mb-1", HTML(paste0(
+            "The model <b>described by its parts</b> instead of drawn: answer the questions and the diagram and the PML ",
+            "are built from the answers. Every question has a default, so only what differs from the simplest model needs ",
+            "an answer, and an answer can add the next questions. The drawing, the Library and every model already made ",
+            "are untouched: this is another way in, for whoever would rather be asked than draw."))),
+          uiOutput(ns("gq_ui")),
+          div(class = "border rounded px-2 py-1 my-2", style = "background:#f7fbfa;",
+              div(class = "small fw-bold", "This model"), div(class = "small", textOutput(ns("gq_sum"), inline = TRUE))),
+          div(class = "pk-btns",
+              actionButton(ns("gq_go"), "Build and show the diagram", class = "btn-primary btn-sm", icon = icon("diagram-project")),
+              actionButton(ns("gq_reset"), "Start again", class = "btn-outline-secondary btn-sm", icon = icon("rotate-left"))),
+          tags$hr(class = "my-2"),
+          row(w(260, textInput(ns("gq_name"), "Save in the Library as", "", placeholder = "e.g. PK 2 cmt oral transit")),
+              w(190, div(class = "mb-3", checkboxInput(ns("gq_over"), "replace one of the same name", FALSE)))),
+          div(class = "pk-btns", actionButton(ns("gq_save"), "Save in the Library", class = "btn-primary btn-sm", icon = icon("floppy-disk"))),
+          uiOutput(ns("gq_msg")))),
         tabPanel("Data", value = "data", div(class = "mt-2",
           div(class = "small text-muted mb-1", "The dataset of this model: live curves with the data (Parameters tab), covariates, fit from here. ",
               "RsNLME format (one column per dose point and per response, e.g. the step 2 output) or a NONMEM file (ID TIME AMT DV CMT EVID/MDV: converted here)."),
@@ -526,6 +547,12 @@ mb_ui <- function(id) {
             uiOutput(ns("auto_rt_info")),
             div(class = "pk-btns", actionButton(ns("auto_setup"), "Use this route: start from the 1-compartment model", class = "btn-primary btn-sm", icon = icon("route")))),
           uiOutput(ns("auto_check")),
+          row(w(200, numericInput(ns("auto_spec_n"), "Also propose N models from the components", 0, min = 0, max = 40, step = 1)),
+              div(class = "small text-muted", style = "align-self:flex-end; padding-bottom:0.6rem;",
+                  "0 = only the chain of the Guided tab. Above 0, that many structural alternatives around it are added to the list below: ",
+                  "other splits, other input delays, other numbers of compartments, one-way or saturable peripherals, other elimination. ",
+                  "They are not nested, so they are compared by AIC - which is what makes them possible at all. ",
+                  "Remember every model in the list is a FIT: keep the number small (5 - 20), not thousands.")),
           div(class = "small fw-bold", textOutput(ns("auto_mod_title"), inline = TRUE)),
           uiOutput(ns("auto_models")),
           conditionalPanel("input.auto_how == 'find'", ns = ns,
