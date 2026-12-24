@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Initial estimates: one method per type of data - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.77</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Defining a model from its components (the Guided tab) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -21,144 +21,72 @@
 <a href="../guide/ch12.html">12. What the Model builder is</a>
 <a href="../guide/ch13.html">13. A tour of the interface</a>
 <a href="../guide/ch14.html">14. The seven steps of a model</a>
-<a href="../guide/ch15.html" class="cur">15. Initial estimates: one method per type of data</a>
-<a href="../guide/ch16.html">16. The model library</a>
+<a href="../guide/ch15.html" class="cur">15. Defining a model from its components (the Guided tab)</a>
+<a href="../guide/ch16.html">16. Initial estimates: one method per type of data</a>
+<a href="../guide/ch17.html">17. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch17.html">17. Ordered categorical response</a>
-<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
-<a href="../guide/ch19.html">19. Time to the first event</a>
-<a href="../guide/ch20.html">20. Repeated time to event</a>
-<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
-<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
-<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch18.html">18. Ordered categorical response</a>
+<a href="../guide/ch19.html">19. Count response, and the cumulative count</a>
+<a href="../guide/ch20.html">20. Time to the first event</a>
+<a href="../guide/ch21.html">21. Repeated time to event</a>
+<a href="../guide/ch22.html">22. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch23.html">23. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch24.html">24. Power residual error and BQL data</a>
+<a href="../guide/ch25.html">25. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch26.html">26. Action code: dobefore and doafter</a>
+<a href="../guide/ch27.html">27. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch28.html">28. Output tables</a>
-<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
-<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
-<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
-<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
-<a href="../guide/ch36.html">36. Automatic route: count data</a>
-<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch38.html">38. Automatic route: time to event</a>
-<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch28.html">28. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch29.html">29. Output tables</a>
+<a href="../guide/ch30.html">30. Closed form (cfMicro)</a>
+<a href="../guide/ch31.html">31. Continuous-time Markov process</a>
+<a href="../guide/ch32.html">32. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch33.html">33. Item response theory (IRT)</a>
+<a href="../guide/ch34.html">34. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch35.html">35. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch36.html">36. Automatic route: a categorical score</a>
+<a href="../guide/ch37.html">37. Automatic route: count data</a>
+<a href="../guide/ch38.html">38. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch39.html">39. Automatic route: time to event</a>
+<a href="../guide/ch40.html">40. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch47.html">47. More worked examples</a>
-<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch41.html">41. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch42.html">42. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch43.html">43. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch44.html">44. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch45.html">45. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch46.html">46. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch47.html">47. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch48.html">48. More worked examples</a>
+<a href="../guide/ch49.html">49. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch52.html">52. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch53.html">53. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch54.html">54. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch55.html">55. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch56.html">56. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch57.html">57. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch58.html">58. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
-<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
-<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
-<a href="../guide/ch61.html">61. Words used in this guide</a>
-<a href="../guide/versions.html">62. Version history of this guide</a>
+<a href="../guide/ch59.html">59. Testing and regenerating the examples</a>
+<a href="../guide/ch60.html">60. How this guide is kept up to date</a>
+<a href="../guide/ch61.html">61. Troubleshooting and known limits</a>
+<a href="../guide/ch62.html">62. Words used in this guide</a>
+<a href="../guide/versions.html">63. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Starting values: NCA, curve stripping, Ktr = N x Ka</b></p><ul>
-<li><a href="../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
-<li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">44 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
-<li><a href="../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
-</ul><p><b>In the app:</b> tab 3, or tab 4 'Start from the NCA?'.</p>
+<details class="rs" open><summary>R scripts of the app</summary><div class="in">
+<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
-<p><b>In RStudio:</b></p><ul>
-<li>Scripts 04, 05: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
-<li>Script 36: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
-</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "04"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
-<p><b>What to look for:</b> The known parameters of exact profiles are found; a negative value gives V2 = V3 = V, Cl2 = Cl3 = Cl.</p></div></details>
-<h1>15. Initial estimates: one method per type of data</h1>
-<p>A population fit starts from the initial estimates. Far from the solution, the optimizer can stop in a local minimum or fail. The builder gives every type of data a method that puts the starting values close to the data before the engine runs.</p>
-<table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr>
-<th>Data</th>
-<th>What the live curve shows</th>
-<th>Pre-fit button</th>
-<th>Criterion</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Continuous (PK, PD)</td>
-<td>Observed values vs the typical curve per stratum</td>
-<td><strong>A. Pre-fit the PK</strong></td>
-<td>Least squares on the log scale</td>
-</tr>
-<tr>
-<td>Ordered categorical</td>
-<td>Empirical logits per stratum × time vs the predicted cumulative logits</td>
-<td><strong>B. Fit the logits</strong></td>
-<td>Weighted least squares, weight = 1 / variance of each logit</td>
-</tr>
-<tr>
-<td>Count</td>
-<td>Observed counts vs the expected count per interval</td>
-<td>(rate-based start values)</td>
-<td>The crude event rate of the data</td>
-</tr>
-<tr>
-<td>Time to event</td>
-<td>Kaplan-Meier per stratum (event 1, 2, 3 …) vs the predicted population survival</td>
-<td><strong>Fit the hazard to the Kaplan-Meier</strong></td>
-<td>Search of the good region, then least squares on S(t)</td>
-</tr>
-<tr>
-<td>Graded event (time to event + severity given the event)</td>
-<td>Kaplan-Meier, and the empirical logits of the severity on the event rows</td>
-<td><strong>Fit the hazard to the Kaplan-Meier</strong>, then <strong>B. Fit the logits</strong></td>
-<td>As time to event, then as categorical; stratify by the drug column</td>
-</tr>
-<tr>
-<td>Markov process</td>
-<td>P(state j | state i at the previous record) per stratum and interval, observed vs predicted</td>
-<td><strong>B. Fit the transition proportions</strong></td>
-<td>Multinomial deviance, after matching the time scale of the data</td>
-</tr>
-<tr>
-<td>IRT</td>
-<td>Empirical logits of each item vs its predicted logits</td>
-<td><strong>B. Fit the logits, item by item</strong></td>
-<td>As categorical, with the disease progression D frozen</td>
-</tr>
-</tbody>
-</table>
-<p>The principle is the same everywhere:</p>
-<ol type="1">
-<li>Describe the data on the scale where the model is simple: logits, survival, proportions.</li>
-<li>Fix what is already known. The PK is fitted first and then kept fixed, because the PK drives the response and not the other way round.</li>
-<li>Fit only the parameters of the response, with the typical subject of each stratum.</li>
-<li>Write these values into the model, then let the engine estimate everything together.</li>
-</ol>
-<p>When there is a PK response, the buttons come as <strong>A</strong> (the PK), <strong>B</strong> (the response) and <strong>A then B</strong>. A PK-only model has the <strong>A. Pre-fit the PK</strong> button alone, under the sliders. The PK pre-fit estimates the structural parameters only: the residual SDs and the covariate effects (dCldWT …) keep their values, since one typical subject per stratum cannot estimate them. With a lag time, the observations before Tlag (predicted 0) count with a floor of 1 % of the smallest observation, so Tlag is moved below them.</p>
-<h3 id="pk-where-each-starting-value-comes-from">PK: where each starting value comes from</h3>
-<p>The same rules hold in the step-by-step route (tab 3), the Model builder and the automatic routes (tab 4).</p>
+<p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
+<h1>15. Defining a model from its components (the Guided tab)</h1>
+<p>The diagram is the most flexible way to write a model: you place any box and any arrow, so nothing is out of reach. It is not always the <strong>fastest</strong> way. A plain PK structure - three routes, two compartments, a split dose - is quicker to describe in words than to draw, and a modeller who is new to the app does not yet know which boxes to place.</p>
+<p>The <strong>Guided</strong> tab is that second way in. You answer a short series of questions about the parts of the model; the app assembles the same diagram the drawing would have produced, shows it, and saves it in the Library. Nothing is replaced: the Library, the drawing and the PK/PD builder all work exactly as before, and a model built from the questions is an ordinary model afterwards - you can keep editing it graphically, in the PML text, or with the sliders.</p>
+<p><strong>The questions are not a form.</strong> They change as you answer them: say three routes and you get three sets of route questions; say three compartments and you get two peripheral compartments to describe; say two metabolites and the questions for the second metabolite appear once the first is done. Every question has a default, and the defaults are the common case, so a 1-compartment oral model needs almost no answers at all.</p>
+<p><strong>The five sections, in order</strong></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -166,114 +94,45 @@
 </colgroup>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Starting value</th>
+<th>Section</th>
+<th>What you are asked</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>V, Cl</td>
-<td>The NCA</td>
+<td><strong>Absorption</strong></td>
+<td>How many routes (an IV route counts as a route). Then, for each route: extravascular (oral, SC, IM …) or IV; whether it is an infusion; whether the dose is <strong>split</strong> into parallel pathways, and into how many; which <strong>input delay</strong> it has (none, 1 / 2 / 3 transit compartments, the transit statement with <code>Ntr</code> and <code>Ktr</code> estimated, a gamma delay, an inverse Gaussian delay, or a Weibull release); and whether it has a lag time. The delay is asked for an IV route too, not only for an extravascular one.</td>
 </tr>
 <tr>
-<td>Ka</td>
-<td>Tmax and the terminal slope of the NCA</td>
+<td><strong>Distribution</strong></td>
+<td>How many compartments (1 = central only). Then, for each peripheral: <strong>two ways</strong> (into and out of the compartment, the default) or <strong>one way</strong> (in only), and <strong>linear</strong> or <strong>saturable</strong> (Michaelis-Menten). Each peripheral is connected to the central compartment.</td>
 </tr>
 <tr>
-<td>V2, Cl2 (2nd compartment)</td>
-<td>Curve stripping of the mean first-dose profile</td>
+<td><strong>Elimination</strong></td>
+<td>Linear, saturable (Michaelis-Menten), or linear + saturable.</td>
 </tr>
 <tr>
-<td>V3, Cl3 (3rd compartment)</td>
-<td>Curve stripping of the same profile, with three slopes</td>
+<td><strong>Metabolites</strong></td>
+<td>How many (0 by default). Then, for each: where its flow comes from (the central compartment <code>A1</code> by default, or an earlier metabolite), one way or two ways, how many compartments it has - with the peripheral questions again if it has two - and its elimination.</td>
 </tr>
 <tr>
-<td>Ktr, with N transit compartments</td>
-<td>Ktr = N × Ka, computed again for each N</td>
-</tr>
-<tr>
-<td>Ktr, transit statement</td>
-<td>The Ktr of the last transit model fitted, with Ntr = N − 1 (at least 0.5). None fitted: Ktr = (Ntr + 1) × Ka. Then a quick pre-fit (below)</td>
-</tr>
-<tr>
-<td>MDT, Ntr (gamma or inverse Gaussian delay)</td>
-<td>MDT around the time of the observed maximum (1 pathway: 0.7 × it; 2 pathways: 0.5 and 3 ×; 3: 0.5, 2 and 6 ×), shape n = Ntr + 1 = 2 (CV of the delay 71 %)</td>
+<td><strong>PD</strong></td>
+<td>No PD, a direct effect, or an indirect response; and whether the drug acts through an <strong>effect compartment</strong>.</td>
 </tr>
 </tbody>
 </table>
-<p>Once a parameter has been estimated in a fit, the next model starts from that estimate.</p>
-<p><strong>Curve stripping, in plain words.</strong> On a log scale, the curve after the peak is made of straight parts: a steep one while the drug spreads into the tissues, then a flat one while it leaves the body.</p>
-<ol type="1">
-<li>The last points give the flat line.</li>
-<li>That line is subtracted from the data. What is left gives the steep line.</li>
-<li>The two slopes and the two heights give V2 and Cl2. Three lines give V3 and Cl3.</li>
-</ol>
-<p>After an oral dose the heights are corrected for Ka; after an infusion, for its duration.</p>
-<p><strong>When stripping does not work.</strong> If any value is negative, impossible, or out of proportion (below 1 % or above 100 times V or Cl), or if there are too few points, the backup values are used, the same in all the routes:</p>
-<ul>
-<li>V2 = V and Cl2 = Cl;</li>
-<li>V3 = V and Cl3 = Cl.</li>
-</ul>
-<p><strong>How close is it?</strong> On exact curves with known values (V2 = 50, Cl2 = 8), stripping gives 50 and 8 after an IV dose, and 48.4 and 8.9 after an oral dose with Ka known. With noisy data the values are rougher.</p>
-<p><strong>The pre-fit of the transit statement.</strong> The values of the rule can be far from the solution, and the engine then needs a long time. So, just before the fit, the app moves Ntr, Ktr and Ka until the typical curve follows the mean first-dose profile. It takes a few seconds, in tab 3 and in the automatic route.</p>
-<ul>
-<li>Only the shape of the curve is used, so an approximate V does not matter.</li>
-<li>Cl may move during this step, but its value is not kept: the model starts from the Cl of the model before.</li>
-<li>If the pre-fit does not bring the curve closer, or a value is at its limit, or the delay is too short for the sampling times, the values of the rule stay. The app says which ones it used.</li>
-</ul>
-<p>On the data of example 20 (transit-compartment absorption, <a href="ch47.html">chapter 47</a>) the pre-fit moved Ntr from 1 to 3.6, Ktr from 0.81 to 2.23 and Ka from 0.76 to 2.23. The -2LL at the start of the fit was 369, against 844 with the values of the rule.</p>
-<p><strong>Check it yourself.</strong> The folder of a PK run holds <code>initial_estimates.csv</code> (each starting value and its rule), <code>curve_stripping.csv</code>, <code>mean_profiles.csv</code>, <code>transit_prefit.csv</code> (when the transit statement was fitted) and the script <code>QC_THIS_RUN.R</code>. Open the script in RStudio and click <strong>Source</strong>: it computes the starting values, the likelihoods, the p-values and the decisions again, without the app. Each line is PASS or FAIL, or LOOK when a person must decide.</p>
-<h3 id="time-to-event-the-search-of-the-good-region">Time to event: the search of the good region</h3>
-<p>A survival curve is flat at both ends. If the hazard is far too low, the predicted survival stays at 1; if it is far too high, it falls to 0 before the first Kaplan-Meier step. Either way, a small change of the parameters does not change the fit, so a plain local fit does not move. <strong>Fit the hazard to the Kaplan-Meier</strong> therefore searches first:</p>
-<ol type="1">
-<li>Each hazard parameter in turn is tried at its value × 0.001, 0.01, 0.03, 0.1, 0.3, 0.6, 1.8, 3, 10, 30, 100 and
-<ol start="1000" type="1">
-<li>A parameter that can be negative (Beta) is tried at its value ± 0.25 to 3 units. The best value is kept, then the next parameter is tried.</li>
-</ol></li>
-<li>This is done twice (two sweeps), then the local least-squares fit starts from the best point.</li>
-<li>The result is checked: the root mean square distance between the predicted survival and the Kaplan-Meier must be 0.08 or less.
-<ul>
-<li>If it is, the message says “good region found” and the sliders show the values.</li>
-<li>If it is not, the message says <strong>No good region found - play yourself with the initial estimates</strong>. Move h0 first (the overall fall of the curve), then the drug and time effects, until the lines follow the Kaplan-Meier. Then click the button again from there, or write the values.</li>
-<li>The automatic time-to-event route runs the same search by itself, then fits, tests and checks the model (<a href="ch38.html">chapter 38</a>).</li>
-<li>The automatic PK/PD route does the same for a continuous PD response (Emax, indirect response): starting values from the data and the average PK, then a search of the PD parameters with the PK fixed; the quality is r² of the group × time means (<a href="ch39.html">chapter 39</a>).</li>
-</ul></li>
-</ol>
-<p>Test (example 03, first event, three doses per subject, 4 dose groups; the PK pre-fitted):</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr>
-<th>Start</th>
-<th>Without the search</th>
-<th>With the search</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>builder default (h0 = crude rate, Emax 1, EC50 1)</td>
-<td>distance 0.052</td>
-<td>0.052 (73 trials, 41 s)</td>
-</tr>
-<tr>
-<td>far too low (h0 1e-6, Emax 0.1, EC50 100)</td>
-<td>0.087: not good</td>
-<td>0.052 (83 s)</td>
-</tr>
-<tr>
-<td>far too high (h0 1, Emax 50, EC50 0.01)</td>
-<td>0.658: the fit did not move</td>
-<td>0.052 (53 s)</td>
-</tr>
-</tbody>
-</table>
-<p>Every start ends at the same values: h0 0.00108, Emax 1.68, EC50 0.45. The engine then estimates everything together (the true values are h0 0.001, Emax 3, EC50 2; Emax and EC50 trade off on the typical curve).</p>
-<p>Estimates taken from an earlier fit (“Take these estimates”, “Start from the final estimates of the previous model”, “Take the SCM result into the model”) use the absolute value of the residual SDs: an SD enters the likelihood squared, so an unbounded fit can end at −0.13 for 0.13.</p>
-<div class="pn"><span><a href="ch14.html">&larr; 14. The seven steps of a model</a></span><span><a href="ch16.html">16. The model library &rarr;</a></span></div>
+<p><strong>How the parts are named.</strong> The first extravascular route doses into <code>Aa1</code>, the second into <code>Aa2</code>, and so on; an IV route doses into the central compartment <code>A1</code>. The parts of a split route are <code>Aa1</code>, <code>Aa1S2</code>, <code>Aa1S3</code> …; they all read the <strong>same dose column</strong> of the dataset, which is what a split dose means - one dose travelling along parallel pathways, not several doses. A route with a transit chain doses into the first stage of its chain (<code>AtR1_1</code>) while still reading that same column. Each route gets its own parameters, prefixed by the route (<code>R1Ka1</code>, <code>R2Fbio</code>, <code>KtrR3</code> …), so two routes never share an absorption rate by accident.</p>
+<p><strong>The fractions of a split are estimated in the logit domain,</strong> as the model writes them, so they always lie between 0 and 1 and always sum to 1. With three parts the PML reads:</p>
+<pre><code>R2F1 = ilogit(R2logitF1)
+R2F2 = ilogit(R2logitF1 + R2dlogitF2) - R2F1
+R2F3 = 1 - ilogit(R2logitF1 + R2dlogitF2)</code></pre>
+<p>An extravascular route alongside an IV route also gets an absolute bioavailability <code>R1Fbio = ilogit(R1logitF)</code>, and the dose point of a split part then carries <code>bioavail = (R1Fbio * R1F1)</code>: the fraction of the dose that reaches the circulation, times the fraction of it that takes this pathway.</p>
+<p><strong>What you get at the end.</strong> A summary line of the model is shown as you answer (for example <em>EV split 2 + EV split 3 + IV transit, 2 cmt, elim linear</em>). <strong>Build and show the diagram</strong> assembles the model and draws it on the right, exactly as the Library does. <strong>Start again</strong> clears the answers. You can then give the model a name and <strong>save it in the Library</strong>, where it sits beside the models that came with the app. Once the dataset is mapped in the Data tab, the sliders, the live curve, the <code>.mdl</code> / <code>.mmdl</code> files, the fit and every diagnostic follow as usual - the questions only decide the structure.</p>
+<p><strong>Starting values are not asked for,</strong> and that is deliberate: the builder already gives every parameter a starting value from its role (a volume, an absorption rate, a clearance, a <code>Vmax</code> …), and the Data tab’s pre-fit improves them from the data. Answering questions about the structure should not mean inventing numbers.</p>
+<p><strong>A model the questions refuse.</strong> Two routes cannot put an input delay on the same compartment - a compartment can carry only one - so two IV routes that both ask for a delay are refused with a message naming the route, rather than built into something that will not run. Change that route’s delay, or drop the route.</p>
+<p><strong>When to draw instead.</strong> The questions cover the structures that are made of these parts. Anything outside them - a flow with your own expression, a gallbladder emptied at each meal, an IRT model, a continuous-time Markov process, a response that is not a concentration - is the drawing’s business, and the drawing composes pieces freely in a way a questionnaire cannot. The sensible division: let the questions carry the ordinary PK structures quickly, and reach for the canvas when the model stops being ordinary. A model started from the questions can always be finished by hand.</p>
+<p><strong>The questions also feed the automatic search.</strong> A structure defined this way can be tested as a candidate of the structural optimisation in the Automatic tab, next to the models of its built-in ladder - which is how a three-route or split-dose model gets into the model development at all (<a href="ch35.html">chapter 35</a>).</p>
+<div class="pn"><span><a href="ch14.html">&larr; 14. The seven steps of a model</a></span><span><a href="ch16.html">16. Initial estimates: one method per type of data &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Covariate scenarios (as in Phoenix) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.77</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Step 3: fit, goodness of fit and VPC - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -21,86 +21,76 @@
 <a href="../guide/ch12.html">12. What the Model builder is</a>
 <a href="../guide/ch13.html">13. A tour of the interface</a>
 <a href="../guide/ch14.html">14. The seven steps of a model</a>
-<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
-<a href="../guide/ch16.html">16. The model library</a>
+<a href="../guide/ch15.html">15. Defining a model from its components (the Guided tab)</a>
+<a href="../guide/ch16.html">16. Initial estimates: one method per type of data</a>
+<a href="../guide/ch17.html">17. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch17.html">17. Ordered categorical response</a>
-<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
-<a href="../guide/ch19.html">19. Time to the first event</a>
-<a href="../guide/ch20.html">20. Repeated time to event</a>
-<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
-<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
-<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch18.html">18. Ordered categorical response</a>
+<a href="../guide/ch19.html">19. Count response, and the cumulative count</a>
+<a href="../guide/ch20.html">20. Time to the first event</a>
+<a href="../guide/ch21.html">21. Repeated time to event</a>
+<a href="../guide/ch22.html">22. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch23.html">23. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch24.html">24. Power residual error and BQL data</a>
+<a href="../guide/ch25.html">25. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch26.html">26. Action code: dobefore and doafter</a>
+<a href="../guide/ch27.html">27. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch27.html">27. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch28.html">28. Output tables</a>
-<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
-<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
-<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
-<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
-<a href="../guide/ch36.html">36. Automatic route: count data</a>
-<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch38.html">38. Automatic route: time to event</a>
-<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch28.html">28. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch29.html">29. Output tables</a>
+<a href="../guide/ch30.html">30. Closed form (cfMicro)</a>
+<a href="../guide/ch31.html">31. Continuous-time Markov process</a>
+<a href="../guide/ch32.html">32. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch33.html">33. Item response theory (IRT)</a>
+<a href="../guide/ch34.html">34. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch35.html">35. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch36.html">36. Automatic route: a categorical score</a>
+<a href="../guide/ch37.html">37. Automatic route: count data</a>
+<a href="../guide/ch38.html">38. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch39.html">39. Automatic route: time to event</a>
+<a href="../guide/ch40.html">40. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch41.html" class="cur">41. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch47.html">47. More worked examples</a>
-<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch41.html" class="cur">41. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch42.html">42. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch43.html">43. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch44.html">44. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch45.html">45. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch46.html">46. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch47.html">47. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch48.html">48. More worked examples</a>
+<a href="../guide/ch49.html">49. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch52.html">52. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch53.html">53. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch54.html">54. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch55.html">55. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch56.html">56. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch57.html">57. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch58.html">58. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
-<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
-<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
-<a href="../guide/ch61.html">61. Words used in this guide</a>
-<a href="../guide/versions.html">62. Version history of this guide</a>
+<a href="../guide/ch59.html">59. Testing and regenerating the examples</a>
+<a href="../guide/ch60.html">60. How this guide is kept up to date</a>
+<a href="../guide/ch61.html">61. Troubleshooting and known limits</a>
+<a href="../guide/ch62.html">62. Words used in this guide</a>
+<a href="../guide/versions.html">63. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
-<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Covariate search and scenarios</b></p><ul>
-<li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
-<li><a href="../scripts/34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</a> (<a href="../scripts/34_builder_covariates_bootstrap_scenarios.R" download>.R</a>)<br><span class="ok">13 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
-</ul><p><b>In the app:</b> tab 4.</p>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Fit, goodness of fit, VPC</b></p><ul>
+<li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/09_goodness_of_fit.html">09. Goodness-of-fit plots (GOF)</a> (<a href="../scripts/09_goodness_of_fit.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 3 or tab 4, Run.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
 <p><b>In RStudio:</b></p><ul>
-<li>Script 11: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
-<li>Script 34: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
-</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "11"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<li>Scripts 08, 09, 10, 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "08"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
-<p><b>What to look for:</b> Each p-value and decision found again by QC_THIS_RUN.R.</p></div></details>
-<h1>41. Covariate scenarios (as in Phoenix)</h1>
-<p><strong>What a scenario is.</strong> A <em>scenario</em> is one set of parameter - covariate relationships that you choose, for example “weight on clearance and volume”. Each scenario is fitted as its own model: the base model plus its relationships. The scenarios are then compared. This is the Phoenix <em>scenarios</em> feature.</p>
-<p><strong>When to use it instead of the covariate search.</strong> The stepwise covariate search (SCM) tests every candidate relationship at every step: with many covariates it fits dozens of models. When you already know the few covariate models worth testing (from the ETA-versus-covariate plots, the literature or the protocol), fit only those as scenarios: 4 scenarios = 5 fits.</p>
-<p><strong>Where.</strong> Model builder &gt; Run tab &gt; <strong>Covariate scenarios (as in Phoenix)</strong>, under the covariate search.</p>
-<p><strong>How.</strong></p>
-<ol type="1">
-<li>Declare the covariates in the Covariates tab (continuous: power model centred on the median; categorical: one effect per level other than the reference). You do not need to put them on parameters.</li>
-<li>For each scenario: type its <strong>name</strong>, tick its <strong>relationships</strong> (parameter - covariate), click <strong>Add the scenario</strong>. The list shows the scenarios; × removes one. The scenarios are saved with the run folder of the model.</li>
-<li>Keep <strong>Also fit the base model</strong> ticked: the base model is the model without any relationship used by the scenarios; every scenario is compared with it by the likelihood ratio test.</li>
-<li>Click <strong>Run the scenarios</strong>. Tab 3 shows the fits, one after the other (an identical earlier fit is reused). They use the estimation settings of the Run tab (method, cores …).</li>
-<li>The table under the button lists the scenarios sorted by AIC; the row with the lowest AIC is green.</li>
-<li>Choose a scenario and click <strong>Take this scenario into the model</strong>: the model gets its relationships, and its estimates become the initial values. Then <strong>Run from here</strong> for the VPC and the FINAL folder.</li>
-</ol>
-<p><strong>The results table.</strong></p>
+<p><b>What to look for:</b> -2LL, AIC, p-values and residuals found again by QC_THIS_RUN.R.</p></div></details>
+<h1>41. Step 3: fit, goodness of fit and VPC</h1>
+<p>Save the model, then run step 3. Answer its first questions (dataset, NCA), then choose <strong>Use a model from the library / the Model builder</strong>. Step 3 reads the type of each response and adapts:</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -108,205 +98,47 @@
 </colgroup>
 <thead>
 <tr>
-<th>Column</th>
-<th>Meaning</th>
+<th>Response</th>
+<th>Output after the fit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>−2LL</td>
-<td>minus twice the log-likelihood of the fit (lower = better fit)</td>
+<td>Concentration</td>
+<td>GOF plots, <code>VPC_CObs.png</code> (percentiles)</td>
 </tr>
 <tr>
-<td>NPar</td>
-<td>number of estimated parameters</td>
+<td>Categorical</td>
+<td><code>VPC_&lt;obs&gt;_categorical.png</code>: observed fraction per level vs simulated</td>
 </tr>
 <tr>
-<td>dOFV, df, p</td>
-<td>change in −2LL against the base model, the number of added parameters, and the p-value of the likelihood ratio test (chi-square with df degrees of freedom)</td>
+<td>Count</td>
+<td><code>VPC_&lt;obs&gt;_count.png</code>: mean count and fraction of zeros</td>
 </tr>
 <tr>
-<td>AIC = −2LL + 2 NPar</td>
-<td>compares models that are not nested; lower = better</td>
+<td>Time to event</td>
+<td><code>VPC_&lt;obs&gt;_KM_event1.png</code>, <code>_event2.png</code> …, and the events per subject</td>
 </tr>
 <tr>
-<td>BIC = −2LL + NPar log(number of observations)</td>
-<td>like AIC, with a larger penalty per parameter</td>
+<td>Markov</td>
+<td>No standard VPC (it would use the fitted, not the simulation, PML): answer No, and use the Markov VPC of the builder</td>
 </tr>
 <tr>
-<td>RetCode, Cond.</td>
-<td>return code of the engine (1 to 3 = converged) and condition number (above 1000 = unstable)</td>
+<td>IRT</td>
+<td>One categorical VPC per item + <code>VPC_total_score.png</code></td>
 </tr>
 </tbody>
 </table>
-<p>Two scenarios that are nested (one has all the relationships of the other plus some) can be compared directly: the difference in −2LL follows a chi-square with the difference in NPar as degrees of freedom.</p>
-<p>Relationships that are in the model but in <strong>no</strong> scenario stay in every fit. Inter-occasion variability (IOV) always stays.</p>
-<p><strong>Files</strong> (<code>runs/&lt;model&gt;/scenarios/</code>): <code>SCENARIOS_RESULTS.csv</code> (the table), <code>sc_&lt;scenario&gt;.mmdl</code> and its <code>fitmodel_sc_&lt;scenario&gt;_NN</code> folder for every scenario.</p>
-<p><strong>Example.</strong> <code>16_cov_scenarios/data.csv</code>: 100 subjects, 1 compartment oral, covariates WT (kg), AGE (years), SEX (0 male, 1 female) and CRCL (creatinine clearance, mL/min, computed from age, weight and sex). True model: Cl = 5 × (WT/70)^0.75 × (CRCL/90)^0.5, V = 50 × (WT/70); AGE and SEX have no effect of their own.</p>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-</colgroup>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Relationships</th>
-<th>−2LL</th>
-<th>NPar</th>
-<th>AIC</th>
-<th>p vs base</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WT+CRCL</td>
-<td>V-WT, Cl-WT, Cl-CRCL</td>
-<td>−199.35</td>
-<td>11</td>
-<td><strong>−177.35</strong> (lowest)</td>
-<td>5.0e-20</td>
-</tr>
-<tr>
-<td>WT+CRCL+SEX</td>
-<td>WT+CRCL and Cl-SEX</td>
-<td>−199.57</td>
-<td>12</td>
-<td>−175.57</td>
-<td>2.8e-19</td>
-</tr>
-<tr>
-<td>WT</td>
-<td>V-WT, Cl-WT</td>
-<td>−187.18</td>
-<td>10</td>
-<td>−167.18</td>
-<td>2.8e-18</td>
-</tr>
-<tr>
-<td>AGE</td>
-<td>V-WT, Cl-AGE</td>
-<td>−144.76</td>
-<td>10</td>
-<td>−124.76</td>
-<td>4.6e-9</td>
-</tr>
-<tr>
-<td>(base)</td>
-<td>none</td>
-<td>−106.37</td>
-<td>8</td>
-<td>−90.37</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<p>When the standard errors fail, step 3 points to the parameters most likely responsible. Parameters that did not move (e.g. frozen ones) are not named.</p>
+<h3 id="vpc-of-a-finished-fit-no-new-fit">VPC of a finished fit (no new fit)</h3>
+<p>You do not have to fit again to get a VPC, or a VPC with other strata or more replicates.</p>
 <ul>
-<li>WT+CRCL is the best. Adding SEX lowers −2LL by only 0.22 for one more parameter: p = 0.64 against WT+CRCL, not significant.</li>
-<li>AGE looks significant against the base model only because CRCL falls with age: once CRCL is in, AGE is not needed.</li>
-<li>The estimates of WT+CRCL are close to the truth: Cl-WT exponent 0.73 (true 0.75), Cl-CRCL 0.54 (0.5), V-WT 1.10 (1).</li>
+<li><strong>Model builder &gt; Run &gt; VPC of a finished fit</strong>: pick the fit, set the number of replicates (default 200; the Cores box of the Run tab is used), click <strong>Make the VPC</strong>. Tab 3 asks the strata (the model’s categorical covariates first), then simulates the fit with its final estimates.</li>
+<li><strong>Other fit folder …</strong> takes any finished RsNLME fit, also one made outside the app (Pirana, <code>run_metamodel</code>): a folder with a <code>fitmodel_*.rds</code> and <code>dmp.txt</code>. Choosing the folder of the .mmdl takes its newest finished fit. A fit that was stopped or failed has no <code>dmp.txt</code> and is refused.</li>
+<li><strong>My work &gt; VPC of the selected fit</strong>: the same with 200 replicates and 1 core.</li>
 </ul>
-<p>(Fits of 2026-12-09 in the app, FOCE-ELS; 5 fits in about 1 minute.)</p>
-<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
-<p>Folder <a href="../examples/16_cov_scenarios/">example 16_cov_scenarios</a>: <code>16_cov_scenarios_test_steps.pptx</code>, <code>A_base.mdl</code>, <code>A_base.mmdl</code>, <code>B_S2_WT_CRCL.mdl</code>, <code>B_S2_WT_CRCL.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>slides_img</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_1cmt_oral_covscen_rsnlme.csv</code>.</p>
-<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_base -2LL 4444.05; B_S2_WT_CRCL -2LL 4422.21.</p>
-<p><em>Steps, from <a href="../examples/16_cov_scenarios/steps.txt"><code>steps.txt</code> of example 16_cov_scenarios</a>:</em></p>
-<ol type="1">
-<li>Library: PK - 1 compartment, oral. Data: id = ID, time = TIME, Aa = AMT, CObs = CONC; covariates WT, AGE, SEX, CRCL.</li>
-<li>Covariates tab: WT, AGE, CRCL continuous (centre = median, as proposed), SEX categorical (0, 1). No relation (A_base.mdl).</li>
-<li>Run tab &gt; Covariate scenarios: add S1 ‘WT’ = Cl-WT, V-WT; S2 ‘WT+CRCL’ = Cl-WT, V-WT, Cl-CRCL; S3 ‘WT+CRCL+SEX’ = S2 + Cl-SEX; S4 ‘AGE’ = Cl-AGE, V-WT.</li>
-<li>Keep ‘Also fit the base model’ ticked -&gt; Run the scenarios (5 fits, tab 3).</li>
-<li>Expected: S2 has the lowest AIC (green row); S3 adds a SEX effect that is not significant (p &gt; 0.05 against S2); S4 is worse than S2 (AGE acts through CRCL).</li>
-<li>Select S2 &gt; Take this scenario into the model: the model is B_S2_WT_CRCL.mdl with the estimates of S2 as initial values. Then Run from here.</li>
-</ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/16_cov_scenarios/">the walkthrough of example 16_cov_scenarios</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_16</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The PK model from the library</strong></p>
-<p>In the Library tab, choose the PK model and “No PD (PK only)”.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p>Build the model: the diagram on the right shows it.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p><strong>Step 2 - The dataset</strong></p>
-<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa = AMT, CObs = CONC. Check it.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_07.webp" /></p>
-<ol type="1">
-<li>Check the mapping</li>
-</ol>
-<p><strong>Covariates</strong></p>
-<p>Covariates tab: declare the covariates one at a time (Add); continuous ones are centred on the median, as proposed.</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_08.webp" /></p>
-<ol type="1">
-<li>Click the Covariates tab</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_09.webp" /></p>
-<ol type="1">
-<li>Covariate: WT</li>
-<li>Kind: Continuous</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_10.webp" /></p>
-<ol type="1">
-<li>Covariate: AGE</li>
-<li>Kind: Continuous</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_11.webp" /></p>
-<ol type="1">
-<li>Covariate: CRCL</li>
-<li>Kind: Continuous</li>
-<li>Click Add</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_12.webp" /></p>
-<ol type="1">
-<li>Covariate: SEX</li>
-<li>Kind: Categorical</li>
-<li>Click Add</li>
-</ol>
-<p><strong>Covariate scenarios</strong></p>
-<p>Run tab, Covariate scenarios: give each scenario a name and its relations (S1 WT: Cl-WT, V-WT; S2 WT+CRCL; S3 WT+CRCL+SEX; S4 AGE), Add the scenario; keep “Also fit the base model” ticked; then Run the scenarios (5 fits in tab 3).</p>
-<p><img loading="lazy" src="../img/16_cov_scenarios_13.webp" /></p>
-<ol type="1">
-<li>Click the Run tab</li>
-</ol>
-<p><img loading="lazy" src="../img/16_cov_scenarios_14.webp" /></p>
-<ol type="1">
-<li>Scenario name, e.g. WT</li>
-<li>Click Add the scenario (once per scenario)</li>
-<li>Click Run the scenarios</li>
-</ol>
-<div class="pn"><span><a href="ch40.html">&larr; 40. Step 3: fit, goodness of fit and VPC</a></span><span><a href="ch42.html">42. Bootstrap: confidence intervals when the standard errors fail &rarr;</a></span></div>
+<p>The model, dataset and mapping (ADDL / II included) come from the fit itself. The plots go to <code>VPC_&lt;fit folder&gt;[_by_&lt;strata&gt;]</code> next to the fit, with <code>READ_ME_VPC.txt</code> (fit, replicates, seed, strata).</p>
+<div class="pn"><span><a href="ch40.html">&larr; 40. Automatic route: PK/PD (Emax and indirect response)</a></span><span><a href="ch42.html">42. Covariate scenarios (as in Phoenix) &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Time after the first dose, and times before the first dose - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.77</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<title>Procedure blocks: code that runs at given times - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -21,58 +21,59 @@
 <a href="../guide/ch12.html">12. What the Model builder is</a>
 <a href="../guide/ch13.html">13. A tour of the interface</a>
 <a href="../guide/ch14.html">14. The seven steps of a model</a>
-<a href="../guide/ch15.html">15. Initial estimates: one method per type of data</a>
-<a href="../guide/ch16.html">16. The model library</a>
+<a href="../guide/ch15.html">15. Defining a model from its components (the Guided tab)</a>
+<a href="../guide/ch16.html">16. Initial estimates: one method per type of data</a>
+<a href="../guide/ch17.html">17. The model library</a>
 <div class="part">Part IV. Worked examples, one per type of data</div>
-<a href="../guide/ch17.html">17. Ordered categorical response</a>
-<a href="../guide/ch18.html">18. Count response, and the cumulative count</a>
-<a href="../guide/ch19.html">19. Time to the first event</a>
-<a href="../guide/ch20.html">20. Repeated time to event</a>
-<a href="../guide/ch21.html">21. Graded event: time to event × severity given the event</a>
-<a href="../guide/ch22.html">22. Joint model: PK + categorical + count + time to event</a>
-<a href="../guide/ch23.html">23. Power residual error and BQL data</a>
-<a href="../guide/ch24.html">24. Reset column (two periods) and the sort option</a>
-<a href="../guide/ch25.html">25. Action code: dobefore and doafter</a>
-<a href="../guide/ch26.html">26. Procedure blocks: code that runs at given times</a>
+<a href="../guide/ch18.html">18. Ordered categorical response</a>
+<a href="../guide/ch19.html">19. Count response, and the cumulative count</a>
+<a href="../guide/ch20.html">20. Time to the first event</a>
+<a href="../guide/ch21.html">21. Repeated time to event</a>
+<a href="../guide/ch22.html">22. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch23.html">23. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch24.html">24. Power residual error and BQL data</a>
+<a href="../guide/ch25.html">25. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch26.html">26. Action code: dobefore and doafter</a>
+<a href="../guide/ch27.html" class="cur">27. Procedure blocks: code that runs at given times</a>
 <div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
-<a href="../guide/ch27.html" class="cur">27. Time after the first dose, and times before the first dose</a>
-<a href="../guide/ch28.html">28. Output tables</a>
-<a href="../guide/ch29.html">29. Closed form (cfMicro)</a>
-<a href="../guide/ch30.html">30. Continuous-time Markov process</a>
-<a href="../guide/ch31.html">31. Markov process with PK, drug effect and random effect</a>
-<a href="../guide/ch32.html">32. Item response theory (IRT)</a>
-<a href="../guide/ch33.html">33. Initial value of a compartment (sequence)</a>
-<a href="../guide/ch34.html">34. Automatic route: let the app find the best PK model</a>
-<a href="../guide/ch35.html">35. Automatic route: a categorical score</a>
-<a href="../guide/ch36.html">36. Automatic route: count data</a>
-<a href="../guide/ch37.html">37. Automatic route: continuous-time Markov process</a>
-<a href="../guide/ch38.html">38. Automatic route: time to event</a>
-<a href="../guide/ch39.html">39. Automatic route: PK/PD (Emax and indirect response)</a>
+<a href="../guide/ch28.html">28. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch29.html">29. Output tables</a>
+<a href="../guide/ch30.html">30. Closed form (cfMicro)</a>
+<a href="../guide/ch31.html">31. Continuous-time Markov process</a>
+<a href="../guide/ch32.html">32. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch33.html">33. Item response theory (IRT)</a>
+<a href="../guide/ch34.html">34. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch35.html">35. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch36.html">36. Automatic route: a categorical score</a>
+<a href="../guide/ch37.html">37. Automatic route: count data</a>
+<a href="../guide/ch38.html">38. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch39.html">39. Automatic route: time to event</a>
+<a href="../guide/ch40.html">40. Automatic route: PK/PD (Emax and indirect response)</a>
 <div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
-<a href="../guide/ch40.html">40. Step 3: fit, goodness of fit and VPC</a>
-<a href="../guide/ch41.html">41. Covariate scenarios (as in Phoenix)</a>
-<a href="../guide/ch42.html">42. Bootstrap: confidence intervals when the standard errors fail</a>
-<a href="../guide/ch43.html">43. Likelihood profile: confidence intervals from the −2LL</a>
-<a href="../guide/ch44.html">44. Nonparametric step: is the distribution of the random effects really normal?</a>
-<a href="../guide/ch45.html">45. Secondary parameters and simulation of new dosing regimens</a>
-<a href="../guide/ch46.html">46. Fitting order: simultaneous or sequential</a>
-<a href="../guide/ch47.html">47. More worked examples</a>
-<a href="../guide/ch48.html">48. Tab 6 My work: every model and fit of the project</a>
-<a href="../guide/ch49.html">49. Tab 5 Report: the model-development table and the report</a>
-<a href="../guide/ch50.html">50. Tab 5 Report: the FDA submission package</a>
-<a href="../guide/ch51.html">51. Tab 5 Report: does the covariate search prove what it says?</a>
-<a href="../guide/ch52.html">52. Tab 7 Categorical data: ordered levels on the logit scale</a>
-<a href="../guide/ch53.html">53. The scripts of steps 1 to 5, without the app</a>
-<a href="../guide/ch54.html">54. NONMEM &lt;-&gt; RsNLME translator</a>
-<a href="../guide/ch55.html">55. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
-<a href="../guide/ch56.html">56. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
-<a href="../guide/ch57.html">57. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<a href="../guide/ch41.html">41. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch42.html">42. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch43.html">43. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch44.html">44. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch45.html">45. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch46.html">46. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch47.html">47. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch48.html">48. More worked examples</a>
+<a href="../guide/ch49.html">49. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch52.html">52. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch53.html">53. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch54.html">54. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch55.html">55. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch56.html">56. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch57.html">57. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch58.html">58. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
 <div class="part">Part VI. Reference</div>
-<a href="../guide/ch58.html">58. Testing and regenerating the examples</a>
-<a href="../guide/ch59.html">59. How this guide is kept up to date</a>
-<a href="../guide/ch60.html">60. Troubleshooting and known limits</a>
-<a href="../guide/ch61.html">61. Words used in this guide</a>
-<a href="../guide/versions.html">62. Version history of this guide</a>
+<a href="../guide/ch59.html">59. Testing and regenerating the examples</a>
+<a href="../guide/ch60.html">60. How this guide is kept up to date</a>
+<a href="../guide/ch61.html">61. Troubleshooting and known limits</a>
+<a href="../guide/ch62.html">62. Words used in this guide</a>
+<a href="../guide/versions.html">63. Version history of this guide</a>
 <div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
 </div></aside>
 <main>
@@ -87,132 +88,177 @@
 <li>Script 02: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "30"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The model code of the expected .mdl files, line for line.</p></div></details>
-<h1>27. Time after the first dose, and times before the first dose</h1>
-<p><strong>The idea in plain words.</strong> Many NONMEM files carry more than one time column: <code>TIME</code> (time of the study, or the nominal time) and <code>TAFD</code> (time after the first dose). You choose which one the model uses: in the Data tab, the <strong>Time</strong> box of the mapping takes any column. The app’s first guess is <code>TIME</code>, then <code>TAFD</code> (never <code>TAD</code>, the time after the last dose: it restarts at each dose).</p>
-<p>Samples taken <strong>before the first dose</strong> have a negative time after the first dose (here -1 h and -0.5 h). That is allowed. A yellow note under the mapping counts them. What the engine does with them:</p>
+<h1>27. Procedure blocks: code that runs at given times</h1>
+<p><strong>The idea in plain words.</strong> Action code (<code>dobefore</code> / <code>doafter</code>, previous chapter) runs at a <strong>record of the data</strong>: just before a dose, just after an observation. Some events happen at a <strong>clock time</strong> that is not in the data. A meal empties the gallbladder, a patient lies down, a pump switches on. A <strong>procedure block</strong> is a short piece of code for such events. It runs for each subject from time 0 and goes down its lines:</p>
 <ul>
-<li>the NLME engine starts each subject’s clock at its first record, so all the times of that subject are shifted by the same amount. Only time differences count, so <strong>the fit does not change</strong>;</li>
-<li>the plots (GOF, VPC) show your own times again;</li>
-<li>a pre-dose sample is usually not an observation: leave its response empty (as here) or put MDV = 1 on it.</li>
+<li><code>sleep(4)</code> waits 4 time units, then the next line runs;</li>
+<li><code>while (t &lt; 10000) { ... }</code> repeats the lines inside (<code>t</code> = the time);</li>
+<li><code>if (...) { ... } else { ... }</code> chooses;</li>
+<li>a line <code>name = expression</code> sets a compartment (<code>Aa = Aa + Gb</code>) or a variable of its own (<code>nMeal = nMeal + 1</code>).</li>
 </ul>
-<p><strong>The example</strong> (<a href="../examples/72_tafd_negative_times/">example 72_tafd_negative_times</a>): a NONMEM file of 200 subjects and 10 000 rows. Oral doses of 50, 100 or 200 mg every 12 h from 0 to 60 h, 42 concentrations per subject to 108 h, two pre-dose samples with an empty DV. Simulated from 2 compartments with first-order absorption (Ka 1.2, V 20, Cl 4, Q 2, V2 50, proportional error 15 %). <code>TIME</code> and <code>TAFD</code> are the same numbers here; <code>TAFD</code> is chosen.</p>
-<p>The automatic route finds 2 compartments without lag time:</p>
+<p>It is the Phoenix <strong>procedure</strong> block. In the PML it is a <code>sequence { }</code> block. Its own variables are declared <code>real()</code> and can be used in any expression. New names in its code become parameters, so a meal time can be estimated too (start it close: a sleep is a jump, hard for the fit).</p>
+<p><strong>Where.</strong> Model builder &gt; <strong>Expressions</strong> tab &gt; <strong>Procedure blocks</strong>: a name, the code (one statement per line), then <strong>Save the procedure</strong>. To change one, pick it in “Edit a procedure”, change the code and save; <strong>Remove it</strong> deletes it. The diagram shows each procedure as a green dashed box under the drawing, with what it sets.</p>
+<p><strong>Good to know.</strong></p>
+<ul>
+<li>The live curve of a model with a procedure is drawn by the NLME engine (Parameters tab &gt; <strong>Check with the NLME engine</strong>, a few seconds). The fast R curve cannot run code with sleep.</li>
+<li>A procedure that sets a compartment needs the differential equations: the closed form (Run tab) is then refused, and the model is written with <code>deriv()</code>.</li>
+<li>The code cannot set an expression, a response, a parameter or a covariate (they are defined elsewhere). The builder says so before anything is applied.</li>
+</ul>
+<h3 id="example-71-enterohepatic-recirculation-a-second-peak-after-each-meal">Example 71: enterohepatic recirculation (a second peak after each meal)</h3>
+<p><strong>Question.</strong> After one oral dose, the concentration falls, then <strong>rises again</strong> at 4, 16 and 28 h. Why? The drug goes from the blood into the bile. The gallbladder stores the bile and empties it into the gut at each <strong>meal</strong>, where the drug is absorbed again. The meals are every 12 h from 4 h; they are not in the dataset.</p>
+<p><strong>Data.</strong> <code>71_procedure_meals/data.csv</code>: 32 subjects, 100 mg orally at 0; 22 samples up to 48 h. Truth: Ka 1.5, V 30, Cl 3, Kb (blood to bile) 0.3; meals at 4, 16, 28, 40 h. Subjects differ: CV 30 % on Ka, 25 % on V, Cl and Kb; proportional error 10 %.</p>
+<p><strong>Build it.</strong></p>
+<ol type="1">
+<li>Library: Start empty.</li>
+<li>Compartments: Aa (amount), A1 (volume V), Gb (amount: the gallbladder).</li>
+<li>Flows: Aa → A1 first-order (Ka); A1 → elimination, clearance (Cl); A1 → Gb first-order, parameter name Kb.</li>
+<li>Doses: Aa. Responses: CObs = C, proportional error. Parameters tab: tick <strong>eta</strong> for Kb too (Ka, V and Cl have one by default), because the gallbladder rate differs between subjects.</li>
+<li>Expressions tab &gt; Procedure blocks: name <code>meals</code>, code:</li>
+</ol>
+<pre><code>sleep(4)
+while (t &lt; 10000) {
+  Aa = Aa + Gb
+  Gb = 0
+  nMeal = nMeal + 1
+  sleep(12)
+}</code></pre>
+<p>Read it as: wait until 4 h; then, again and again: move the gallbladder content into the gut, empty the gallbladder, count the meal, wait 12 h.</p>
+<p><strong>PML written.</strong></p>
+<pre><code>deriv(Aa = - Ka * Aa)
+deriv(A1 = Ka * Aa - Cl * C - Kb * A1)
+deriv(Gb = Kb * A1)
+real(nMeal)                  # variables set by the procedure blocks
+sequence {
+    sleep(4)
+    while (t &lt; 10000) {
+      Aa = Aa + Gb
+      Gb = 0
+      nMeal = nMeal + 1
+      sleep(12)
+    }
+}</code></pre>
 <table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr>
-<th>Model</th>
-<th>-2LL</th>
-<th>Decision</th>
+<th>Part</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 compartment</td>
-<td>11044.1</td>
-<td></td>
+<td><code>deriv(Gb = Kb * A1)</code></td>
+<td>The gallbladder fills from the blood.</td>
 </tr>
 <tr>
-<td>1 compartment + lag time</td>
-<td>10978.7</td>
-<td></td>
+<td><code>real(nMeal)</code></td>
+<td>A variable of the procedure (starts at 0).</td>
 </tr>
 <tr>
-<td>2 compartments + lag time</td>
-<td>2376.5</td>
-<td>2 compartments</td>
+<td><code>sleep(4)</code></td>
+<td>Nothing happens until 4 h.</td>
 </tr>
 <tr>
-<td>2 compartments</td>
-<td>2376.6</td>
-<td>lag time removed (p = 0.79)</td>
+<td><code>while (t &lt; 10000) { ... }</code></td>
+<td>Repeat for the whole study.</td>
 </tr>
 <tr>
-<td>3 compartments</td>
-<td>2375.9</td>
-<td>rejected (p = 0.73)</td>
+<td><code>Aa = Aa + Gb; Gb = 0</code></td>
+<td>The meal: the bile goes into the gut (absorbed again with Ka), the gallbladder is empty.</td>
+</tr>
+<tr>
+<td><code>sleep(12)</code></td>
+<td>The next meal 12 h later.</td>
 </tr>
 </tbody>
 </table>
-<p>Estimates: Ka 1.17, V 19.98, Cl 4.05, Q 1.98, V2 47.6, proportional error 0.156. The VPC by DOSE has exactly three panels. Before version 2026-12-18 12:56, a VPC stratified on such data showed an extra “DOSE = NA” panel: the engine’s shifted clock no longer matched the dataset times. This is fixed.</p>
-<p><em>Steps, from <a href="../examples/72_tafd_negative_times/steps.txt"><code>steps.txt</code> of example 72_tafd_negative_times</a>:</em></p>
+<p><strong>Check.</strong> At the true values, a simulation of this PML by the NLME engine equals an independent R solver of the same equations (meals applied by hand) to 1e-13. Right after 4, 16, 28 and 40 h, Gb is 0 and nMeal is 1, 2, 3 and 4.</p>
+<p><strong>Fit (FOCE-ELS, about 20 seconds).</strong> The estimates come back close to the truth:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Ka</th>
+<th>V</th>
+<th>Cl</th>
+<th>Kb</th>
+<th>proportional error</th>
+<th>-2LL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Truth</td>
+<td>1.5</td>
+<td>30</td>
+<td>3</td>
+<td>0.3</td>
+<td>0.10</td>
+<td></td>
+</tr>
+<tr>
+<td>This model</td>
+<td>1.55</td>
+<td>29.4</td>
+<td>2.70</td>
+<td>0.301</td>
+<td>0.0998</td>
+<td>-1695.2</td>
+</tr>
+<tr>
+<td>Same model, no eta on Kb</td>
+<td>1.44</td>
+<td>28.6</td>
+<td>2.67</td>
+<td>0.309</td>
+<td>0.204</td>
+<td>-849.2</td>
+</tr>
+<tr>
+<td>No procedure</td>
+<td>fails (V 0.02)</td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.64</td>
+<td>+1101.3</td>
+</tr>
+</tbody>
+</table>
+<p>Between-subject variances (omega²) of this model: Ka 0.126, V 0.074, Cl 0.035, Kb 0.074 (truth about 0.086, 0.061, 0.061, 0.061). What the two other rows teach:</p>
+<ul>
+<li><strong>No eta on Kb.</strong> The fit still runs, but the subjects’ different gallbladder rates have nowhere to go, so they end up in the residual error, which doubles. A big error that the data do not explain is a sign a random effect is missing.</li>
+<li><strong>No procedure.</strong> A model with one peak cannot follow the second peaks: the fit fails and -2LL is about 2800 points worse. The procedure is what makes the model fit.</li>
+</ul>
+<p><strong>Files and the clicks, as tested</strong> (filled in automatically from <code>testing_shiny/</code>).</p>
+<p>Folder <a href="../examples/71_procedure_meals/">example 71_procedure_meals</a>: <code>A_meals.mdl</code>, <code>A_meals.mmdl</code>, <code>data.csv</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>. The data are a copy of <code>data_nonmem/sim_ehc_meals_rsnlme.csv</code>.</p>
+<p><em>Steps, from <a href="../examples/71_procedure_meals/steps.txt"><code>steps.txt</code> of example 71_procedure_meals</a>:</em></p>
 <ol type="1">
-<li>Data: data_nonmem.csv = a NONMEM file (ID TIME TAFD AMT DV CMT EVID MDV DOSE), 200 subjects, 10 000 rows: oral doses of 50, 100 or 200 mg every 12 h (0 to 60 h), 42 concentrations to 108 h.</li>
-<li>TIME and TAFD are the same numbers here; both are NEGATIVE before the first dose (-1 and -0.5 h, DV empty = no observation). The test: Time mapped to TAFD, negative times, VPC by DOSE.</li>
-<li>New project. Model builder (tab 4) &gt; Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD (PK only)’ -&gt; ‘Build the PK/PD model’ (the starting model).</li>
-<li>Data tab: data_nonmem.csv -&gt; Load. Mapping: Time = TAFD (choose it: the first guess is TIME); Aa = AMT_CMT1 and CObs = DV_CMT2 are filled in by themselves.</li>
-<li>A yellow note says: 400 records of TAFD are below 0 (lowest -1). Fine here: their DV is empty, so they are not observations (8400 observations are used).</li>
-<li>Automatic tab: The PK model; Let the app find the best PK model; Oral. Leave DOSE unticked in the covariates (linear PK: dose is not a covariate). Cores 8. ‘Run everything automatically’.</li>
-<li>If the window ‘Initial estimates found for you’ opens: ‘Use these values and run’. Tab 3 runs the models one after the other (about 25 s each with 8 cores).</li>
-<li>When asked (tab 3): GOF ‘Standard GOF plots + by stratum’ -&gt; DOSE; VPC ‘VPC and pcVPC’ -&gt; strata DOSE.</li>
-<li>Expected (-2LL): 1 compartment 11044; 1 compartment + lag 10979; 2 compartments 2376.6 (CHOSEN); 2 compartments + lag 2376.5 (not significant); 3 compartments 2375.9 (not significant).</li>
-<li>Expected estimates: Ka 1.17, V 19.98, Cl 4.05, Q (Cl2) 1.98, V2 47.6, proportional error 0.156 (truth 1.2, 20, 4, 2, 50, 0.15); CV % V 23, Ka 28.5, Cl 25.1 (truth 25, 30, 25).</li>
-<li>Compare: GOF CWRES mean 0.01, SD 1.00; VPC by DOSE: 3 panels (50, 100, 200 mg) and no ‘DOSE = NA’ panel; observed percentiles inside the simulated intervals in 96 to 100 % of the bins.</li>
-<li>VPC again without a new fit: Model builder &gt; Run tab &gt; ‘VPC of a finished fit (no new fit)’: pick auto_final -&gt; Make the VPC (set Cores in the Run tab first); strata DOSE in tab 3.</li>
+<li>Data: 32 subjects, one oral dose of 100 mg; concentrations up to 48 h. Plot it: a second peak after 4, 16 and 28 h (the meals).</li>
+<li>Why: the drug goes into the bile; the gallbladder holds it and empties into the gut at each meal (every 12 h from 4 h), where it is absorbed again.</li>
+<li>Library: Start empty. Compartments: Aa (amount), A1 (volume V), Gb (amount, the gallbladder).</li>
+<li>Flows: Aa -&gt; A1 first-order (Ka); A1 -&gt; elimination clearance (Cl); A1 -&gt; Gb first-order, parameter name Kb. Doses: Aa. Responses: CObs = C, proportional.</li>
+<li>Expressions tab &gt; Procedure blocks: Name meals; Code (one statement per line): sleep(4) / while (t &lt; 10000) { / Aa = Aa + Gb / Gb = 0 / nMeal = nMeal + 1 / sleep(12) / } -&gt; Save the procedure.</li>
+<li>The diagram shows a green dashed box ‘procedure meals (sets Aa, Gb, nMeal)’; the PML has real(nMeal) and a sequence { } block with the code. Compare with A_meals.mdl.</li>
+<li>Parameters tab: Ka 1.5, V 30, Cl 3, Kb 0.3 (the sliders: the curve shows the second peaks); tick eta for Kb too (the gallbladder rate differs between subjects). Data: id = ID, time = TIME, Aa = AMT, CObs = CONC.</li>
+<li>Check (done when the feature was built): a simulation of this model by the NLME engine equals an independent R solver of the same system to 1e-13; Gb = 0 and nMeal = 1, 2, 3, 4 right after 4, 16, 28, 40 h.</li>
+<li>Run (FOCE-ELS, about 20 s): -2LL -1695.2; Ka 1.55, V 29.4, Cl 2.70, Kb 0.301, proportional error 0.0998 (truth 1.5, 30, 3, 0.3, 0.10); omega2 Ka 0.126, V 0.074, Cl 0.035, Kb 0.074 (truth: CV 30 % and 25 %, omega2 0.086, 0.061, 0.061, 0.061).</li>
+<li>Compare: without the eta on Kb, -2LL -849.2 and the error doubles to 0.20 (it takes the subject differences in Kb). Without the procedure (remove it), -2LL +1101.3 and the fit fails (V 0.02): one peak cannot fit the second peaks.</li>
+<li>Run tab &gt; Output tables: a table at times 0, 4.5, 16.5, 28.5, 40.5 with Gb, nMeal shows the gallbladder just emptied and the meal counter.</li>
 </ol>
-<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/72_tafd_negative_times/">the walkthrough of example 72_tafd_negative_times</a>.</em></p>
-<p><strong>Step 0 - Open a project for this example</strong></p>
-<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_01.webp" /></p>
-<ol type="1">
-<li>Type a project name, e.g. demo_72</li>
-<li>Click Create and open</li>
-</ol>
-<p>Open the Model builder (tab 4).</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_02.webp" /></p>
-<ol type="1">
-<li>Click 4 Model builder</li>
-</ol>
-<p><strong>Step 1 - The starting model from the library</strong></p>
-<p>In the Model builder, Library tab: the PK model “PK - 1 compartment, oral” and “No PD (PK only)”. It is only the starting point: the automatic route will try bigger models.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_03.webp" /></p>
-<ol type="1">
-<li>Choose PK - 1 compartment, oral</li>
-<li>Choose No PD (PK only)</li>
-</ol>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_04.webp" /></p>
-<ol type="1">
-<li>Click Build the PK/PD model</li>
-</ol>
-<p><strong>Step 2 - The NONMEM dataset</strong></p>
-<p>Data tab: type the path of data_nonmem.csv (or Browse …), then Load. The NONMEM columns are converted by themselves: AMT_CMT1 = the doses into CMT 1, DV_CMT2 = the concentrations of CMT 2.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_05.webp" /></p>
-<ol type="1">
-<li>Click the Data tab</li>
-</ol>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_06.webp" /></p>
-<ol type="1">
-<li>Type the path of data_nonmem.csv (or Browse …)</li>
-<li>Click Load</li>
-</ol>
-<p><strong>Step 3 - Time = TAFD</strong></p>
-<p>The first guess for Time is TIME. Choose TAFD (time after the first dose). Any column can be chosen: the automatic mapping is only a first guess.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_07.webp" /></p>
-<ol type="1">
-<li>Time: choose TAFD</li>
-</ol>
-<p>A yellow note counts the records before the first dose (TAFD below 0). Here their DV is empty, so they are not observations: nothing to do.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_08.webp" /></p>
-<ol type="1">
-<li>The note: 400 records before the first dose (TAFD -1 and -0.5)</li>
-</ol>
-<p><strong>Step 4 - The automatic route</strong></p>
-<p>Automatic tab: the PK model, found by the app, oral. Leave DOSE unticked in the covariates (linear PK). Cores 8 makes each fit faster.</p>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_09.webp" /></p>
-<ol type="1">
-<li>Click the Automatic tab</li>
-</ol>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_10.webp" /></p>
-<ol type="1">
-<li>The PK model</li>
-<li>Let the app find the best PK model</li>
-<li>How is the drug given: Oral</li>
-</ol>
-<p><img loading="lazy" src="../img/72_tafd_negative_times_11.webp" /></p>
-<ol type="1">
-<li>Cores: 8</li>
-<li>Click Run everything automatically</li>
-</ol>
-<div class="pn"><span><a href="ch26.html">&larr; 26. Procedure blocks: code that runs at given times</a></span><span><a href="ch28.html">28. Output tables &rarr;</a></span></div>
+<div class="pn"><span><a href="ch26.html">&larr; 26. Action code: dobefore and doafter</a></span><span><a href="ch28.html">28. Time after the first dose, and times before the first dose &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>
