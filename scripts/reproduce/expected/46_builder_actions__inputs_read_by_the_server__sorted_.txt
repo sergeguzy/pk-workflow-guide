@@ -153,6 +153,9 @@ f_from
 f_par
 f_to
 f_type
+fd_back
+fd_make
+fd_own
 g_back
 g_jump
 g_next

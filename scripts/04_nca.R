@@ -15,7 +15,7 @@
 #  Functions: nca_auc, nca_one, nca_routes, nca_profiles, run_nca
 ###############################################################################################
 
-#>>> QC piece S05: lines 1596-1893 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S05: lines 1597-1894 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # NCA (non-compartmental analysis) - base R, no extra package needed

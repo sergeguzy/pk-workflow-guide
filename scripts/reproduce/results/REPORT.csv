@@ -639,6 +639,10 @@
 "28_data_tools","script csv = app csv (byte for byte)","PASS",0,NA
 "28_data_tools","script units csv = app units csv","PASS",0,NA
 "28_data_tools","json round trip: same final dataset","PASS",0,NA
+"28_data_tools","what is new: 4 rows fewer, 1 subject fewer, LWT new, WT removed","PASS",0,NA
+"28_data_tools","what is new: 9 values of C changed, the 3 missing ones not","PASS",0,NA
+"28_data_tools","final dataset: rows, columns, subjects; file unchanged","PASS",0,NA
+"28_data_tools","final dataset: a file changed on the disk is noticed","PASS",0,NA
 "29_trial_simulation_ae","hand: logistic P = plogis(-4 + 1.2 log(Cmax) + 0.5 (SEX == 1))","PASS",0,NA
 "29_trial_simulation_ae","hand: Emax P = 0.05 + 0.55 AUC^2 / (40^2 + AUC^2)","PASS",4.19900667291243e-15,NA
 "29_trial_simulation_ae","draws: AE = uniform < P, AE 1 then AE 2 (seed 7)","PASS",0,NA
@@ -1281,17 +1285,17 @@
 "44_builder_data_and_mapping","hand: proposed strata = ARM and DOSE (one value per subject, 2 - 12 values)","PASS",0,""
 "44_builder_data_and_mapping","hand: transit statement on Aa: MTT = (Ntr + 1) / Ktr, Ntr 3, Ktr 2","PASS",0,""
 "44_builder_data_and_mapping","PML with a transit statement","PASS",NA,""
-"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"253828 characters"
+"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"253896 characters"
 "45_builder_screen","hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)","PASS",0,""
 "45_builder_screen","no control id used twice","PASS",0,""
 "45_builder_screen","every control id of the screen (sorted)","PASS",NA,""
 "45_builder_screen","number of controls","PASS",0,""
 "45_builder_screen","hand: another module name gives the same controls with its own prefix (other-...)","PASS",0,""
 "45_builder_screen","hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact","PASS",0,""
-"46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out","PASS",0,""
+"46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds","PASS",0,""
 "46_builder_actions","hand: the server is a module (moduleServer) - started only by the app, never here","PASS",0,""
-"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"423 inputs, 297 on the static screen, 126 created by the server; missing: "
+"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"426 inputs, 297 on the static screen, 129 created by the server; missing: "
 "46_builder_actions","inputs read by the server (sorted)","PASS",NA,""
 "46_builder_actions","hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)","PASS",0,""
-"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"88 placeholders; not filled: "
+"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"89 placeholders; not filled: "
 "46_builder_actions","outputs filled by the server (sorted)","PASS",NA,""

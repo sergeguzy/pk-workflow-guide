@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 45 Model builder: the screen - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -207,7 +207,7 @@ mb_ui &lt;- function(id) {
               div(class = "pk-btns mb-3", actionButton(ns("dat_browse"), "Browse ...", class = "btn-outline-primary btn-sm", icon = icon("folder-open")),
                   actionButton(ns("dat_load"), "Load", class = "btn-primary btn-sm", icon = icon("upload")))),
           selectInput(ns("dat_ex"), "... or an example dataset of the workshop", NULL, width = "100%"),
-          uiOutput(ns("dat_info")),
+          uiOutput(ns("fd_ui")), uiOutput(ns("dat_info")),
           uiOutput(ns("dat_map")), uiOutput(ns("unit_ui")), uiOutput(ns("neg_time_ui")),
           uiOutput(ns("rs_ui")),
           selectInput(ns("dat_strat"), "Stratify by (one panel per value in the live curve)", c("Dose group (automatic)" = ".dose"), width = "100%"))),

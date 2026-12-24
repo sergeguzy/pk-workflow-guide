@@ -24,3 +24,5 @@
 
 2026-12-24 09:57  new or changed: 01_dataset_conversion__crossover__answers_recorded__replay_.csv, 01_dataset_conversion__crossover__QC_log__without_dates_and_paths_.txt
 
+2026-12-24 12:05  new or changed: 45_builder_screen__every_control_id_of_the_screen__sorted_.txt, 45_builder_screen__number_of_controls.csv, 46_builder_actions__inputs_read_by_the_server__sorted_.txt, 46_builder_actions__outputs_filled_by_the_server__sorted_.txt
+

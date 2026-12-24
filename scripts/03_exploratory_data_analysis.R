@@ -16,7 +16,7 @@
 #             eda_ask_strata, eda_stats_vec, eda_by, eda_descriptive, eda_plots
 ###############################################################################################
 
-#>>> QC piece S04: lines 1134-1595 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S04: lines 1134-1596 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NO .mdl YET  ->  Pirana (stop) or R: EDA (exploratory data analysis)
@@ -205,6 +205,7 @@ eda_setup <- function() {
   data_path <- ""
   if (!is.null(.S3$tr_preset$data) && file.exists(.S3$tr_preset$data)) {          # translated from NONMEM: no question
     data_path <- .S3$tr_preset$data; cat("Dataset translated from NONMEM:", normalizePath(data_path, winslash = "/"), "\n")
+  } else if (nzchar(fin <- tryCatch(pkwf_final_dataset(), error = function(e) ""))) { data_path <- fin
   } else if (length(s2) && ask_yn(sprintf("Use the dataset of step 2: %s ?", normalizePath(s2[1], winslash = "/")), TRUE)) data_path <- s2[1]
   if (!nzchar(data_path))
     data_path <- ask_file("Select the dataset for the EDA (RsNLME dataset from step 2, or a NONMEM dataset)",

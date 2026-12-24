@@ -12,7 +12,7 @@
 #  Functions: fm_profile_fixefs, fm_profile_bumps, fm_profile
 ###############################################################################################
 
-#>>> QC piece S25: lines 5398-5540 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S25: lines 5405-5547 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # LIKELIHOOD PROFILE of a finished fit (as the Phoenix 'Profile' run; RsNLME profilePertubate)

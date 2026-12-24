@@ -27,6 +27,7 @@ dl
 ed_info
 eqs
 f_mode
+fd_ui
 gq_msg
 gq_sum
 gq_ui

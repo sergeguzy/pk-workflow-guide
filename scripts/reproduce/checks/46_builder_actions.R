@@ -16,8 +16,8 @@ scripts <- c("30_builder_model_description.R", "31_builder_categorical_irt_count
              "41_builder_automatic_pkpd.R", "42_builder_diagram.R", "43_builder_library.R", "44_builder_data_and_mapping.R", "45_builder_screen.R", "46_builder_actions.R")
 for (f in scripts) qc_step(f)
 
-qc_truth("mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out",
-         as.numeric(c(is.function(mb_server), identical(names(formals(mb_server)), c("id", "run_req", "handoff", "open_req", "s3_state", "cat_start", "t3_req", "t3_back", "data_in", "tools_out")))), c(1, 1), 0)
+qc_truth("mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds",
+         as.numeric(c(is.function(mb_server), identical(names(formals(mb_server)), c("id", "run_req", "handoff", "open_req", "s3_state", "cat_start", "t3_req", "t3_back", "data_in", "tools_out", "final", "ask_final", "cur_ds")))), c(1, 1), 0)
 b <- paste(deparse(body(mb_server), width.cutoff = 500L), collapse = "\n")
 qc_truth("hand: the server is a module (moduleServer) - started only by the app, never here", as.numeric(grepl("moduleServer(id", b, fixed = TRUE)), 1, 0)
 h <- as.character(mb_ui("mb")); ids <- sub("^mb-", "", gsub('^id="|"$', "", regmatches(h, gregexpr('id="mb-[A-Za-z0-9_.-]+"', h))[[1]]))

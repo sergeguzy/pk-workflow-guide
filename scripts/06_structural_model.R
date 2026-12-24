@@ -18,12 +18,12 @@
 #             fm_weib_pars, fm_weib_lags, fm_dp_map, fm_pig, fm_weib_ab, fm_weib_fracs,
 #             fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init, fm_add_sd0,
 #             fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase, fm_custom_lines,
-#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home, fm_custom_start,
-#             fm_code_names, fm_newpar_default, fm_complete_params, fm_graph_file,
-#             fm_offer_edit, fm_edit_file
+#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home,
+#             pkwf_final_dataset, fm_custom_start, fm_code_names, fm_newpar_default,
+#             fm_complete_params, fm_graph_file, fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#>>> QC piece S06: lines 1894-2070 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S06: lines 1895-2071 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -202,7 +202,7 @@ fm_elim_init <- function(est, elim, km0, init = NULL) {
   est
 }
 #<<< QC piece S06
-#>>> QC piece S08: lines 2167-2200 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S08: lines 2168-2201 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -238,7 +238,7 @@ fm_fix_ode <- function(estargs, elim) {
   estargs
 }
 #<<< QC piece S08
-#>>> QC piece S10: lines 2509-2887 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S10: lines 2510-2888 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -619,7 +619,7 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #<<< QC piece S10
-#>>> QC piece S15: lines 3184-3613 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S15: lines 3185-3620 of step3_make_mmdl_from_mdl.R
 run_first_model <- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 <- nca$res[[r0]]
@@ -947,6 +947,12 @@ pkwf_project_home <- function() {
     for (x in l) if (length(x) >= 2 && identical(x[1], n) && dir.exists(x[2])) return(x[2]) }
   if (dir.exists(file.path(root, "projects", n))) file.path(root, "projects", n) else root
 }
+# the FINAL dataset of the project (chosen in the app: "to use for fitting or simulating"): used without asking. "" = none
+pkwf_final_dataset <- function() { if (is.null(getOption("pkwf.bridge_dir"))) return(""); f <- file.path(pkwf_project_home(), "final_dataset.json"); if (!file.exists(f)) return("")
+  x <- tryCatch(jsonlite::fromJSON(f, simplifyVector = TRUE), error = function(e) NULL); if (is.null(x$path) || !file.exists(x$path)) return("")
+  cat("Final dataset of the project:", x$path, "\n   (to use another one: 'Final dataset' at the top of the app)\n")
+  if (!identical(unname(tools::md5sum(x$path)), x$md5)) cat("   WARNING: this file was changed on the disk after you chose it.\n")
+  x$path }
 fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   S <- ctx$S; cols <- names(S$data)
   home <- pkwf_root()
@@ -1051,7 +1057,7 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #<<< QC piece S15
-#>>> QC piece S17: lines 3706-3836 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S17: lines 3713-3843 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) ->
@@ -1184,7 +1190,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 5133-5146 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 5140-5153 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

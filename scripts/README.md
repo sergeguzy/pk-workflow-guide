@@ -28,12 +28,12 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | Step | Script | What it is | What to check | Lines | Code last changed |
 |---|---|---|---|---|---|
 | 00 | `00_shared_questions_and_files.R` | Shared tools: questions, answers, files | A saved answer is reused only when its question is unchanged (function .read_line) | 570 | 2026-12-21 |
-| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,044 | 2026-12-24 |
+| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,051 | 2026-12-24 |
 | 02 | `02_column_mapping.R` | Column mapping: the dataset columns the model uses | ID, time, dose and observation columns; units; covariates | 411 | 2026-12-21 |
-| 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 462 | 2026-12-24 |
+| 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 463 | 2026-12-24 |
 | 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-24 |
 | 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,671 | 2026-12-24 |
-| 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,165 | 2026-12-23 |
+| 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,171 | 2026-12-24 |
 | 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 245 | 2026-12-21 |
 | 08 | `08_run_fit.R` | Fit of the model with the NLME engine (Certara.RsNLME) | Estimation method, iterations, standard error method and return code of the run | 463 | 2026-12-23 |
 | 09 | `09_goodness_of_fit.R` | Goodness-of-fit plots (GOF) | The columns plotted (DV, PRED, IPRED, CWRES) against residuals.csv | 124 | 2026-12-21 |
@@ -47,16 +47,16 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 17 | `17_simulation.R` | Simulation of new dosing regimens | Doses, intervals, number of subjects, variability included or not (design.csv) | 228 | 2026-12-21 |
 | 18 | `18_sequential_fit.R` | Sequential fit of several responses | What each stage estimates and what it takes from the stage before | 337 | 2026-12-21 |
 | 19 | `19_nonmem_translation.R` | Translation NONMEM to RsNLME and back | Every E, U and W line of the translation report | 1,322 | 2026-12-23 |
-| 20 | `20_main_workflow.R` | The order of the steps | The order of the steps (functions run_eda and have_mdl_path) | 399 | 2026-12-22 |
+| 20 | `20_main_workflow.R` | The order of the steps | The order of the steps (functions run_eda and have_mdl_path) | 400 | 2026-12-24 |
 | 21 | `21_run_a_model_file.R` | Stand-alone: run an existing .mmdl | Estimation settings and cores | 358 | 2026-12-21 |
 | 22 | `22_gof_and_vpc_of_a_fit.R` | Stand-alone: GOF and VPC of an existing fit | Settings at the top of the script: replicates, seed, percentiles | 527 | 2026-12-21 |
-| 23 | `23_categorical_data_analysis.R` | Ordered categorical data: exploratory analysis | The proportions of one stratum recomputed by hand | 424 | 2026-12-21 |
+| 23 | `23_categorical_data_analysis.R` | Ordered categorical data: exploratory analysis | The proportions of one stratum recomputed by hand | 426 | 2026-12-24 |
 | 24 | `24_mixture_model.R` | Mixture model (sub-populations), EM algorithm in R | The simulated example 66 against its true parameters | 354 | 2026-12-21 |
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
 | 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-22 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
-| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,052 | 2026-12-24 |
-| 29 | `29_trial_simulation.R` | Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7) | Run the R script of the simulation and compare its csv with the one of the app | 1,584 | 2026-12-21 |
+| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,143 | 2026-12-24 |
+| 29 | `29_trial_simulation.R` | Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7) | Run the R script of the simulation and compare its csv with the one of the app | 1,586 | 2026-12-24 |
 | 30 | `30_builder_model_description.R` | Model builder: how a drawn model is stored | The kinds of flow and their equations (top of the script) | 225 | 2026-12-23 |
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
 | 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 402 | 2026-12-23 |
@@ -73,7 +73,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 292 | 2026-12-23 |
 | 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 618 | 2026-12-24 |
 | 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 789 | 2026-12-24 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,365 | 2026-12-24 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,383 | 2026-12-24 |
 
 ## Not in this folder
 

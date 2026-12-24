@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 06 Structural model: compartments, absorption, elimination, residual error - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 06. Structural model: compartments, absorption, elimination, residual error</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</td></tr><tr><th>Input</th><td>The starting values of step 05, the choices of the user</td></tr><tr><th>Output</th><td>Model files (.mdl)</td></tr><tr><th>To check</th><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 06, click Source. Expected: 0 FAIL. This build: 35 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>Writes the PML model code and leads the choice of the model: 1, 2 or 3 compartments, absorption, linear or nonlinear elimination.</td></tr><tr><th>Input</th><td>The starting values of step 05, the choices of the user</td></tr><tr><th>Output</th><td>Model files (.mdl)</td></tr><tr><th>To check</th><td>The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 06, click Source. Expected: 0 FAIL. This build: 35 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="06_structural_model.R" download>Download 06_structural_model.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/06_structural_model.R" download>06_structural_model.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -102,12 +102,12 @@
 #             fm_weib_pars, fm_weib_lags, fm_dp_map, fm_pig, fm_weib_ab, fm_weib_fracs,
 #             fm_weib_logits, fm_pml_gamma, fm_ask_elim, fm_elim_init, fm_add_sd0,
 #             fm_err_lines, fm_err_txt, fm_fix_ode, fm_absorption_phase, fm_custom_lines,
-#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home, fm_custom_start,
-#             fm_code_names, fm_newpar_default, fm_complete_params, fm_graph_file,
-#             fm_offer_edit, fm_edit_file
+#             fm_mdl_lines, run_first_model, pkwf_root, pkwf_project_home,
+#             pkwf_final_dataset, fm_custom_start, fm_code_names, fm_newpar_default,
+#             fm_complete_params, fm_graph_file, fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S06: lines 1894-2070 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S06: lines 1895-2071 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -286,7 +286,7 @@ fm_elim_init &lt;- function(est, elim, km0, init = NULL) {
   est
 }
 #&lt;&lt;&lt; QC piece S06
-#&gt;&gt;&gt; QC piece S08: lines 2167-2200 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S08: lines 2168-2201 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -322,7 +322,7 @@ fm_fix_ode &lt;- function(estargs, elim) {
   estargs
 }
 #&lt;&lt;&lt; QC piece S08
-#&gt;&gt;&gt; QC piece S10: lines 2509-2887 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S10: lines 2510-2888 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -703,7 +703,7 @@ fm_mdl_lines &lt;- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #&lt;&lt;&lt; QC piece S10
-#&gt;&gt;&gt; QC piece S15: lines 3184-3613 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S15: lines 3185-3620 of step3_make_mmdl_from_mdl.R
 run_first_model &lt;- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 &lt;- nca$res[[r0]]
@@ -1031,6 +1031,12 @@ pkwf_project_home &lt;- function() {
     for (x in l) if (length(x) &gt;= 2 &amp;&amp; identical(x[1], n) &amp;&amp; dir.exists(x[2])) return(x[2]) }
   if (dir.exists(file.path(root, "projects", n))) file.path(root, "projects", n) else root
 }
+# the FINAL dataset of the project (chosen in the app: "to use for fitting or simulating"): used without asking. "" = none
+pkwf_final_dataset &lt;- function() { if (is.null(getOption("pkwf.bridge_dir"))) return(""); f &lt;- file.path(pkwf_project_home(), "final_dataset.json"); if (!file.exists(f)) return("")
+  x &lt;- tryCatch(jsonlite::fromJSON(f, simplifyVector = TRUE), error = function(e) NULL); if (is.null(x$path) || !file.exists(x$path)) return("")
+  cat("Final dataset of the project:", x$path, "\n   (to use another one: 'Final dataset' at the top of the app)\n")
+  if (!identical(unname(tools::md5sum(x$path)), x$md5)) cat("   WARNING: this file was changed on the disk after you chose it.\n")
+  x$path }
 fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   S &lt;- ctx$S; cols &lt;- names(S$data)
   home &lt;- pkwf_root()
@@ -1135,7 +1141,7 @@ fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #&lt;&lt;&lt; QC piece S15
-#&gt;&gt;&gt; QC piece S17: lines 3706-3836 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S17: lines 3713-3843 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) -&gt;
@@ -1268,7 +1274,7 @@ fm_offer_edit &lt;- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #&lt;&lt;&lt; QC piece S17
-#&gt;&gt;&gt; QC piece S23: lines 5133-5146 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S23: lines 5140-5153 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

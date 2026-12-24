@@ -13,7 +13,7 @@
 #  Functions: fm_sim_regimens, fm_simulate
 ###############################################################################################
 
-#>>> QC piece S27: lines 5642-5869 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S27: lines 5649-5876 of step3_make_mmdl_from_mdl.R
 
 # table of all fitted models with the likelihood ratio tests (chi-square, df = extra parameters)
 # ============================================================================

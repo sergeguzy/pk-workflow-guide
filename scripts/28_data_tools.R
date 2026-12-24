@@ -21,8 +21,9 @@
 #             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
 #             %dt_or%, dt_script, dt_save, dt_load, dt_define_file, dt_define_read,
 #             dt_define_write, dt_unit_check, dt_pk_cols, dt_unit_warn, dt_source,
-#             dt_renamed, dt_descriptions, dt_keep_original, dt_finish, dt_row, dt_note,
-#             dt_ui, dt_server
+#             dt_renamed, dt_descriptions, dt_keep_original, dt_finish, dt_facts,
+#             dt_facts_txt, dt_new, dt_snap_table, dt_news_ui, dt_read_u, fd_file, fd_get,
+#             fd_set, fd_clear, fd_same, fd_server, dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #>>> QC whole file
@@ -692,6 +693,84 @@ dt_finish <- function(recipe, D, ds, ho, out_dir, folder, steps_txt = "") { d <-
   utils::write.table(L, lg, sep = ",", row.names = FALSE, col.names = !file.exists(lg), append = file.exists(lg), qmethod = "double")
   list(file = normalizePath(f, winslash = "/"), log = lg, lost = lost, rows = c(nrow(o), nrow(d)), cols = c(ncol(o), ncol(d))) }
 
+# =============================================================================
+# SNAPSHOTS AND THE FINAL DATASET (tabs 2, 11 and the top bar)
+# dt_new: what is new in a dataset compared with the one before. fd_*: the dataset the user declared final ("to use for fitting or
+# simulating"), kept in <project>/final_dataset.json; tabs 3, 4, 7 and 12 use it without asking again.
+# =============================================================================
+dt_facts <- function(d) { id <- intersect(c("ID", "USUBJID", "SUBJ", "SUBJECT"), names(d))[1]
+  list(rows = nrow(d), cols = ncol(d), subjects = if (is.na(id)) NA_integer_ else length(unique(d[[id]][!is.na(d[[id]])]))) }
+dt_facts_txt <- function(d) { f <- dt_facts(d); paste0(f$rows, " rows, ", f$cols, " columns", if (!is.na(f$subjects)) paste0(", ", f$subjects, " subjects")) }
+# old -> new. ren: old name -> new name (columns renamed by the step). Returns text (one line per kind of change), added and changed (columns)
+dt_new <- function(old, new, ren = character(0)) { ren <- ren[names(ren) %in% names(old) & ren %in% names(new) & !names(ren) %in% names(new) & !ren %in% names(old)]
+  uo <- dt_units(old); un <- dt_units(new); o2 <- old; i <- match(names(ren), names(o2)); if (length(i)) names(o2)[i] <- unname(ren)
+  if (length(uo)) { j <- names(uo) %in% names(ren); names(uo)[j] <- ren[names(uo)[j]] }
+  add <- setdiff(names(new), names(o2)); gone <- setdiff(names(o2), names(new)); com <- intersect(names(new), names(o2)); tx <- character(0); lst <- function(x) if (length(x) > 12) paste0(paste(x[1:12], collapse = ", "), " ... (", length(x), ")") else paste(x, collapse = ", ")
+  fo <- dt_facts(old); fn <- dt_facts(new); dr <- fn$rows - fo$rows
+  if (dr != 0) tx <- c(tx, sprintf("%d rows %s (%d -> %d)", abs(dr), if (dr > 0) "more" else "fewer", fo$rows, fn$rows))
+  if (!is.na(fo$subjects) && !is.na(fn$subjects) && fo$subjects != fn$subjects) tx <- c(tx, sprintf("%d subjects %s (%d -> %d)", abs(fn$subjects - fo$subjects), if (fn$subjects > fo$subjects) "more" else "fewer", fo$subjects, fn$subjects))
+  if (length(add)) tx <- c(tx, paste("new columns:", lst(add))); if (length(gone)) tx <- c(tx, paste("columns removed:", lst(gone)))
+  if (length(ren)) tx <- c(tx, paste("renamed:", lst(paste(names(ren), "->", ren))))
+  # the values: the rows are compared one by one when they can be matched (same number of rows, or a row number kept by step 2)
+  ix <- if (dr == 0) seq_len(nrow(new)) else if (all(c("ORIG_ROW") %in% com) && !anyDuplicated(o2$ORIG_ROW) && !anyDuplicated(new$ORIG_ROW)) match(new$ORIG_ROW, o2$ORIG_ROW) else NULL
+  key <- intersect(c("ID", "TIME", "TAFD"), com); sorted <- FALSE; chg <- character(0); same <- function(a, b) { x <- if (is.numeric(a) && is.numeric(b)) abs(a - b) <= 1e-9 * pmax(abs(a), abs(b)) else as.character(a) == as.character(b); (is.na(a) & is.na(b)) | (!is.na(x) & x) }
+  if (!is.null(ix) && nrow(new) && !anyNA(ix)) {
+    n <- vapply(com, function(k) sum(!same(o2[[k]][ix], new[[k]])), 0L)
+    if (dr == 0 && length(key) && any(n[key] > 0)) { oo <- do.call(order, unname(as.list(o2[key]))); on <- do.call(order, unname(as.list(new[key])))      # the rows were only sorted?
+      n2 <- vapply(com, function(k) sum(!same(o2[[k]][oo], new[[k]][on])), 0L); if (sum(n2) < sum(n)) { n <- n2; sorted <- TRUE } }
+    chg <- com[n > 0]; if (sorted) tx <- c(tx, "the rows are in another order"); if (length(chg)) tx <- c(tx, paste("values changed:", lst(sprintf("%s (%d rows)", chg, n[chg])))) }
+  g <- function(u, k) { v <- unname(u[k]); ifelse(is.na(v), "", v) }; k <- com[g(uo, com) != g(un, com)]
+  if (length(k)) tx <- c(tx, paste("units:", lst(sprintf("%s %s -> %s", k, ifelse(nzchar(g(uo, k)), g(uo, k), "(none)"), ifelse(nzchar(g(un, k)), g(un, k), "(none)")))))
+  list(text = if (length(tx)) tx else "no difference", added = add, changed = unique(c(chg, unname(ren), k))) }
+# the table of a snapshot: units in the headers; new columns green, changed columns yellow
+dt_snap_table <- function(d, new = NULL, n = 15) { u <- dt_units(d); nm <- names(d); for (k in nm) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 6)
+  names(d) <- ifelse(nm %in% names(u), sprintf("%s (%s)", nm, u[nm]), nm); w <- DT::datatable(d, rownames = FALSE, filter = "top", options = list(pageLength = n, scrollX = TRUE))
+  a <- which(nm %in% new$added); b <- which(nm %in% new$changed); if (length(a)) w <- DT::formatStyle(w, a, backgroundColor = "#e3f5e6"); if (length(b)) w <- DT::formatStyle(w, b, backgroundColor = "#fff6d6"); w }
+dt_news_ui <- function(z, before) div(class = "alert alert-success py-2 px-3 small mb-2", tags$b(paste0("What is new compared with ", before, ":")), tags$ul(class = "mb-0", lapply(z$text, tags$li)),
+  if (length(z$added) || length(z$changed)) div(class = "text-muted", "In the table: new columns in green, changed columns in yellow."))
+# a dataset with the units of its define file (for the display)
+dt_read_u <- function(p) { d <- dt_read(p); f <- tryCatch(dt_define_read(dt_define_file(p)), error = function(e) NULL); if (is.null(f)) d else dt_set_units(d, stats::setNames(f$units, f$name)) }
+
+fd_file <- function(home) file.path(home, "final_dataset.json")
+fd_get <- function(home) { if (!length(home) || !nzchar(home) || !file.exists(fd_file(home))) return(NULL)
+  f <- tryCatch(jsonlite::fromJSON(fd_file(home), simplifyVector = TRUE), error = function(e) NULL); if (is.null(f$path)) return(NULL)
+  f$missing <- !file.exists(f$path); f$changed <- !f$missing && !identical(unname(tools::md5sum(f$path)), f$md5); f }
+fd_set <- function(home, path) { if (!file.exists(path)) stop("no file ", path, call. = FALSE); d <- dt_read(path); if (!nrow(d)) stop("the dataset is empty", call. = FALSE); x <- dt_facts(d); path <- normalizePath(path, winslash = "/")
+  old <- fd_get(home); f <- list(path = path, md5 = unname(tools::md5sum(path)), rows = x$rows, columns = x$cols, subjects = x$subjects, chosen = format(Sys.time(), "%Y-%m-%d %H:%M:%S"))
+  dir.create(home, recursive = TRUE, showWarnings = FALSE); jsonlite::write_json(f, fd_file(home), auto_unbox = TRUE, pretty = TRUE, na = "null")
+  lg <- file.path(home, "final_dataset_history.csv"); utils::write.table(data.frame(when = f$chosen, dataset = path, md5 = f$md5, rows = x$rows, columns = x$cols, replaces = old$path %dt_or% ""), lg, sep = ",", row.names = FALSE, col.names = !file.exists(lg), append = file.exists(lg), qmethod = "double")
+  fd_get(home) }
+fd_clear <- function(home) { f <- fd_file(home); if (file.exists(f)) unlink(f); NULL }
+fd_same <- function(a, b) length(a) == 1L && length(b) == 1L && identical(tolower(normalizePath(a, winslash = "/", mustWork = FALSE)), tolower(normalizePath(b, winslash = "/", mustWork = FALSE)))
+
+# the top bar (every tab): the final dataset, its snapshot, and the question. final: reactiveVal(the record or NULL); ask: reactiveVal(path):
+# asks "Is this the final dataset, to use for fitting or simulating?"; set_now: reactiveVal(path): already answered Yes (tab 2)
+fd_server <- function(input, output, session, home, final, ask, set_now, current = function() NULL) {
+  cand <- reactiveVal(NULL); snap <- reactive({ p <- cand(); req(p, file.exists(p)); dt_read_u(p) })
+  observeEvent(input$fd_pick, cand(input$fd_pick))        # the list only changes the candidate (an old pick never answers a later question)
+  put <- function(p) { f <- tryCatch(fd_set(home(), p), error = function(e) conditionMessage(e)); if (is.character(f)) { showNotification(f, type = "error", duration = NULL); return(FALSE) }
+    final(f); showNotification(paste0("Final dataset: ", basename(f$path), ". The Model builder, tab 3, the automatic route, the categorical data and the trial simulation now use it."), type = "message", duration = 10); TRUE }
+  output$fd_badge <- renderUI({ f <- final(); bad <- isTRUE(f$missing) || isTRUE(f$changed)
+    actionLink("fd_show", tagList(icon("table"), " Final dataset: ", if (is.null(f)) "not chosen yet" else tags$b(basename(f$path)), if (bad) tags$span(class = "text-danger", if (isTRUE(f$missing)) " (file not found)" else " (changed on the disk)")), class = "small") })
+  output$fd_tbl <- DT::renderDT({ d <- snap(); dt_snap_table(d, n = 8) }); output$fd_facts <- renderUI(tags$b(dt_facts_txt(snap())))
+  observeEvent(ask(), { p <- ask()$path; if (!length(p) || !file.exists(p)) return(); f <- final(); cand(p)
+    showModal(modalDialog(size = "xl", title = "Is this the final dataset, to use for fitting or simulating?", div(class = "mb-2", tags$code(p), " - ", uiOutput("fd_facts", inline = TRUE)),
+      if (!is.null(f) && !fd_same(f$path, p)) div(class = "alert alert-warning py-1 px-2 small", "It will replace the final dataset chosen before: ", tags$b(basename(f$path)), " (its file and its fits are kept)."),
+      DT::DTOutput("fd_tbl"), div(class = "small text-muted mt-2", "Yes: every model you try, the automatic route and the simulations use this dataset, without asking again. You can change it at any time: 'Final dataset' at the top."),
+      footer = tagList(actionButton("fd_yes", "Yes, this is the final dataset", class = "btn-success", icon = icon("check")), modalButton("Not yet")))) }, ignoreInit = TRUE)
+  observeEvent(input$fd_yes, { p <- cand(); removeModal(); if (length(p)) put(p) })
+  observeEvent(set_now(), { p <- set_now()$path; if (length(p)) put(p) }, ignoreInit = TRUE)
+  observeEvent(input$fd_show, { f <- fd_get(home()); final(f); if (!is.null(f) && !f$missing) { cand(f$path)
+      showModal(modalDialog(size = "xl", title = "The final dataset of this project", div(class = "mb-2", tags$code(f$path), " - ", uiOutput("fd_facts", inline = TRUE)), div(class = "small text-muted mb-2", paste("Chosen on", f$chosen)),
+        if (f$changed) div(class = "alert alert-danger py-1 px-2 small", "This file was changed on the disk after you chose it. Look at it, then confirm it again, or choose another one."), DT::DTOutput("fd_tbl"), easyClose = TRUE,
+        footer = tagList(if (f$changed) actionButton("fd_yes", "Confirm the file as it is now", class = "btn-success"), actionButton("fd_other", "Choose another dataset", class = "btn-outline-primary"), actionButton("fd_no", "No final dataset any more", class = "btn-outline-danger"), modalButton("Close")))) } else choose() })
+  choose <- function() { h <- home(); s <- list.files(h, "_mapping\\.rds$", full.names = TRUE); s <- sub("_mapping\\.rds$", ".csv", s); p <- c(current(), s[file.exists(s)][order(file.mtime(s[file.exists(s)]), decreasing = TRUE)]); p <- unique(normalizePath(p[file.exists(p)], winslash = "/"))
+    if (!length(p)) { showModal(modalDialog(title = "No final dataset yet", "First get a dataset: tab 2 (from NONMEM or RsNLME), tab 11 (Data tools), or load one in the Data tab of the Model builder.", easyClose = TRUE, footer = modalButton("Close"))); return() }
+    cand(p[1]); showModal(modalDialog(size = "xl", title = "Which dataset is final, to use for fitting or simulating?", selectInput("fd_pick", "Datasets of this project", stats::setNames(p, paste0(basename(p), "   (", basename(dirname(p)), ")")), width = "100%"), uiOutput("fd_facts"), DT::DTOutput("fd_tbl"),
+      footer = tagList(actionButton("fd_yes", "This is the final dataset", class = "btn-success", icon = icon("check")), modalButton("Not yet")))) }
+  observeEvent(input$fd_other, choose())
+  observeEvent(input$fd_no, { removeModal(); final(fd_clear(home())); showNotification("No final dataset: each tab asks for its dataset again. The file itself is kept.", type = "message") }) }
+
 dt_row <- function(...) div(class = "d-flex gap-2 align-items-end flex-wrap", lapply(list(...), function(x) div(style = "flex: 1 1 150px; min-width: 0;", x)))
 dt_note <- function(...) div(class = "small text-muted mb-2", ...)
 dt_ui <- function(id) { ns <- NS(id)
@@ -721,11 +800,11 @@ dt_ui <- function(id) { ns <- NS(id)
               actionButton(ns("clear"), "New recipe", class = "btn-outline-secondary btn-sm", icon = icon("file"))),
           tags$hr(), selectInput(ns("use_ds"), "Dataset to use in the Model builder", NULL, width = "100%"),
           div(class = "pk-btns", actionButton(ns("use_mb"), "Use it in the Model builder", class = "btn-success btn-sm", icon = icon("diagram-project")))))),
-    div(uiOutput(ns("ho")), uiOutput(ns("ho_warn")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
+    div(uiOutput(ns("ho")), uiOutput(ns("ho_warn")), uiOutput(ns("stages")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")), uiOutput(ns("news")),
         bslib::navset_card_tab(id = ns("vtab"), bslib::nav_panel("Rows", DT::DTOutput(ns("tbl"))), bslib::nav_panel("Columns", DT::DTOutput(ns("cols"))))))
 }
 # from_step2: reactiveVal(list(path, define)) - the RsNLME dataset of tab 2 to change here; its original is kept
-dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_step2 = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
+dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_step2 = NULL, ask_final = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
   rv <- reactiveValues(recipe = list(name = "my_data", sources = list(), steps = list()), rules = NULL, pcols = NULL, preview = NULL, msg = "", ho = NULL, done = NULL)
   folder <- reactive({ p <- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "data_tools_no_project") else p, "data_tools") })
   cache <- new.env(); memo <- new.env()   # files read and step results kept in memory (a change redoes only what depends on it)
@@ -758,6 +837,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
     div(class = "alert alert-info py-2 px-3 small mb-3",
       div(tags$b("The RsNLME dataset of tab 2: "), tags$code(basename(h$path)), ". Its original is kept and never changed: ", tags$code(file.path("data_tools", "original", basename(h$original))), "."),
       div("Add your changes on the left (2 Add a step), then keep the result as a new dataset. ", if (n) tags$b(sprintf("%d step(s) so far.", n)) else "No change yet."),
+      if (!n && !is.null(ask_final)) div(class = "pk-btns mt-2", actionButton(ns("fin_asis"), "No change needed: use it as it is", class = "btn-outline-primary btn-sm", icon = icon("check"))),
       if (n) div(class = "d-flex gap-2 align-items-end flex-wrap mt-2", div(style = "width: 260px;", selectInput(ns("fin_ds"), "Dataset to keep", rev(dsn()), width = "100%")),
           div(class = "pk-btns mb-3", actionButton(ns("fin_go"), "Keep the changed dataset", class = "btn-success btn-sm", icon = icon("check")))),
       if (!is.null(z)) div(class = "mt-1", tags$b("Written: "), tags$code(basename(z$file)), sprintf(" (%d rows, %d columns; the original has %d rows, %d columns). ", z$rows[2], z$cols[2], z$rows[1], z$cols[1]),
@@ -770,7 +850,9 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
     pd <- project_dir(); od <- if (length(pd) && nzchar(pd)) pd else dirname(h$path)
     z <- tryCatch({ save_recipe(r); dt_finish(r, res()$data, input$fin_ds, h, od, folder(), vapply(r$steps, step_txt, "")) }, error = function(e) conditionMessage(e))
     if (is.character(z)) { showNotification(z, type = "error", duration = NULL); return() }
-    rv$recipe <- r; rv$saved_n <- (rv$saved_n %dt_or% 0) + 1; rv$done <- z; showNotification(paste("Written:", basename(z$file), "- the original is unchanged."), type = "message", duration = 8) })
+    rv$recipe <- r; rv$saved_n <- (rv$saved_n %dt_or% 0) + 1; rv$done <- z; showNotification(paste("Written:", basename(z$file), "- the original is unchanged."), type = "message", duration = 8)
+    if (!is.null(ask_final)) ask_final(list(path = z$file, t = Sys.time())) })
+  if (!is.null(ask_final)) observeEvent(input$fin_asis, { h <- rv$ho; if (!is.null(h)) ask_final(list(path = h$path, t = Sys.time())) })
   observeEvent(input$fin_mb, { z <- rv$done; if (!is.null(z) && !is.null(data_req)) data_req(z$file) })
   # ---- files
   observeEvent(input$browse, { if (!exists("native_pick")) { showNotification("Type or paste the full path.", type = "message"); return() }
@@ -1002,7 +1084,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
     c(list(op = op, out = out, note = trimws(input$note %dt_or% "")), st) }
   try_step <- function() tryCatch({ st <- form_step(); list(st = st, d = dt_step_call(st, res()$data)) }, error = function(e) conditionMessage(e))
   observeEvent(input$preview, { r <- try_step(); if (is.character(r)) { showNotification(r, type = "error", duration = 8); return() }
-    rv$preview <- if (is.data.frame(r$d)) r$d else r$d[[1]]; updateSelectInput(session, "view", selected = ".preview") })
+    rv$preview <- if (is.data.frame(r$d)) r$d else r$d[[1]]; rv$pstep <- r$st; updateSelectInput(session, "view", selected = ".preview") })
   observeEvent(input$add_step, { r <- try_step(); if (is.character(r)) { showNotification(r, type = "error", duration = 8); return() }
     rc <- rv$recipe; rc$steps[[length(rc$steps) + 1L]] <- r$st; rv$recipe <- rc; rv$preview <- NULL
     if (r$st$op == "filter") rv$rules <- NULL; if (r$st$op == "props") rv$pcols <- NULL
@@ -1043,9 +1125,18 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
   shown <- reactive({ v <- input$view; if (identical(v, ".preview")) rv$preview else res()$data[[v %dt_or% ""]] })
   output$view_head <- renderUI({ d <- shown(); if (is.null(d)) return(dt_note("Add a file (panel 1)."))
     div(class = "small mb-2", sprintf("%d rows, %d columns", nrow(d), ncol(d)), if (identical(input$view, ".preview")) tags$b(class = "text-warning", " - preview: click 'Add the step' to keep it")) })
-  output$tbl <- DT::renderDT({ d <- shown(); req(d); u <- dt_units(d); for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 6)   # shown rounded, kept in full
-    names(d) <- ifelse(names(d) %in% names(u), sprintf("%s (%s)", names(d), u[names(d)]), names(d))
-    DT::datatable(d, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
+  # the snapshot after each step: what is new compared with the dataset the step started from
+  step_of <- function(v) { if (identical(v, ".preview")) return(rv$pstep); for (s in rv$recipe$steps) if (identical(s$out, v) || (identical(s$op, "split") && startsWith(v, paste0(s$out, "_")))) return(s); NULL }
+  news <- reactive({ v <- input$view %dt_or% ""; d <- shown(); s <- step_of(v); if (is.null(d) || is.null(s) || !length(s$inputs)) return(NULL); o <- res()$data[[s$inputs[1]]]; if (is.null(o)) return(NULL)
+    if (s$op %in% c("stats", "table", "checks", "ratios")) return(NULL)                          # a report, not another version of the dataset
+    list(from = s$inputs[1], z = tryCatch(dt_new(o, d, dt_renamed(list(steps = list(s)))), error = function(e) NULL)) })
+  output$news <- renderUI({ n <- news(); if (is.null(n$z)) return(NULL); dt_news_ui(n$z, n$from) })
+  output$stages <- renderUI({ D <- res()$data; if (length(D) < 2L) return(NULL); v <- input$view %dt_or% ""
+    div(class = "small mb-2", tags$b("The dataset at each stage (click one): "), lapply(seq_along(D), function(i) { k <- names(D)[i]
+      tagList(if (i > 1L) " ", tags$a(href = "#", class = paste("badge", if (k == v) "text-bg-primary" else "text-bg-light border"), style = "text-decoration: none;", onclick = sprintf("Shiny.setInputValue('%s', '%s', {priority: 'event'}); return false;", ns("stage"), k),
+        sprintf("%d. %s: %d rows, %d columns", i, k, nrow(D[[i]]), ncol(D[[i]])))) })) })
+  observeEvent(input$stage, updateSelectInput(session, "view", selected = input$stage))
+  output$tbl <- DT::renderDT({ d <- shown(); req(d); dt_snap_table(d, news()$z) })
   output$cols <- DT::renderDT({ d <- shown(); req(d); u <- dt_units(d)
     ds0 <- dt_descriptions(rv$recipe)
     x <- data.frame(Column = names(d), Description = unname(ifelse(names(d) %in% names(ds0), ds0[names(d)], "")), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),
@@ -1075,7 +1166,8 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
   observeEvent(input$use_mb, { k <- input$use_ds; D <- res()$data; if (is.null(D[[k %dt_or% ""]])) return()
     fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); f <- file.path(fd, paste0(rv$recipe$name %dt_or% "my_data", "_", k, ".csv")); dt_write(D[[k]], f)
     if (is.null(data_req)) { showNotification(paste("Written:", f), type = "message"); return() }
-    data_req(normalizePath(f, winslash = "/")); showNotification(paste("Written and loaded in the Model builder:", basename(f)), type = "message") })
+    data_req(normalizePath(f, winslash = "/")); showNotification(paste("Written and loaded in the Model builder:", basename(f)), type = "message")
+    if (!is.null(ask_final)) ask_final(list(path = normalizePath(f, winslash = "/"), t = Sys.time())) })
 })
 DT_FILE <- if (exists("APP_DIR")) file.path(APP_DIR, "data_tools.R") else "data_tools.R"
 #<<< QC whole file

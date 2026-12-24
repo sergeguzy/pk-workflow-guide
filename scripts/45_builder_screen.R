@@ -123,7 +123,7 @@ mb_ui <- function(id) {
               div(class = "pk-btns mb-3", actionButton(ns("dat_browse"), "Browse ...", class = "btn-outline-primary btn-sm", icon = icon("folder-open")),
                   actionButton(ns("dat_load"), "Load", class = "btn-primary btn-sm", icon = icon("upload")))),
           selectInput(ns("dat_ex"), "... or an example dataset of the workshop", NULL, width = "100%"),
-          uiOutput(ns("dat_info")),
+          uiOutput(ns("fd_ui")), uiOutput(ns("dat_info")),
           uiOutput(ns("dat_map")), uiOutput(ns("unit_ui")), uiOutput(ns("neg_time_ui")),
           uiOutput(ns("rs_ui")),
           selectInput(ns("dat_strat"), "Stratify by (one panel per value in the live curve)", c("Dose group (automatic)" = ".dose"), width = "100%"))),

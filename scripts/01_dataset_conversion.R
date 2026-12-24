@@ -357,6 +357,10 @@ nm_to_rsnlme <- function(answers = NULL) {
       if (nzchar(p) && file.exists(p) && read_define(p, nms)) return(invisible())
       if (!nzchar(p) || !file.exists(p)) cat("  File not found.\n")
       if (.ans_env$replay || (!interactive() && is.null(getOption("pkwf.bridge_dir")))) return(invisible()) } }
+  # the app shows a snapshot of the dataset at each stage (tab 2, Dataset)
+  to_app <- function(name, x) { bd <- getOption("pkwf.bridge_dir"); if (is.null(bd)) return(invisible())
+    tf <- file.path(bd, paste0(name, ".tmp")); writeLines(jsonlite::toJSON(x, auto_unbox = TRUE), tf); file.rename(tf, file.path(bd, paste0(name, ".json"))); invisible() }
+  snapshot <- function(k, stage, file) to_app(paste0("snap_", k), list(stage = stage, path = normalizePath(file, winslash = "/")))
   # after the RsNLME dataset exists (it is already saved): change it in the Data tools (tab 11 of the app)?
   # warn: units that do not match (a warning only: nothing has to be changed)
   offer_data_tools <- function(file, warn = NULL) {
@@ -369,6 +373,9 @@ nm_to_rsnlme <- function(answers = NULL) {
     if (ask_yn(paste0(if (length(warn)) "Warning: the units of the dose and of the concentration do not match (optional to change). ", "Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?"), "n", key = "data_tools")) {
       writeLines(jsonlite::toJSON(list(path = normalizePath(file, winslash = "/"), define = def_path), auto_unbox = TRUE), file.path(bd, "datatools.tmp"))
       file.rename(file.path(bd, "datatools.tmp"), file.path(bd, "datatools_handoff.json")) }
+    else if (ask_yn("Is this the final dataset, to use for fitting or simulating?", "y", key = "final_dataset")) {
+      to_app("final_handoff", list(path = normalizePath(file, winslash = "/")))
+      cat("  The Model builder, tab 3, the automatic route and the simulations use this dataset from now on.\n") }
     invisible() }
 
   qc <- character(0)
@@ -459,7 +466,7 @@ nm_to_rsnlme <- function(answers = NULL) {
     cat(sprintf("\n  Read %d records x %d columns%s from:\n  %s\n", nrow(rs), ncol(rs),
                 if (nzchar(id_c)) sprintf(", %d subjects (%s)", length(unique(rs[[id_c]])), id_c) else "",
                 rs_file))
-    cat("  Columns:", paste(names(rs), collapse = ", "), "\n")
+    cat("  Columns:", paste(names(rs), collapse = ", "), "\n"); snapshot(2, "RsNLME dataset", rs_file)
     get_define(rs_file, names(rs))
     own <- .nm_define_file(rs_file)                       # chosen elsewhere: a copy next to the dataset (tabs 4 and 11 read it there)
     if (!is.null(def) && !file.exists(own)) { .nm_define_write(def, own); def_path <- own; cat("\n  Define file copied next to the dataset:\n  ", own, "\n", sep = "") }
@@ -526,7 +533,7 @@ nm_to_rsnlme <- function(answers = NULL) {
   # NONMEM-style header "#ID"
   names(nm) <- sub("^#", "", names(nm))
   cat(sprintf("\n  Read %d records x %d columns from:\n  %s\n", nrow(nm), ncol(nm), in_file))
-  nms <- names(nm)
+  nms <- names(nm); snapshot(1, "NONMEM dataset", in_file)
   get_define(in_file, nms)
 
   ## ---------------------------------------------------------------------
@@ -1002,7 +1009,7 @@ nm_to_rsnlme <- function(answers = NULL) {
   D <- do.call(rbind, D); D <- D[match(names(out), D$name), , drop = FALSE]; own <- paste0(base, "_define.csv")
   old <- if (file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
   if (!is.null(old)) for (w in c("description", "units")) { i <- match(D$name, old$name); k <- !nzchar(D[[w]]) & !is.na(i); D[[w]][k] <- old[[w]][i[k]] }
-  .nm_define_write(D, own); def_path <- normalizePath(own, winslash = "/")
+  .nm_define_write(D, own); def_path <- normalizePath(own, winslash = "/"); snapshot(2, "RsNLME dataset", out_file)
   # units: dose against concentration (the first response, and any other one described as a concentration). A warning only
   # when they do not match; nothing is changed
   cc <- vapply(seq_along(responses), function(i) i == 1L || grepl("concentration", responses[[i]]$meaning, ignore.case = TRUE), logical(1))

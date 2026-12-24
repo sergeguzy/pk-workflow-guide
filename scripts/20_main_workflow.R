@@ -14,7 +14,7 @@
 #             have_mdl_path
 ###############################################################################################
 
-#>>> QC piece S37: lines 7992-8097 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S37: lines 7999-8104 of step3_make_mmdl_from_mdl.R
 
 run_eda <- function() {
   hr("EDA - EXPLORATORY DATA ANALYSIS (before building the model)")
@@ -122,7 +122,7 @@ no_mdl_route <- function() {
   invisible(c(list(route = "R"), run_eda()))
 }
 #<<< QC piece S37
-#>>> QC piece S39: lines 9420-9712 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S39: lines 9427-9720 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 6. Main
@@ -239,6 +239,7 @@ have_mdl_path <- function(run_now = NA, yscale = "Both", mdl_path = NULL, data_p
   if (is.null(mdl_path))
     mdl_path  <- ask_file("Select the PML model file (.mdl)", exts = "mdl",
                           start_dir = getwd(), filter_name = "PML model")
+  if (is.null(data_path)) { fin <- tryCatch(pkwf_final_dataset(), error = function(e) ""); if (nzchar(fin)) data_path <- fin }
   if (is.null(data_path))
     data_path <- ask_file("Select the dataset (fitting data or simulation template)",
                           exts = c("csv", "txt", "dat"), start_dir = dirname(mdl_path),

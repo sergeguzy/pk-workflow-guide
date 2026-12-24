@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 23 Ordered categorical data: exploratory analysis - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 23. Ordered categorical data: exploratory analysis</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Proportions and logits per category; starting values of the categorical model. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>Dataset with a categorical response</td></tr><tr><th>Output</th><td>Tables and plots on the screen, starting values</td></tr><tr><th>To check</th><td>The proportions of one stratum recomputed by hand</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 23, click Source. Expected: 0 FAIL. This build: 18 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Proportions and logits per category; starting values of the categorical model. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>Dataset with a categorical response</td></tr><tr><th>Output</th><td>Tables and plots on the screen, starting values</td></tr><tr><th>To check</th><td>The proportions of one stratum recomputed by hand</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 23, click Source. Expected: 0 FAIL. This build: 18 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="23_categorical_data_analysis.R" download>Download 23_categorical_data_analysis.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/23_categorical_data_analysis.R" download>23_categorical_data_analysis.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -432,9 +432,11 @@ ce_ui &lt;- function(id) { ns &lt;- NS(id)
       bslib::nav_panel("Strata table", DT::DTOutput(ns("tab")))))
 }
 # to_mb: reactiveVal shared with the Model builder: the button sends the starting values there (parameters of the categorical response)
-ce_server &lt;- function(id, to_mb = NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
+ce_server &lt;- function(id, to_mb = NULL, final = NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
   src &lt;- reactiveVal(NULL)                                   # the last one chosen: uploaded file or pasted path
   observeEvent(input$file, src(input$file$datapath))
+  fd_last &lt;- NULL                                            # the final dataset of the project: proposed here (another file can still be loaded)
+  if (!is.null(final)) observe({ p &lt;- final()$path; s &lt;- isolate(src()); if (length(p) &amp;&amp; file.exists(p) &amp;&amp; (is.null(s) || identical(s, fd_last))) { fd_last &lt;&lt;- p; src(p); updateTextInput(session, "path", value = p) } })
   observeEvent(input$path, { p &lt;- trimws(gsub("\\\\", "/", gsub('"', "", input$path %||% ""))); if (nzchar(p) &amp;&amp; file.exists(p)) src(p) })
   dat &lt;- reactive({ f &lt;- src(); req(f)
     d &lt;- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)

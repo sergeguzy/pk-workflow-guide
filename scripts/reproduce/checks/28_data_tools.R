@@ -87,4 +87,12 @@ if (file.exists(sc_csv)) {
 # ---- 5. the recipe saved (json) and read back
 if (qc_needs("jsonlite")) { r2 <- dt_load(dt_save(recipe, qc_tmp("json")))
   qc_truth("json round trip: same final dataset", as.numeric(isTRUE(all.equal(dt_run(r2)$data$final, D$final, check.attributes = FALSE))), 1, 0) }
+# ---- 6. "What is new" after a step (dt_new) and the record of the final dataset (fd_set / fd_get)
+a <- data.frame(ID = rep(1:3, each = 4), TIME = rep(0:3, 3), C = c(NA, 3, 2, 1, NA, 6, 4, 2, NA, 9, 6, 3), WT = rep(c(60, 70, 80), each = 4))
+b <- a[a$ID != 2, ]; b$C <- b$C / 1000; b$LWT <- log(b$WT); b$WT <- NULL; z <- dt_new(a, b)
+qc_truth("what is new: 4 rows fewer, 1 subject fewer, LWT new, WT removed", as.numeric(c("4 rows fewer (12 -> 8)", "1 subjects fewer (3 -> 2)", "new columns: LWT", "columns removed: WT") %in% z$text), rep(1, 4), 0)
+b <- a; b$C <- b$C / 1000; qc_truth("what is new: 9 values of C changed, the 3 missing ones not", as.numeric("values changed: C (9 rows)" %in% dt_new(a, b)$text), 1, 0)
+if (qc_needs("jsonlite")) { h <- qc_tmp("final"); f <- file.path(h, "d.csv"); utils::write.csv(a, f, row.names = FALSE); x <- fd_set(h, f)
+  qc_truth("final dataset: rows, columns, subjects; file unchanged", c(x$rows, x$columns, x$subjects, x$changed), c(12, 4, 3, 0), 0)
+  cat("9,9,9,9\n", file = f, append = TRUE); qc_truth("final dataset: a file changed on the disk is noticed", as.numeric(fd_get(h)$changed), 1, 0) }
 qc_end()

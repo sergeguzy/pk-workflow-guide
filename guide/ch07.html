@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -104,8 +104,51 @@
 <li>“Set MDV = 1 (exclude from fit) for:” observations at TIME = 0 (default: a pre-dose zero carries no information and can bias the residuals), at or before each subject’s first dose, or nothing. <strong>Negative times</strong> (samples before the first dose, e.g. TAFD = -0.5): step 2 says how many there are, and the default rule excludes them too (pre-dose samples). They can stay in the file: the NLME engine starts its clock at the first record, so all the subject’s times move by the same amount (TAFD -1 becomes 0, the dose at 0 becomes 1). The fit does not change (only time differences count), and the plots of the app show your own times. Then whether to remove the records with MDV = 1 (default: keep them) and the other events (EVID 2 and 3).</li>
 <li><strong>Columns to keep.</strong> Every other column of the NONMEM file is listed with a tick box (all ticked): untick the ones you do not want in the RsNLME dataset. ID and the time are always kept. AMT, DV, EVID, CMT, RATE and MDV are kept as <code>&lt;name&gt;_NM</code> (the RsNLME dataset has its own dose, response and MDV columns). Keep EVID when some records are resets or other events (EVID 2, 3, 4), and keep ADDL / II / SS and BLQ when present.</li>
 <li>The QC checks (PASS / FAIL for each), then where to save the dataset: the path is proposed (the project folder in the app), <strong>Browse folder …</strong> chooses another folder and keeps the file name, and the name can be changed in the box.</li>
-<li>“Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?” The dataset is already saved. <strong>No</strong> goes on to the model. <strong>Yes</strong> opens tab 11 with this dataset, and keeps the original (<a href="ch08.html">chapter 8</a>).</li>
+<li>“Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?” The dataset is already saved. <strong>No</strong> goes on to question 11. <strong>Yes</strong> opens tab 11 with this dataset, and keeps the original (<a href="ch08.html">chapter 8</a>).</li>
+<li>“Is this the final dataset, to use for fitting or simulating?” <strong>Yes</strong>: the whole project uses it from now on (see “The final dataset” below). <strong>No</strong>: nothing is decided yet.</li>
 </ol>
+<p><strong>The snapshots.</strong> The panel <strong>Dataset</strong>, on the right, shows the dataset at each stage. It opens by itself:</p>
+<ul>
+<li><strong>NONMEM dataset</strong>, as soon as you give the file: its rows, with the number of rows, columns and subjects;</li>
+<li><strong>RsNLME dataset</strong>, when it is made. A green box says what is new compared with the NONMEM dataset: new and removed columns, more or fewer rows, changed values. In the table the new columns are green and the changed ones yellow.</li>
+</ul>
+<p>Click a stage to see it again. Tab 11 shows the same after each of its steps.</p>
+<p><strong>The final dataset.</strong> This is the dataset you decided to use for fitting or simulating. You say it once: at the end of tab 2, when you keep a changed dataset in tab 11, or with the link <strong>Final dataset</strong> at the top of the app, which is always visible. From then on:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Where</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab 3</td>
+<td>The dataset is taken without a question</td>
+</tr>
+<tr>
+<td>Tab 4</td>
+<td>It is loaded, and it stays when you change the model or open another one, even a model that was saved with another dataset (the app tells you, and one click takes that other dataset instead)</td>
+</tr>
+<tr>
+<td>Automatic route, covariate search, simulation with the model</td>
+<td>They use the dataset of tab 4, so the final one</td>
+</tr>
+<tr>
+<td>Tabs 7 and 12</td>
+<td>Its path is filled in; you can load another file</td>
+</tr>
+<tr>
+<td>Tabs 8, 9 and 10</td>
+<td>Not changed: load your file there</td>
+</tr>
+</tbody>
+</table>
+<p>Click <strong>Final dataset</strong> at the top to see it, to choose another one, or to have none. The app keeps its md5 (a number that changes when the file changes): if the file is changed on the disk afterwards, the link says so in red and asks you to confirm it. The choices are written in <code>final_dataset_history.csv</code> of the project. If you try another dataset in tab 4, a yellow box says it is not the final one.</p>
 <p><strong>The define file.</strong> A small table that says what each column of the dataset is. Take a dataset with doses in CMT 1 and in CMT 2. One is the oral depot, the other the subcutaneous depot. In the data they look exactly the same: a dose that is absorbed into the blood. If they are exchanged, the fit still converges and the plots look fine, but every absorption parameter belongs to the wrong route. Only the person who made the dataset knows, so it has to be written down.</p>
 <p>One row per column of the dataset, three columns (csv or Excel):</p>
 <table>
@@ -186,6 +229,10 @@
 <tr>
 <td><code>&lt;name&gt;_QC_log.txt</code></td>
 <td>The checks and their results</td>
+</tr>
+<tr>
+<td><code>final_dataset.json</code>, <code>final_dataset_history.csv</code></td>
+<td>In the project folder: the final dataset, and every choice made with its date and md5</td>
 </tr>
 </tbody>
 </table>

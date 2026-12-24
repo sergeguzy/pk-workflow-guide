@@ -35,3 +35,7 @@
 "28_data_tools","script csv = app csv (byte for byte)","PASS",0,""
 "28_data_tools","script units csv = app units csv","PASS",0,""
 "28_data_tools","json round trip: same final dataset","PASS",0,""
+"28_data_tools","what is new: 4 rows fewer, 1 subject fewer, LWT new, WT removed","PASS",0,""
+"28_data_tools","what is new: 9 values of C changed, the 3 missing ones not","PASS",0,""
+"28_data_tools","final dataset: rows, columns, subjects; file unchanged","PASS",0,""
+"28_data_tools","final dataset: a file changed on the disk is noticed","PASS",0,""

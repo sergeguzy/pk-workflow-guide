@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,7 @@
 <li><a href="../scripts/03_exploratory_data_analysis.html">03. Exploratory data analysis (EDA)</a> (<a href="../scripts/03_exploratory_data_analysis.R" download>.R</a>)<br><span class="ok">17 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/04_nca.html">04. Non-compartmental analysis (NCA)</a> (<a href="../scripts/04_nca.R" download>.R</a>)<br><span class="ok">6 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">47 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
-<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/09_goodness_of_fit.html">09. Goodness-of-fit plots (GOF)</a> (<a href="../scripts/09_goodness_of_fit.R" download>.R</a>)<br><span class="ok">14 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
@@ -155,13 +155,13 @@
 <li>Dosing: the doses are in CMT 1, a depot. Its route is oral. Accept the proposed dose-point name <strong>Aa</strong>.</li>
 <li>Responses: the observations are in CMT 2. The proposed name is <strong>CObs</strong> (one response: the name the PK models of the library observe); accept it.</li>
 <li>“Set MDV = 1 (exclude from fit) for:” keep “observations at TIME = 0”.</li>
-<li>Read the QC checks (all PASS), and save: the proposed file is <code>data_rsnlme.csv</code> in the project folder. You get the RsNLME dataset, its <code>_mapping.rds</code> (used by step 3) and a <code>_QC_log.txt</code>. “Do you want to use the Data tools …?” <strong>No</strong>.</li>
+<li>Read the QC checks (all PASS), and save: the proposed file is <code>data_rsnlme.csv</code> in the project folder. You get the RsNLME dataset, its <code>_mapping.rds</code> (used by step 3) and a <code>_QC_log.txt</code>. “Do you want to use the Data tools …?” <strong>No</strong>. “Is this the final dataset, to use for fitting or simulating?” <strong>Yes</strong>. The panel <strong>Dataset</strong> on the right shows the NONMEM dataset, then the RsNLME dataset and what is new in it.</li>
 </ol>
 <p><code>data.csv</code> in the example folder is the same data already converted: you can use it directly in the next step.</p>
 <h3 id="step-4.-explore-the-data-and-run-the-nca-tab-3-model">Step 4. Explore the data and run the NCA (tab 3 Model)</h3>
 <ol type="1">
 <li>Click <strong>Start</strong>. “Do you already have a model file (.mdl)?” <strong>No</strong>. “How do you want to build it?” <strong>R</strong>.</li>
-<li>“Use the dataset of step 2: …/data_rsnlme.csv?” <strong>Yes</strong> (the newest dataset step 2 wrote into the project is proposed). Subject ID = ID, Time = TIME, Response = CObs. The mapping of step 2 is read automatically. The covariates are detected: WT and AGE continuous; SEX and DOSE categorical (ARM, a text column, is used only as a stratum).</li>
+<li>The final dataset (<code>data_rsnlme.csv</code>) is taken without a question. (If you had answered No to the final dataset question, step 3 would propose the newest dataset of step 2.) Subject ID = ID, Time = TIME, Response = CObs. The mapping of step 2 is read automatically. The covariates are detected: WT and AGE continuous; SEX and DOSE categorical (ARM, a text column, is used only as a stratum).</li>
 <li>“Use the Model builder (graphical interface)?” Click <strong>Yes</strong> (the default is No = EDA first). Step 3 then runs the NCA:
 <ul>
 <li>“NCA on which doses?” First dose only; administration <strong>Extravascular</strong>;</li>
@@ -202,8 +202,8 @@
 <p><em>Steps, from <a href="../examples/00_tutorial_pk/steps.txt"><code>steps.txt</code> of example 00_tutorial_pk</a>:</em></p>
 <ol type="1">
 <li>Tab 1 Setup: every row green (‘Check again’). Project window: New project, ‘Create and open’.</li>
-<li>Tab 2 Dataset: Start; ‘A NONMEM dataset -&gt; convert it’; data_nonmem.csv of this folder; no define file (No); columns ID TIME EVID CMT AMT DV MDV DVID proposed; route of CMT 1: oral; CMT 1 -&gt; Aa; CMT 2 -&gt; CObs (proposed); save: the proposed <project>/data_rsnlme.csv; Data tools: No.</li>
-<li>Tab 3 Model: Start; .mdl? No; R; ‘Use the dataset of step 2: …?’ Yes; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.</li>
+<li>Tab 2 Dataset: Start; ‘A NONMEM dataset -&gt; convert it’; data_nonmem.csv of this folder; no define file (No); columns ID TIME EVID CMT AMT DV MDV DVID proposed; route of CMT 1: oral; CMT 1 -&gt; Aa; CMT 2 -&gt; CObs (proposed); save: the proposed <project>/data_rsnlme.csv; Data tools: No; ‘Is this the final dataset …?’ Yes.</li>
+<li>Tab 3 Model: Start; .mdl? No; R; the final dataset is taken without asking; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.</li>
 <li>‘Use the Model builder?’ Yes; NCA: first dose, extravascular, stratum DOSE -&gt; the Model builder opens with the data, the mapping, the covariates and CL, V, Ka of the NCA.</li>
 <li>Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the NCA?’ Yes; covariates kept) = A_1cmt_oral.mdl (values aside); 3 Initial estimates: ‘A. Pre-fit the PK’, Write these values; Run (FOCE-ELS); answer step 3 (SE, VPC by DOSE).</li>
 <li>Library: PK model ‘PK - 2 compartments, oral with lag time’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the final estimates of the previous model?’ Yes: V2, Cl2 from the curve stripping) = B_2cmt_tlag.mdl (values aside); Run - a Run while step 3 still asks: ‘Start it when step 3 is done’. -2LL far lower than 1 compartment.</li>
@@ -246,195 +246,201 @@
 <li>Type the path of data_nonmem.csv</li>
 <li>Click Use this file</li>
 </ol>
-<p>A define file says what each column is (name, description, units). This example has none: No.</p>
+<p>On the right, the panel Dataset shows the NONMEM dataset as it was read.</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_07.webp" /></p>
+<ol type="1">
+<li>The NONMEM dataset: rows, columns, subjects</li>
+</ol>
+<p>A define file says what each column is (name, description, units). This example has none: No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_08.webp" /></p>
 <ol type="1">
 <li>Choose No</li>
 <li>Click Answer</li>
 </ol>
 <p>The NONMEM columns are asked one by one (ID, TIME, EVID, CMT, AMT, DV, MDV, DVID; RATE and DUR none), each with a drop-down list of the file’s columns: the proposed column is already chosen, click Answer for each.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_08.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_09.webp" /></p>
 <ol type="1">
 <li>The proposed column (ID), any column of the file can be chosen</li>
 <li>Click Answer (the same for TIME, EVID, CMT, AMT, DV, MDV, DVID, RATE, DUR)</li>
 </ol>
 <p>Without a define file the app asks the route of the doses: the data cannot say it. Here: oral.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_09.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_10.webp" /></p>
 <ol type="1">
 <li>Choose oral (by mouth)</li>
 <li>Click Answer</li>
 </ol>
 <p>Dosing: CMT 1 has no observation, so it is proposed as an absorption depot Aa (oral). Keep Aa.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_10.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_11.webp" /></p>
 <ol type="1">
 <li>Dose point of CMT 1: Aa</li>
 <li>Click Answer</li>
 </ol>
 <p>Observations: CMT 2 is proposed as the response CObs. Keep CObs.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_11.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_12.webp" /></p>
 <ol type="1">
 <li>Response of CMT 2: CObs</li>
 <li>Click Answer</li>
 </ol>
 <p>Observation rules: nothing to exclude here (no observation at time 0 or before the first dose). Click Answer.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_12.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_13.webp" /></p>
 <ol type="1">
 <li>Click Answer</li>
 </ol>
 <p>Keep the MDV = 1 records flagged: No.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_13.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_14.webp" /></p>
 <ol type="1">
 <li>Click No</li>
 </ol>
 <p>Every other column of the NONMEM file has a tick box (all ticked): untick what you do not want in the RsNLME dataset. Keep them all here.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_14.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_15.webp" /></p>
 <ol type="1">
 <li>The other NONMEM columns (ID and the time are always kept)</li>
 <li>Click Answer</li>
 </ol>
 <p>Save the RsNLME dataset: the proposed path is data_rsnlme.csv in the project folder (Browse folder … chooses another folder). Click Save here.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_15.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_16.webp" /></p>
 <ol type="1">
 <li>The proposed path (project folder)</li>
 <li>Click Save here</li>
 </ol>
-<p>The dataset is saved. The Data tools (tab 11) can change it, and always keep the original. No change here: No.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_16.webp" /></p>
+<p>The dataset is saved, and the panel Dataset shows it, with what is new compared with the NONMEM dataset (new columns in green). The Data tools (tab 11) can change it, and always keep the original. No change here: No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_17.webp" /></p>
 <ol type="1">
+<li>What is new in the RsNLME dataset</li>
 <li>Click No</li>
+</ol>
+<p>Is this the final dataset, to use for fitting or simulating? Yes: every model of the project uses it from now on, without asking again (its name is shown at the top).</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_18.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
 </ol>
 <p><strong>Tab 3 - the model: questions</strong></p>
 <p>Tab 3 asks its questions one at a time too. Click Start.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_17.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_19.webp" /></p>
 <ol type="1">
 <li>Click the tab 3 Model</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_18.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_20.webp" /></p>
 <ol type="1">
 <li>Click Start</li>
 </ol>
 <p>No model file (.mdl) yet: No.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_19.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_21.webp" /></p>
 <ol type="1">
 <li>Click No</li>
 </ol>
 <p>No NONMEM control stream to translate into RsNLME: No.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_20.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_22.webp" /></p>
 <ol type="1">
 <li>Click No</li>
 </ol>
 <p>R: the exploratory data analysis (plots, statistics) here, then the model.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_21.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_23.webp" /></p>
 <ol type="1">
 <li>Choose R</li>
 <li>Click Answer</li>
 </ol>
-<p>The dataset converted in tab 2 is proposed: Yes.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_22.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The columns of the dataset are proposed (ID, TIME, the response CObs): Answer for each.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_23.webp" /></p>
+<p>Tab 3 takes the final dataset chosen in tab 2, without asking. Its columns are proposed (ID, TIME, the response CObs): Answer for each.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_24.webp" /></p>
 <ol type="1">
 <li>The proposed column (ID)</li>
 <li>Click Answer (the same for TIME and CObs)</li>
 </ol>
 <p>The dosing mapping of tab 2 (Aa) is kept: Yes.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_24.webp" /></p>
-<ol type="1">
-<li>Click Yes</li>
-</ol>
-<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: Yes (the project folder)</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_25.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
+<p>The covariates are found by themselves (continuous WT, AGE; categorical SEX, DOSE, ARM). Where to save the results: Yes (the project folder)</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_26.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
+<p>Use the Model builder: Yes (it opens with the dataset loaded and mapped).</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_27.webp" /></p>
 <ol type="1">
 <li>Click Yes</li>
 </ol>
-<p>NCA strata, one question per column: SEX No, DOSE Yes, ARM No.</p>
+<p>An NCA first: its Cl, V and Ka become the starting values of the model. Yes.</p>
 <p><img loading="lazy" src="../img/00_tutorial_pk_28.webp" /></p>
+<ol type="1">
+<li>Click Yes</li>
+</ol>
+<p>NCA strata, one question per column: SEX No, DOSE Yes, ARM No.</p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_29.webp" /></p>
 <ol type="1">
 <li>SEX: click No</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_29.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_30.webp" /></p>
 <ol type="1">
 <li>DOSE: click Yes</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_30.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_31.webp" /></p>
 <ol type="1">
 <li>ARM: click No</li>
 </ol>
 <p>The profile after the first dose only (no accumulation).</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_31.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_32.webp" /></p>
 <ol type="1">
 <li>Choose First dose only</li>
 <li>Click Answer</li>
 </ol>
 <p>Aa is an oral (extravascular) dose.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_32.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_33.webp" /></p>
 <ol type="1">
 <li>Choose Extravascular</li>
 <li>Click Answer</li>
 </ol>
 <p>All the levels (Enter = all): Answer with the box empty.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_33.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_34.webp" /></p>
 <ol type="1">
 <li>Click Answer</li>
 </ol>
 <p><strong>The Model builder, with the NCA values</strong></p>
 <p>The Model builder opens with the dataset, the mapping, the covariates (no relation yet) and Cl, V, Ka of the NCA. Library tab: choose the PK model, PD No PD, then Build.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_34.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_35.webp" /></p>
 <ol type="1">
 <li>Click the Library tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_35.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_36.webp" /></p>
 <ol type="1">
 <li>Choose PK - 1 compartment, oral</li>
 <li>PD model: No PD</li>
 <li>Click Build the PK/PD model</li>
 </ol>
 <p>A window asks “Start from the NCA?” with the NCA values (V2 and Cl2 from the curve stripping of the data for a second compartment): take them.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_36.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_37.webp" /></p>
 <ol type="1">
 <li>Click Yes, take them</li>
 </ol>
 <p><strong>Check the model (PML)</strong></p>
 <p>The model equations (PML) are shown under the diagram. Compare them with A_1cmt_oral.mdl of the example folder: identical before the initial estimates.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_37.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_38.webp" /></p>
 <ol type="1">
 <li>Compare the PML with A_1cmt_oral.mdl</li>
 </ol>
 <p><strong>Initial estimates</strong></p>
 <p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_38.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_39.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_39.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_40.webp" /></p>
 <ol type="1">
 <li>Click A. Pre-fit the PK</li>
 <li>Then click Write these values into the model</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
-<p><img loading="lazy" src="../img/00_tutorial_pk_40.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_41.webp" /></p>
 <ol type="1">
 <li>Click the Run tab</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_41.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_42.webp" /></p>
 <ol type="1">
 <li>Estimation method: FOCE-ELS</li>
 </ol>
-<p><img loading="lazy" src="../img/00_tutorial_pk_42.webp" /></p>
+<p><img loading="lazy" src="../img/00_tutorial_pk_43.webp" /></p>
 <ol type="1">
 <li>Click Run from here</li>
 </ol>

@@ -59,10 +59,10 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1408-4772 of model_builder.R
+#>>> QC piece B03: lines 1408-4790 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
-mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
+mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL, final = NULL, ask_final = NULL, cur_ds = NULL) {   # final: the final dataset of the project (used for every model); cur_ds: the dataset loaded here   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
                                                                # open_req: My work tab -> open this model (list(file, fit = fit folder or NULL))
                                                                # handoff: dataset + columns identified in step 3 ("Use the Model builder?")
   moduleServer(id, function(input, output, session) {
@@ -156,11 +156,12 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         txt <- ed$text; if (grepl("\\.mmdl$", f)) { a <- grep("^##MODEL", txt); b <- grep("^##ESTARGS|^##TABLES|^##DOSING", txt)
           if (length(a)) txt <- txt[(a[1] + 1):(if (length(b[b > a[1]])) min(b[b > a[1]]) - 1 else length(txt))] }
         show_text(txt)
-        if (grepl("\\.mmdl$", f)) { mm <- mb_read_mmdl(f); if (!is.null(mm$data) && file.exists(mm$data)) { load_data(mm$data, quiet = TRUE); map_pref(mm$map) } }
+        if (grepl("\\.mmdl$", f)) use_ds(mb_read_mmdl(f))
         showNotification(paste0(if (start) "Reopened your last model: " else "Opened ", basename(f),
                                 " - edited by hand: your text is in the editor; the diagram shows the last graphical model (untick 'Edit the PML by hand' to go back to it)."),
                          type = "message", duration = 10)
         return(invisible(TRUE)) }
+      # (use_ds: the dataset of the .mmdl, or the final dataset of the project when there is one)
       # no drawing in the file (step 3, a text model): the drawing is made from its PML when the text can be drawn exactly (mg_from_pml)
       from_txt <- FALSE
       if (is.null(r)) { tx <- mb_model_text(f); md <- if (length(tx)) tryCatch(mg_from_pml(tx), error = function(e) NULL)
@@ -170,7 +171,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         if (!length(txt) || !any(grepl("\\{", txt))) { if (!start) showNotification("Cannot read a PML model in this file.", type = "error", duration = 8); return(invisible(FALSE)) }
         remember(f); show_text(txt)
         io <- mb_pml_io(txt)
-        if (grepl("\\.mmdl$", f)) { mm <- mb_read_mmdl(f); if (!is.null(mm$data) && file.exists(mm$data)) { load_data(mm$data, quiet = TRUE); map_pref(mm$map) } }
+        if (grepl("\\.mmdl$", f)) use_ds(mb_read_mmdl(f))
         showNotification(paste0(if (start) "Reopened your last model: " else "Opened ", basename(f), " - written outside the builder: it is in the PML editor (text). ",
                                 "Mapping (Data tab) from the text: dose point(s) ", paste(io$doses, collapse = ", "), "; response(s) ", paste(io$obs, collapse = ", "),
                                 ". The diagram is not drawn for a text model."), type = "message", duration = 12)
@@ -186,8 +187,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       # a .mmdl also carries the dataset (##DATA) and the mapping (##MAP): both are restored
       if (grepl("\\.mmdl$", f)) { mm <- mb_read_mmdl(f)
         if (is.finite(mm$cores)) updateNumericInput(session, "run_cores", value = mm$cores)
-        if (!is.null(mm$data) && file.exists(mm$data)) { load_data(mm$data, quiet = TRUE); map_pref(mm$map)
-          showNotification(paste0(what, basename(f), " with its dataset ", basename(mm$data), " and its mapping (Data tab)."), type = "message", duration = 8)
+        if (use_ds(mm)) { du <- isolate(dat())$path; own <- length(mm$data) && file.exists(mm$data) && (fd_eq(du, mm$data) || identical(unname(tools::md5sum(du)), unname(tools::md5sum(mm$data))))
+          showNotification(paste0(what, basename(f), if (own) " with its dataset " else " on the final dataset ", basename(du), " and its mapping (Data tab).", if (!own && length(mm$data)) paste0(" It was saved with ", basename(mm$data), ".")), type = "message", duration = 8)
           return(invisible(TRUE)) }
         if (length(mm$map)) map_pref(mm$map)
         showNotification(paste0(what, basename(f), " - its dataset was not found (", mm$data %||% "no ##DATA", "): choose it in the Data tab."), type = "warning", duration = 8)
@@ -339,7 +340,24 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       dat(list(path = normalizePath(p, winslash = "/"), d = if (is.null(w)) d else w, conv = !is.null(w), hints = hints))
       dir.create(MB_HOME, recursive = TRUE, showWarnings = FALSE); try(writeLines(p, MB_LAST), silent = TRUE)
       updateTextInput(session, "dat_path", value = normalizePath(p, winslash = "/")); TRUE }
-    if (file.exists(MB_LAST)) isolate(load_data(readLines(MB_LAST, warn = FALSE)[1], quiet = TRUE))   # the last dataset again
+    # THE FINAL DATASET of the project: loaded at the start and whenever it is chosen; a model opened later is used with it
+    fd_eq <- function(a, b) length(a) == 1L && length(b) == 1L && identical(tolower(normalizePath(a, winslash = "/", mustWork = FALSE)), tolower(normalizePath(b, winslash = "/", mustWork = FALSE)))
+    fd_path <- function() { f <- if (is.null(final)) NULL else isolate(final()); if (is.null(f$path) || !file.exists(f$path)) NULL else f$path }
+    use_ds <- function(mm) { p <- fd_path() %||% (if (length(mm$data) && file.exists(mm$data)) mm$data else NULL); if (is.null(p)) return(FALSE)
+      own_ds(if (length(mm$data) && file.exists(mm$data) && !fd_eq(p, mm$data) && !identical(unname(tools::md5sum(p)), unname(tools::md5sum(mm$data)))) mm$data else NULL)
+      ok <- isTRUE(load_data(p, quiet = TRUE)); if (ok) map_pref(mm$map); ok }
+    own_ds <- reactiveVal(NULL)                   # the dataset the opened model was saved with, when the final one is used instead
+    if (!is.null(cur_ds)) observe(cur_ds(dat()$path))
+    if (!is.null(final)) observeEvent(final(), { p <- fd_path(); if (is.null(p) || fd_eq(p, dat()$path)) return(); mp <- tryCatch(bmap(), error = function(e) NULL); load_data(p, quiet = TRUE); if (length(mp)) map_pref(mp) }, ignoreInit = TRUE)
+    output$fd_ui <- renderUI({ f <- if (is.null(final)) NULL else final(); D <- dat(); if (is.null(f$path) || is.null(D)) return(NULL)
+      if (fd_eq(f$path, D$path)) div(class = "alert alert-success py-1 px-2 small mb-2", icon("check"), " This is the ", tags$b("final dataset"), " of the project: every model you open or change here uses it.",
+        if (!is.null(own_ds())) div("The model opened was saved with another dataset. ", actionLink(ns("fd_own"), paste("Use", basename(own_ds()), "for now"))))
+      else div(class = "alert alert-warning py-1 px-2 small mb-2", "This is not the final dataset of the project (", tags$b(basename(f$path)), "). ",
+        actionLink(ns("fd_back"), "Go back to the final dataset"), if (!is.null(ask_final)) tagList(" | ", actionLink(ns("fd_make"), "Make this one the final dataset"))) })
+    observeEvent(input$fd_back, { p <- fd_path(); if (!is.null(p)) { mp <- bmap(); load_data(p); if (length(mp)) map_pref(mp) } })
+    observeEvent(input$fd_own, { p <- own_ds(); if (!is.null(p)) { mp <- bmap(); load_data(p); if (length(mp)) map_pref(mp) } })
+    if (!is.null(ask_final)) observeEvent(input$fd_make, { D <- dat(); req(D); ask_final(list(path = D$path, t = Sys.time())) })
+    if (!is.null(fd_path())) isolate(load_data(fd_path(), quiet = TRUE)) else if (file.exists(MB_LAST)) isolate(load_data(readLines(MB_LAST, warn = FALSE)[1], quiet = TRUE))   # else the last dataset again
     # ... and the last model (a .mmdl: its own dataset + mapping). Run ONCE after the whole server is set up: a model edited by
     # hand needs the editor state (hand_pending, defined further down) - called here directly it failed silently and the
     # builder showed the graph saved behind the text instead of the text
@@ -3370,7 +3388,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       if (!is.character(md)) load_model(md, old$pos, nm) else {
         load_model(old$model %||% mg_empty(), old$pos, nm); show_text(txt)
         showNotification(paste0("This code cannot be drawn (", md, "): it is open as text. The sliders work with the text."), type = "warning", duration = 12) }
-      if (!is.null(mm$data) && file.exists(mm$data)) load_data(mm$data, quiet = TRUE)
+      if (!is.null(mm$data) && file.exists(mm$data)) load_data(mm$data, quiet = TRUE)      # (tab 3 waits for this model: its own dataset)
       map_pref(mm$map); updateRadioButtons(session, "view", selected = "mdl"); updateTabsetPanel(session, "tabs", if (is.character(md)) "pars" else "cmts")
       t3(list(file = f, name = nm, map = mm$map, words = mg_ids(sub("#.*$", "", txt)))) }, ignoreInit = TRUE)
     output$t3_bar <- renderUI({ q <- t3(); if (is.null(q)) return(NULL)

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-24 11:24, R 4.5.2, x86_64-w64-mingw32. 1296 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-24 12:12, R 4.5.2, x86_64-w64-mingw32. 1300 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -642,6 +642,10 @@
 <tr><td>28_data_tools</td><td>script csv = app csv (byte for byte)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>28_data_tools</td><td>script units csv = app units csv</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>28_data_tools</td><td>json round trip: same final dataset</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>28_data_tools</td><td>what is new: 4 rows fewer, 1 subject fewer, LWT new, WT removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>28_data_tools</td><td>what is new: 9 values of C changed, the 3 missing ones not</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>28_data_tools</td><td>final dataset: rows, columns, subjects; file unchanged</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>28_data_tools</td><td>final dataset: a file changed on the disk is noticed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_ae</td><td>hand: logistic P = plogis(-4 + 1.2 log(Cmax) + 0.5 (SEX == 1))</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_ae</td><td>hand: Emax P = 0.05 + 0.55 AUC^2 / (40^2 + AUC^2)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>4.2e-15</td><td>NA</td></tr>
 <tr><td>29_trial_simulation_ae</td><td>draws: AE = uniform < P, AE 1 then AE 2 (seed 7)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -1284,18 +1288,18 @@
 <tr><td>44_builder_data_and_mapping</td><td>hand: proposed strata = ARM and DOSE (one value per subject, 2 - 12 values)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>44_builder_data_and_mapping</td><td>hand: transit statement on Aa: MTT = (Ntr + 1) / Ktr, Ntr 3, Ktr 2</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>44_builder_data_and_mapping</td><td>PML with a transit statement</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
-<tr><td>45_builder_screen</td><td>the screen is built (a shiny tag list of HTML, more than 100 000 characters)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>253828 characters</td></tr>
+<tr><td>45_builder_screen</td><td>the screen is built (a shiny tag list of HTML, more than 100 000 characters)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>253896 characters</td></tr>
 <tr><td>45_builder_screen</td><td>hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>45_builder_screen</td><td>no control id used twice</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>45_builder_screen</td><td>every control id of the screen (sorted)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 <tr><td>45_builder_screen</td><td>number of controls</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>45_builder_screen</td><td>hand: another module name gives the same controls with its own prefix (other-...)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>45_builder_screen</td><td>hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
-<tr><td>46_builder_actions</td><td>mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
+<tr><td>46_builder_actions</td><td>mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
 <tr><td>46_builder_actions</td><td>hand: the server is a module (moduleServer) - started only by the app, never here</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
-<tr><td>46_builder_actions</td><td>every input read by the server is a control of the screen or one the server creates</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>423 inputs, 297 on the static screen, 126 created by the server; missing: </td></tr>
+<tr><td>46_builder_actions</td><td>every input read by the server is a control of the screen or one the server creates</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>426 inputs, 297 on the static screen, 129 created by the server; missing: </td></tr>
 <tr><td>46_builder_actions</td><td>inputs read by the server (sorted)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 <tr><td>46_builder_actions</td><td>hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td></td></tr>
-<tr><td>46_builder_actions</td><td>every output placeholder of the screen is filled by the server</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>88 placeholders; not filled: </td></tr>
+<tr><td>46_builder_actions</td><td>every output placeholder of the screen is filled by the server</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>89 placeholders; not filled: </td></tr>
 <tr><td>46_builder_actions</td><td>outputs filled by the server (sorted)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td></td><td></td></tr>
 </table></body></html>

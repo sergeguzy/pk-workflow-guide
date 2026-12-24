@@ -765,7 +765,7 @@ ts_cov_ui <- function(ns) {
           bslib::nav_panel("Subjects", DT::DTOutput(ns("subj"))),
           bslib::nav_panel("Specification", verbatimTextOutput(ns("spec_txt"))))))
 }
-ts_server <- function(id, project_dir = function() NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
+ts_server <- function(id, project_dir = function() NULL, final = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
   rv <- reactiveValues(spec = NULL, sim = NULL, data = NULL, stratum = "(all)", saved_n = 0)
   folder <- reactive({ p <- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "trial_simulation_no_project") else p, "trial_simulation") })
   note <- function(m, type = "error") showNotification(m, type = type, duration = if (type == "error") 10 else 5)
@@ -780,6 +780,8 @@ ts_server <- function(id, project_dir = function() NULL) moduleServer(id, functi
     updateNumericInput(session, "n", value = s$n %ts_or% 500); updateNumericInput(session, "seed", value = s$seed %ts_or% 1); rv$sim <- NULL
     if (!rv$stratum %in% c("(all)", ts_strata_keys(s))) rv$stratum <- "(all)" }
   # ---- 1 start
+  fd_last <- NULL                                            # the final dataset of the project: proposed here
+  if (!is.null(final)) observe({ p <- final()$path; s <- isolate(input$path) %ts_or% ""; if (length(p) && file.exists(p) && (!nzchar(s) || identical(s, fd_last))) { fd_last <<- p; updateTextInput(session, "path", value = p) } })
   observeEvent(input$browse, { if (!exists("native_pick")) { note("Type or paste the full path.", "message"); return() }
     later::later(function() withReactiveDomain(session, { p <- native_pick("file", isolate(input$path) %ts_or% "", "Select a dataset"); if (!is.na(p) && nzchar(p)) updateTextInput(session, "path", value = p) }), delay = 0.3) })
   observeEvent(input$path, { p <- gsub('^"|"$', "", trimws(input$path %ts_or% "")); rv$data <- NULL; if (!nzchar(p) || !file.exists(p)) return()

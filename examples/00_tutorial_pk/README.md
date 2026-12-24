@@ -40,8 +40,8 @@ The short version is below.
 00_tutorial_pk  (data.csv = data_nonmem/sim_2cmt_tlag_wt_sex_rsnlme.csv)
 
 1. Tab 1 Setup: every row green ('Check again'). Project window: New project, 'Create and open'.
-2. Tab 2 Dataset: Start; 'A NONMEM dataset -> convert it'; data_nonmem.csv of this folder; columns ID TIME EVID CMT AMT DV MDV DVID proposed; CMT 1 -> Aa; CMT 2 -> CObs (proposed); save: the proposed <project>/data_rsnlme.csv.
-3. Tab 3 Model: Start; .mdl? No; R; 'Use the dataset of step 2: ...?' Yes; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.
+2. Tab 2 Dataset: Start; 'A NONMEM dataset -> convert it'; data_nonmem.csv of this folder; no define file (No); columns ID TIME EVID CMT AMT DV MDV DVID proposed; route of CMT 1: oral; CMT 1 -> Aa; CMT 2 -> CObs (proposed); save: the proposed <project>/data_rsnlme.csv; Data tools: No; 'Is this the final dataset ...?' Yes.
+3. Tab 3 Model: Start; .mdl? No; R; the final dataset is taken without asking; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.
 4. 'Use the Model builder?' Yes; NCA: first dose, extravascular, stratum DOSE -> the Model builder opens with the data, the mapping, the covariates and CL, V, Ka of the NCA.
 5. Model builder: Library: PK model 'PK - 1 compartment, oral', PD 'No PD' -> 'Build the PK/PD model' ('Start from the NCA?' Yes; covariates kept) = A_1cmt_oral.mdl (values aside); 3 Initial estimates: 'A. Pre-fit the PK', Write these values; Run (FOCE-ELS); answer step 3 (SE, VPC by DOSE).
 6. Library: PK model 'PK - 2 compartments, oral with lag time', PD 'No PD' -> 'Build the PK/PD model' ('Start from the final estimates of the previous model?' Yes: V2, Cl2 from the curve stripping) = B_2cmt_tlag.mdl (values aside); Run - a Run while step 3 still asks: 'Start it when step 3 is done'. -2LL far lower than 1 compartment.

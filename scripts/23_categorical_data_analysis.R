@@ -348,9 +348,11 @@ ce_ui <- function(id) { ns <- NS(id)
       bslib::nav_panel("Strata table", DT::DTOutput(ns("tab")))))
 }
 # to_mb: reactiveVal shared with the Model builder: the button sends the starting values there (parameters of the categorical response)
-ce_server <- function(id, to_mb = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
+ce_server <- function(id, to_mb = NULL, final = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
   src <- reactiveVal(NULL)                                   # the last one chosen: uploaded file or pasted path
   observeEvent(input$file, src(input$file$datapath))
+  fd_last <- NULL                                            # the final dataset of the project: proposed here (another file can still be loaded)
+  if (!is.null(final)) observe({ p <- final()$path; s <- isolate(src()); if (length(p) && file.exists(p) && (is.null(s) || identical(s, fd_last))) { fd_last <<- p; src(p); updateTextInput(session, "path", value = p) } })
   observeEvent(input$path, { p <- trimws(gsub("\\\\", "/", gsub('"', "", input$path %||% ""))); if (nzchar(p) && file.exists(p)) src(p) })
   dat <- reactive({ f <- src(); req(f)
     d <- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)

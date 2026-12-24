@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From raw files to the dataset of the model</b></p><ul>
-<li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">79 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
+<li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">83 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 </ul><p><b>In the app:</b> tab 11.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
 <p><b>In RStudio:</b></p><ul>
@@ -99,9 +99,10 @@
 <ol type="1">
 <li>The original is copied to <code>data_tools/original/</code> of the project and is never written again. Your steps work on that copy.</li>
 <li>Add the steps you need (panel 2), e.g. convert <code>CObs</code> from ng/mL to mg/L: Properties, column <code>CObs</code>, unit <code>mg/L</code>, <strong>Convert the values</strong>, <strong>Add to the changes</strong>, <strong>Add the step</strong>. When the units of the dose and of the concentration do not match, a yellow box says so; it goes away once they do. Changing them is not mandatory.</li>
-<li><strong>Keep the changed dataset</strong> (blue box at the top right) writes a <strong>new</strong> file next to the first one, <code>&lt;name&gt;_changed.csv</code>. The next time it is <code>&lt;name&gt;_changed_2.csv</code>: no version is replaced. Its define file and its column mapping are written too, and tab 3 proposes this dataset.</li>
+<li><strong>Keep the changed dataset</strong> (blue box at the top right) writes a <strong>new</strong> file next to the first one, <code>&lt;name&gt;_changed.csv</code>. The next time it is <code>&lt;name&gt;_changed_2.csv</code>: no version is replaced. Its define file and its column mapping are written too, and tab 3 proposes this dataset. The app then asks “Is this the final dataset, to use for fitting or simulating?” and shows it: <strong>Yes</strong> makes the whole project use it (<a href="ch07.html">chapter 7</a>), <strong>Not yet</strong> decides nothing. <strong>No change needed: use it as it is</strong> asks the same for the dataset of tab 2.</li>
 <li>Every change adds one line to <code>data_tools/dataset_changes.csv</code>: the date, the original and the changed file with their checksums (md5: a number that changes when the file changes), rows and columns before and after, and the steps. The R script of the recipe does the same steps again.</li>
 </ol>
+<p><strong>A snapshot after each step.</strong> After every step (and in every preview) the right side shows the new dataset, with a green box: what is new compared with the dataset the step started from (rows more or fewer, new, removed or renamed columns, how many values changed, units). New columns are green in the table, changed columns yellow. “The dataset at each stage” lists the source and every step: click one to see it.</p>
 <p>The right side shows any dataset: <strong>Rows</strong> (sortable, with a search box per column) and <strong>Columns</strong> (description and unit from the define file, type, number of missing values, number of different values, range).</p>
 <p><strong>The steps.</strong></p>
 <table>
