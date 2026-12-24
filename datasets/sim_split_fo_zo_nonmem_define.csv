@@ -2,7 +2,7 @@
 "ID","Subject identifier",""
 "TIME","Time since the first dose","h"
 "AMT","Dose amount, on the dose rows only. Where it goes is given by CMT on the same row","mg"
-"DV","Observed value. What it is depends on CMT on the same row",""
+"DV","Observed value. What it is depends on CMT on the same row","mg/L"
 "EVID","Event identifier: 1 = a dose; 0 = an observation",""
 "MDV","Missing dependent variable: 1 = no observation on this row (dose row); 0 = observation",""
 "CMT","Doses: 1 = oral dose (one dose, absorbed partly first-order and partly at a constant rate). Observations: 1 = plasma concentration",""
