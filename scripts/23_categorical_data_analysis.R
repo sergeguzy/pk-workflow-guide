@@ -354,7 +354,7 @@ ce_server <- function(id, to_mb = NULL, final = NULL) moduleServer(id, function(
   fd_last <- NULL                                            # the final dataset of the project: proposed here (another file can still be loaded)
   if (!is.null(final)) observe({ p <- final()$path; s <- isolate(src()); if (length(p) && file.exists(p) && (is.null(s) || identical(s, fd_last))) { fd_last <<- p; src(p); updateTextInput(session, "path", value = p) } })
   observeEvent(input$path, { p <- trimws(gsub("\\\\", "/", gsub('"', "", input$path %||% ""))); if (nzchar(p) && file.exists(p)) src(p) })
-  dat <- reactive({ f <- src(); req(f)
+  dat <- reactive({ if (!is.null(final)) final(); f <- src(); req(f)     # read again when the final dataset is confirmed after a change on the disk
     d <- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)
     names(d) <- trimws(names(d)); d[, nzchar(names(d)), drop = FALSE] })
   output$cols <- renderUI({ d <- dat(); g <- ce_guess_cols(d); nm <- names(d)

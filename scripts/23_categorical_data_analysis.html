@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 23 Ordered categorical data: exploratory analysis - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.84</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -438,7 +438,7 @@ ce_server &lt;- function(id, to_mb = NULL, final = NULL) moduleServer(id, functi
   fd_last &lt;- NULL                                            # the final dataset of the project: proposed here (another file can still be loaded)
   if (!is.null(final)) observe({ p &lt;- final()$path; s &lt;- isolate(src()); if (length(p) &amp;&amp; file.exists(p) &amp;&amp; (is.null(s) || identical(s, fd_last))) { fd_last &lt;&lt;- p; src(p); updateTextInput(session, "path", value = p) } })
   observeEvent(input$path, { p &lt;- trimws(gsub("\\\\", "/", gsub('"', "", input$path %||% ""))); if (nzchar(p) &amp;&amp; file.exists(p)) src(p) })
-  dat &lt;- reactive({ f &lt;- src(); req(f)
+  dat &lt;- reactive({ if (!is.null(final)) final(); f &lt;- src(); req(f)     # read again when the final dataset is confirmed after a change on the disk
     d &lt;- utils::read.csv(f, check.names = FALSE, na.strings = c("", " ", ".", "NA"), stringsAsFactors = FALSE)
     names(d) &lt;- trimws(names(d)); d[, nzchar(names(d)), drop = FALSE] })
   output$cols &lt;- renderUI({ d &lt;- dat(); g &lt;- ce_guess_cols(d); nm &lt;- names(d)

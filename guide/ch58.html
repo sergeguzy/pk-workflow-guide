@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 10 Optimal sampling: D-optimal design of a clinical study - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.84</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -88,6 +88,7 @@
 <h1>58. Tab 10 Optimal sampling: D-optimal design of a clinical study</h1>
 <p><strong>Question.</strong> We have a population model and a new regimen. The clinical study allows only a few samples per patient, at times the clinic can manage. <strong>When</strong> should the samples be taken, so that the model can be fitted to the new data with the best precision?</p>
 <p><strong>The picture.</strong> A sample taken at the peak tells a lot about the absorption and little about the elimination; a trough the opposite. The <strong>Fisher information matrix</strong> (FIM) adds up, for every sample of every patient, how much it tells about each parameter. Its inverse is the expected variance of the estimates (the squared standard errors), with no simulation and no fit. A <strong>D-optimal</strong> design is the set of times that makes the determinant of the FIM as large as possible: the smallest joint confidence region of all the parameters. Same method as PFIM and PopED (first-order approximation, block-diagonal FIM).</p>
+<p><strong>Start from the study you have.</strong> The button “Take the study of the final dataset” reads the final dataset of the project and fills the regimen, the number of patients, the allowed window and the sampling times to compare with. You then change what the new study does differently. When the patients do not all have the same regimen or times, the most frequent one is taken and a green box says how many patients have it. Actual sampling times are rounded to the nominal ones. Nothing is filled until you click: this tab is often for a new regimen.</p>
 <p><strong>The constraints of the study</strong> (all in the sidebar):</p>
 <ul>
 <li><strong>Samples per patient</strong> and <strong>patients</strong>.</li>
@@ -173,130 +174,133 @@
 <ol type="1">
 <li>Dose 200 mg every 24 h, 7 doses</li>
 <li>Windows: day 1 and day 7</li>
-<li>At least 2 h between samples</li>
-<li>Time precision 1 h</li>
 </ol>
 <p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_07.webp" /></p>
 <ol type="1">
+<li>At least 2 h between samples</li>
+<li>Time precision 1 h</li>
 <li>4 samples per patient</li>
 <li>Pre-dose of day 7 for everyone</li>
+</ol>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_08.webp" /></p>
+<ol type="1">
 <li>LLOQ</li>
 </ol>
 <p>First with ONE sampling group (all patients have the same 4 times).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_08.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_09.webp" /></p>
 <ol type="1">
 <li>Click Find the optimal times</li>
 </ol>
 <p>Impossible: 4 different times cannot estimate the 5 typical values + the variances of a 2-compartment model. The message proposes the solutions: sampling groups (patients with different times), more samples, wider windows.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_09.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_10.webp" /></p>
 <ol type="1">
 <li>The message: why, and what to do</li>
 </ol>
 <p><strong>3 - Two sampling groups</strong></p>
 <p>Two groups of 30 patients, each with 4 samples (8 different times in the study). Compare with the design first proposed by the team: 1, 4, 144, 148 h | 2, 8, 144, 152 h.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_10.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_11.webp" /></p>
 <ol type="1">
 <li>2 sampling groups</li>
 <li>Open 5 Compare with</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_11.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_12.webp" /></p>
 <ol type="1">
 <li>The proposed design (groups separated by |)</li>
 <li>Click Find the optimal times</li>
 </ol>
 <p>Optimal: group 1 at 0.5, 3.5, 5.5 and 144 h; group 2 at 0.5, 9.5, 11.5 and 144 h (the absorption, the distribution and the elimination are all covered). Found in about 1 second.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_12.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_13.webp" /></p>
 <ol type="1">
 <li>The profile and the optimal times</li>
 <li>The times per group</li>
 </ol>
 <p><strong>4 - Precision and number of patients</strong></p>
 <p>Expected RSE of every parameter: the optimal design is better for all the typical values (V2: 32 % instead of 56 %). Efficiency 1.94: the proposed design would need about 116 patients to be as precise as the optimal one with 60. Below: the patients needed for a target RSE.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_13.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_14.webp" /></p>
 <ol type="1">
 <li>Click Precision</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_14.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_15.webp" /></p>
 <ol type="1">
 <li>RSE % optimal vs proposed</li>
 <li>Efficiency</li>
 </ol>
 <p><strong>5 - Sampling windows for the protocol</strong></p>
 <p>A sample is never taken exactly on time. +/- 0.5 h keeps 92 % of the information on average, +/- 1 h 88 %: write +/- 30 min in the protocol.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_15.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_16.webp" /></p>
 <ol type="1">
 <li>Click Sampling windows</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_16.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_17.webp" /></p>
 <ol type="1">
 <li>Click Compute</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_17.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_18.webp" /></p>
 <ol type="1">
 <li>Efficiency vs window</li>
 </ol>
 <p><strong>6 - The dataset of the design</strong></p>
 <p>The design as a NONMEM-like dataset (doses + sampling times of the 60 patients, GROUP column), with simulated concentrations if wanted: load it in tab 2 to simulate and fit the model (check of the design by simulation and re-estimation).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_18.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_19.webp" /></p>
 <ol type="1">
 <li>Click Dataset template</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_19.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_20.webp" /></p>
 <ol type="1">
 <li>Tick: simulated DV</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_20.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_21.webp" /></p>
 <ol type="1">
 <li>The first rows</li>
 </ol>
 <p><strong>7 - Strata: each group has its own allowed times</strong></p>
 <p>Often the groups cannot sample at any time: e.g. outpatients only at the visits 1, 3 and 5 h, other patients at 4, 6 and 8 h. Tick “Each group has its own allowed times” and give one line per group. A group with as many allowed times as samples is fixed (here with the pre-dose of day 7: 4 times, 4 samples).</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_21.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_22.webp" /></p>
 <ol type="1">
 <li>Click Design</li>
 <li>Tick: each group has its own allowed times</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_22.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_23.webp" /></p>
 <ol type="1">
 <li>Group 1: 1, 3, 5 h</li>
 <li>Group 2: 4, 6, 8 h</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_23.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_24.webp" /></p>
 <ol type="1">
 <li>Click Find the optimal times</li>
 </ol>
 <p>Both groups are fixed: the design is only evaluated. Precision tab: V2 cannot be estimated (RSE 128 %): no sample on day 1 after 8 h shows the distribution phase. Efficiency 0.84: worse than the proposed design.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_24.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_25.webp" /></p>
 <ol type="1">
 <li>Both groups fixed</li>
 <li>Only evaluated</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_25.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_26.webp" /></p>
 <ol type="1">
 <li>Click Precision</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_26.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_27.webp" /></p>
 <ol type="1">
 <li>RSE % of the fixed strata</li>
 <li>Efficiency vs the proposed design</li>
 </ol>
 <p>Now group 2 (inpatients) can be sampled any time in 2-12 h and 145-156 h. Group 1 keeps its visits; the times of group 2 are chosen to complement them: 2, 10, 12 and 144 h. Efficiency 1.90, almost the 1.94 of the free optimal design: the fixed visits of group 1 cost almost nothing.</p>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_27.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_28.webp" /></p>
 <ol type="1">
 <li>Click Design</li>
 <li>Group 2: its windows</li>
 <li>Click Find the optimal times</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_28.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_29.webp" /></p>
 <ol type="1">
 <li>Group 1 fixed, group 2 optimised</li>
 <li>Allowed times of each group (ticks) and the chosen times</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_29.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_30.webp" /></p>
 <ol type="1">
 <li>Click Precision</li>
 </ol>
-<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_30.webp" /></p>
+<p><img loading="lazy" src="../img/74_optimal_sampling_new_regimen_31.webp" /></p>
 <ol type="1">
 <li>RSE %: V2 29 % again</li>
 <li>Efficiency 1.90</li>

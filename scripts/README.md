@@ -55,7 +55,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
 | 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-22 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
-| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,143 | 2026-12-24 |
+| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,170 | 2026-12-24 |
 | 29 | `29_trial_simulation.R` | Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7) | Run the R script of the simulation and compare its csv with the one of the app | 1,586 | 2026-12-24 |
 | 30 | `30_builder_model_description.R` | Model builder: how a drawn model is stored | The kinds of flow and their equations (top of the script) | 225 | 2026-12-23 |
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |

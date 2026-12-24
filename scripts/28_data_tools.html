@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 28 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.83</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.84</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -107,7 +107,8 @@
 #             dt_define_write, dt_unit_check, dt_pk_cols, dt_unit_warn, dt_source,
 #             dt_renamed, dt_descriptions, dt_keep_original, dt_finish, dt_facts,
 #             dt_facts_txt, dt_new, dt_snap_table, dt_news_ui, dt_read_u, fd_file, fd_get,
-#             fd_set, fd_clear, fd_same, fd_server, dt_row, dt_note, dt_ui, dt_server
+#             fd_set, fd_clear, fd_same, fd_num, fd_cols, fd_addl, fd_follow, fd_server,
+#             dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #&gt;&gt;&gt; QC whole file
@@ -827,13 +828,40 @@ fd_set &lt;- function(home, path) { if (!file.exists(path)) stop("no file ", pat
 fd_clear &lt;- function(home) { f &lt;- fd_file(home); if (file.exists(f)) unlink(f); NULL }
 fd_same &lt;- function(a, b) length(a) == 1L &amp;&amp; length(b) == 1L &amp;&amp; identical(tolower(normalizePath(a, winslash = "/", mustWork = FALSE)), tolower(normalizePath(b, winslash = "/", mustWork = FALSE)))
 
+# the columns of a dataset, NONMEM (AMT, DV) or RsNLME (Aa, A1, CObs) names. The dose column is one with amounts on the DOSE records only:
+# a column like DOSE (the dose group, repeated on every row) is never taken. doses: all the dose columns found (several = several routes)
+fd_num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+fd_cols &lt;- function(d) { nm &lt;- names(d); f &lt;- function(...) { for (p in c(...)) { x &lt;- nm[grepl(p, nm, ignore.case = TRUE)]; if (length(x)) return(x[1]) }; NA_character_ }
+  g &lt;- list(id = f("^(id|subj|subject|usubjid)$"), time = f("^time$", "^(tafd|tad)$"), dv = f("^dv$", "^cobs$", "^conc$", "^(cpobs|cp|c)$", "^c[a-z0-9_]*obs$"), mdv = f("^mdv$"),
+            addl = f("^addl$"), ii = f("^ii$"), ss = f("^ss$"))
+  ob &lt;- if (is.na(g$dv)) rep(FALSE, nrow(d)) else !is.na(fd_num(d[[g$dv]])) &amp; (if (is.na(g$mdv)) TRUE else fd_num(d[[g$mdv]]) %in% 0)
+  isd &lt;- function(k) { v &lt;- fd_num(d[[k]]); p &lt;- !is.na(v) &amp; v &gt; 0; any(p) &amp;&amp; (!any(ob) || mean(p[ob]) &lt; 0.5) }
+  a &lt;- nm[grepl("^(amt|aa|a1)", nm, ignore.case = TRUE) &amp; !grepl("(rate|duration|_nm)$", nm, ignore.case = TRUE)]; if (!length(a)) a &lt;- nm[grepl("^dose$", nm, ignore.case = TRUE)]
+  a &lt;- a[order(!grepl("^amt$", a, ignore.case = TRUE))]; a &lt;- a[vapply(a, isd, NA)]; g$amt &lt;- if (length(a)) a[1] else NA_character_; g$doses &lt;- a
+  esc &lt;- function(x) gsub("([.])", "\\\\\\1", x); g$rate &lt;- f(paste0("^(rate|", esc(g$amt), "_rate)$")); g$dur &lt;- f(paste0("^(dur|duration|", esc(g$amt), "_duration)$")); g }
+# repeated doses written as ADDL / II become one row per dose (up to the last record of the subject): for the tabs in pure R
+fd_addl &lt;- function(d, id, time, amt, dv = NULL, mdv = NULL) { g &lt;- fd_cols(d); if (is.na(g$addl) || is.na(g$ii) || !length(amt) || !amt %in% names(d)) return(d)
+  t &lt;- fd_num(d[[time]]); n &lt;- fd_num(d[[g$addl]]); ii &lt;- fd_num(d[[g$ii]]); a &lt;- fd_num(d[[amt]]); n[is.na(n) | is.na(ii) | ii &lt;= 0 | is.na(a) | a &lt;= 0 | is.na(t)] &lt;- 0
+  last &lt;- stats::ave(ifelse(is.na(t), -Inf, t), as.character(d[[id]]), FUN = max); k &lt;- pmin(n, ifelse(n &gt; 0, floor((last - t) / ii), 0)); k[!is.finite(k) | k &lt; 0] &lt;- 0
+  if (!any(k &gt; 0)) return(d); w &lt;- rep(seq_len(nrow(d)), k); e &lt;- d[w, , drop = FALSE]; e[[time]] &lt;- t[w] + sequence(k[k &gt; 0]) * ii[w]
+  if (length(dv) &amp;&amp; dv %in% names(e)) e[[dv]] &lt;- NA; if (length(mdv) &amp;&amp; mdv %in% names(e)) e[[mdv]] &lt;- 1
+  d[[time]] &lt;- t; e[[g$addl]] &lt;- 0; d[[g$addl]][k &gt; 0] &lt;- 0; z &lt;- rbind(d, e); z &lt;- z[order(match(z[[id]], unique(d[[id]])), z[[time]]), , drop = FALSE]; rownames(z) &lt;- NULL; z }
+# a tab that loads its own file (8, 9): the final dataset is loaded there, another file can still be taken; a line says which one is used
+fd_follow &lt;- function(input, output, session, final, src, path_id) { last &lt;- NULL; if (is.null(final)) return(invisible())
+  observe({ f &lt;- final(); p &lt;- f$path; s &lt;- isolate(src()); if (length(p) &amp;&amp; file.exists(p)) { if (is.null(s) || identical(s, last)) { last &lt;&lt;- p; src(p); updateTextInput(session, path_id, value = p) } }
+    else if (is.null(p) &amp;&amp; !is.null(last) &amp;&amp; identical(s, last)) { last &lt;&lt;- NULL; src(NULL); updateTextInput(session, path_id, value = "") } })
+  output$fd_note &lt;- renderUI({ p &lt;- final()$path; s &lt;- src(); if (!length(p) || is.null(s)) return(NULL)
+    if (fd_same(p, s)) div(class = "alert alert-success py-1 px-2 small", icon("check"), " The final dataset of the project: ", tags$b(basename(p)))
+    else div(class = "alert alert-warning py-1 px-2 small", "This is not the final dataset of the project (", tags$b(basename(p)), "). ", actionLink(session$ns("fd_use"), "Use the final dataset")) })
+  observeEvent(input$fd_use, { p &lt;- final()$path; if (length(p) &amp;&amp; file.exists(p)) { last &lt;&lt;- p; src(p); updateTextInput(session, path_id, value = p) } }) }
+
 # the top bar (every tab): the final dataset, its snapshot, and the question. final: reactiveVal(the record or NULL); ask: reactiveVal(path):
 # asks "Is this the final dataset, to use for fitting or simulating?"; set_now: reactiveVal(path): already answered Yes (tab 2)
 fd_server &lt;- function(input, output, session, home, final, ask, set_now, current = function() NULL) {
   cand &lt;- reactiveVal(NULL); snap &lt;- reactive({ p &lt;- cand(); req(p, file.exists(p)); dt_read_u(p) })
   observeEvent(input$fd_pick, cand(input$fd_pick))        # the list only changes the candidate (an old pick never answers a later question)
   put &lt;- function(p) { f &lt;- tryCatch(fd_set(home(), p), error = function(e) conditionMessage(e)); if (is.character(f)) { showNotification(f, type = "error", duration = NULL); return(FALSE) }
-    final(f); showNotification(paste0("Final dataset: ", basename(f$path), ". The Model builder, tab 3, the automatic route, the categorical data and the trial simulation now use it."), type = "message", duration = 10); TRUE }
+    final(f); showNotification(paste0("Final dataset: ", basename(f$path), ". The Model builder, tab 3, the automatic route and the tabs 7, 8, 9 and 12 now use it; tab 10 can take its doses and sampling times."), type = "message", duration = 10); TRUE }
   output$fd_badge &lt;- renderUI({ f &lt;- final(); bad &lt;- isTRUE(f$missing) || isTRUE(f$changed)
     actionLink("fd_show", tagList(icon("table"), " Final dataset: ", if (is.null(f)) "not chosen yet" else tags$b(basename(f$path)), if (bad) tags$span(class = "text-danger", if (isTRUE(f$missing)) " (file not found)" else " (changed on the disk)")), class = "small") })
   output$fd_tbl &lt;- DT::renderDT({ d &lt;- snap(); dt_snap_table(d, n = 8) }); output$fd_facts &lt;- renderUI(tags$b(dt_facts_txt(snap())))

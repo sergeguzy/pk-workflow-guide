@@ -23,7 +23,8 @@
 #             dt_define_write, dt_unit_check, dt_pk_cols, dt_unit_warn, dt_source,
 #             dt_renamed, dt_descriptions, dt_keep_original, dt_finish, dt_facts,
 #             dt_facts_txt, dt_new, dt_snap_table, dt_news_ui, dt_read_u, fd_file, fd_get,
-#             fd_set, fd_clear, fd_same, fd_server, dt_row, dt_note, dt_ui, dt_server
+#             fd_set, fd_clear, fd_same, fd_num, fd_cols, fd_addl, fd_follow, fd_server,
+#             dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #>>> QC whole file
@@ -743,13 +744,40 @@ fd_set <- function(home, path) { if (!file.exists(path)) stop("no file ", path, 
 fd_clear <- function(home) { f <- fd_file(home); if (file.exists(f)) unlink(f); NULL }
 fd_same <- function(a, b) length(a) == 1L && length(b) == 1L && identical(tolower(normalizePath(a, winslash = "/", mustWork = FALSE)), tolower(normalizePath(b, winslash = "/", mustWork = FALSE)))
 
+# the columns of a dataset, NONMEM (AMT, DV) or RsNLME (Aa, A1, CObs) names. The dose column is one with amounts on the DOSE records only:
+# a column like DOSE (the dose group, repeated on every row) is never taken. doses: all the dose columns found (several = several routes)
+fd_num <- function(v) suppressWarnings(as.numeric(as.character(v)))
+fd_cols <- function(d) { nm <- names(d); f <- function(...) { for (p in c(...)) { x <- nm[grepl(p, nm, ignore.case = TRUE)]; if (length(x)) return(x[1]) }; NA_character_ }
+  g <- list(id = f("^(id|subj|subject|usubjid)$"), time = f("^time$", "^(tafd|tad)$"), dv = f("^dv$", "^cobs$", "^conc$", "^(cpobs|cp|c)$", "^c[a-z0-9_]*obs$"), mdv = f("^mdv$"),
+            addl = f("^addl$"), ii = f("^ii$"), ss = f("^ss$"))
+  ob <- if (is.na(g$dv)) rep(FALSE, nrow(d)) else !is.na(fd_num(d[[g$dv]])) & (if (is.na(g$mdv)) TRUE else fd_num(d[[g$mdv]]) %in% 0)
+  isd <- function(k) { v <- fd_num(d[[k]]); p <- !is.na(v) & v > 0; any(p) && (!any(ob) || mean(p[ob]) < 0.5) }
+  a <- nm[grepl("^(amt|aa|a1)", nm, ignore.case = TRUE) & !grepl("(rate|duration|_nm)$", nm, ignore.case = TRUE)]; if (!length(a)) a <- nm[grepl("^dose$", nm, ignore.case = TRUE)]
+  a <- a[order(!grepl("^amt$", a, ignore.case = TRUE))]; a <- a[vapply(a, isd, NA)]; g$amt <- if (length(a)) a[1] else NA_character_; g$doses <- a
+  esc <- function(x) gsub("([.])", "\\\\\\1", x); g$rate <- f(paste0("^(rate|", esc(g$amt), "_rate)$")); g$dur <- f(paste0("^(dur|duration|", esc(g$amt), "_duration)$")); g }
+# repeated doses written as ADDL / II become one row per dose (up to the last record of the subject): for the tabs in pure R
+fd_addl <- function(d, id, time, amt, dv = NULL, mdv = NULL) { g <- fd_cols(d); if (is.na(g$addl) || is.na(g$ii) || !length(amt) || !amt %in% names(d)) return(d)
+  t <- fd_num(d[[time]]); n <- fd_num(d[[g$addl]]); ii <- fd_num(d[[g$ii]]); a <- fd_num(d[[amt]]); n[is.na(n) | is.na(ii) | ii <= 0 | is.na(a) | a <= 0 | is.na(t)] <- 0
+  last <- stats::ave(ifelse(is.na(t), -Inf, t), as.character(d[[id]]), FUN = max); k <- pmin(n, ifelse(n > 0, floor((last - t) / ii), 0)); k[!is.finite(k) | k < 0] <- 0
+  if (!any(k > 0)) return(d); w <- rep(seq_len(nrow(d)), k); e <- d[w, , drop = FALSE]; e[[time]] <- t[w] + sequence(k[k > 0]) * ii[w]
+  if (length(dv) && dv %in% names(e)) e[[dv]] <- NA; if (length(mdv) && mdv %in% names(e)) e[[mdv]] <- 1
+  d[[time]] <- t; e[[g$addl]] <- 0; d[[g$addl]][k > 0] <- 0; z <- rbind(d, e); z <- z[order(match(z[[id]], unique(d[[id]])), z[[time]]), , drop = FALSE]; rownames(z) <- NULL; z }
+# a tab that loads its own file (8, 9): the final dataset is loaded there, another file can still be taken; a line says which one is used
+fd_follow <- function(input, output, session, final, src, path_id) { last <- NULL; if (is.null(final)) return(invisible())
+  observe({ f <- final(); p <- f$path; s <- isolate(src()); if (length(p) && file.exists(p)) { if (is.null(s) || identical(s, last)) { last <<- p; src(p); updateTextInput(session, path_id, value = p) } }
+    else if (is.null(p) && !is.null(last) && identical(s, last)) { last <<- NULL; src(NULL); updateTextInput(session, path_id, value = "") } })
+  output$fd_note <- renderUI({ p <- final()$path; s <- src(); if (!length(p) || is.null(s)) return(NULL)
+    if (fd_same(p, s)) div(class = "alert alert-success py-1 px-2 small", icon("check"), " The final dataset of the project: ", tags$b(basename(p)))
+    else div(class = "alert alert-warning py-1 px-2 small", "This is not the final dataset of the project (", tags$b(basename(p)), "). ", actionLink(session$ns("fd_use"), "Use the final dataset")) })
+  observeEvent(input$fd_use, { p <- final()$path; if (length(p) && file.exists(p)) { last <<- p; src(p); updateTextInput(session, path_id, value = p) } }) }
+
 # the top bar (every tab): the final dataset, its snapshot, and the question. final: reactiveVal(the record or NULL); ask: reactiveVal(path):
 # asks "Is this the final dataset, to use for fitting or simulating?"; set_now: reactiveVal(path): already answered Yes (tab 2)
 fd_server <- function(input, output, session, home, final, ask, set_now, current = function() NULL) {
   cand <- reactiveVal(NULL); snap <- reactive({ p <- cand(); req(p, file.exists(p)); dt_read_u(p) })
   observeEvent(input$fd_pick, cand(input$fd_pick))        # the list only changes the candidate (an old pick never answers a later question)
   put <- function(p) { f <- tryCatch(fd_set(home(), p), error = function(e) conditionMessage(e)); if (is.character(f)) { showNotification(f, type = "error", duration = NULL); return(FALSE) }
-    final(f); showNotification(paste0("Final dataset: ", basename(f$path), ". The Model builder, tab 3, the automatic route, the categorical data and the trial simulation now use it."), type = "message", duration = 10); TRUE }
+    final(f); showNotification(paste0("Final dataset: ", basename(f$path), ". The Model builder, tab 3, the automatic route and the tabs 7, 8, 9 and 12 now use it; tab 10 can take its doses and sampling times."), type = "message", duration = 10); TRUE }
   output$fd_badge <- renderUI({ f <- final(); bad <- isTRUE(f$missing) || isTRUE(f$changed)
     actionLink("fd_show", tagList(icon("table"), " Final dataset: ", if (is.null(f)) "not chosen yet" else tags$b(basename(f$path)), if (bad) tags$span(class = "text-danger", if (isTRUE(f$missing)) " (file not found)" else " (changed on the disk)")), class = "small") })
   output$fd_tbl <- DT::renderDT({ d <- snap(); dt_snap_table(d, n = 8) }); output$fd_facts <- renderUI(tags$b(dt_facts_txt(snap())))
