@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 34 Model builder: covariate search, bootstrap, profile, simulation, scenarios - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 34. Model builder: covariate search, bootstrap, profile, simulation, scenarios</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Runs these analyses on a finished fit; the covariate search, profile and simulation use scripts 11, 15 and 17.</td></tr><tr><th>Input</th><td>A finished fit, the choices of the user</td></tr><tr><th>Output</th><td>scm_log.csv, bootstrap and scenario tables</td></tr><tr><th>To check</th><td>p-value limits; number of bootstrap replicates and how many converged</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 34, click Source. Expected: 0 FAIL. This build: 13 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-22</td></tr></table>
+<table><tr><th>Does</th><td>Runs these analyses on a finished fit; the covariate search, profile and simulation use scripts 11, 15 and 17.</td></tr><tr><th>Input</th><td>A finished fit, the choices of the user</td></tr><tr><th>Output</th><td>scm_log.csv, bootstrap and scenario tables</td></tr><tr><th>To check</th><td>p-value limits; number of bootstrap replicates and how many converged</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 34, click Source. Expected: 0 FAIL. This build: 16 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="34_builder_covariates_bootstrap_scenarios.R" download>Download 34_builder_covariates_bootstrap_scenarios.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/34_builder_covariates_bootstrap_scenarios.R" download>34_builder_covariates_bootstrap_scenarios.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -93,11 +93,47 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run, mg_s3,
-#             mg_strip_val
+#  Functions: mg_scm_start, mg_scm_run, mg_boot_run, mg_prof_run, mg_sim_run, mg_scen_run,
+#             mg_s3, mg_strip_val
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G05: lines 1652-1880 of model_graph.R
+#&gt;&gt;&gt; QC piece G05: lines 1652-1928 of model_graph.R
+
+# Starting values of a model whose covariate relations differ from those of the fit in fit_dir (a relation added or removed).
+# An effect that starts at exactly 0 can stop the engine at once: a real covariate then looks worthless. Here, for every parameter
+# whose relations change: T = ETA + the covariate effects of the fit = the full deviation of each subject from the typical value;
+# linear regression of T on the covariates of the new model -&gt; slopes = the effects, intercept = the change of the typical value,
+# variance of the residuals / variance of the ETAs = the change of omega. Only starting values: NLME then estimates everything.
+# A covariate that changes over time enters with its first value; the ratio of the variances is kept between 0.05 and 20.
+mg_scm_start &lt;- function(cur, new, est, fit_dir, d, idcol) {
+  f &lt;- file.path(fit_dir %||% "", "Eta.csv"); if (!length(est$th) || !file.exists(f)) return(est)
+  et &lt;- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
+  if ("Scenario" %in% names(et)) et &lt;- et[et$Scenario == et$Scenario[1], , drop = FALSE]
+  idc &lt;- intersect(c("ID", idcol, "ID1", "ID5"), names(et))[1]; if (is.na(idc) || !idcol %in% names(d)) return(est)
+  id &lt;- as.character(d[[idcol]]); ids &lt;- as.character(et[[idc]]); cv &lt;- new$covs; pv &lt;- mg_params(new)
+  key &lt;- function(m, p) { r &lt;- m$covrel[m$covrel$par == p &amp; m$covrel$form != "iov", , drop = FALSE]; r[order(r$cov), , drop = FALSE] }
+  # the design columns of the relations of one parameter, named like the effects of the model; NULL = a form not handled here
+  dsg &lt;- function(r, p, add) { X &lt;- list()
+    for (i in seq_len(nrow(r))) { k &lt;- match(r$cov[i], cv$name); if (is.na(k) || !r$cov[i] %in% names(d)) return(NULL)
+      v &lt;- suppressWarnings(as.numeric(as.character(d[[r$cov[i]]]))); ok &lt;- is.finite(v); x &lt;- unname(tapply(v[ok], id[ok], function(z) z[1])[ids])
+      dn &lt;- paste0("d", p, "d", r$cov[i]); ctr &lt;- suppressWarnings(as.numeric(cv$center[k])); if (!is.finite(ctr)) ctr &lt;- 1
+      if (r$form[i] == "cat") for (l in setdiff(mg_lev(cv$levels[k]), cv$ref[k])) X[[paste0(dn, mg_levtag(l))]] &lt;- as.numeric(x == as.numeric(l))
+      else if (add &amp;&amp; r$form[i] %in% c("power", "exp", "lin")) X[[dn]] &lt;- x - ctr
+      else if (r$form[i] == "power") X[[dn]] &lt;- log(x / ctr) else if (r$form[i] == "exp") X[[dn]] &lt;- x - ctr else return(NULL) }
+    X }
+  for (p in unique(c(cur$covrel$par, new$covrel$par))) { a &lt;- key(cur, p); b &lt;- key(new, p); e &lt;- paste0("n", p); tv &lt;- paste0("tv", p)
+    if (identical(paste(a$cov, a$form, a$expr), paste(b$cov, b$form, b$expr)) || !e %in% names(et) || !tv %in% names(est$th)) next
+    lo &lt;- pv$lower[match(p, pv$name)]; add &lt;- grepl("^logit|^dlogit", p) || is.na(lo) || lo &lt; 0        # the same rule as mg_cov_model
+    XA &lt;- tryCatch(suppressWarnings(dsg(a, p, add)), error = function(e) NULL); XB &lt;- tryCatch(suppressWarnings(dsg(b, p, add)), error = function(e) NULL); if (is.null(XA) || is.null(XB)) next
+    y0 &lt;- suppressWarnings(as.numeric(et[[e]])); y &lt;- y0; if (!all(names(XA) %in% names(est$th))) next
+    for (n in names(XA)) y &lt;- y + est$th[[n]] * XA[[n]]
+    D &lt;- do.call(cbind, c(list(rep(1, length(y))), XB)); g &lt;- is.finite(y) &amp; rowSums(!is.finite(D)) == 0; if (sum(g) &lt; ncol(D) + 3L) next
+    q &lt;- stats::lm.fit(D[g, , drop = FALSE], y[g]); co &lt;- unname(q$coefficients); co[!is.finite(co)] &lt;- 0
+    est$th[[tv]] &lt;- if (add) est$th[[tv]] + co[1] else est$th[[tv]] * exp(co[1])
+    for (j in seq_along(XB)) est$th[[names(XB)[j]]] &lt;- signif(co[j + 1L], 4)
+    v0 &lt;- stats::var(y0[g]); w &lt;- stats::var(q$residuals) / v0
+    if (e %in% names(est$om) &amp;&amp; is.finite(w) &amp;&amp; v0 &gt; 0) est$om[[e]] &lt;- est$om[[e]] * min(20, max(0.05, w)) }
+  est }
 
 # ---- covariate search (SCM) of a drawn model. Runs in the step 3 process (tab 3): the step 3 SCM (scm_run:
 # forward inclusion / backward elimination, chi-square on the drop in -2LL) with step 3 fits (fm2_fit: validation,
@@ -118,7 +154,18 @@ mg_scm_run &lt;- function(spec_file) {
     om &lt;- est$om; for (e in names(om)) { p &lt;- sub("^n", "", e); if (p %in% pv$name &amp;&amp; is.finite(om[[e]]) &amp;&amp; om[[e]] &gt; 0) m &lt;- mg_set_par(m, p, omega = om[[e]]) }
     m }
   rid &lt;- function(rr) if (length(rr)) paste(vapply(rr, function(r) paste0(r$par, "-", r$cov), ""), collapse = ", ") else "none"
-  fit &lt;- function(est, rr, tag) { m &lt;- build(est, rr); l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+  dd &lt;- if (file.exists(B$data_file)) tryCatch(utils::read.csv(B$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", ".")), error = function(e) NULL)
+  if (!is.null(dd)) names(dd)[1] &lt;- sub("^#+\\s*", "", names(dd)[1]); idc &lt;- sub("^id=", "", grep("^id=", B$map, value = TRUE)[1])
+  tag_est &lt;- function(r) { if (!is.null(r)) { r$est$from &lt;- r$fit_dir; r$est$cmod &lt;- r$model; r$est$ofv0 &lt;- r$ofv }; r }     # the fit behind these estimates
+  # starting values from the individual effects of the current fit; a larger model that ends above the smaller one it contains did
+  # not finish: fitted again from the plain starting values, the better of the two is kept
+  fit &lt;- function(est, rr, tag) { e1 &lt;- if (is.null(est$from) || is.null(dd) || is.na(idc)) est else tryCatch(mg_scm_start(est$cmod, build(est, rr), est, est$from, dd, idc), error = function(e) est)
+    r &lt;- fit0(e1, rr, tag); more &lt;- !is.null(est$cmod) &amp;&amp; length(rr) + nrow(B$m$covrel) &gt; nrow(est$cmod$covrel)
+    if (more &amp;&amp; !identical(e1$th, est$th) &amp;&amp; (is.null(r) || r$ofv &gt; est$ofv0 + 0.01)) {
+      cat("   this fit did not improve on the smaller model it contains: fitted again from the starting value 0 of the effect\n")
+      r2 &lt;- fit0(est, rr, paste0(tag, "r")); if (!is.null(r2) &amp;&amp; (is.null(r) || r2$ofv &lt; r$ofv)) r &lt;- r2 }
+    tag_est(r) }
+  fit0 &lt;- function(est, rr, tag) { m &lt;- build(est, rr); l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
     mp &lt;- B$map; used &lt;- names(mg_cov_model(m)$decl); have &lt;- sub("=.*$", "", mp)       # covariates of this model: mapped (column of the same name)
     if (length(used)) mp &lt;- c(mp, paste0(setdiff(used, have), "=", setdiff(used, have)))
     r &lt;- tryCatch(fm2_fit(ctx, paste0("scm_", tag), l, mp, paste0(B$stem, " + covariates: ", rid(rr), " (Model builder SCM)"),
@@ -133,6 +180,7 @@ mg_scm_run &lt;- function(spec_file) {
   hr("SCM - base model (without the tested relations)")
   base &lt;- if (!is.null(B$base_fit)) { cat("Base model = the fit", basename(B$base_fit$fit_dir), "(already done)\n"); B$base_fit } else fit(list(), list(), "base")
   if (is.null(base)) { cat("The base model fit failed -&gt; no covariate search.\n"); return(invisible(NULL)) }
+  base$model &lt;- B$m; base &lt;- tag_est(base)
   res &lt;- scm_run(ctx, base, list(rels = rels, afwd = B$afwd, abwd = B$abwd), B$estargs, B$host)
   logf &lt;- file.path(B$rd, "scm_log.csv"); utils::write.csv(res$log, logf, row.names = FALSE)
   fin &lt;- res$final; fm &lt;- if (!is.null(fin$model)) fin$model else build(fin$est, res$rels)

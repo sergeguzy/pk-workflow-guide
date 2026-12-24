@@ -7,6 +7,8 @@ mb-auto_bwd
 mb-auto_bwd-label
 mb-auto_cat_go
 mb-auto_cat_ui
+mb-auto_chain_go
+mb-auto_chain_ui
 mb-auto_check
 mb-auto_cnt_go
 mb-auto_cnt_ui

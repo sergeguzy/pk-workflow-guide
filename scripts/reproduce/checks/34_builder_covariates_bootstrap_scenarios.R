@@ -8,6 +8,7 @@
 #         on the given centre) and maps its covariate columns; the scenarios table (mg_scen_run) has -2LL differences, df,
 #         likelihood-ratio p-values, AIC order and best flags equal to a hand calculation; the profile and simulation
 #         wrappers pass every setting of the specification to the step 3 functions (stubs record them).
+#         A covariate added or removed starts from the individual effects of the current fit (mg_scm_start): hand regression.
 #         NOT covered: mg_boot_run (it needs the NLME engine and RsNLME bootstrap from its first lines) and the real fits.
 .d <- Sys.getenv("QC_REPRO_DIR"); if (!nzchar(.d)) .d <- dirname(dirname(normalizePath(sys.frame(1)$ofile, winslash = "/")))
 source(file.path(.d, "qc_framework.R"))
@@ -79,4 +80,20 @@ ss <- file.path(qc_tmp("wr"), "sim.rds"); saveRDS(list(fit_dir = "F", rd = "R", 
 qc_truth("hand: profile settings passed unchanged (cores 3, nse 4, npts 9, level 0.9, 2 parameters)", as.numeric(identical(got$prof, list("F", "R", 3, 4, 9, 0.9, c("tvV", "tvCl")))), 1, 0)
 qc_truth("hand: simulation settings passed unchanged (regimen, dose point, 200 subjects, IIV, end 96 h, window 1 - 10, seed 123)",
          as.numeric(identical(got$sim, list("F", "R", "100, 12, 5", "Aa", 200, TRUE, FALSE, 96, 1, 10, 123))), 1, 0)
+# 4. starting values of a covariate added or removed (mg_scm_start), and the second fit when a larger model ends above the smaller one
+fd <- qc_tmp("start"); id <- 1:40; wt <- 50 + id; sx <- rep(0:1, 20); noise <- 0.15 * rep(c(1, -1, -1, 1), 10)
+eta <- 0.8 * log(wt / 70) + 0.6 * sx - 0.3 + noise; utils::write.csv(data.frame(Scenario = "W", ID = id, nCl = eta), file.path(fd, "Eta.csv"), row.names = FALSE)
+dd <- data.frame(ID = rep(id, each = 2), WT = rep(wt, each = 2), SEX = rep(sx, each = 2)); est <- list(th = c(tvCl = 2), om = c(nCl = 0.2))
+two <- mg_add_covrel(mg_add_covrel(m, "Cl", "WT", "power"), "Cl", "SEX", "cat"); s <- mg_scm_start(m, two, est, fd, dd, "ID"); X <- cbind(1, log(wt / 70), sx); h <- solve(t(X) %*% X, t(X) %*% eta)
+qc_truth("hand: starting values of Cl-WT + Cl-SEX = normal equations on the ETAs (typical value, both effects, omega)", unname(c(s$th[["tvCl"]], s$th[["dCldWT"]], s$th[["dCldSEX1"]], s$om[["nCl"]])),
+         c(2 * exp(h[1]), h[2], h[3], 0.2 * stats::var(as.numeric(eta - X %*% h)) / stats::var(eta)), 1e-4)
+b <- list(th = c(tvCl = 2, dCldSEX1 = 0.6), om = c(nCl = 0.01)); utils::write.csv(data.frame(Scenario = "W", ID = id, nCl = noise), file.path(fd, "Eta.csv"), row.names = FALSE)
+s <- mg_scm_start(mg_add_covrel(m, "Cl", "SEX", "cat"), m, b, fd, dd, "ID"); y <- noise + 0.6 * sx
+qc_truth("hand: Cl-SEX removed: its effect goes back into the typical value and the omega", c(s$th[["tvCl"]], s$om[["nCl"]]), c(2 * exp(mean(y)), 0.01 * min(20, stats::var(y) / stats::var(noise))), 1e-6)
+utils::write.csv(data.frame(Scenario = "W", ID = id, nCl = eta), file.path(fd, "Eta.csv"), row.names = FALSE); N <- character(0)
+fm2_fit <- function(ctx, stem, l, mstr, desc, data_file, ea, host, est, ...) { N <<- c(N, stem); o <- if (grepl("r$", stem)) 980 else 1003      # the first fit stops too early (above the base, 1000)
+  list(ofv = o, fit_dir = fd, est = list(th = c(tvCl = 2), om = c(nCl = 0.2)), npar = 6) }
+rs <- qc_tmp("retry"); utils::write.csv(dd, file.path(rs, "d.csv"), row.names = FALSE)
+B$m <- m; B$cands <- B$cands[2, ]; B$rd <- rs; B$data_file <- file.path(rs, "d.csv"); B$base_fit <- list(ofv = 1000, fit_dir = fd, est = est, npar = 5); saveRDS(B, file.path(rs, "spec.rds")); quiet(mg_scm_run(file.path(rs, "spec.rds")))
+qc_truth("hand: a larger model above the smaller one (1003 > 1000) is fitted again, the better fit (980) is kept", as.numeric(c(identical(N[1:2], c("scm_f01_ClSEX", "scm_f01_ClSEXr")), readRDS(file.path(rs, "scm_result.rds"))$ofv == 980)), c(1, 1), 0)
 qc_end()

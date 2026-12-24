@@ -12,15 +12,15 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_scout_asg,
-#             mg_scout_reach, mg_scout_core, mg_scout_ctx, mg_scout_prep, mg_scout_loop,
-#             mg_scout_ode, mg_scout_expm, mg_scout_pred, mg_scout_m2ll, mg_scout_starts,
-#             mg_scout_fit, mg_scout_bins, mg_scout_set, mg_scout_label, mg_mkv_dir,
-#             mg_scout_shapes, mg_scout_one, mg_scout_pick, mg_scout_split, mg_scout_pk,
-#             mg_scout, mg_scout_use, mg_scout_levels
+#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_graft,
+#             mg_auto_chain_run, mg_scout_asg, mg_scout_reach, mg_scout_core, mg_scout_ctx,
+#             mg_scout_prep, mg_scout_loop, mg_scout_ode, mg_scout_expm, mg_scout_pred,
+#             mg_scout_m2ll, mg_scout_starts, mg_scout_fit, mg_scout_bins, mg_scout_set,
+#             mg_scout_label, mg_mkv_dir, mg_scout_shapes, mg_scout_one, mg_scout_pick,
+#             mg_scout_split, mg_scout_pk, mg_scout, mg_scout_use, mg_scout_levels
 ###############################################################################################
 
-#>>> QC piece G13: lines 3930-4040 of model_graph.R
+#>>> QC piece G13: lines 3985-4169 of model_graph.R
 
 # ---- AUTOMATIC ROUTE FOR "MY LIST OF MODELS" WITH ANY RESPONSES (PK alone, PK + PD, scores, counts, events, Markov, together):
 #   1. the average PK of each PK structure: quick NCA + curve stripping -> Ka, lag time, Ktr of 1, 2, 3 transit compartments, transit
@@ -55,21 +55,23 @@ mg_scout_plot <- function(S, shape = S$used) { C <- S$fits[[shape]]$cells; if (i
     ggplot2::labs(title = paste0(S$o, ": ", shape), subtitle = S$fits[[shape]]$crit, x = "time bin (1 = the earliest)", y = if (m1) "mean of the bin" else "per record of the bin") }
 mg_auto_list_run <- function(A) {
   on.exit(options(pkwf.seq_ipp = NULL, pkwf.seq_tried = NULL), add = TRUE); rd <- A$rd; a_str <- A$a_str %||% 0.05; num <- function(v) suppressWarnings(as.numeric(as.character(v)))
-  status <- function(...) { x <- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE, MY LIST -", x)) }
+  status <- function(...) { x <- paste0(...); if (!grepl("^(DONE|STOPPED)", x)) x <- paste0(A$stage %||% "", x); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE, MY LIST -", x)) }
   sdat <- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", ".")); C <- A$cands; if (!length(C)) stop("the list has no model", call. = FALSE)
   st <- intersect(A$strata %||% character(0), names(sdat)); scol <- NULL; fdat <- sdat
   if (length(st) == 1L) scol <- st else if (length(st) > 1L) { fdat$STRATUM__ <- do.call(paste, c(lapply(st, function(s) paste(s, sdat[[s]])), sep = ", ")); scol <- "STRATUM__" }
-  sdir <- file.path(rd, "STARTING_VALUES"); dir.create(sdir, showWarnings = FALSE); PKC <- list(); INI <- NULL; LOG <- list(); SQ <- list(); best <- NULL; done <- list(); FITS <- list()
+  sdir <- file.path(rd, "STARTING_VALUES"); dir.create(sdir, showWarnings = FALSE); PKC <- A$pkc %||% list(); allm <- function() { L <- rbind(A$pre$ladder, do.call(rbind, LOG)); L$Step <- seq_len(nrow(L)); L }; INI <- NULL; LOG <- list(); SQ <- list(); best <- NULL; done <- list(); FITS <- list()
   bad <- function(f) is.null(f) || !is.finite(f$ofv %||% NA) || (is.finite(f$ret %||% NA) && !f$ret %in% 1:4); disc <- c("cat", "count", "tte", "markov")
   addlog <- function(lab, ref, test, t, dec, f) LOG[[length(LOG) + 1L]] <<- data.frame(Step = length(LOG) + 1L, Model = lab, `Compared with` = ref, Test = test, NPar = if (is.null(f)) NA else f$npar, `-2LL` = if (is.null(f)) NA else round(f$ofv, 3),
     dOFV = if (is.null(t)) NA else round(-t$d, 3), df = if (is.null(t)) NA else t$df, p = if (is.null(t)) NA else signif(t$p, 4), RetCode = if (is.null(f)) NA else f$ret, Decision = dec, Fit = if (is.null(f)) "FAILED" else basename(f$fit_dir), check.names = FALSE)
-  fitm <- function(e, m, tag, lab) { mstr <- paste0(names(e$map), "=", unlist(e$map)); pk <- mg_scout_split(m)$pk
+  eaof <- function(m) { ea <- A$estargs; if (any(m$obs$err %in% disc)) ea <- sub("method=[^ ]+", paste0("method=", if (any(mg_params(m)$eta)) "Laplacian" else "Naive-Pooled"), ea)
+    if (nrow(mg_trans(m)) || nrow(mg_dly(m))) ea <- sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", ea) else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) ea <- sub("ODE=MatrixExponent", "ODE=DVERK", ea, fixed = TRUE); ea }
+  mpof <- function(e, m) { mp <- unlist(e$map); x <- setdiff(names(mg_cov_model(m)$decl), names(mp)); mp[x] <- x; paste0(names(mp), "=", mp) }
+  fitm <- function(e, m, tag, lab, est = list()) { mstr <- mpof(e, m); pk <- mg_scout_split(m)$pk
     # the PK stage of the sequential fit: once per PK structure
     options(pkwf.seq_ipp = SQ[[e$pk]]$ipp, pkwf.seq_tried = SQ[[e$pk]]$tried); if (length(setdiff(m$obs$name, pk))) { mg_auto_seq_on(A, m, pk, mstr, A$data_file, rd); SQ[[e$pk]] <<- list(ipp = getOption("pkwf.seq_ipp"), tried = getOption("pkwf.seq_tried")) }
-    ea <- A$estargs; if (any(m$obs$err %in% disc)) ea <- sub("method=[^ ]+", paste0("method=", if (any(mg_params(m)$eta)) "Laplacian" else "Naive-Pooled"), ea)
-    if (nrow(mg_trans(m)) || nrow(mg_dly(m))) ea <- sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", ea) else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) ea <- sub("ODE=MatrixExponent", "ODE=DVERK", ea, fixed = TRUE)
+    ea <- eaof(m)
     l <- mg_pml(m); l[1] <- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
-    r <- tryCatch(fm2_fit(list(mdir = rd), paste0("auto_", tag), l, mstr, paste("Automatic route, my list:", lab), A$data_file, ea, A$host, list(), list()), error = function(err) { cat("   fit error:", conditionMessage(err), "\n"); NULL })
+    r <- tryCatch(fm2_fit(list(mdir = rd), paste0("auto_", tag), l, mstr, paste("Automatic route, my list:", lab), A$data_file, ea, A$host, est, list()), error = function(err) { cat("   fit error:", conditionMessage(err), "\n"); NULL })
     if (!is.null(r)) { r$model <- m; r$mstr <- mstr; r$fit_dir <- normalizePath(r$fit_dir, winslash = "/") }; r }
   for (i in seq_along(C)) { e <- C[[i]]; m <- e$m; lab <- e$label; W <- mg_scout_split(m); hr(sprintf("MODEL %d of %d: %s", i, length(C), lab))
     # ---- 1. the PK
@@ -104,9 +106,27 @@ mg_auto_list_run <- function(A) {
     else { da <- (f$ofv + 2 * f$npar) - (best$fit$ofv + 2 * best$fit$npar); win <- da < 0; t <- list(d = best$fit$ofv - f$ofv, df = NA, p = NA); tx <- sprintf("AIC (not nested): %s%.2f", if (da > 0) "+" else "", da) }
     if (bad(f) && !bad(best$fit)) win <- FALSE else if (!bad(f) && bad(best$fit)) win <- TRUE
     addlog(lab, best$lab, tx, t, paste0(if (win) "ACCEPTED" else "REJECTED", if (bad(f)) " (FIT PROBLEM)" else ""), f); cat(sprintf("-> %s: %s\n", tx, if (win) "this model becomes the best" else "the previous one stays")); if (win) best <- list(lab = lab, fit = f, i = i, chg = chg, e = e)
-    utils::write.csv(do.call(rbind, LOG), file.path(rd, "auto_structural_models.csv"), row.names = FALSE) }
+    utils::write.csv(allm(), file.path(rd, "auto_structural_models.csv"), row.names = FALSE) }
   if (is.null(best)) { status("STOPPED: no model of the list could be fitted (see the log)"); return(invisible(NULL)) }
-  lad <- do.call(rbind, LOG); utils::write.csv(lad, file.path(rd, "auto_structural_models.csv"), row.names = FALSE); utils::write.csv(INI, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
+  # ---- 4b. covariates on the parameters of the responses (the covariates of the PK stay in the model): ETA against covariate, then SCM
+  scr <- NULL; kept <- character(0); scm_dir <- NULL; bfit <- best$fit
+  if (isTRUE(A$resp_cov) && NROW(A$covs)) { status("covariates of the responses: ETA against covariate"); m <- best$fit$model; pn <- mg_params(mg_scout_core(m, mg_scout_split(m)$pk))$name
+    scr <- tryCatch(mg_auto_screen(best$fit$fit_dir, sdat, A$idcol, A$covs, A$a_eta), error = function(e) { cat("ETA test not possible:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(scr)) scr <- scr[scr$Parameter %in% setdiff(mg_params(m)$name, pn), , drop = FALSE]
+    if (!NROW(scr)) cat("No parameter of the responses has a random effect: no covariate to test on them.\n") else {
+      utils::write.csv(scr, file.path(rd, "auto_eta_covariate_screening.csv"), row.names = FALSE); print(scr[, c("ETA", "Covariate", "Type", "Statistic", "p", "Selected")], row.names = FALSE); cd <- unique(scr[scr$Selected, c("Parameter", "Covariate"), drop = FALSE])
+      if (!nrow(cd)) cat(sprintf("No trend with p < %s: no covariate on the responses.\n", A$a_eta)) else if (bad(best$fit)) cat("The best model did not converge: no covariate search on the responses.\n") else {
+        status(sprintf("covariates of the responses, search (SCM) on %d relation(s): %s", nrow(cd), paste(paste0(cd$Parameter, "-", cd$Covariate), collapse = ", "))); scm_dir <- file.path(rd, "scm"); dir.create(scm_dir, showWarnings = FALSE); file.copy(A$data_file, scm_dir, overwrite = TRUE)
+        bm <- mg_carry(m, best$fit$est); x <- setdiff(A$covdecl$name, bm$covs$name); if (length(x)) bm$covs <- rbind(bm$covs[, names(A$covdecl), drop = FALSE], A$covdecl[A$covdecl$name %in% x, , drop = FALSE])
+        # a parameter that can be negative (the logit a) takes its covariate as a difference, the others as a power: mg_cov_model chooses
+        cs <- mg_df(par = cd$Parameter, cov = cd$Covariate, form = ifelse(A$covs$type[match(cd$Covariate, A$covs$name)] == "cat", "cat", "power"), expr = "", init = NA_real_); sf <- file.path(scm_dir, "scm_spec.rds")
+        saveRDS(list(m = bm, cands = cs, map = mpof(best$e, bm), data_file = normalizePath(file.path(scm_dir, basename(A$data_file)), winslash = "/"), estargs = eaof(bm), host = A$host, rd = normalizePath(scm_dir, winslash = "/"), afwd = A$afwd, abwd = A$abwd, stem = "responses", base_fit = best$fit), sf)
+        res <- tryCatch(mg_scm_run(sf), error = function(e) { cat("COVARIATE SEARCH STOPPED:", conditionMessage(e), "\n"); NULL })
+        if (is.null(res) || !length(res$rels)) cat("No covariate kept on the responses.\n") else { rl <- vapply(res$rels, function(r) paste0(r$par, "-", r$cov), ""); fm <- res$final$model %||% bm; lab <- paste(best$lab, "+", paste(rl, collapse = ", "))
+          status("final model with the covariates of the responses"); f <- fitm(best$e, mg_carry(fm, res$final$est), "final", lab, res$final$est)
+          if (bad(f)) cat("The final refit had a problem: the model without these covariates stays the final model (see the folder scm).\n") else { d <- best$fit$ofv - f$ofv; df <- f$npar - best$fit$npar; kept <- rl
+            addlog(lab, best$lab, "covariate search (SCM)", list(d = d, df = df, p = if (d > 0 && df > 0) stats::pchisq(d, df, lower.tail = FALSE) else 1), "FINAL MODEL", f); best$fit <- f; best$lab <- lab } } } } }
+  lad <- allm(); utils::write.csv(lad, file.path(rd, "auto_structural_models.csv"), row.names = FALSE); utils::write.csv(INI, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
   fin <- best$fit; m <- fin$model; mp <- best$e$map; options(pkwf.seq_ipp = SQ[[best$e$pk]]$ipp); hr(sprintf("FINAL MODEL: %s, -2LL %s", best$lab, round(fin$ofv, 3))); print(lad[, c("Model", "Test", "NPar", "-2LL", "Decision")], row.names = FALSE)
   th <- tryCatch(utils::read.csv(file.path(fin$fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL); pv <- mg_params(m)
   if (!is.null(th)) { cmp <- data.frame(Parameter = th$Parameter, `Start (average PK + search)` = signif({ fx <- mg_pml_values(mg_pml(m))$fx; fx$value[match(th$Parameter, fx$name)] }, 4), `NLME estimate` = signif(num(th$Estimate), 4), check.names = FALSE); print(cmp, row.names = FALSE); utils::write.csv(cmp, file.path(rd, "auto_search_vs_nlme.csv"), row.names = FALSE) }
@@ -123,17 +143,71 @@ mg_auto_list_run <- function(A) {
   try(fm_finalize(fdir, fin))
   for (x in c(fin$mmdl, fin$mdl, A$data_file, file.path(rd, c("auto_search_vs_nlme.csv", "auto_structural_models.csv", "initial_estimates.csv")), list.files(sdir, sprintf("^model%d_", best$i), full.names = TRUE), unlist(lapply(vd, list.files, pattern = "\\.png$", full.names = TRUE)))) if (!is.null(x) && file.exists(x)) file.copy(x, fdir, overwrite = TRUE)
   REF <- list(); for (i in seq_len(nrow(lad))) { a <- lad$Fit[i]; b <- lad$Fit[match(lad[["Compared with"]][i], lad$Model)]; if (!is.na(b) && a != "FAILED" && b != "FAILED") REF[[normalizePath(file.path(rd, a), winslash = "/")]] <- normalizePath(file.path(rd, b), winslash = "/") }
-  RES <- list(ladder = lad, screen = NULL, base = fin$fit_dir, base_label = best$lab, final = fin$fit_dir, kept = character(0), strata = G$vpc_by, ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = NULL, t = Sys.time(), what = "list"); saveRDS(RES, file.path(rd, "auto_result.rds"))
+  REF <- c(A$pre$ref, REF); sc <- rbind(A$pre$screen, scr); RES <- list(ladder = lad, screen = sc, base = bfit$fit_dir, base_label = best$lab, final = fin$fit_dir, kept = c(A$pre_kept, kept), strata = G$vpc_by, ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = scm_dir, t = Sys.time(), what = A$what); saveRDS(RES, file.path(rd, "auto_result.rds"))
   status("report (Word + HTML)"); rep <- tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL }); if (!is.null(rep)) { RES$report <- rep; saveRDS(RES, file.path(rd, "auto_result.rds")) }
   try(writeLines(c(sprintf("AUTOMATIC RUN OF MY LIST OF MODELS %s - finished %s", basename(rd), format(Sys.time(), "%Y-%m-%d %H:%M")), "", "ALL the results of this run are in this folder:", paste0("  ", normalizePath(rd, winslash = "\\")), "",
     "REPORT (Word + HTML):", if (!is.null(rep)) paste0("  ", normalizePath(c(rep$docx, rep$html), winslash = "\\")) else "  (not made: see the log in tab 3)", "", "FINAL MODEL:", paste0("  ", normalizePath(fdir, winslash = "\\"), "   (", best$lab, ")"), "",
     "  STARTING_VALUES\\model<n>_<response>_shapes.csv   the shapes tried for each response, ranked (search in plain R)", "  STARTING_VALUES\\model<n>_<response>.png          observed vs predicted at the starting values",
     "  initial_estimates.csv                            the starting values of every model fitted", "  auto_structural_models.csv                       the models compared (likelihood ratio test or AIC)",
     "  auto_search_vs_nlme.csv                          the starting values next to the NLME estimates (final model)", "  fitmodel_auto_*                                  every fit;  VPC_*: the VPC of every response", "",
-    "No covariate search was made: open the final model in the builder and use the covariate search on it."), file.path(rd, "READ_ME_RESULTS.txt")), silent = TRUE)
+    if (identical(A$what, "chain")) c(A$note, "", "  PK\\                                              stage 1: every PK model, the covariates of the PK (PK\\scm), its GOF and VPC", "  scm\\                                             the covariates tested on the responses", paste("Covariates kept on the responses:", if (length(kept)) paste(kept, collapse = ", ") else "none"))
+    else "No covariate search was made: open the final model in the builder and use the covariate search on it."), file.path(rd, "READ_ME_RESULTS.txt")), silent = TRUE)
   status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else "DONE (no report: see the log)"); hr("AUTOMATIC ROUTE, MY LIST - DONE"); cat("FINAL folder:", fdir, "\n"); invisible(RES) }
+
+# ---- EVERYTHING IN ONE RUN (A$what = "chain"): the best PK model and its covariates first, then all the responses on it
+#   stage 1. the automatic PK route (mg_auto_run) on the concentrations alone: structure, ETA against covariates, covariate search
+#   stage 2. the PK model found put under the responses of every model of the list (mg_graft), then the route of the list: search of the
+#            starting values with this PK fixed, the complete model in NLME, comparison
+#   stage 3. ETA against covariates and covariate search on the parameters of the responses (A$resp_cov), the covariates of the PK stay
+#   stage 4. VPC of every response, one report with the models of both stages
+# THE PK MODEL P UNDER THE RESPONSES OF m: the PK part of m (what its concentrations pk and its doses need) is replaced by P.
+# Returns the model, or a text that says why it is not possible (a name of the PK missing in P, or the same name used twice)
+mg_graft <- function(P, m, pk) { K <- mg_scout_core(m, pk); pnm <- mg_params(m)$name; pnk <- mg_params(K)$name; pnp <- mg_params(P)$name; rp <- setdiff(pnm, pnk)
+  tb <- function(x, k) { d <- x[[k]]; if (is.data.frame(d)) d else mg_empty()[[k]] }
+  for (k in c("act", "avar", "proc", "secs", "tabs")) if (nrow(tb(m, k))) return("the model has action code, a procedure block, secondary parameters or output tables, which name its own PK")
+  rc <- setdiff(m$cmts$name, K$cmts$name); rd <- setdiff(m$defs$name, K$defs$name); ro <- setdiff(m$obs$name, pk)
+  voc <- function(x) unique(c(x$cmts$name, x$cmts$conc, x$cmts$vol, x$defs$name, x$obs$name, mg_params(x)$name)); vP <- voc(P); vP <- vP[nzchar(vP)]
+  new <- c(rc, m$cmts$conc[m$cmts$name %in% rc], rd, ro, rp); twice <- intersect(new[nzchar(new)], vP)
+  if (length(twice)) return(sprintf("the PK model found and the responses both use the name %s", paste(twice, collapse = ", ")))
+  fl <- m$flows[m$flows$from %in% rc | m$flows$to %in% rc, , drop = FALSE]
+  ex <- c(fl$expr, fl$factor, fl$from, fl$to, m$defs$expr[m$defs$name %in% rd], m$obs$pred[m$obs$name %in% ro], as.character(m$cmts$init[m$cmts$name %in% rc]), tb(m, "cat")$logits, tb(m, "cnt")$texpr, tb(m, "cnt")$hazard, tb(m, "tte")$texpr, tb(m, "tte")$hazard)
+  lost <- setdiff(intersect(mg_ids(ex[!is.na(ex)]), voc(K)), vP); if (length(lost)) return(sprintf("the responses depend on %s, which the PK model found does not have", paste(lost, collapse = ", ")))
+  if (nrow(tb(P, "obs")) != length(pk) || !setequal(P$obs$name, pk)) return("the concentrations are not the same")
+  add <- function(k, rows) if (nrow(rows)) { z <- tb(P, k); if (!nrow(z)) z <- rows else { for (cl in setdiff(names(z), names(rows))) rows[[cl]] <- mg_empty()[[k]][[cl]][NA_integer_][1]; z <- rbind(z, rows[names(z)]) }; rownames(z) <- NULL; P[[k]] <<- z }
+  add("cmts", m$cmts[m$cmts$name %in% rc, , drop = FALSE]); add("flows", fl); add("defs", m$defs[m$defs$name %in% rd, , drop = FALSE]); add("obs", m$obs[m$obs$name %in% ro, , drop = FALSE])
+  add("pars", tb(m, "pars")[tb(m, "pars")$name %in% rp, , drop = FALSE]); for (k in c("cat", "cnt", "tte", "mkv", "irt")) P[[k]] <- tb(m, k)
+  add("oopt", tb(m, "oopt")[tb(m, "oopt")$obs %in% ro, , drop = FALSE]); add("covs", tb(m, "covs")[!tb(m, "covs")$name %in% tb(P, "covs")$name, , drop = FALSE])
+  cr <- tb(m, "covrel"); add("covrel", cr[cr$par %in% rp, , drop = FALSE]); ob <- tb(m, "oblk"); ob <- ob[ob$par %in% rp & ob$block > 0, , drop = FALSE]
+  if (nrow(ob)) { ob$block <- ob$block + max(0L, tb(P, "oblk")$block); add("oblk", ob); oc <- tb(m, "ocov"); add("ocov", oc[oc$a %in% rp & oc$b %in% rp, , drop = FALSE]) }
+  P$opts <- tb(m, "opts"); P <- mg_set_opt(P, "closed", ""); e <- mg_check(P)$errors; if (length(e)) return(e[1]); P }
+
+mg_auto_chain_run <- function(A) { rd <- A$rd; status <- function(...) { x <- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("EVERYTHING IN ONE RUN -", x)) }
+  # ---- stage 1: the PK, in its own folder (its dataset with it)
+  B <- A$pk; pd <- file.path(rd, "PK"); dir.create(pd, showWarnings = FALSE); file.copy(A$data_file, pd, overwrite = TRUE); sdat <- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
+  status("stage 1, PK: starting values (NCA and curve stripping)"); pk <- B$m$obs$name[1]; qn <- tryCatch(mg_strip_of(B$m, sdat, B$map, pk, A$strata %||% character(0)), error = function(e) { cat("NCA not possible:", conditionMessage(e), "\n"); NULL })
+  if (!is.null(qn)) { th <- qn$tv[intersect(names(qn$tv), c("tvCl", "tvV", "tvKa", "tvTlag"))]; th <- th[is.finite(th) & th > 0]; f <- qn$tv["F"]; if (length(f) && is.finite(f) && f > 0 && f < 1) th["tvlogitF"] <- log(f / (1 - f)); B$est0 <- list(th = th) } else B$est0 <- mg_est_of(B$m)
+  for (k in c("idcol", "tcol", "estargs", "host", "docs", "drug", "study", "author", "pkr_file", "strata", "covs", "covdecl", "a_str", "a_eta", "afwd", "abwd")) B[[k]] <- A[[k]]
+  B$rd <- normalizePath(pd, winslash = "/"); B$data_file <- normalizePath(file.path(pd, basename(A$data_file)), winslash = "/"); B$ask_final <- FALSE; B$title <- ""; B$what <- "pk"; B$top <- rd; B$no_report <- TRUE
+  sf <- file.path(pd, "auto_spec.rds"); saveRDS(B, sf); P <- tryCatch(mg_auto_run(sf), error = function(e) { cat("STAGE 1 STOPPED:", conditionMessage(e), "\n"); NULL })
+  C <- A$cands; A$nest <- A$nest_own; A$pre <- NULL
+  if (is.null(P$model)) { hr("STAGE 1 GAVE NO PK MODEL"); cat("The models of the list keep their own PK.\n"); note <- "Stage 1 gave no PK model: every model of the list was fitted with its own PK, without covariates." }
+  else { note <- sprintf("PK model found in stage 1: %s%s.", P$base_label, if (length(P$kept)) paste0(", covariates: ", paste(P$rels, collapse = ", ")) else ", no covariate"); hr(paste("STAGE 2: THE RESPONSES -", note))
+    v <- mg_params(P$model); v <- as.list(stats::setNames(as.numeric(v$value), v$name)); keep <- list(); idx <- integer(0); grafted <- logical(0)
+    for (i in seq_along(C)) { e <- C[[i]]; g <- tryCatch(mg_graft(P$model, e$m, pk), error = function(err) conditionMessage(err))
+      if (is.character(g)) { cat(sprintf("%s\n   keeps its own PK: %s.\n", e$label, g)); note <- paste0(note, " ", e$label, ": own PK kept (", g, ")."); keep[[length(keep) + 1L]] <- e; idx <- c(idx, i); grafted <- c(grafted, FALSE); next }
+      key <- paste(mg_pml(g), collapse = "\n"); if (any(vapply(keep, function(z) identical(z$key, key), TRUE))) { cat(e$label, "\n   the same responses as a model above: with the PK found it is the same model, tested once.\n"); next }
+      ro <- setdiff(e$m$obs$name, pk); mp <- unlist(e$map); xc <- names(mg_cov_model(g)$decl); mo <- mp[!names(mp) %in% c(e$m$doses$cmt, pk)]; pm <- P$map; mo <- mo[!names(mo) %in% names(pm)]; mm <- c(pm, mo); xc <- setdiff(xc, names(mm)); mm[xc] <- xc
+      e$pdm <- Filter(is.list, lapply(e$pdm, function(z) { q <- tryCatch(mg_graft(P$model, z, pk), error = function(err) ""); if (is.character(q)) NULL else q }))
+      e$m <- g; e$map <- as.list(mm); e$key <- key; e$pk <- "PK found"; e$spec <- NULL; e$label <- e$resp_label %||% e$label; keep[[length(keep) + 1L]] <- e; idx <- c(idx, i); grafted <- c(grafted, TRUE) }
+    C <- keep; n <- length(idx); N <- matrix(FALSE, n, n); for (a in seq_len(n)) for (b in seq_len(n)) if (a != b) N[a, b] <- if (grafted[a] && grafted[b]) isTRUE(A$nest_resp[idx[a], idx[b]]) else if (!grafted[a] && !grafted[b]) isTRUE(A$nest_own[idx[a], idx[b]]) else FALSE
+    A$nest <- N; A$pkc <- list(`PK found` = v)
+    # the models of stage 1 in the tables and in the report of the whole run
+    L <- P$ladder; s1 <- function(x) ifelse(nzchar(x), paste0("PK: ", x), x); L$Model <- s1(L$Model); L[["Compared with"]] <- s1(L[["Compared with"]]); L$Fit <- ifelse(L$Fit == "FAILED", "FAILED", paste0("PK/", L$Fit)); L$Decision <- sub("^FINAL MODEL", "PK MODEL FOUND", L$Decision)
+    if (length(P$kept) && !is.null(P$final_row)) { Z <- P$final_row; Z$Model <- s1(Z$Model); Z[["Compared with"]] <- s1(Z[["Compared with"]]); Z$Fit <- paste0("PK/", Z$Fit); Z$Step <- nrow(L) + 1L; L <- rbind(L, Z[names(L)]) }
+    A$pre <- list(ladder = L, ref = P$ref, screen = P$screen); A$pre_kept <- P$rels }
+  A$cands <- C; A$what <- "chain"; A$stage <- "stage 2, responses: "; A$note <- note; A$pk <- NULL; R <- mg_auto_list_run(A); invisible(R) }
 #<<< QC piece G13
-#>>> QC piece G15: lines 4074-4371 of model_graph.R
+#>>> QC piece G15: lines 4203-4500 of model_graph.R
 
 # ---- SEARCH OF THE STARTING VALUES ("scout"): behind the scenes, before any NLME fit, the response models are tried in plain R.
 # The AVERAGE PK is fixed; for every other response (PD, score, count, time to event, repeated events, continuous-time Markov) the

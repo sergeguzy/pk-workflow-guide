@@ -1,4 +1,5 @@
 auto_cat_ui
+auto_chain_ui
 auto_check
 auto_cnt_ui
 auto_covs

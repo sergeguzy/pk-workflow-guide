@@ -3,7 +3,7 @@
 # Proves: without drug effect the search gives the answers known by hand - time to event: events / follow-up; count: total count /
 #         total time; score: the logits of the observed proportions; two-state Markov process: the exact rates from the observed
 #         transition proportions; the -2LL of the event model equals its closed form; the matrix exponential equals the exact one;
-#         on the simulated example the true shapes (Emax) win and the values are close to the truth. No NLME fit.
+#         on the simulated example the true shapes (Emax) win and the values are close to the truth; a PK model put under the responses of another (route Everything in one run). No NLME fit.
 .d <- Sys.getenv("QC_REPRO_DIR"); if (!nzchar(.d)) .d <- dirname(dirname(normalizePath(sys.frame(1)$ofile, winslash = "/")))
 source(file.path(.d, "qc_framework.R"))
 qc_begin("47_builder_starting_value_search", "the search of the starting values against answers known by hand")
@@ -39,4 +39,9 @@ S <- mg_scout(m, d, c(id = "ID", time = "TIME", ADDL = "ADDL", II = "II", stats:
 qc_truth("the event: the drug effect is found (Emax, constant hazard), its present shape had none", as.numeric(S$res$EVENT$best == "constant hazard, Emax"), 1, 0); qc_truth("the score: Emax up is kept", as.numeric(S$res$CAT$best == "Emax up"), 1, 0)
 v <- S$res$CAT$fits[["Emax up"]]$par; qc_truth("the score: a, b, ec50, d close to the truth (-3, 4, 1, 2)", unname(v[c("a", "b", "ec50", "d")]), c(-3, 4, 1, 2), 0.35); qc_truth("the event: h0 close to 0.001", unname(S$res$EVENT$fits[["constant hazard, Emax"]]$par[1]), 0.001, 0.3)
 M <- mg_scout_use(S, list(EVENT = "constant hazard, Emax")); qc_truth("the shapes put together: a valid model with the same responses", as.numeric(c(!length(mg_check(M)$errors), identical(M$obs$name, m$obs$name))), c(1, 1), 0)
+# ---- the PK model found put under the responses (mg_graft): the same PK gives the same model; another PK keeps the responses
+srt <- function(x) sort(trimws(mg_pml(x))); G <- mg_graft(mg_scout_core(m, pko), m, pko); qc_truth("hand: the PK of a model put back under its responses = the same model", as.numeric(is.list(G) && identical(srt(G), srt(m))), 1, 0)
+P <- mg_abs_variant(mg_tpl_pk(2, "oral"), "tr2"); P$obs$name <- pko; G <- mg_graft(P, m, pko); pn <- function(x) mg_params(x)$name; rp <- setdiff(pn(m), pn(mg_scout_core(m, pko)))
+qc_truth("hand: another PK: its parameters + those of the responses, the same responses, a valid model", as.numeric(c(setequal(pn(G), c(pn(P), rp)), identical(G$obs$name, m$obs$name), !length(mg_check(G)$errors))), c(1, 1, 1), 0)
+P$defs <- rbind(P$defs, mg_df(name = "h0", expr = "1")); qc_truth("hand: the same name in the PK and in the responses is refused", as.numeric(is.character(mg_graft(P, m, pko))), 1, 0)
 qc_end()

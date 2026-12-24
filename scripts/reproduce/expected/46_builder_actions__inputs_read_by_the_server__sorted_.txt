@@ -12,6 +12,9 @@ auto_c_kind
 auto_c_strata
 auto_cat
 auto_cat_go
+auto_ch_mod
+auto_ch_rc
+auto_chain_go
 auto_cnt_go
 auto_cores
 auto_cov
@@ -87,6 +90,7 @@ auto_t_texpr
 auto_t_time
 auto_t_ttest
 auto_tte_go
+auto_what
 avar_set
 boot_ci
 boot_cores

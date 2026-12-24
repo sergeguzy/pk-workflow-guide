@@ -11,7 +11,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#>>> QC piece B02: lines 621-1423 of model_builder.R
+#>>> QC piece B02: lines 621-1428 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui <- function(id) {
   ns <- NS(id)
@@ -525,7 +525,8 @@ mb_ui <- function(id) {
                          "Count data (number of events per interval: seizures, episodes ...)" = "count",
                          "A continuous-time Markov process (states that change over time: responder / non-responder / dropout ...)" = "markov",
                          "Time to event (first or repeated events: death, relapse, seizure, adverse event ...)" = "tte",
-                         "My list of models (Guided tab): one, two, three or more responses together, with the search of the starting values" = "list"), "pk", inline = TRUE),
+                         "My list of models (Guided tab): one, two, three or more responses together, with the search of the starting values" = "list",
+                         "Everything in one run: the best PK model and its covariates, then all the responses of my list, then their covariates" = "chain"), "pk", inline = TRUE),
           # PK + a response: fit both together, or the PK first (its post hoc values then fixed per subject) and then the response
           conditionalPanel("input.auto_what != 'pk'", ns = ns,
             div(class = "border rounded p-2 mb-2", style = "background:#f7f4fb;",
@@ -541,7 +542,8 @@ mb_ui <- function(id) {
           conditionalPanel("input.auto_what == 'pkpd'", ns = ns, uiOutput(ns("auto_pkpd_ui"))),
           conditionalPanel("input.auto_what == 'markov'", ns = ns, uiOutput(ns("auto_mkv_ui"))),
           conditionalPanel("input.auto_what == 'count'", ns = ns, uiOutput(ns("auto_cnt_ui"))),
-          conditionalPanel("input.auto_what == 'list'", ns = ns, uiOutput(ns("auto_list_ui"))),
+          conditionalPanel("input.auto_what == 'chain'", ns = ns, uiOutput(ns("auto_chain_ui"))),
+          conditionalPanel("input.auto_what == 'list' || input.auto_what == 'chain'", ns = ns, uiOutput(ns("auto_list_ui"))),
           conditionalPanel("input.auto_what == 'pk'", ns = ns,
           # the two questions first: who picks the structural model, and how the drug is given (= the dose points)
           div(class = "border rounded p-2 mb-2", style = "background:#f4f9f4;",
@@ -574,8 +576,9 @@ mb_ui <- function(id) {
             div(class = "small text-muted mb-1", "The rule is the likelihood ratio test (LRT): a bigger nested model is kept when its drop in -2LL is ",
                 "significant (chi-square, degrees of freedom = the extra parameters). With the precision box ticked, a model the LRT accepts ",
                 "is still rejected when one of its new parameters is poorly estimated (e.g. a 3rd compartment with RSE 150 %).")),
-          checkboxInput(ns("auto_ask"), "When the model is found, ask me (tab 3) for the goodness-of-fit plots and which VPC (VPC / pcVPC, strata, y axis, replicates)", TRUE),
-          div(class = "small fw-bold mt-1", "2. Covariates (ETA versus covariate tests)"),
+          checkboxInput(ns("auto_ask"), "When the model is found, ask me (tab 3) for the goodness-of-fit plots and which VPC (VPC / pcVPC, strata, y axis, replicates)", TRUE)),
+          conditionalPanel("input.auto_what == 'pk' || input.auto_what == 'chain'", ns = ns,
+          div(class = "small fw-bold mt-1", "Covariates (ETA versus covariate tests)"),
           uiOutput(ns("auto_covs")),
           row(w(150, numericInput(ns("auto_aeta"), "Trend if p <", 0.01, min = 1e-6, max = 0.5, step = 0.005)),
               w(130, numericInput(ns("auto_fwd"), "SCM: add if p <", 0.05, min = 1e-6, max = 0.5, step = 0.01)),
@@ -605,6 +608,8 @@ mb_ui <- function(id) {
             div(class = "pk-btns", actionButton(ns("auto_pkpd_go"), "Run the PK/PD automatically", class = "btn-success", icon = icon("wand-magic-sparkles")))),
           conditionalPanel("input.auto_what == 'list'", ns = ns,
             div(class = "pk-btns", actionButton(ns("auto_list_go"), "Run my list automatically", class = "btn-success", icon = icon("wand-magic-sparkles")))),
+          conditionalPanel("input.auto_what == 'chain'", ns = ns,
+            div(class = "pk-btns", actionButton(ns("auto_chain_go"), "Run everything in one run", class = "btn-success", icon = icon("wand-magic-sparkles")))),
           uiOutput(ns("auto_info")))),
         tabPanel("Run", value = "run", div(class = "mt-2",
           div(class = "small text-muted mb-1", "Fits THIS model (drawn or edited by hand) to the dataset of the Data tab with the step 3 engine: ",

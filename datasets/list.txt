@@ -98,6 +98,8 @@ sim_auto_cat_pk_emax_rsnlme.csv
 sim_auto_cat_pk_emax_true_parameters.csv
 sim_auto_cat_pk_hill_rsnlme.csv
 sim_auto_cat_pk_hill_true_parameters.csv
+sim_auto_chain_pk_count_score_rsnlme.csv
+sim_auto_chain_pk_count_score_true_parameters.csv
 sim_auto_cnt_dose_nb_rsnlme.csv
 sim_auto_cnt_dose_nb_true_parameters.csv
 sim_auto_cnt_pk_zip_rsnlme.csv

@@ -12,7 +12,7 @@
 #             mg_tpl_mkv, mg_tpl_mkv_expo, mg_mkv_pos
 ###############################################################################################
 
-#>>> QC piece G18: lines 4589-4881 of model_graph.R
+#>>> QC piece G18: lines 4718-5010 of model_graph.R
 
 # ---- built-in models (the library starts with them) ------------------------------------------------
 # route "iv", "oral" or "ivoral" (IV and oral doses in the same study: IV into A1 (bolus or infusion = inf),

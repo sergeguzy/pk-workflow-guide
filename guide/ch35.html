@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic route: let the app find the best PK model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -645,7 +645,54 @@
 <li><strong>The VPC of every response</strong> and the report.</li>
 </ol>
 <p>What to do: make the models in the Guided tab and add them to the list; open one of them in the builder; map its responses in the Data tab; then come here, tick the models and click <strong>Run my list automatically</strong>. The model that is in the builder is offered too, even when it was drawn by hand. The models compared must have the same responses: a -2LL of other data cannot be compared.</p>
-<p>In the results folder, <code>STARTING_VALUES</code> holds the shapes tried for each response and a plot of the observed against the predicted values; <code>auto_search_vs_nlme.csv</code> shows the starting values next to the NLME estimates. This route does not search covariates: open the final model in the builder and run the covariate search on it.</p>
+<p>In the results folder, <code>STARTING_VALUES</code> holds the shapes tried for each response and a plot of the observed against the predicted values; <code>auto_search_vs_nlme.csv</code> shows the starting values next to the NLME estimates. This route does not search covariates: choose <strong>Everything in one run</strong> (next section) for that, or open the final model in the builder and run the covariate search on it.</p>
+<h3 id="everything-in-one-run-the-pk-its-covariates-then-all-the-responses-and-theirs">Everything in one run: the PK, its covariates, then all the responses and theirs</h3>
+<p>At the top of the Automatic tab, choose <strong>Everything in one run</strong>. One click does the whole model development, without a question on the way:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What the app does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. The PK</strong></td>
+<td>Fits the PK models you ticked to the concentrations alone and keeps the best one. Then it tests the covariates on its parameters. This is the PK route of this chapter; its results are in the folder <code>PK</code>.</td>
+</tr>
+<tr>
+<td><strong>2. The responses</strong></td>
+<td>Puts the PK model found, with its covariates and its estimates, under the responses of every model of your list. It searches their starting values with this PK fixed, then fits each complete model in NLME and compares them.</td>
+</tr>
+<tr>
+<td><strong>3. Their covariates</strong></td>
+<td>Tests the covariates on the parameters of the responses. The covariates of the PK stay in the model.</td>
+</tr>
+<tr>
+<td><strong>4. The results</strong></td>
+<td>The VPC of every response and one report that shows the models of all the stages.</td>
+</tr>
+</tbody>
+</table>
+<p>What to do:</p>
+<ol type="1">
+<li>Guided tab: describe the responses, and add one or more models to your list. Their PK part does not matter much: it is replaced.</li>
+<li>Open one of them in the builder and map its columns in the Data tab, the concentration too.</li>
+<li>Automatic tab, <strong>Everything in one run</strong>: pick the PK models to test, the models of the list, the covariates; then <strong>Run everything in one run</strong>.</li>
+</ol>
+<p>Good to know:</p>
+<ul>
+<li><strong>Every model is one fit.</strong> The PK models of the app and the covariates of both stages add up. Start with a few PK models.</li>
+<li>Two models of the list that differ only by their PK become the same model in stage 2: the app fits it once.</li>
+<li>A PK of your list that is not among the models of the app (a split dose, a saturable elimination …) is offered as a PK model to test.</li>
+<li>Only the parameters with a random effect can get a covariate, because the test compares the individual effects (ETAs) with the covariate. For a score, a count or an event, that is the baseline.</li>
+<li>When the responses cannot use the PK model found (for example the same parameter name twice), that model keeps its own PK. The log and <code>READ_ME_RESULTS.txt</code> say so.</li>
+<li>The model needs one concentration response. With a metabolite, use <strong>My list of models</strong>.</li>
+</ul>
 <div class="pn"><span><a href="ch34.html">&larr; 34. Initial value of a compartment (sequence)</a></span><span><a href="ch36.html">36. Automatic route: a categorical score &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

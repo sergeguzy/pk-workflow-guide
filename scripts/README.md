@@ -61,8 +61,8 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
 | 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 402 | 2026-12-23 |
 | 33 | `33_builder_pml_code.R` | Model builder: from the drawing to the PML code | The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml) | 747 | 2026-12-24 |
-| 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 229 | 2026-12-22 |
-| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 685 | 2026-12-24 |
+| 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 277 | 2026-12-24 |
+| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 692 | 2026-12-24 |
 | 36 | `36_builder_quick_nca_and_pd_models.R` | Model builder: quick NCA, PD models, average PK | CL and V against script 04; the indirect response equations | 275 | 2026-12-22 |
 | 37 | `37_builder_automatic_categorical.R` | Model builder: automatic route, categorical data | Starting values against final estimates; the VPC proportions | 152 | 2026-12-21 |
 | 38 | `38_builder_automatic_count.R` | Model builder: automatic route, count data | The rates of one group; the choice between count models | 223 | 2026-12-21 |
@@ -72,9 +72,9 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 206 | 2026-12-23 |
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 293 | 2026-12-24 |
 | 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 620 | 2026-12-24 |
-| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 803 | 2026-12-24 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,507 | 2026-12-24 |
-| 47 | `47_builder_starting_value_search.R` | Model builder: search of the starting values, automatic route of my list | One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit) | 409 | 2026-12-24 |
+| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 808 | 2026-12-24 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,553 | 2026-12-24 |
+| 47 | `47_builder_starting_value_search.R` | Model builder: search of the starting values, automatic route of my list | One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit) | 483 | 2026-12-24 |
 
 ## Not in this folder
 

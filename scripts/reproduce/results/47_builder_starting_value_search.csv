@@ -12,3 +12,6 @@
 "47_builder_starting_value_search","the score: a, b, ec50, d close to the truth (-3, 4, 1, 2)","PASS",0.1411,""
 "47_builder_starting_value_search","the event: h0 close to 0.001","PASS",0.0909999999999999,""
 "47_builder_starting_value_search","the shapes put together: a valid model with the same responses","PASS",0,""
+"47_builder_starting_value_search","hand: the PK of a model put back under its responses = the same model","PASS",0,""
+"47_builder_starting_value_search","hand: another PK: its parameters + those of the responses, the same responses, a valid model","PASS",0,""
+"47_builder_starting_value_search","hand: the same name in the PK and in the responses is refused","PASS",0,""

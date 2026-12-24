@@ -12,7 +12,7 @@
 #  Functions: mg_auto_pkpd_run, mg_seq_prepare, mg_seq_data
 ###############################################################################################
 
-#>>> QC piece G12: lines 3650-3929 of model_graph.R
+#>>> QC piece G12: lines 3705-3984 of model_graph.R
 
 # ---- AUTOMATIC PK/PD ROUTE (continuous PD: direct Emax or indirect response), on top of the PK model of the builder:
 #   1. the PD model added to the PK model (any PK model the PK route handles: IV, oral, IV + oral, infusions, 1-3 compartments):
@@ -294,7 +294,7 @@ mg_auto_pkpd_run <- function(A) {
   invisible(RES)
 }
 #<<< QC piece G12
-#>>> QC piece G14: lines 4041-4073 of model_graph.R
+#>>> QC piece G14: lines 4170-4202 of model_graph.R
 # <- end of the route of my list
 
 # ---- SEQUENTIAL PK/PD (IPP): the PK parameters fixed per subject at the post hoc values of an earlier PK fit,

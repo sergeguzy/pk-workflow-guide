@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -98,7 +98,7 @@
 #             mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G06: lines 1881-2565 of model_graph.R
+#&gt;&gt;&gt; QC piece G06: lines 1929-2620 of model_graph.R
 mg_carry &lt;- function(m, est) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; known &lt;- character(0)
   for (n in names(th)) { b &lt;- sub("^tv", "", n); v &lt;- unname(th[[n]]); if (!is.finite(v)) next
@@ -414,12 +414,16 @@ mg_auto_run &lt;- function(spec_file) {
   if (identical(A$what, "markov")) return(mg_auto_mkv_run(A))           # continuous-time Markov: the transition proportions
   if (identical(A$what, "tte")) return(mg_auto_tte_run(A))              # time to event: the Kaplan-Meier search
   if (identical(A$what, "list")) return(mg_auto_list_run(A))            # the user's own list: any responses together
+  if (identical(A$what, "chain")) return(mg_auto_chain_run(A))          # the PK and its covariates, then all the responses
   if (identical(A$what, "pkpd")) return(mg_auto_pkpd_run(A))            # PK/PD: the average PK, then the Emax / indirect response
-  status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE -", x)) }
+  status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE -", x))
+    if (!is.null(A$top)) writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), paste("stage 1, PK:", x)), file.path(A$top, "auto_status.txt")) }        # one part of a longer run: its status there too
   sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
   cur &lt;- A$m; dkey &lt;- cur$doses$cmt[1]
   # the map of a candidate model: id, time, its dose point, its response(s), the optional columns, its covariates
-  mapof &lt;- function(m, dmap = NULL) { mp &lt;- A$map; dcol &lt;- mp[[dkey]]
+  # DM = the columns of the best model once the search is over: its final fit and its covariate search must read the same doses
+  DM &lt;- NULL
+  mapof &lt;- function(m, dmap = DM) { mp &lt;- A$map; dcol &lt;- mp[[dkey]]
     mp &lt;- mp[!names(mp) %in% c(cur$doses$cmt, cur$obs$name, cur$covs$name, A$covs$name)]   # not the covariates of the builder model: each model maps its own
     # a dose point of the builder model (IV + oral: A1 and Aa) keeps its own column; a new one (Weibull sites) = the first dose column
     # dmap (candidates from the components): the column of EVERY dose point, worked out in the app. It is needed
@@ -488,7 +492,7 @@ mg_auto_run &lt;- function(spec_file) {
     f &lt;- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
               paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est,
               dmap = e$dmap)
-    list(label = lab, id = e$id, ncmt = e$ncmt %||% NA_integer_, abs = "spec", lag = FALSE, fit = f, spec = e$spec) }
+    list(label = lab, id = e$id, ncmt = e$ncmt %||% NA_integer_, abs = "spec", lag = FALSE, fit = f, spec = e$spec, dmap = e$dmap) }
   run1 &lt;- function(n, ab, from) { lab &lt;- labof(n, ab)
     status(sprintf("structural model: %s", lab))
     bad_from &lt;- !is.null(from) &amp;&amp; !is.null(from$fit) &amp;&amp; isTRUE(is.finite(from$fit$ret) &amp;&amp; from$fit$ret &gt; 3)
@@ -614,7 +618,7 @@ mg_auto_run &lt;- function(spec_file) {
   if (is.null(best)) { status("STOPPED: no structural model could be fitted"); return(invisible(NULL)) }
   lg_df &lt;- do.call(rbind, LOG); utils::write.csv(lg_df, file.path(rd, "auto_structural_models.csv"), row.names = FALSE)
   hr("STRUCTURAL MODELS - summary"); print(lg_df, row.names = FALSE, right = FALSE)
-  base &lt;- best$fit; base$label &lt;- best$label
+  base &lt;- best$fit; base$label &lt;- best$label; DM &lt;- best$dmap
   cat(sprintf("\nBEST STRUCTURAL MODEL (base model): %s, -2LL = %.3f\n", best$label, base$ofv))
   excl &lt;- unname(unlist(A$map[!names(A$map) %in% c(cur$covs$name, A$covs$name)]))
   base &lt;- fm_show_gof(base, paste("BASE MODEL -", best$label))
@@ -626,7 +630,7 @@ mg_auto_run &lt;- function(spec_file) {
     cat(sprintf("\nETA versus covariates (selected if p &lt; %s):\n", A$a_eta)); print(scr[, c("ETA", "Covariate", "Type", "Statistic", "p", "Selected")], row.names = FALSE, right = FALSE) }
   else cat("\nNo ETA / covariate to screen.\n")
   pv &lt;- mg_params(best$fit$model); cand &lt;- if (!is.null(scr)) unique(scr[scr$Selected &amp; scr$Parameter %in% pv$name, c("Parameter", "Covariate"), drop = FALSE]) else NULL
-  fin &lt;- base; fin_model &lt;- best$fit$model; kept &lt;- character(0); scm_dir &lt;- NULL
+  fin &lt;- base; fin_model &lt;- best$fit$model; kept &lt;- rels &lt;- character(0); scm_dir &lt;- NULL; frow &lt;- NULL
   # ---- 3. SCM on the relations with a trend
   if (!is.null(cand) &amp;&amp; nrow(cand)) {
     status(sprintf("covariate search (SCM) on %d relation(s): %s", nrow(cand), paste(paste0(cand$Parameter, "-", cand$Covariate), collapse = ", ")))
@@ -638,11 +642,13 @@ mg_auto_run &lt;- function(spec_file) {
                  host = A$host, rd = normalizePath(scm_dir, winslash = "/"), afwd = A$afwd, abwd = A$abwd, stem = paste("automatic", best$label), base_fit = base), sf)
     res &lt;- mg_scm_run(sf)
     if (!is.null(res) &amp;&amp; length(res$rels)) {
-      kept &lt;- vapply(res$rels, function(r) r$cov, ""); fm &lt;- res$final$model %||% bm
+      kept &lt;- vapply(res$rels, function(r) r$cov, ""); rels &lt;- vapply(res$rels, function(r) paste0(r$par, "-", r$cov), ""); fm &lt;- res$final$model %||% bm
       status(paste("final model:", best$label, "+", paste(vapply(res$rels, function(r) paste0(r$par, "-", r$cov), ""), collapse = ", ")))
       f2 &lt;- fitm(mg_carry(fm, res$final$est), "auto_final", paste0("Automatic route: FINAL MODEL = ", best$label, " + ",
                  paste(vapply(res$rels, function(r) paste0(r$par, "-", r$cov), ""), collapse = ", ")), res$final$est)
-      if (!is.null(f2)) { fin &lt;- f2; fin$label &lt;- "final covariate model"; fin_model &lt;- fm; REF[[f2$fit_dir]] &lt;- base$fit_dir }
+      if (!is.null(f2)) { fin &lt;- f2; fin$label &lt;- "final covariate model"; fin_model &lt;- fm; REF[[f2$fit_dir]] &lt;- base$fit_dir; t2 &lt;- lrt(base, f2)
+        frow &lt;- stats::setNames(mg_df(Step = 0L, Model = paste(best$label, "+", paste(rels, collapse = ", ")), `Compared with` = best$label, Test = "covariate search (SCM)", NPar = f2$npar, `-2LL` = round(f2$ofv, 3), dOFV = round(f2$ofv - base$ofv, 3),
+          df = t2$df, p = signif(t2$p, 4), RetCode = f2$ret, Decision = "PK MODEL FOUND", Fit = basename(f2$fit_dir)), c("Step", "Model", "Compared with", "Test", "NPar", "-2LL", "dOFV", "df", "p", "RetCode", "Decision", "Fit")) }
       else cat("The final refit failed: the SCM final fit is used.\n")
     } else cat("\nNo covariate relation kept by the SCM: the final model is the base model.\n")
   } else cat(sprintf("\nNo ETA-covariate trend with p &lt; %s: no covariate search; the final model is the base model.\n", A$a_eta))
@@ -723,13 +729,14 @@ mg_auto_run &lt;- function(spec_file) {
   mmf &lt;- file.path(fdir, basename(fin$mmdl)); if (file.exists(mmf)) writeLines(sub("^##DATA .*$", paste0("##DATA ", basename(A$data_file)), readLines(mmf, warn = FALSE)), mmf)
   file.copy(file.path(rd, c("auto_structural_models.csv", "auto_eta_covariate_screening.csv")), fdir, overwrite = TRUE)
   RES &lt;- list(ladder = lg_df, screen = scr, base = base$fit_dir, base_label = best$label, final = fin$fit_dir, kept = kept, strata = strata,
-              ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = scm_dir, t = Sys.time())
+              ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = scm_dir, t = Sys.time(),
+              model = mg_carry(fin$model, fin$est), map = { x &lt;- mapof(fin$model); stats::setNames(sub("^[^=]*=", "", x), sub("=.*$", "", x)) }, rels = rels, final_row = frow)
   saveRDS(RES, file.path(rd, "auto_result.rds"))
   # ---- 5. report
-  status("report (Word + HTML)")
-  rep &lt;- tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL })
+  if (!isTRUE(A$no_report)) status("report (Word + HTML)")
+  rep &lt;- if (isTRUE(A$no_report)) NULL else tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL })
   if (!is.null(rep)) { RES$report &lt;- rep; saveRDS(RES, file.path(rd, "auto_result.rds")) }
-  status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else "DONE (no report: see the log)")
+  status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else if (isTRUE(A$no_report)) "DONE" else "DONE (no report: see the log)")
   # where everything is (a text file in the run folder; also shown at the top of the Automatic tab)
   try(writeLines(c(sprintf("AUTOMATIC RUN %s - finished %s", basename(rd), format(Sys.time(), "%Y-%m-%d %H:%M")), "",
     "ALL the results of this run are in this folder:", paste0("  ", normalizePath(rd, winslash = "\\")), "",
@@ -778,7 +785,7 @@ mg_auto_report &lt;- function(A, RES) {
   # the automatic routes of the other responses: a title that says what was modelled (not "pharmacokinetic")
   tl &lt;- c(cat = "Population analysis of a categorical score", count = "Population analysis of count data", markov = "Population continuous-time Markov analysis",
           tte = "Population time-to-event analysis", pkpd = "Population pharmacokinetic-pharmacodynamic analysis",
-          list = "Population analysis of the pharmacokinetics and the responses")
+          list = "Population analysis of the pharmacokinetics and the responses", chain = "Population analysis of the pharmacokinetics and the responses")
   if (!nzchar(A$title %||% "") &amp;&amp; isTRUE(RES$what %in% names(tl)))
     meta$title &lt;- paste0(tl[[RES$what]], if (nzchar(meta$drug %||% "")) paste0(" of ", meta$drug) else "", if (nzchar(meta$study %||% "")) paste0(" - study ", meta$study) else "")
   meta$auto &lt;- list(ladder = RES$ladder, screen = RES$screen, a_str = A$a_str, a_eta = A$a_eta, afwd = A$afwd, abwd = A$abwd, strata = RES$strata)

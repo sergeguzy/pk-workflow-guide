@@ -55,13 +55,14 @@
 #    - AUTOMATIC TIME TO EVENT (mg_auto_tte_run): hazard model -> Kaplan-Meier search of the in
 #    - AUTOMATIC PK/PD (mg_auto_pkpd_run): the PK model of the builder + Emax / indirect respon
 #    - MY LIST WITH ANY RESPONSES (mg_auto_list_run): the models of the Guided list (and the on
+#    - EVERYTHING IN ONE RUN (mg_auto_chain_run): the PK models to test (those of the app for t
 #    - SEARCH OF THE STARTING VALUES in the builder (mg_scout): a proposal; nothing changes bef
 #    - initial estimates before the automatic route: from the step 3 NCA or a fit if there is o
 #    - GUIDED STEPS (Back / Next): the whole model made in the builder, in order
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1424-4930 of model_builder.R
+#>>> QC piece B03: lines 1429-4981 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL, final = NULL, ask_final = NULL, cur_ds = NULL) {   # final: the final dataset of the project (used for every model); cur_ds: the dataset loaded here   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -3218,13 +3219,13 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       div(class = "border rounded p-2 mb-2", style = "background:#f4f6fb;",
         div(class = "small text-muted mb-2", "Each model of the list is complete: its PK and all its responses. ", tags$b("(1)"), " the average PK (quick NCA, curve stripping, the starting values of the transit and delay models), then fixed; ",
           tags$b("(2)"), " the search of the starting values of every other response in plain R; ", tags$b("(3)"), " the complete model in NLME; ", tags$b("(4)"), " compared with the best so far (likelihood ratio test when one contains the other, else AIC); ",
-          tags$b("(5)"), " VPC of every response and the report. No covariate search here: do it afterwards on the final model."),
+          tags$b("(5)"), " VPC of every response and the report.", if (identical(input$auto_what, "chain")) " In one run, the PK part of these models is replaced by the PK model found in stage 1." else " No covariate search here: choose Everything in one run above for that, or do it afterwards on the final model."),
         if (!length(ok)) div(class = "alert alert-warning py-1 px-2 small", "No model ready. Make the models in the Guided tab (Add to my list of models), open one of them in the builder and map its responses in the Data tab.")
         else checkboxGroupInput(ns("auto_l_sel"), tags$span(class = "fw-bold", "1. The models, in this order"), stats::setNames(ids, vapply(ok, `[[`, "", "label")), if (is.null(was) || !length(intersect(was, ids))) (if (length(mine)) mine else ids) else intersect(was, ids), width = "100%"),
         if (length(no)) div(class = "small text-muted mb-2", tags$b("Not possible now: "), tags$ul(class = "mb-0", lapply(no, function(e) tags$li(e$label, ": ", e$why, ".")))),
         checkboxInput(ns("auto_l_shapes"), "2. Let the search choose the best shape of each response (drug effect, time effect, PD model). Off = my shapes, only their starting values", iso("auto_l_shapes", FALSE), width = "100%"),
         selectizeInput(ns("auto_l_strata"), tags$span(class = "fw-bold", "3. Strata (average PK and VPC; none = all subjects together)"), cand, iso("auto_l_strata", st0), multiple = TRUE, width = "100%", options = list(plugins = list("remove_button"), placeholder = "none: all subjects together")),
-        checkboxInput(ns("auto_l_ask"), "When the model is found, ask me (tab 3) how to stratify the VPC and how many replicates", iso("auto_l_ask", TRUE))) })
+        if (!identical(input$auto_what, "chain")) checkboxInput(ns("auto_l_ask"), "When the model is found, ask me (tab 3) how to stratify the VPC and how many replicates", iso("auto_l_ask", TRUE))) })
     observeEvent(input$auto_list_go, { X <- acat_cols()
       if (is.null(X)) { showNotification("Load the dataset and map ID and time first (Data tab).", type = "error"); return() }
       L <- Filter(function(e) !nzchar(e$why) && e$id %in% input$auto_l_sel, alist_cands()); if (!length(L)) { showNotification("Choose at least one model of the list.", type = "error"); return() }
@@ -3240,6 +3241,52 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       auto_dir(rd); mgf <- normalizePath(file.path(ad, "model_graph.R"), winslash = "/"); dq <- function(x) paste(deparse(unname(x)), collapse = "")
       run_req(list(main = sprintf("{ source(%s, encoding = 'UTF-8'); mg_auto_run(%s) }", dq(mgf), dq(sf)), label = "the automatic route of my list of models", t = Sys.time(), rd = rd))
       showNotification(sprintf("Automatic route sent to tab 3: %d model(s) of the list%s.", length(C), if (sh) ", the shapes chosen by the search" else ""), type = "message", duration = 10) })
+    # ---- EVERYTHING IN ONE RUN (mg_auto_chain_run): the PK models to test (those of the app for this route + the PK of the models of the
+    # list the app does not have), the covariates, then the responses of the list on the PK model found
+    chain_std <- function(s) !length(s$mets) && identical(s$elim, "linear") && all(vapply(s$routes, function(r) r$split == 1L && r$delay == "none" && !nzchar(r$expr), TRUE)) && all(vapply(s$peri, function(p) p$ways == 2L && p$kinetics == "linear" && !nzchar(p$expr), TRUE))
+    chain_pk <- reactive({ R <- auto_route(); mp <- bmap(); if (is.null(R) || is.null(mp)) return(list(why = "Choose the dataset and map it (Data tab) first.")); m <- rv$m; d <- m$doses; po <- pk_obs_of(m)
+      if (length(po) != 1L) return(list(why = "The model in the builder needs ONE concentration response (no metabolite) for this run: open a model of your list."))
+      am <- m$cmts$kind[match(d$cmt, m$cmts$name)] == "amount"; std <- nrow(d) == 1L || identical(R$route, "ivoral") || length(unique(d$col)) == 1L; L <- NULL; k <- mp[!names(mp) %in% c(d$cmt, m$obs$name, m$covs$name, names(mk_cov_obs()))]; k <- k[!is.na(k)]
+      if (std) { m0 <- mg_tpl_pk(1, R$route, "cl", isTRUE(R$inf), FALSE, po_inf = isTRUE(R$po_inf)); L <- mg_auto_ladder(R$route, R$inf); iv <- m0$cmts$kind[match(m0$doses$cmt, m0$cmts$name)] != "amount"
+        for (j in seq_len(nrow(m0$doses))) k[m0$doses$cmt[j]] <- mp[[d$cmt[if (identical(R$route, "ivoral")) which(am != iv[j])[1] else 1L]]] }
+      else { m0 <- mg_scout_core(m, po); for (x in d$cmt) k[x] <- mp[[x]] }
+      o <- m$obs[m$obs$name == po, , drop = FALSE]; o$pred <- "C"; m0$obs <- o; k[po] <- mp[[po]]; SM <- list(); seen <- list()
+      for (e in alist_cands()) { if (nzchar(e$why) || is.null(e$spec)) next; s <- mspec_part(e$spec); if ((std && chain_std(s)) || any(vapply(seen, identical, TRUE, s))) next; seen[[length(seen) + 1L]] <- s; z <- mspec_build(s); id <- paste0("pk_", e$id)
+        SM[[id]] <- list(id = id, label = paste("my list:", mspec_label(s)), spec = s, model = z, ncmt = sum(z$cmts$kind == "volume"), dcol = stats::setNames(z$doses$col, z$doses$cmt), dmap = e$map[z$doses$cmt]) }
+      if (length(SM)) L <- rbind(L, mg_df(id = names(SM), kind = "spec", ncmt = vapply(SM, function(e) as.integer(e$ncmt), 1L), lag = FALSE, abs = "spec", label = vapply(SM, function(e) e$label, "")))
+      if (!NROW(L)) return(list(why = "No PK model to test: add models to your list in the Guided tab.")); rownames(L) <- NULL; list(why = "", m = m0, map = k, L = L, SM = SM, R = R) })
+    output$auto_chain_ui <- renderUI({ X <- chain_pk(); iso <- function(k, d) { v <- isolate(input[[k]]); if (is.null(v)) d else v }
+      div(class = "border rounded p-2 mb-2", style = "background:#f4f9f4;",
+        div(class = "small text-muted mb-2", "One click, no question on the way: ", tags$b("Stage 1"), " the PK models below, fitted to the concentrations alone, then the covariates of the PK; ", tags$b("Stage 2"), " the PK model found is put under the responses of your list, ",
+          "the starting values are searched and the complete models are fitted; ", tags$b("Stage 3"), " the covariates of the responses; then the VPC of every response and one report. The covariates and the limits p are chosen lower on this page."),
+        if (nzchar(X$why)) div(class = "alert alert-warning py-1 px-2 small", X$why) else tagList(
+          selectizeInput(ns("auto_ch_mod"), tags$span(class = "fw-bold", sprintf("The PK models to test, in this order (%s)", rt_label(X$R))), stats::setNames(X$L$id, X$L$label), { w <- iso("auto_ch_mod", NULL); if (length(intersect(w, X$L$id))) intersect(w, X$L$id) else X$L$id[X$L$kind != "abs"] },
+                         multiple = TRUE, width = "100%", options = list(plugins = list("remove_button"))),
+          div(class = "small text-muted mb-1", "Every model is one fit. Click in the box to add the absorption models (transit compartments, Weibull, gamma, inverse Gaussian). \"my list\" = a PK of your list that is not among the models of the app.")),
+        checkboxInput(ns("auto_ch_rc"), "Test the covariates on the parameters of the responses too (those with a random effect: the baselines)", iso("auto_ch_rc", TRUE), width = "100%")) })
+    observeEvent(input$auto_chain_go, { X <- acat_cols(); K <- chain_pk(); no <- function(x) showNotification(x, type = "error", duration = 10)
+      if (is.null(X)) return(no("Load the dataset and map ID and time first (Data tab).")); if (nzchar(K$why)) return(no(K$why))
+      L <- Filter(function(e) !nzchar(e$why) && e$id %in% input$auto_l_sel, alist_cands()); if (!length(L)) return(no("Choose at least one model of the list (the responses)."))
+      po <- K$m$obs$name; if (!all(vapply(L, function(e) length(setdiff(e$m$obs$name, po)) > 0, TRUE))) return(no("These models have no response besides the concentration: choose The PK model above."))
+      lad <- K$L[stats::na.omit(match(input$auto_ch_mod, K$L$id)), , drop = FALSE]; if (!nrow(lad)) return(no("Choose at least one PK model."))
+      cv <- auto_cv(); if (is.null(cv)) cv <- mg_auto_covs(data.frame(), "", character(0)); cv <- cv[cv$name %in% (input$auto_cov %||% character(0)), , drop = FALSE]; cv$type <- ifelse(cv$name %in% (input$auto_cat %||% character(0)) & nzchar(cv$levels), "cat", "cont")
+      rd <- file.path(MB_RUNS, paste0("auto_all_", format(Sys.time(), "%m%d_%H%M"))); dir.create(rd, recursive = TRUE, showWarnings = FALSE); rd <- normalizePath(rd, winslash = "/")
+      df <- tryCatch(put_data(rd), error = function(e) { no(conditionMessage(e)); NULL }); if (is.null(df)) return(); RS <- run_settings(); sh <- isTRUE(input$auto_l_shapes); s1 <- Filter(Negate(is.null), lapply(L, `[[`, "spec"))[1][[1]]
+      C <- lapply(L, function(e) { e$map <- as.list(e$map); e$resp_label <- e$label
+        if (is.null(e$spec)) e$pk <- "builder" else { p <- mspec_label(mspec_part(e$spec)); e$pk <- p; if (startsWith(e$label, p)) e$resp_label <- paste0("PK found", substring(e$label, nchar(p) + 1L)) }
+        if (sh && !is.null(e$spec) && e$spec$pd$kind != "none") { A <- mspec_resp_alts(e$spec, "pd"); e$pdm <- stats::setNames(lapply(A, mspec_build), vapply(A, mspec_label, "")) }; e })
+      nst <- function(f) outer(seq_along(C), seq_along(C), Vectorize(function(a, b) a != b && !is.null(C[[a]]$spec) && !is.null(C[[b]]$spec) && isTRUE(mspec_nested(f(C[[a]]$spec), f(C[[b]]$spec)))))
+      onepk <- function(s) { for (k in setdiff(names(s), c("pd", "aes"))) s[[k]] <- s1[[k]]; s }          # the same PK for all: only the responses are compared
+      SM <- K$SM[lad$id[lad$kind == "spec"]]; NS <- if (length(SM)) { M <- outer(seq_along(SM), seq_along(SM), Vectorize(function(a, b) a != b && isTRUE(mspec_nested(SM[[a]]$spec, SM[[b]]$spec)))); M <- matrix(M, length(SM)); dimnames(M) <- list(names(SM), names(SM)); M }
+      sf <- file.path(rd, "auto_spec.rds"); ad <- get0("APP_DIR", ifnotfound = getwd()); mp <- X$mp
+      saveRDS(list(what = "chain", m = rv$m, map = as.list(mp), cands = C, nest_own = nst(identity), nest_resp = nst(onepk), shapes = sh, strata = input$auto_l_strata %||% character(0), idcol = mp[["id"]], tcol = mp[["time"]], data_file = normalizePath(df, winslash = "/"),
+                   pk = list(m = K$m, map = K$map, route = K$R$route, inf = K$R$inf, po_inf = isTRUE(K$R$po_inf), ladder = lad, spec_models = SM, nest = NS), covs = cv, covdecl = cv[, c("name", "type", "center", "levels", "ref"), drop = FALSE], resp_cov = isTRUE(input$auto_ch_rc),
+                   a_eta = input$auto_aeta %||% 0.01, afwd = input$auto_fwd %||% 0.05, abwd = input$auto_bwd %||% 0.01,
+                   estargs = RS$est, host = list(cores = RS$cores, mode = RS$mode), rd = rd, ask_final = FALSE, seq = identical(input$auto_seq, "seq"), a_str = 0.05,
+                   docs = unname(auto_docs()), drug = trimws(input$auto_drug %||% ""), study = trimws(input$auto_study %||% ""), title = "", author = Sys.getenv("USERNAME", ""), pkr_file = normalizePath(file.path(ad, "pk_report.R"), winslash = "/")), sf)
+      auto_dir(rd); mgf <- normalizePath(file.path(ad, "model_graph.R"), winslash = "/"); dq <- function(x) paste(deparse(unname(x)), collapse = "")
+      run_req(list(main = sprintf("{ source(%s, encoding = 'UTF-8'); mg_auto_run(%s) }", dq(mgf), dq(sf)), label = "everything in one run", t = Sys.time(), rd = rd))
+      showNotification(sprintf("Everything in one run sent to tab 3: %d PK model(s), %d covariate(s), %d model(s) of the responses.", nrow(lad), nrow(cv), length(C)), type = "message", duration = 10) })
     # ---- SEARCH OF THE STARTING VALUES in the builder (mg_scout): a proposal; nothing changes before "Use these"
     sc_res <- reactiveVal(NULL)
     observeEvent(input$sc_go, { m <- rv$m; D <- dat(); mp <- bmap(); no <- function(x) showNotification(x, type = "error", duration = 10)

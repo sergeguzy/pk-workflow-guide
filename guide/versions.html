@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -100,6 +100,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.88</td>
+<td>2026-12-24 18:27</td>
+<td>2026-12-24 18:25</td>
+<td>New automatic route Everything in one run: the best PK model and its covariates, then all the responses of your list on that PK model, then the covariates of the responses, and one report. / Corrected: when a model of the Guided tab with several routes won the automatic PK search, its covariate search and its final fit now read the dose column of each route. / Corrected: in the covariate search of a drawn model, an effect that started at 0 could stop the fit at once, and a real covariate was then rejected. The search now starts each effect, the typical value and the variance from the individual effects of the current fit, and repeats a fit that ends worse than the smaller model it contains. (chapters: Automatic route: let the app find the best PK model)</td>
+</tr>
 <tr>
 <td>1.87</td>
 <td>2026-12-24 17:49</td>

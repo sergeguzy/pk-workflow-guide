@@ -982,6 +982,9 @@
 "34_builder_covariates_bootstrap_scenarios","hand: the SEX scenario model contains SEX; the WT scenario has the power form (WT/70)^dVdWT","PASS",0,NA
 "34_builder_covariates_bootstrap_scenarios","hand: profile settings passed unchanged (cores 3, nse 4, npts 9, level 0.9, 2 parameters)","PASS",0,NA
 "34_builder_covariates_bootstrap_scenarios","hand: simulation settings passed unchanged (regimen, dose point, 200 subjects, IIV, end 96 h, window 1 - 10, seed 123)","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: starting values of Cl-WT + Cl-SEX = normal equations on the ETAs (typical value, both effects, omega)","PASS",1.43318653763366e-05,NA
+"34_builder_covariates_bootstrap_scenarios","hand: Cl-SEX removed: its effect goes back into the typical value and the omega","PASS",0,NA
+"34_builder_covariates_bootstrap_scenarios","hand: a larger model above the smaller one (1003 > 1000) is fitted again, the better fit (980) is kept","PASS",0,NA
 "35_builder_automatic_pk","ladder route iv, infusion FALSE","PASS",0,""
 "35_builder_automatic_pk","ladder route oral, infusion FALSE","PASS",0,""
 "35_builder_automatic_pk","ladder route oral, infusion TRUE","PASS",0,""
@@ -1287,7 +1290,7 @@
 "44_builder_data_and_mapping","hand: proposed strata = ARM and DOSE (one value per subject, 2 - 12 values)","PASS",0,""
 "44_builder_data_and_mapping","hand: transit statement on Aa: MTT = (Ntr + 1) / Ktr, Ntr 3, Ktr 2","PASS",0,""
 "44_builder_data_and_mapping","PML with a transit statement","PASS",NA,""
-"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"257723 characters"
+"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"259129 characters"
 "45_builder_screen","hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)","PASS",0,""
 "45_builder_screen","no control id used twice","PASS",0,""
 "45_builder_screen","every control id of the screen (sorted)","PASS",NA,""
@@ -1296,10 +1299,10 @@
 "45_builder_screen","hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact","PASS",0,""
 "46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds","PASS",0,""
 "46_builder_actions","hand: the server is a module (moduleServer) - started only by the app, never here","PASS",0,""
-"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"439 inputs, 300 on the static screen, 139 created by the server; missing: "
+"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"443 inputs, 302 on the static screen, 141 created by the server; missing: "
 "46_builder_actions","inputs read by the server (sorted)","PASS",NA,""
 "46_builder_actions","hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)","PASS",0,""
-"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"91 placeholders; not filled: "
+"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"92 placeholders; not filled: "
 "46_builder_actions","outputs filled by the server (sorted)","PASS",NA,""
 "47_builder_starting_value_search","hand: constant hazard = events / total follow-up","PASS",0.000123555999997538,NA
 "47_builder_starting_value_search","hand: -2LL of the constant hazard = -2 (D log(D / T) - D)","PASS",1.68196426626695e-05,NA
@@ -1314,3 +1317,6 @@
 "47_builder_starting_value_search","the score: a, b, ec50, d close to the truth (-3, 4, 1, 2)","PASS",0.1411,NA
 "47_builder_starting_value_search","the event: h0 close to 0.001","PASS",0.0909999999999999,NA
 "47_builder_starting_value_search","the shapes put together: a valid model with the same responses","PASS",0,NA
+"47_builder_starting_value_search","hand: the PK of a model put back under its responses = the same model","PASS",0,NA
+"47_builder_starting_value_search","hand: another PK: its parameters + those of the responses, the same responses, a valid model","PASS",0,NA
+"47_builder_starting_value_search","hand: the same name in the PK and in the responses is refused","PASS",0,NA
