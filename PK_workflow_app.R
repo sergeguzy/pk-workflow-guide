@@ -28,7 +28,7 @@
 #  (Do not edit the long block of letters below - it is the packed workflow.)
 ###############################################################################
 PKWF_FOLDER <- ""
-.pkwf_version <- "2026-12-24 09:56"
+.pkwf_version <- "2026-12-24 10:06"
 
 # can this folder be written to? (a test file is made and removed; nothing else is created)
 .pkwf_writable <- function(d) {
