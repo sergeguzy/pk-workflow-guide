@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 03 Exploratory data analysis (EDA) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 03. Exploratory data analysis (EDA)</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Dataset set-up, descriptive statistics and concentration-time plots, overall and by stratum.</td></tr><tr><th>Input</th><td>RsNLME dataset (.csv)</td></tr><tr><th>Output</th><td>&lt;response&gt;_summary_*.csv, covariate tables, plots (.png, .pdf)</td></tr><tr><th>To check</th><td>N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 03, click Source. Expected: 0 FAIL. This build: 17 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Dataset set-up, descriptive statistics and concentration-time plots, overall and by stratum.</td></tr><tr><th>Input</th><td>RsNLME dataset (.csv)</td></tr><tr><th>Output</th><td>&lt;response&gt;_summary_*.csv, covariate tables, plots (.png, .pdf)</td></tr><tr><th>To check</th><td>N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 03, click Source. Expected: 0 FAIL. This build: 17 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="03_exploratory_data_analysis.R" download>Download 03_exploratory_data_analysis.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/03_exploratory_data_analysis.R" download>03_exploratory_data_analysis.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,11 +96,11 @@
 #             here)
 #
 #  Functions: eda_is_missing, eda_cov_complete, eda_find, eda_ask_col, eda_ask_cols,
-#             eda_num, eda_ask_dosepoints, eda_setup, eda_ask_strata, eda_stats_vec,
-#             eda_by, eda_descriptive, eda_plots
+#             eda_num, eda_read_units, eda_lab, eda_ask_dosepoints, eda_setup,
+#             eda_ask_strata, eda_stats_vec, eda_by, eda_descriptive, eda_plots
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S04: lines 1134-1587 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S04: lines 1134-1595 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NO .mdl YET  -&gt;  Pirana (stop) or R: EDA (exploratory data analysis)
@@ -147,6 +147,12 @@ eda_ask_cols &lt;- function(q, cols, default = "") {
   }
 }
 eda_num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+# units of the dataset columns from its define file (&lt;dataset&gt;_define.csv: name, description, units; written by step 2), for the
+# axes of the plots: "CObs (mg/L)". No define file or no unit: the name alone
+eda_read_units &lt;- function(data_path) { f &lt;- paste0(tools::file_path_sans_ext(data_path), "_define.csv"); if (!file.exists(f)) return(character(0))
+  x &lt;- tryCatch(utils::read.csv(f, colClasses = "character", check.names = FALSE, na.strings = character(0), encoding = "UTF-8"), error = function(e) NULL)
+  if (is.null(x) || ncol(x) &lt; 3L) return(character(0)); u &lt;- trimws(x[[3]]); k &lt;- nzchar(u) &amp; validUTF8(u); stats::setNames(u[k], trimws(x[[1]][k])) }
+eda_lab &lt;- function(name, col = name) { u &lt;- .S3$units[col]; if (length(u) == 1L &amp;&amp; !is.na(u)) sprintf("%s (%s)", name, u) else name }
 
 # MAPPING when there is no step-2 mapping next to the dataset (RsNLME dataset used as is, or NONMEM dataset)
 #   (ID, time and response(s) are asked just before, in eda_setup)
@@ -291,6 +297,8 @@ eda_setup &lt;- function() {
   if (grepl("^#", names(d)[1])) names(d)[1] &lt;- sub("^#\\s*", "", names(d)[1])
   cols &lt;- names(d)
   cat("Dataset:", basename(data_path), "(", nrow(d), "rows x", ncol(d), "columns )\n")
+  .S3$units &lt;- eda_read_units(data_path); k &lt;- intersect(cols, names(.S3$units))
+  if (length(k)) cat("   units (define file):", paste(vapply(k, eda_lab, ""), collapse = ", "), "\n")
   mp &lt;- NULL
   mf &lt;- file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_mapping.rds"))
   if (file.exists(mf)) { mp &lt;- tryCatch(readRDS(mf), error = function(e) NULL); if (!is.null(mp)) cat("   mapping found (step 2 or an earlier step 3):", basename(mf), "\n") }
@@ -304,7 +312,7 @@ eda_setup &lt;- function() {
 
   hr("EDA - columns of the dataset (Enter = default)")
   id   &lt;- eda_ask_col("Subject ID column", cols, id_def)
-  tcol &lt;- eda_ask_col("Time column", cols, time_def)
+  tcol &lt;- eda_ask_col("Time column", cols, time_def); .S3$tcol &lt;- tcol
   resp &lt;- eda_ask_cols("Response column(s) - continuous; several = comma list (e.g. PARENT, MET)", cols, resp_def)
   mdv  &lt;- eda_find(cols, c(if (!is.null(mp$mdv_col)) mp$mdv_col, "MDV"))
   evid &lt;- eda_find(cols, c("EVID"))
@@ -503,7 +511,7 @@ eda_plots &lt;- function(S, ob, rname, rdir, by_id, strata, yscale = "Both") {
     g &lt;- if (xv == ".tad") ".grp_tad" else ".grp"
     p &lt;- gg(dd, A(.data[[xv]], .y, group = .data[[g]])) +
       ggplot2::geom_line(alpha = 0.35, colour = "grey30") + ggplot2::geom_point(alpha = 0.4, size = 0.9, colour = "grey20") +
-      th + ggplot2::labs(title = ttl, x = xl, y = rname)
+      th + ggplot2::labs(title = ttl, x = eda_lab(xl, .S3$tcol), y = eda_lab(rname))
     if (xv == ".tad" &amp;&amp; nzchar(S$ntime)) {   # median by nominal time (red)
       p &lt;- p + ggplot2::stat_summary(ggplot2::aes(x = .nt, y = .y, group = 1), fun = stats::median, geom = "line",
                                      colour = "red", linewidth = 1, inherit.aes = FALSE) +
@@ -543,7 +551,7 @@ eda_plots &lt;- function(S, ob, rname, rdir, by_id, strata, yscale = "Both") {
         p &lt;- gg(sub, A(.t, .y)) + ggplot2::geom_line(colour = "steelblue") + ggplot2::geom_point(size = 1.1) +
           ggplot2::facet_wrap(~.id, ncol = 4, scales = "free") + th +
           ggplot2::labs(title = sprintf("%s - individual profiles by %s (page %d/%d)%s", rname, S$id, pg, length(pages), if (lg) " - log" else ""),
-                        x = "Time", y = rname)
+                        x = eda_lab("Time", .S3$tcol), y = eda_lab(rname))
         if (lg) p &lt;- p + ggplot2::scale_y_log10()
         suppressMessages(suppressWarnings(print(p)))
       }

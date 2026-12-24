@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 05 Initial estimates - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -105,7 +105,7 @@
 #             fm_engine_preview, fm_pml_to_r, fm_fast_sim, fm_tune_custom
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S07: lines 2063-2158 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S07: lines 2071-2166 of step3_make_mmdl_from_mdl.R
 
 # NCA clearance per dose level vs average concentration per dose level:
 #   both : CL = CLbase + Vmax / (Km + Cavg)        mm : CL = Vmax / (Km + Cavg)
@@ -203,7 +203,7 @@ fm_mm_setup &lt;- function(N, clc, elim, out_dir) {
   r
 }
 #&lt;&lt;&lt; QC piece S07
-#&gt;&gt;&gt; QC piece S09: lines 2193-2500 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S09: lines 2201-2508 of step3_make_mmdl_from_mdl.R
 
 # typical concentration, 1 compartment: closed form if linear, else numerical (RK4)
 fm_pred &lt;- function(t, amt, dur, ev, V, Cl, Ka, F, elim = "linear", Vmax = NA, Km = NA) {
@@ -513,7 +513,7 @@ fm_tune_abs &lt;- function(ctx, est, ncmt, elim, abs, obs, yscale, tag) {
   est
 }
 #&lt;&lt;&lt; QC piece S09
-#&gt;&gt;&gt; QC piece S12: lines 2912-2969 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S12: lines 2920-2977 of step3_make_mmdl_from_mdl.R
 
 # observed first-dose profiles of one route, restricted to the chosen stratum when possible
 fm_route_obs &lt;- function(S, ob, rt, routes, st, src) {
@@ -573,7 +573,7 @@ fm_preview &lt;- function(S, M, est, route_obs, yscale, out_dir, tag, elim = "li
   invisible(NULL)
 }
 #&lt;&lt;&lt; QC piece S12
-#&gt;&gt;&gt; QC piece S14: lines 3018-3175 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S14: lines 3026-3183 of step3_make_mmdl_from_mdl.R
 
 # Ka of an extravascular dose from the NCA: 1-compartment oral, tmax = ln(a/b)/(a - b) with b = lambda_z (slowest rate)
 # -&gt; a = the faster rate (uniroot, per profile; geometric mean). Usual case ka = a; FLIP-FLOP (ka &lt; k, not identifiable
@@ -733,7 +733,7 @@ fm_transit_qc &lt;- function(dir, label, est, r) if (isTRUE(r$ok)) try({ p &lt;-
 fm_transit_say &lt;- function(est, r) cat(if (isTRUE(r$ok)) sprintf("Pre-fit on the mean profile: Ntr %s -&gt; %s, Ktr %s -&gt; %s, Ka %s -&gt; %s (distance to the profile %s -&gt; %s)\n",
   signif(est$Ntr, 4), r$par[["Ntr"]], signif(est$Ktr, 4), r$par[["Ktr"]], signif(est$Ka, 4), r$par[["Ka"]], r$before, r$after) else sprintf("Pre-fit on the mean profile not used (%s): the values of the rule stay\n", r$why))
 #&lt;&lt;&lt; QC piece S14
-#&gt;&gt;&gt; QC piece S18: lines 3829-3841 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S18: lines 3837-3849 of step3_make_mmdl_from_mdl.R
 
 # ---- sliders for EDITED code: the curve is drawn by the NLME engine (any model) ---------------------------
 # fixef lines of a model block -&gt; data.frame(name, lower, value, upper, freeze)
@@ -748,7 +748,7 @@ fm_fixefs &lt;- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #&lt;&lt;&lt; QC piece S18
-#&gt;&gt;&gt; QC piece S20: lines 4045-4967 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S20: lines 4053-4975 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs &lt;- function(l, par) {
@@ -1673,7 +1673,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #&lt;&lt;&lt; QC piece S20
-#&gt;&gt;&gt; QC piece S22: lines 5010-5069 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S22: lines 5018-5077 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

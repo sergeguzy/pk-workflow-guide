@@ -12,7 +12,7 @@
 #
 #  Functions: .ensure_pkgs, .bridge_ask, .nm_project_home, .nm_define_file,
 #             .nm_define_read, .nm_define_write, .nm_define_get, .nm_define_codes,
-#             .nm_route, .nm_unit_check, nm_to_rsnlme
+#             .nm_route, .nm_unit_check, .nm_pk_cols, .nm_unit_warn, nm_to_rsnlme
 ###############################################################################################
 
 #>>> QC whole file
@@ -189,12 +189,18 @@
   a <- cl(dose); perkg <- grepl("/kg$", a); a <- sub("/kg$", "", a); b <- strsplit(cl(conc), "/", fixed = TRUE)[[1]]
   if (length(b) == 1L && b %in% c("nm", "um", "mm", "pm")) b <- c(paste0(substr(b, 1, 1), "mol"), "l")
   if (length(b) != 2L || !a %in% names(m) || !b[1] %in% names(m) || !b[2] %in% names(v)) return(NULL)
-  if (grepl("mol", a) != grepl("mol", b[1])) return(list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s: one is in moles, the other in grams. The molecular weight is needed to convert (Data tools, Properties, Convert).", dose, conc)))
+  if (grepl("mol", a) != grepl("mol", b[1])) return(list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s: one is in moles, the other in grams. They can be converted with the molecular weight (Data tools, Properties, Convert).", dose, conc)))
   k <- unname(m[a] / (m[b[1]] / v[b[2]])); kg <- if (perkg) " per kg" else ""
   if (abs(k - 1) < 1e-9) return(list(ok = TRUE, text = sprintf("the units agree: dose in %s and concentration in %s give a volume in L%s.", dose, conc, kg)))
-  list(ok = FALSE, text = sprintf("UNITS: dose in %s and concentration in %s give a volume in units of %s L%s, not in L. To have L, convert the concentration to %s/L (Data tools, Properties, Convert).", dose, conc, format(k, scientific = FALSE, big.mark = ""), kg, a))
+  list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s, so the volume would be in units of %s L%s, not in L. To have L, the concentration can be converted to %s/L (Data tools, Properties, Convert).", dose, conc, format(k, scientific = FALSE, big.mark = ""), kg, a))
 }
 
+# the dose and the concentration columns of a dataset whose mapping is not known (by their names, or "concentration" in the description)
+.nm_pk_cols <- function(n, desc = rep("", length(n))) { x <- grepl("_NM$|_Rate$|_Duration$", n); dose <- grepl("^(AMT|Aa|A1)", n) & !x
+  list(dose = n[dose], conc = n[!x & !dose & (toupper(n) %in% c("DV", "COBS", "C1OBS", "CONC", "CP") | grepl("concentration", desc, ignore.case = TRUE))]) }
+# the warnings (only when the units do NOT match): every dose unit against every concentration unit
+.nm_unit_warn <- function(doses, concs) { z <- list(); for (a in unique(doses[nzchar(doses)])) for (b in unique(concs[nzchar(concs)])) z[[length(z) + 1L]] <- .nm_unit_check(a, b)
+  unlist(lapply(z, function(k) if (!is.null(k) && !k$ok) k$text)) }
 nm_to_rsnlme <- function(answers = NULL) {
   .ensure_pkgs("rstudioapi")
 
@@ -303,21 +309,22 @@ nm_to_rsnlme <- function(answers = NULL) {
 
   # ---- the define file of a dataset: found next to it, or chosen, or a draft to fill in, or none
   def <- NULL; def_path <- ""
-  define_labels <- function(nms, more = NULL) {          # "AMT_SC - Dose given subcutaneously [mg]" in the lists of the app
+  with_units <- function(n, u) ifelse(nzchar(u), sprintf("%s (%s)", n, u), n)
+  define_labels <- function(nms, more = NULL) {          # "AMT_SC (mg)  -  Dose given subcutaneously" in the lists of the app
     if (is.null(def)) return(NULL)
     c(vapply(nms, function(k) { t <- .nm_define_get(def, k); u <- .nm_define_get(def, k, "units")
       if (nchar(t) > 90) t <- paste0(substr(t, 1, 87), "...")
-      paste0(k, if (nzchar(t)) paste0("  -  ", t), if (nzchar(u)) sprintf("  [%s]", u)) }, "", USE.NAMES = FALSE), more) }
+      paste0(k, if (nzchar(u)) sprintf(" (%s)", u), if (nzchar(t)) paste0("  -  ", t)) }, "", USE.NAMES = FALSE), more) }
   read_define <- function(p, nms) {
     d <- tryCatch(.nm_define_read(p), error = function(e) { cat("\n  The define file cannot be used:", conditionMessage(e), "\n"); NULL })
     if (is.null(d)) return(FALSE)
     if (!any(toupper(d$name) %in% toupper(nms))) { cat("\n  This define file describes no column of the dataset:", basename(p), "\n"); return(FALSE) }
     def <<- d; def_path <<- normalizePath(p, winslash = "/")
     note(sprintf("Define file: %s (%d columns described).", basename(p), sum(toupper(nms) %in% toupper(d$name))))
-    i <- match(toupper(nms), toupper(d$name)); w <- max(nchar(nms))
+    i <- match(toupper(nms), toupper(d$name)); hu <- with_units(nms, ifelse(is.na(i), "", d$units[i])); w <- max(nchar(hu))      # the units with the names, as in Phoenix
     for (j in seq_along(nms)) if (!is.na(i[j])) {
-      cat(paste(strwrap(paste0(d$description[i[j]], if (nzchar(d$units[i[j]])) sprintf("  [%s]", d$units[i[j]])), width = 95,
-                        initial = sprintf("   %-*s  ", w, nms[j]), prefix = strrep(" ", w + 5L)), collapse = "\n"), "\n", sep = "") }
+      cat(paste(strwrap(d$description[i[j]], width = 95,
+                        initial = sprintf("   %-*s  ", w, hu[j]), prefix = strrep(" ", w + 5L)), collapse = "\n"), "\n", sep = "") }
     if (anyNA(i)) note("Columns not in the define file: ", paste(nms[is.na(i)], collapse = ", "), ".")
     more <- setdiff(toupper(d$name), toupper(nms))
     if (length(more)) note("In the define file but not in the dataset (check the names): ", paste(d$name[toupper(d$name) %in% more], collapse = ", "), ".")
@@ -351,13 +358,15 @@ nm_to_rsnlme <- function(answers = NULL) {
       if (!nzchar(p) || !file.exists(p)) cat("  File not found.\n")
       if (.ans_env$replay || (!interactive() && is.null(getOption("pkwf.bridge_dir")))) return(invisible()) } }
   # after the RsNLME dataset exists (it is already saved): change it in the Data tools (tab 11 of the app)?
-  offer_data_tools <- function(file, bad_units = FALSE) {
+  # warn: units that do not match (a warning only: nothing has to be changed)
+  offer_data_tools <- function(file, warn = NULL) {
     bd <- getOption("pkwf.bridge_dir"); if (is.null(bd)) return(invisible())
     section("DATA TOOLS - change the dataset before the model?")
     cat("  Tab 11 Data tools can filter, transform, convert units, join, flag BQL ... (like the data objects of Phoenix).\n",
         "  The original RsNLME dataset is always kept as it is now: the changes make a new dataset, with the list of steps\n",
         "  and an R script that redoes them.\n", sep = "")
-    if (ask_yn("Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?", if (bad_units) "y" else "n", key = "data_tools")) {
+    if (length(warn)) cat("\n", paste0("  WARNING - the units do not match: ", warn, "\n"), "  This is only a warning: you can go on without changing the units.\n", sep = "")
+    if (ask_yn(paste0(if (length(warn)) "Warning: the units of the dose and of the concentration do not match (optional to change). ", "Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?"), "n", key = "data_tools")) {
       writeLines(jsonlite::toJSON(list(path = normalizePath(file, winslash = "/"), define = def_path), auto_unbox = TRUE), file.path(bd, "datatools.tmp"))
       file.rename(file.path(bd, "datatools.tmp"), file.path(bd, "datatools_handoff.json")) }
     invisible() }
@@ -462,7 +471,8 @@ nm_to_rsnlme <- function(answers = NULL) {
       input_file  = normalizePath(rs_file, winslash = "/"),
       output_file = normalizePath(rs_file, winslash = "/"),
       define      = def)
-    offer_data_tools(rs_file)
+    k <- .nm_pk_cols(names(rs), vapply(names(rs), function(z) .nm_define_get(def, z), "")); gu <- function(z) vapply(z, function(w) .nm_define_get(def, w, "units"), "")
+    offer_data_tools(rs_file, .nm_unit_warn(gu(k$dose), gu(k$conc)))
     mapping$answers <- as.list(.ans_env$log)
     return(invisible(list(data = rs, mapping = mapping)))
   }
@@ -914,12 +924,17 @@ nm_to_rsnlme <- function(answers = NULL) {
   if (any(is.na(out[[tname]]))) note(sprintf("WARNING: missing %s values.", tname))
   cat("\n  Overall QC:", if (ok) "ALL CHECKS PASSED" else "SOME CHECKS FAILED - review above", "\n")
 
+  dsc <- function(k) .nm_define_get(def, k); un <- function(k) .nm_define_get(def, k, "units")
+  dv_units <- .nm_define_codes(un(col$DV)); amt_unit <- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { v <- .nm_define_codes(un(col$AMT))[as.character(d$CMT)]; if (is.na(v)) un(col$AMT) else unname(v) }
+  obs_unit <- function(r) { v <- dv_units[as.character(r$value)]; if (is.na(v)) un(col$DV) else unname(v) }
   cat("\n  Preview:\n")
   show <- unique(c("ID", tname, "RECORD_TYPE", sapply(dosing, `[[`, "dosepoint"),
                    unlist(lapply(dosing, function(d) c(d$rate_col, d$dur_col))),
                    sapply(responses, `[[`, "name"), "MDV"))
   show <- show[nzchar(show)]
-  print(head(out[, show], 12), row.names = FALSE)
+  pv <- head(out[, show], 12); hu <- stats::setNames(rep("", length(show)), show); hu[tname] <- un(col$TIME)      # units in the headers, as in Phoenix
+  for (d in dosing) hu[d$dosepoint] <- amt_unit(d); for (r in responses) hu[r$name] <- obs_unit(r)
+  names(pv) <- with_units(show, hu[show]); print(pv, row.names = FALSE)
 
   ## ---------------------------------------------------------------------
   ## Q6 - output
@@ -970,10 +985,7 @@ nm_to_rsnlme <- function(answers = NULL) {
 
   # the define file of the RsNLME dataset (every column: name, description, units). Units or descriptions that you wrote in an
   # earlier version of it are kept where this run has none.
-  dsc <- function(k) .nm_define_get(def, k); un <- function(k) .nm_define_get(def, k, "units")
   oneline <- function(...) gsub("[[:space:]]+", " ", trimws(paste0(...)))
-  dv_units <- .nm_define_codes(un(col$DV)); amt_unit <- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { v <- .nm_define_codes(un(col$AMT))[as.character(d$CMT)]; if (is.na(v)) un(col$AMT) else unname(v) }
-  obs_unit <- function(r) { v <- dv_units[as.character(r$value)]; if (is.na(v)) un(col$DV) else unname(v) }
   per <- function(a, b) if (nzchar(a) && nzchar(b)) paste0(a, "/", b) else ""
   D <- list(); add <- function(k, d, u = "") D[[length(D) + 1L]] <<- data.frame(name = k, description = d, units = u, stringsAsFactors = FALSE)
   add("ID", if (nzchar(dsc(col$ID))) dsc(col$ID) else "Subject identifier"); add(tname, if (nzchar(dsc(col$TIME))) dsc(col$TIME) else "Time of the record", un(col$TIME))
@@ -991,10 +1003,11 @@ nm_to_rsnlme <- function(answers = NULL) {
   old <- if (file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
   if (!is.null(old)) for (w in c("description", "units")) { i <- match(D$name, old$name); k <- !nzchar(D[[w]]) & !is.na(i); D[[w]][k] <- old[[w]][i[k]] }
   .nm_define_write(D, own); def_path <- normalizePath(own, winslash = "/")
-  # units: dose against concentration (information; the values are not changed here)
-  uc <- lapply(dosing, function(d) .nm_unit_check(D$units[D$name == d$dosepoint], D$units[D$name == responses[[1]]$name]))
-  bad_units <- any(vapply(uc, function(z) !is.null(z) && !z$ok, logical(1)))
-  for (t in unique(unlist(lapply(uc, `[[`, "text")))) note(t)
+  # units: dose against concentration (the first response, and any other one described as a concentration). A warning only
+  # when they do not match; nothing is changed
+  cc <- vapply(seq_along(responses), function(i) i == 1L || grepl("concentration", responses[[i]]$meaning, ignore.case = TRUE), logical(1))
+  warn <- .nm_unit_warn(vapply(dosing, amt_unit, ""), vapply(responses[cc], obs_unit, ""))
+  for (t in warn) note("WARNING - the units do not match: ", t)
 
   mapping <- list(
     define       = D,
@@ -1036,7 +1049,7 @@ nm_to_rsnlme <- function(answers = NULL) {
 
   cat("\n  Written:\n   ", out_file, "\n   ", paste0(base, "_mapping.rds"),
       "  (column mapping, for reference)\n   ", own, "  (define file: name, description, units of every column)\n   ", paste0(base, "_QC_log.txt"), "\n", sep = "")
-  offer_data_tools(out_file, bad_units); save_map()
+  offer_data_tools(out_file, warn); save_map()
   cat("\n  STEP 2 complete. Next: STEP 3 - step3_make_mmdl_from_mdl.R (.mdl + this dataset -> .mmdl).\n")
   invisible(list(data = out, mapping = mapping))
 }

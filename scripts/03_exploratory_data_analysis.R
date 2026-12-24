@@ -12,11 +12,11 @@
 #             here)
 #
 #  Functions: eda_is_missing, eda_cov_complete, eda_find, eda_ask_col, eda_ask_cols,
-#             eda_num, eda_ask_dosepoints, eda_setup, eda_ask_strata, eda_stats_vec,
-#             eda_by, eda_descriptive, eda_plots
+#             eda_num, eda_read_units, eda_lab, eda_ask_dosepoints, eda_setup,
+#             eda_ask_strata, eda_stats_vec, eda_by, eda_descriptive, eda_plots
 ###############################################################################################
 
-#>>> QC piece S04: lines 1134-1587 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S04: lines 1134-1595 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # 5b. NO .mdl YET  ->  Pirana (stop) or R: EDA (exploratory data analysis)
@@ -63,6 +63,12 @@ eda_ask_cols <- function(q, cols, default = "") {
   }
 }
 eda_num <- function(v) suppressWarnings(as.numeric(as.character(v)))
+# units of the dataset columns from its define file (<dataset>_define.csv: name, description, units; written by step 2), for the
+# axes of the plots: "CObs (mg/L)". No define file or no unit: the name alone
+eda_read_units <- function(data_path) { f <- paste0(tools::file_path_sans_ext(data_path), "_define.csv"); if (!file.exists(f)) return(character(0))
+  x <- tryCatch(utils::read.csv(f, colClasses = "character", check.names = FALSE, na.strings = character(0), encoding = "UTF-8"), error = function(e) NULL)
+  if (is.null(x) || ncol(x) < 3L) return(character(0)); u <- trimws(x[[3]]); k <- nzchar(u) & validUTF8(u); stats::setNames(u[k], trimws(x[[1]][k])) }
+eda_lab <- function(name, col = name) { u <- .S3$units[col]; if (length(u) == 1L && !is.na(u)) sprintf("%s (%s)", name, u) else name }
 
 # MAPPING when there is no step-2 mapping next to the dataset (RsNLME dataset used as is, or NONMEM dataset)
 #   (ID, time and response(s) are asked just before, in eda_setup)
@@ -207,6 +213,8 @@ eda_setup <- function() {
   if (grepl("^#", names(d)[1])) names(d)[1] <- sub("^#\\s*", "", names(d)[1])
   cols <- names(d)
   cat("Dataset:", basename(data_path), "(", nrow(d), "rows x", ncol(d), "columns )\n")
+  .S3$units <- eda_read_units(data_path); k <- intersect(cols, names(.S3$units))
+  if (length(k)) cat("   units (define file):", paste(vapply(k, eda_lab, ""), collapse = ", "), "\n")
   mp <- NULL
   mf <- file.path(dirname(data_path), paste0(tools::file_path_sans_ext(basename(data_path)), "_mapping.rds"))
   if (file.exists(mf)) { mp <- tryCatch(readRDS(mf), error = function(e) NULL); if (!is.null(mp)) cat("   mapping found (step 2 or an earlier step 3):", basename(mf), "\n") }
@@ -220,7 +228,7 @@ eda_setup <- function() {
 
   hr("EDA - columns of the dataset (Enter = default)")
   id   <- eda_ask_col("Subject ID column", cols, id_def)
-  tcol <- eda_ask_col("Time column", cols, time_def)
+  tcol <- eda_ask_col("Time column", cols, time_def); .S3$tcol <- tcol
   resp <- eda_ask_cols("Response column(s) - continuous; several = comma list (e.g. PARENT, MET)", cols, resp_def)
   mdv  <- eda_find(cols, c(if (!is.null(mp$mdv_col)) mp$mdv_col, "MDV"))
   evid <- eda_find(cols, c("EVID"))
@@ -419,7 +427,7 @@ eda_plots <- function(S, ob, rname, rdir, by_id, strata, yscale = "Both") {
     g <- if (xv == ".tad") ".grp_tad" else ".grp"
     p <- gg(dd, A(.data[[xv]], .y, group = .data[[g]])) +
       ggplot2::geom_line(alpha = 0.35, colour = "grey30") + ggplot2::geom_point(alpha = 0.4, size = 0.9, colour = "grey20") +
-      th + ggplot2::labs(title = ttl, x = xl, y = rname)
+      th + ggplot2::labs(title = ttl, x = eda_lab(xl, .S3$tcol), y = eda_lab(rname))
     if (xv == ".tad" && nzchar(S$ntime)) {   # median by nominal time (red)
       p <- p + ggplot2::stat_summary(ggplot2::aes(x = .nt, y = .y, group = 1), fun = stats::median, geom = "line",
                                      colour = "red", linewidth = 1, inherit.aes = FALSE) +
@@ -459,7 +467,7 @@ eda_plots <- function(S, ob, rname, rdir, by_id, strata, yscale = "Both") {
         p <- gg(sub, A(.t, .y)) + ggplot2::geom_line(colour = "steelblue") + ggplot2::geom_point(size = 1.1) +
           ggplot2::facet_wrap(~.id, ncol = 4, scales = "free") + th +
           ggplot2::labs(title = sprintf("%s - individual profiles by %s (page %d/%d)%s", rname, S$id, pg, length(pages), if (lg) " - log" else ""),
-                        x = "Time", y = rname)
+                        x = eda_lab("Time", .S3$tcol), y = eda_lab(rname))
         if (lg) p <- p + ggplot2::scale_y_log10()
         suppressMessages(suppressWarnings(print(p)))
       }

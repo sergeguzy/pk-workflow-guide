@@ -172,7 +172,7 @@ run_bat_lines <- function(mmdl_name, json_name, cores, sim) c(
   "echo Finished. Results are in the newest fitmodel_* folder.",
   "pause")
 #<<< QC piece S03
-#>>> QC piece S11: lines 2880-2911 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S11: lines 2888-2919 of step3_make_mmdl_from_mdl.R
 
 # final estimates of a fit -> starting values of the next model
 fm_read_fit <- function(fit_dir, est) {
@@ -206,7 +206,7 @@ fm_read_fit <- function(fit_dir, est) {
        ret = if (!is.null(ov)) eda_num(ov$RetCode)[1] else NA, aic = if (!is.null(ov)) eda_num(ov$AIC)[1] else NA)
 }
 #<<< QC piece S11
-#>>> QC piece S16: lines 3606-3697 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S16: lines 3614-3705 of step3_make_mmdl_from_mdl.R
 
 .fm_norm <- function(x) { x <- unlist(strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)); x <- sub("[[:space:]]+$", "", x)
   x <- sub("^##DATA \\.\\./", "##DATA ", x)      # fits made with the older '../' path are still reused
@@ -300,7 +300,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6953-7139 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6961-7147 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 06 Structural model: compartments, absorption, elimination, residual error - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -107,7 +107,7 @@
 #             fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece S06: lines 1886-2062 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S06: lines 1894-2070 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -286,7 +286,7 @@ fm_elim_init &lt;- function(est, elim, km0, init = NULL) {
   est
 }
 #&lt;&lt;&lt; QC piece S06
-#&gt;&gt;&gt; QC piece S08: lines 2159-2192 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S08: lines 2167-2200 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -322,7 +322,7 @@ fm_fix_ode &lt;- function(estargs, elim) {
   estargs
 }
 #&lt;&lt;&lt; QC piece S08
-#&gt;&gt;&gt; QC piece S10: lines 2501-2879 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S10: lines 2509-2887 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -703,7 +703,7 @@ fm_mdl_lines &lt;- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #&lt;&lt;&lt; QC piece S10
-#&gt;&gt;&gt; QC piece S15: lines 3176-3605 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S15: lines 3184-3613 of step3_make_mmdl_from_mdl.R
 run_first_model &lt;- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 &lt;- nca$res[[r0]]
@@ -1135,7 +1135,7 @@ fm_custom_start &lt;- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #&lt;&lt;&lt; QC piece S15
-#&gt;&gt;&gt; QC piece S17: lines 3698-3828 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S17: lines 3706-3836 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) -&gt;
@@ -1268,7 +1268,7 @@ fm_offer_edit &lt;- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #&lt;&lt;&lt; QC piece S17
-#&gt;&gt;&gt; QC piece S23: lines 5070-5083 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S23: lines 5078-5091 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

@@ -411,6 +411,7 @@ ts_go
 ts_nrep
 ts_pml
 ts_show
+unit_go
 v_add
 v_expr
 v_name

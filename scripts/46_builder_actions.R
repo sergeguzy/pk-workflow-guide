@@ -59,10 +59,10 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1395-4735 of model_builder.R
+#>>> QC piece B03: lines 1395-4749 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
-mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
+mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
                                                                # open_req: My work tab -> open this model (list(file, fit = fit folder or NULL))
                                                                # handoff: dataset + columns identified in step 3 ("Use the Model builder?")
   moduleServer(id, function(input, output, session) {
@@ -402,7 +402,19 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         nl("covariate", pml_covs()), MDV = "MDV (optional)",
         vapply(MB_DOSING, `[[`, "", "label")) })
     # the define file of the dataset (<dataset>_define.csv next to it): what each column is, shown over the mapping
-    def_tab <- function(D) { if (!exists("dt_define_read")) return(NULL); f <- tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL); if (is.null(f)) return(NULL)
+    dat_def <- reactive({ D <- dat(); if (is.null(D) || !exists("dt_define_read")) return(NULL); tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL) })
+    # units of the dataset columns (a NONMEM file: AMT_CMT<k> has the unit of AMT, DV_CMT<k> / DV_DVID<k> the one of DV)
+    dat_units <- reactive({ D <- dat(); f <- dat_def(); if (is.null(f)) return(character(0)); n <- names(D$d); o <- if (isTRUE(D$conv)) sub("^(AMT)_CMT.*$|^(DV)_(CMT|DVID).*$", "\\1\\2", n) else n
+      u <- f$units[match(o, f$name)]; stats::setNames(ifelse(is.na(u), "", u), n) })
+    with_u <- function(k) { u <- dat_units()[k]; ifelse(is.na(u) | !nzchar(u), k, sprintf("%s (%s)", k, u)) }      # "CObs (mg/L)", as in Phoenix
+    # dose and concentration units that do not match: a warning only
+    output$unit_ui <- renderUI({ mp <- bmap(); u <- dat_units(); if (is.null(mp) || !length(u)) return(NULL); m <- map_m(); f <- dat_def(); g <- function(k) unname(u[intersect(unname(mp[intersect(k, names(mp))]), names(u))])
+      o <- m$obs$name; de <- f$description[match(mp[o], f$name)]; o <- o[seq_along(o) == 1L | grepl("concentration", de, ignore.case = TRUE)]
+      w <- dt_unit_warn(g(m$doses$cmt), g(o)); if (!length(w)) return(NULL)
+      div(class = "alert alert-warning py-1 px-2 small mt-1", lapply(w, function(t) div(tags$b("Warning - the units do not match: "), t)), div("It is not mandatory to change them."),
+        if (!is.null(tools_out)) actionButton(ns("unit_go"), "Change them in the Data tools (the original is kept)", class = "btn-outline-primary btn-sm mt-1", icon = icon("table"))) })
+    if (!is.null(tools_out)) observeEvent(input$unit_go, { D <- dat(); req(D); tools_out(list(path = D$path, define = "", t = Sys.time())) })
+    def_tab <- function(D) { f <- dat_def(); if (is.null(f)) return(NULL)
       f <- f[f$name %in% names(utils::read.csv(D$path, nrows = 1, check.names = FALSE)) & nzchar(paste0(f$description, f$units)), , drop = FALSE]; if (!nrow(f)) return(NULL)
       tags$details(class = "small mt-2", open = NA, tags$summary(tags$b("What each column is"), " (define file)"),
         div(style = "max-height: 220px; overflow: auto;", tags$table(class = "table table-sm mb-1", tags$thead(tags$tr(tags$th("Column"), tags$th("Description"), tags$th("Units"))),
@@ -413,7 +425,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur <- isolate(input[[mapid(k)]]); sel <- if (!is.null(cur) && cur %in% c("", cols)) cur else mb_get(am, k)
           mo <- mk_cov_obs()[k]; if (!is.na(mo) && !nzchar(sel %||% "")) sel <- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response
-          div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", cols), sel)) })),
+          div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", stats::setNames(cols, with_u(cols))), sel)) })),
         div(class = "small text-muted", "Same names are mapped automatically: a first guess, change any of them. Time = any column you choose (e.g. TAFD even when the file also has TIME); ",
             "the first guess is TIME, then TAFD (never TAD: it restarts at each dose). NONMEM files: AMT_CMT<k> = doses into CMT k, DV_DVID<k> / DV_CMT<k> = observations. ",
             "ADDL / II / SS = repeated doses written on one row (like Phoenix addlcol() / iicol() / sscol()); e.g. ADDL = your 'adddose' column, II = your 'tau' column.")) })
@@ -2146,7 +2158,9 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     lc_pd <- reactive({ cu <- lc(); req(!inherits(cu, "mbfail"), NROW(cu) > 0 || NROW(attr(cu, "obs")) > 0)      # Markov alone: no curve, the transition plot follows the sliders
       b <- bandr(); if (!is.null(b) && !inherits(b, "mbfail")) attr(cu, "band") <- b
       pan <- input$lc_pan %||% "grid"; if (identical(input$dat_strat, ".none") && pan == "grid") pan <- "resp"
-      mb_curve_plot(cu, pan, input$lc_sel, isTRUE(input$lc_log), input$lc_show %||% "both", win = lc_win(), xfit = isTRUE(input$lc_xfit), yfit = input$lc_yfit %||% "row") })
+      mb_curve_plot(cu, pan, input$lc_sel, isTRUE(input$lc_log), input$lc_show %||% "both", win = lc_win(), xfit = isTRUE(input$lc_xfit), yfit = input$lc_yfit %||% "row",
+        xlab = local({ u <- dat_units()[bmap()["time"]]; paste0("Time since the first dose (of the stratum)", if (isTRUE(nzchar(u))) paste0(", ", u)) }),
+        yunit = local({ b <- bmap(); o <- intersect(map_m()$obs$name, names(b)); stats::setNames(dat_units()[b[o]], o) })) })
     output$lc_plot <- renderPlot(lc_pd()$g, height = function() tryCatch(lc_pd()$h, error = function(e) 1))
     output$lc_msg <- renderUI({ f <- fast(); e <- eng()
       if (!isTRUE(input$hand) && mg_has_markov(rv$m) && inherits(f, "mbfail"))     # Markov: the check is the transition table, not a curve

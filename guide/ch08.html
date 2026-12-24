@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -98,7 +98,7 @@
 <p><strong>Changing the dataset of tab 2.</strong> At its end, tab 2 asks whether you want to use the Data tools. Answer Yes and this tab opens with the RsNLME dataset, its units and its descriptions already loaded.</p>
 <ol type="1">
 <li>The original is copied to <code>data_tools/original/</code> of the project and is never written again. Your steps work on that copy.</li>
-<li>Add the steps you need (panel 2), e.g. convert <code>CObs</code> from ng/mL to mg/L.</li>
+<li>Add the steps you need (panel 2), e.g. convert <code>CObs</code> from ng/mL to mg/L: Properties, column <code>CObs</code>, unit <code>mg/L</code>, <strong>Convert the values</strong>, <strong>Add to the changes</strong>, <strong>Add the step</strong>. When the units of the dose and of the concentration do not match, a yellow box says so; it goes away once they do. Changing them is not mandatory.</li>
 <li><strong>Keep the changed dataset</strong> (blue box at the top right) writes a <strong>new</strong> file next to the first one, <code>&lt;name&gt;_changed.csv</code>. The next time it is <code>&lt;name&gt;_changed_2.csv</code>: no version is replaced. Its define file and its column mapping are written too, and tab 3 proposes this dataset.</li>
 <li>Every change adds one line to <code>data_tools/dataset_changes.csv</code>: the date, the original and the changed file with their checksums (md5: a number that changes when the file changes), rows and columns before and after, and the steps. The R script of the recipe does the same steps again.</li>
 </ol>

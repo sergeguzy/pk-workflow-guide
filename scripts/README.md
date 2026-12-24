@@ -28,10 +28,10 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | Step | Script | What it is | What to check | Lines | Code last changed |
 |---|---|---|---|---|---|
 | 00 | `00_shared_questions_and_files.R` | Shared tools: questions, answers, files | A saved answer is reused only when its question is unchanged (function .read_line) | 570 | 2026-12-21 |
-| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,031 | 2026-12-24 |
+| 01 | `01_dataset_conversion.R` | Dataset: NONMEM layout to RsNLME layout | Number of subjects, doses and observations before and after the conversion | 1,044 | 2026-12-24 |
 | 02 | `02_column_mapping.R` | Column mapping: the dataset columns the model uses | ID, time, dose and observation columns; units; covariates | 411 | 2026-12-21 |
-| 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 454 | 2026-12-21 |
-| 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-21 |
+| 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 462 | 2026-12-24 |
+| 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-24 |
 | 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,616 | 2026-12-23 |
 | 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,165 | 2026-12-23 |
 | 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 245 | 2026-12-21 |
@@ -55,7 +55,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 25 | `25_bioequivalence_and_sampling_design.R` | Bioequivalence and optimal sampling times | The 90 % confidence interval of examples 73 and 74 | 447 | 2026-12-21 |
 | 26 | `26_report.R` | Report of the analysis | The numbers of the report against the fit folders | 1,183 | 2026-12-22 |
 | 27 | `27_submission_package.R` | Submission package | The files of the package against the files of the project | 521 | 2026-12-21 |
-| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,029 | 2026-12-24 |
+| 28 | `28_data_tools.R` | Data tools: from raw files to the dataset of the model | Run the R script of the recipe and compare its csv with the one of the app | 1,052 | 2026-12-24 |
 | 29 | `29_trial_simulation.R` | Trial simulation: covariates (step 1), model (step 2), design and simulated trial (step 3), clinical endpoint and probability of success (step 4), adverse events and safety (step 5), dropout (step 6), enrollment across sites (step 7) | Run the R script of the simulation and compare its csv with the one of the app | 1,584 | 2026-12-21 |
 | 30 | `30_builder_model_description.R` | Model builder: how a drawn model is stored | The kinds of flow and their equations (top of the script) | 225 | 2026-12-23 |
 | 31 | `31_builder_categorical_irt_count.R` | Model builder: categorical, item response and count responses | The formula of each distribution and drug effect | 288 | 2026-12-21 |
@@ -71,9 +71,9 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 41 | `41_builder_automatic_pkpd.R` | Model builder: automatic route, PK/PD | Which PK parameters are fixed in the sequential fit | 312 | 2026-12-21 |
 | 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 206 | 2026-12-23 |
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 292 | 2026-12-23 |
-| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 605 | 2026-12-23 |
-| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 789 | 2026-12-23 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,341 | 2026-12-24 |
+| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 605 | 2026-12-24 |
+| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 789 | 2026-12-24 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,355 | 2026-12-24 |
 
 ## Not in this folder
 

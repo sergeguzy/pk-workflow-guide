@@ -15,7 +15,7 @@
 #  Functions: nca_auc, nca_one, nca_routes, nca_profiles, run_nca
 ###############################################################################################
 
-#>>> QC piece S05: lines 1588-1885 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S05: lines 1596-1893 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # NCA (non-compartmental analysis) - base R, no extra package needed
@@ -288,7 +288,7 @@ run_nca <- function(S, eda_strata, yscale) {
           ggplot2::geom_point(data = mm, ggplot2::aes(.xn, m, colour = .str), size = 2) +
           th + ggplot2::theme(legend.position = "top") +
           ggplot2::labs(title = sprintf("%s - mean (SD) after %s %s%s", r, if (first_only) "the first" else "each", route$label, if (lg) " - log" else ""),
-                        x = "Time after dose", y = r, colour = NULL, caption = "grey = individual profiles used in the NCA")
+                        x = eda_lab("Time after dose", .S3$tcol), y = eda_lab(r), colour = NULL, caption = "grey = individual profiles used in the NCA")
         if (length(st)) p <- p + ggplot2::facet_wrap(~.str, scales = "free")
         if (lg) p <- p + ggplot2::scale_y_log10()
         nf <- length(unique(o$.str)); w <- if (nf > 1) min(18, 4 + 3 * ceiling(sqrt(nf))) else 9; h <- if (nf > 1) min(14, 3 + 2.6 * ceiling(nf / ceiling(sqrt(nf)))) else 6

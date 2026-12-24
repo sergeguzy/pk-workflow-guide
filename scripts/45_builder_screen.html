@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 45 Model builder: the screen - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 45. Model builder: the screen</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>The boxes, lists and buttons of tab 4. No calculation.</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>Default values shown on the screen</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 45, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>The boxes, lists and buttons of tab 4. No calculation.</td></tr><tr><th>Input</th><td>-</td></tr><tr><th>Output</th><td>-</td></tr><tr><th>To check</th><td>Default values shown on the screen</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 45, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="45_builder_screen.R" download>Download 45_builder_screen.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/45_builder_screen.R" download>45_builder_screen.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -208,7 +208,7 @@ mb_ui &lt;- function(id) {
                   actionButton(ns("dat_load"), "Load", class = "btn-primary btn-sm", icon = icon("upload")))),
           selectInput(ns("dat_ex"), "... or an example dataset of the workshop", NULL, width = "100%"),
           uiOutput(ns("dat_info")),
-          uiOutput(ns("dat_map")), uiOutput(ns("neg_time_ui")),
+          uiOutput(ns("dat_map")), uiOutput(ns("unit_ui")), uiOutput(ns("neg_time_ui")),
           uiOutput(ns("rs_ui")),
           selectInput(ns("dat_strat"), "Stratify by (one panel per value in the live curve)", c("Dose group (automatic)" = ".dose"), width = "100%"))),
         tabPanel("Compartments", value = "cmts", div(class = "mt-2",

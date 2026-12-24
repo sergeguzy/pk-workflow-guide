@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -155,7 +155,8 @@
 <li><strong>units</strong>: when they are known; empty is allowed.</li>
 </ul>
 <p>Save it next to the dataset as <code>&lt;dataset&gt;_define.csv</code> and the app finds it by itself. Its descriptions are then shown beside every column you choose, and over the mapping of tab 4. Step 2 also writes a define file for the RsNLME dataset, with every column.</p>
-<p><strong>Units.</strong> If the dose is in mg and the concentration in ng/mL, the volume comes out in units of 1000 L, not in L. Step 2 compares the two units and says so. It does not change the values: convert the concentration in the Data tools (Properties, Convert).</p>
+<p><strong>Units.</strong> When the define file gives the units, they are shown with the column names, as in Phoenix: <code>TIME (h)</code>, <code>CObs (mg/L)</code>. You see them in the lists of columns, in the preview of the RsNLME dataset, in the mapping of tab 4 and on the axes of the exploratory plots, the NCA profiles and the live curves. The columns of the dataset itself keep their names: the unit is only displayed.</p>
+<p>The app compares the unit of the dose with the unit of the concentration. When they match (mg and mg/L), it says nothing. When they do not (mg and ng/mL), you get a <strong>warning</strong>: the volume would come out in units of 1000 L, not in L. It is only a warning. You can go on as you are, or answer Yes to the Data tools question and convert the concentration there (Properties, Convert the values). Tab 4 gives the same warning, with a button that opens the Data tools. The app never converts anything by itself.</p>
 <p><strong>To try it:</strong> <code>sim_three_routes_coded_nonmem.csv</code> with its define file (oral, SC and IV doses coded as CMT 1, 2 and 3), and <code>sim_three_routes_split_transit.csv</code> with its define file (the same data, one amount column per route), both on the page of the practice datasets. Put each dataset and its define file in the same folder.</p>
 <p><strong>Written</strong></p>
 <table>

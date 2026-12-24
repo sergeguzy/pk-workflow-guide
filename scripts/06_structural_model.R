@@ -23,7 +23,7 @@
 #             fm_offer_edit, fm_edit_file
 ###############################################################################################
 
-#>>> QC piece S06: lines 1886-2062 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S06: lines 1894-2070 of step3_make_mmdl_from_mdl.R
 
 # ----------------------------------------------------------------------------
 # FIRST MODEL: 1 compartment, initial estimates from the NCA
@@ -202,7 +202,7 @@ fm_elim_init <- function(est, elim, km0, init = NULL) {
   est
 }
 #<<< QC piece S06
-#>>> QC piece S08: lines 2159-2192 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S08: lines 2167-2200 of step3_make_mmdl_from_mdl.R
 # ---- residual error of the parent (first model, kept for all its models) ----
 #   prop : CObs = C + CEps * sqrt(tiny^2 + C^2)   CEps = proportional SD (tiny constant avoids a zero variance at C = 0)
 #   add  : CObs = C + CEps                        CEps = additive SD
@@ -238,7 +238,7 @@ fm_fix_ode <- function(estargs, elim) {
   estargs
 }
 #<<< QC piece S08
-#>>> QC piece S10: lines 2501-2879 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S10: lines 2509-2887 of step3_make_mmdl_from_mdl.R
 
 # ---- ABSORPTION phase: after the number of compartments is agreed (base model), for an oral dose:
 #      keep first-order / 1 transit compartment / n transit compartments / transit statement
@@ -619,7 +619,7 @@ fm_mdl_lines <- function(M, est, ncmt = 1L, elim = "linear") {
     "}")
 }
 #<<< QC piece S10
-#>>> QC piece S15: lines 3176-3605 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S15: lines 3184-3613 of step3_make_mmdl_from_mdl.R
 run_first_model <- function(S, nca, yscale) {
   # extravascular: the Ka proposed from Tmax and lambda_z, per response and NCA stratum, shown under the NCA table
   if (identical(nca$type, "Extravascular")) for (r0 in names(nca$res)) { N0 <- nca$res[[r0]]
@@ -1051,7 +1051,7 @@ fm_custom_start <- function(ctx, est, route_obs, strip = NULL) {
   list(ctx = ctx, ncmt = ncmt, mname = mname)
 }
 #<<< QC piece S15
-#>>> QC piece S17: lines 3698-3828 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S17: lines 3706-3836 of step3_make_mmdl_from_mdl.R
 
 # ---- EDITED code: new structural parameters -------------------------------------------------------------
 # names USED in the code that nothing defines (no assignment, state, stparm, covariate, error, observe ...) ->
@@ -1184,7 +1184,7 @@ fm_offer_edit <- function(ctx, res, ncmt, estargs, host, elim, mname) {
   }
 }
 #<<< QC piece S17
-#>>> QC piece S23: lines 5070-5083 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S23: lines 5078-5091 of step3_make_mmdl_from_mdl.R
 
 # open a model file for editing: app = text box (question type "edit"); console = the RStudio editor
 # graph = the file with the drawing of this model ("" = none): the app then edits it in the Model builder

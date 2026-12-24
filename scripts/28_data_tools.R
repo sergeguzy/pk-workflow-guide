@@ -20,8 +20,9 @@
 #             dt_parse_datetime, dt_datetime, dt_nlmeds, dt_fill_vec, dt_fill, dt_derive,
 #             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
 #             %dt_or%, dt_script, dt_save, dt_load, dt_define_file, dt_define_read,
-#             dt_define_write, dt_source, dt_renamed, dt_descriptions, dt_keep_original,
-#             dt_finish, dt_row, dt_note, dt_ui, dt_server
+#             dt_define_write, dt_unit_check, dt_pk_cols, dt_unit_warn, dt_source,
+#             dt_renamed, dt_descriptions, dt_keep_original, dt_finish, dt_row, dt_note,
+#             dt_ui, dt_server
 ###############################################################################################
 
 #>>> QC whole file
@@ -630,6 +631,22 @@ dt_define_read <- function(path) { if (!file.exists(path)) return(NULL)
   r <- data.frame(name = sub("^#", "", g(1L)), description = g(2L), units = g(3L), stringsAsFactors = FALSE); r[nzchar(r$name) & !duplicated(r$name), , drop = FALSE] }
 dt_define_write <- function(def, path) { l <- c("name,description,units", apply(def[c("name", "description", "units")], 1, function(v) paste0("\"", gsub("\"", "\"\"", v), "\"", collapse = ",")))
   con <- file(path, "wb"); on.exit(close(con)); writeLines(enc2utf8(l), con, sep = "\r\n", useBytes = TRUE); invisible(path) }
+# dose units against concentration units (the functions of step 2, same code): a warning only when they do not match
+dt_unit_check <- function(dose, conc) {
+  m <- c(kg = 1e3, g = 1, mg = 1e-3, ug = 1e-6, mcg = 1e-6, ng = 1e-9, pg = 1e-12, mol = 1, mmol = 1e-3, umol = 1e-6, nmol = 1e-9, pmol = 1e-12)
+  v <- c(l = 1, dl = 0.1, ml = 1e-3, ul = 1e-6); cl <- function(u) gsub("\\s", "", gsub("\u00b5|\u03bc", "u", tolower(u)))
+  a <- cl(dose); perkg <- grepl("/kg$", a); a <- sub("/kg$", "", a); b <- strsplit(cl(conc), "/", fixed = TRUE)[[1]]
+  if (length(b) == 1L && b %in% c("nm", "um", "mm", "pm")) b <- c(paste0(substr(b, 1, 1), "mol"), "l")
+  if (length(b) != 2L || !a %in% names(m) || !b[1] %in% names(m) || !b[2] %in% names(v)) return(NULL)
+  if (grepl("mol", a) != grepl("mol", b[1])) return(list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s: one is in moles, the other in grams. They can be converted with the molecular weight (Data tools, Properties, Convert).", dose, conc)))
+  k <- unname(m[a] / (m[b[1]] / v[b[2]])); kg <- if (perkg) " per kg" else ""
+  if (abs(k - 1) < 1e-9) return(list(ok = TRUE, text = sprintf("the units agree: dose in %s and concentration in %s give a volume in L%s.", dose, conc, kg)))
+  list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s, so the volume would be in units of %s L%s, not in L. To have L, the concentration can be converted to %s/L (Data tools, Properties, Convert).", dose, conc, format(k, scientific = FALSE, big.mark = ""), kg, a))
+}
+dt_pk_cols <- function(n, desc = rep("", length(n))) { x <- grepl("_NM$|_Rate$|_Duration$", n); dose <- grepl("^(AMT|Aa|A1)", n) & !x
+  list(dose = n[dose], conc = n[!x & !dose & (toupper(n) %in% c("DV", "COBS", "C1OBS", "CONC", "CP") | grepl("concentration", desc, ignore.case = TRUE))]) }
+dt_unit_warn <- function(doses, concs) { z <- list(); for (a in unique(doses[nzchar(doses)])) for (b in unique(concs[nzchar(concs)])) z[[length(z) + 1L]] <- dt_unit_check(a, b)
+  unlist(lapply(z, function(k) if (!is.null(k) && !k$ok) k$text)) }
 # a source of a recipe with the units and descriptions of its define file
 dt_source <- function(name, path, def = dt_define_read(dt_define_file(path))) { s <- list(name = name, path = normalizePath(path, winslash = "/")); if (is.null(def)) return(s)
   cn <- names(dt_read(path)); def <- def[def$name %in% cn, , drop = FALSE]; u <- def[nzchar(def$units), ]; x <- def[nzchar(def$description), ]
@@ -704,7 +721,7 @@ dt_ui <- function(id) { ns <- NS(id)
               actionButton(ns("clear"), "New recipe", class = "btn-outline-secondary btn-sm", icon = icon("file"))),
           tags$hr(), selectInput(ns("use_ds"), "Dataset to use in the Model builder", NULL, width = "100%"),
           div(class = "pk-btns", actionButton(ns("use_mb"), "Use it in the Model builder", class = "btn-success btn-sm", icon = icon("diagram-project")))))),
-    div(uiOutput(ns("ho")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
+    div(uiOutput(ns("ho")), uiOutput(ns("ho_warn")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
         bslib::navset_card_tab(id = ns("vtab"), bslib::nav_panel("Rows", DT::DTOutput(ns("tbl"))), bslib::nav_panel("Columns", DT::DTOutput(ns("cols"))))))
 }
 # from_step2: reactiveVal(list(path, define)) - the RsNLME dataset of tab 2 to change here; its original is kept
@@ -730,6 +747,13 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_s
     st <- make.names(tools::file_path_sans_ext(basename(p))); used <- sub("\\.json$", "", list.files(folder(), "\\.json$")); nm <- paste0(st, "_changes"); i <- 1L; while (nm %in% used) { i <- i + 1L; nm <- paste0(st, "_changes_", i) }
     rv$ho <- list(path = p, original = of, md5 = unname(tools::md5sum(of)), mapping = mp); rv$done <- NULL; rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL
     rv$recipe <- list(name = nm, step2 = rv$ho[c("path", "original", "md5")], sources = list(dt_source("rsnlme", of)), steps = list()); updateTextInput(session, "rname", value = nm) }, ignoreInit = TRUE)
+  ho_warn <- reactive({ h <- rv$ho; D <- res()$data; if (is.null(h) || !length(D)) return(NULL); k <- input$fin_ds; d <- if (length(rv$recipe$steps) && isTRUE(k %in% names(D))) D[[k]] else D[[length(D)]]
+    u <- dt_units(d); n <- names(d); ds0 <- dt_descriptions(rv$recipe); ds <- unname(ifelse(n %in% names(ds0), ds0[n], "")); P <- dt_pk_cols(n, ds); rn <- dt_renamed(rv$recipe)
+    ck <- c(vapply(h$mapping$dosing, function(z) z$dosepoint, ""), character(0)); ck <- intersect(c(ck, rn[names(rn) %in% ck]), n); if (length(ck)) P$dose <- ck
+    r1 <- if (length(h$mapping$responses)) h$mapping$responses[[1]]$name; r1 <- intersect(c(r1, rn[names(rn) %in% r1]), n); P$conc <- unique(c(r1, P$conc)); g <- function(x) unname(u[intersect(x, names(u))]); dt_unit_warn(g(P$dose), g(P$conc)) })
+  output$ho_warn <- renderUI({ w <- ho_warn(); if (!length(w)) return(NULL)
+    div(class = "alert alert-warning py-2 px-3 small mb-3", lapply(w, function(t) div(tags$b("Warning - the units do not match: "), t)),
+      div("To convert: 2 Add a step, Properties, the column of the concentration, the new unit, Convert the values. It is not mandatory.")) })
   output$ho <- renderUI({ h <- rv$ho; if (is.null(h)) return(NULL); n <- length(rv$recipe$steps); z <- rv$done
     div(class = "alert alert-info py-2 px-3 small mb-3",
       div(tags$b("The RsNLME dataset of tab 2: "), tags$code(basename(h$path)), ". Its original is kept and never changed: ", tags$code(file.path("data_tools", "original", basename(h$original))), "."),

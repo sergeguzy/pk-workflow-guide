@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -143,10 +143,10 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B03: lines 1395-4735 of model_builder.R
+#&gt;&gt;&gt; QC piece B03: lines 1395-4749 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
-mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
+mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
                                                                # open_req: My work tab -&gt; open this model (list(file, fit = fit folder or NULL))
                                                                # handoff: dataset + columns identified in step 3 ("Use the Model builder?")
   moduleServer(id, function(input, output, session) {
@@ -486,7 +486,19 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         nl("covariate", pml_covs()), MDV = "MDV (optional)",
         vapply(MB_DOSING, `[[`, "", "label")) })
     # the define file of the dataset (&lt;dataset&gt;_define.csv next to it): what each column is, shown over the mapping
-    def_tab &lt;- function(D) { if (!exists("dt_define_read")) return(NULL); f &lt;- tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL); if (is.null(f)) return(NULL)
+    dat_def &lt;- reactive({ D &lt;- dat(); if (is.null(D) || !exists("dt_define_read")) return(NULL); tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL) })
+    # units of the dataset columns (a NONMEM file: AMT_CMT&lt;k&gt; has the unit of AMT, DV_CMT&lt;k&gt; / DV_DVID&lt;k&gt; the one of DV)
+    dat_units &lt;- reactive({ D &lt;- dat(); f &lt;- dat_def(); if (is.null(f)) return(character(0)); n &lt;- names(D$d); o &lt;- if (isTRUE(D$conv)) sub("^(AMT)_CMT.*$|^(DV)_(CMT|DVID).*$", "\\1\\2", n) else n
+      u &lt;- f$units[match(o, f$name)]; stats::setNames(ifelse(is.na(u), "", u), n) })
+    with_u &lt;- function(k) { u &lt;- dat_units()[k]; ifelse(is.na(u) | !nzchar(u), k, sprintf("%s (%s)", k, u)) }      # "CObs (mg/L)", as in Phoenix
+    # dose and concentration units that do not match: a warning only
+    output$unit_ui &lt;- renderUI({ mp &lt;- bmap(); u &lt;- dat_units(); if (is.null(mp) || !length(u)) return(NULL); m &lt;- map_m(); f &lt;- dat_def(); g &lt;- function(k) unname(u[intersect(unname(mp[intersect(k, names(mp))]), names(u))])
+      o &lt;- m$obs$name; de &lt;- f$description[match(mp[o], f$name)]; o &lt;- o[seq_along(o) == 1L | grepl("concentration", de, ignore.case = TRUE)]
+      w &lt;- dt_unit_warn(g(m$doses$cmt), g(o)); if (!length(w)) return(NULL)
+      div(class = "alert alert-warning py-1 px-2 small mt-1", lapply(w, function(t) div(tags$b("Warning - the units do not match: "), t)), div("It is not mandatory to change them."),
+        if (!is.null(tools_out)) actionButton(ns("unit_go"), "Change them in the Data tools (the original is kept)", class = "btn-outline-primary btn-sm mt-1", icon = icon("table"))) })
+    if (!is.null(tools_out)) observeEvent(input$unit_go, { D &lt;- dat(); req(D); tools_out(list(path = D$path, define = "", t = Sys.time())) })
+    def_tab &lt;- function(D) { f &lt;- dat_def(); if (is.null(f)) return(NULL)
       f &lt;- f[f$name %in% names(utils::read.csv(D$path, nrows = 1, check.names = FALSE)) &amp; nzchar(paste0(f$description, f$units)), , drop = FALSE]; if (!nrow(f)) return(NULL)
       tags$details(class = "small mt-2", open = NA, tags$summary(tags$b("What each column is"), " (define file)"),
         div(style = "max-height: 220px; overflow: auto;", tags$table(class = "table table-sm mb-1", tags$thead(tags$tr(tags$th("Column"), tags$th("Description"), tags$th("Units"))),
@@ -497,7 +509,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur &lt;- isolate(input[[mapid(k)]]); sel &lt;- if (!is.null(cur) &amp;&amp; cur %in% c("", cols)) cur else mb_get(am, k)
           mo &lt;- mk_cov_obs()[k]; if (!is.na(mo) &amp;&amp; !nzchar(sel %||% "")) sel &lt;- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response
-          div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", cols), sel)) })),
+          div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", stats::setNames(cols, with_u(cols))), sel)) })),
         div(class = "small text-muted", "Same names are mapped automatically: a first guess, change any of them. Time = any column you choose (e.g. TAFD even when the file also has TIME); ",
             "the first guess is TIME, then TAFD (never TAD: it restarts at each dose). NONMEM files: AMT_CMT&lt;k&gt; = doses into CMT k, DV_DVID&lt;k&gt; / DV_CMT&lt;k&gt; = observations. ",
             "ADDL / II / SS = repeated doses written on one row (like Phoenix addlcol() / iicol() / sscol()); e.g. ADDL = your 'adddose' column, II = your 'tau' column.")) })
@@ -2230,7 +2242,9 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
     lc_pd &lt;- reactive({ cu &lt;- lc(); req(!inherits(cu, "mbfail"), NROW(cu) &gt; 0 || NROW(attr(cu, "obs")) &gt; 0)      # Markov alone: no curve, the transition plot follows the sliders
       b &lt;- bandr(); if (!is.null(b) &amp;&amp; !inherits(b, "mbfail")) attr(cu, "band") &lt;- b
       pan &lt;- input$lc_pan %||% "grid"; if (identical(input$dat_strat, ".none") &amp;&amp; pan == "grid") pan &lt;- "resp"
-      mb_curve_plot(cu, pan, input$lc_sel, isTRUE(input$lc_log), input$lc_show %||% "both", win = lc_win(), xfit = isTRUE(input$lc_xfit), yfit = input$lc_yfit %||% "row") })
+      mb_curve_plot(cu, pan, input$lc_sel, isTRUE(input$lc_log), input$lc_show %||% "both", win = lc_win(), xfit = isTRUE(input$lc_xfit), yfit = input$lc_yfit %||% "row",
+        xlab = local({ u &lt;- dat_units()[bmap()["time"]]; paste0("Time since the first dose (of the stratum)", if (isTRUE(nzchar(u))) paste0(", ", u)) }),
+        yunit = local({ b &lt;- bmap(); o &lt;- intersect(map_m()$obs$name, names(b)); stats::setNames(dat_units()[b[o]], o) })) })
     output$lc_plot &lt;- renderPlot(lc_pd()$g, height = function() tryCatch(lc_pd()$h, error = function(e) 1))
     output$lc_msg &lt;- renderUI({ f &lt;- fast(); e &lt;- eng()
       if (!isTRUE(input$hand) &amp;&amp; mg_has_markov(rv$m) &amp;&amp; inherits(f, "mbfail"))     # Markov: the check is the transition table, not a curve

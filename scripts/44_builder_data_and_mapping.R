@@ -529,7 +529,7 @@ mb_curve_win <- function(cu, o, bd, win) {
   lim <- vapply(ids_by, function(ii) { x <- unname(en[unique(ii)]); x <- x[is.finite(x)]; if (length(x)) stats::median(x) else Inf }, 0)
   k <- function(z) { if (is.null(z) || !nrow(z)) return(z); L <- lim[z$dose]; L[is.na(L)] <- Inf; z[z$t <= L + 1e-9, , drop = FALSE] }
   list(cu = k(cu), o = o, bd = k(bd)) }
-mb_curve_plot <- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both", xlab = "Time since the first dose (of the stratum)", win = NULL, xfit = FALSE, yfit = "row") {
+mb_curve_plot <- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both", xlab = "Time since the first dose (of the stratum)", win = NULL, xfit = FALSE, yfit = "row", yunit = character(0)) {      # yunit: response -> unit (define file)
   o <- attr(cu, "obs"); if (is.null(o)) o <- data.frame(id = character(0), dose = character(0), t = numeric(0), y = numeric(0), resp = character(0))
   bd <- attr(cu, "band")                        # simulated subjects: data.frame(resp, dose, t, lo, hi)
   W <- mb_curve_win(cu, o, bd, win); oa <- attributes(bd)[c("q", "n")]
@@ -601,7 +601,7 @@ mb_curve_plot <- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both"
   np <- stats::ave(rep(1, nrow(cu)), paste(cu$resp, cu$dose), FUN = length); cs <- cu[np < 4 & is.finite(cu$p), , drop = FALSE]
   if (nrow(cs)) g <- g + ggplot2::geom_point(data = cs, ggplot2::aes(t, p, colour = cg), shape = 4, size = 3.5, stroke = 1.4)   # few predictions (counts): crosses
   g <- g + ggplot2::geom_line(data = cu, ggplot2::aes(t, p, colour = cg, group = paste(resp, dose)), linewidth = 1.1) +
-    ggplot2::labs(x = xlab, y = if (multi) "Observed / predicted" else rl[1], colour = if (pan == "strat" && multi) "Response" else "Stratum",
+    ggplot2::labs(x = xlab, y = if (multi) "Observed / predicted" else if (isTRUE(nzchar(yunit[rl[1]]))) sprintf("%s (%s)", rl[1], yunit[rl[1]]) else rl[1], colour = if (pan == "strat" && multi) "Response" else "Stratum",
                   caption = paste0(switch(show, ind = "grey points + lines = observations of each subject, coloured line = predicted typical profile (eta = 0)",
                                    mean = "points = observed mean +/- SD, line = predicted typical profile (eta = 0)",
                                    "grey = individuals, points = observed mean, line = predicted typical profile (eta = 0)"),

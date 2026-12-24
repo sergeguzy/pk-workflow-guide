@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.80</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 44. Model builder: files, dataset, mapping, results of a fit</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="44_builder_data_and_mapping.R" download>Download 44_builder_data_and_mapping.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/44_builder_data_and_mapping.R" download>44_builder_data_and_mapping.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -613,7 +613,7 @@ mb_curve_win &lt;- function(cu, o, bd, win) {
   lim &lt;- vapply(ids_by, function(ii) { x &lt;- unname(en[unique(ii)]); x &lt;- x[is.finite(x)]; if (length(x)) stats::median(x) else Inf }, 0)
   k &lt;- function(z) { if (is.null(z) || !nrow(z)) return(z); L &lt;- lim[z$dose]; L[is.na(L)] &lt;- Inf; z[z$t &lt;= L + 1e-9, , drop = FALSE] }
   list(cu = k(cu), o = o, bd = k(bd)) }
-mb_curve_plot &lt;- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both", xlab = "Time since the first dose (of the stratum)", win = NULL, xfit = FALSE, yfit = "row") {
+mb_curve_plot &lt;- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "both", xlab = "Time since the first dose (of the stratum)", win = NULL, xfit = FALSE, yfit = "row", yunit = character(0)) {      # yunit: response -&gt; unit (define file)
   o &lt;- attr(cu, "obs"); if (is.null(o)) o &lt;- data.frame(id = character(0), dose = character(0), t = numeric(0), y = numeric(0), resp = character(0))
   bd &lt;- attr(cu, "band")                        # simulated subjects: data.frame(resp, dose, t, lo, hi)
   W &lt;- mb_curve_win(cu, o, bd, win); oa &lt;- attributes(bd)[c("q", "n")]
@@ -685,7 +685,7 @@ mb_curve_plot &lt;- function(cu, pan = "grid", sel = NULL, lg = TRUE, show = "bo
   np &lt;- stats::ave(rep(1, nrow(cu)), paste(cu$resp, cu$dose), FUN = length); cs &lt;- cu[np &lt; 4 &amp; is.finite(cu$p), , drop = FALSE]
   if (nrow(cs)) g &lt;- g + ggplot2::geom_point(data = cs, ggplot2::aes(t, p, colour = cg), shape = 4, size = 3.5, stroke = 1.4)   # few predictions (counts): crosses
   g &lt;- g + ggplot2::geom_line(data = cu, ggplot2::aes(t, p, colour = cg, group = paste(resp, dose)), linewidth = 1.1) +
-    ggplot2::labs(x = xlab, y = if (multi) "Observed / predicted" else rl[1], colour = if (pan == "strat" &amp;&amp; multi) "Response" else "Stratum",
+    ggplot2::labs(x = xlab, y = if (multi) "Observed / predicted" else if (isTRUE(nzchar(yunit[rl[1]]))) sprintf("%s (%s)", rl[1], yunit[rl[1]]) else rl[1], colour = if (pan == "strat" &amp;&amp; multi) "Response" else "Stratum",
                   caption = paste0(switch(show, ind = "grey points + lines = observations of each subject, coloured line = predicted typical profile (eta = 0)",
                                    mean = "points = observed mean +/- SD, line = predicted typical profile (eta = 0)",
                                    "grey = individuals, points = observed mean, line = predicted typical profile (eta = 0)"),

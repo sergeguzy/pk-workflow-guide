@@ -582,6 +582,7 @@ mb-tr_rate
 mb-tr_rate-label
 mb-tr_sfx
 mb-tr_sfx-label
+mb-unit_ui
 mb-v_add
 mb-v_add_new
 mb-v_expr

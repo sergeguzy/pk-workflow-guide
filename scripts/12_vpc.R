@@ -17,7 +17,7 @@
 #             fm_vpc_existing
 ###############################################################################################
 
-#>>> QC piece S30: lines 5895-6453 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S30: lines 5903-6461 of step3_make_mmdl_from_mdl.R
 
 # categorical columns of any dataset (2..12 levels, not structural / time-like) -> VPC strata candidates
 fm_cats_of <- function(d, idcol, excl = character(0)) {
@@ -578,7 +578,7 @@ fm_add_catcovs <- function(mmdl, mdl = NULL, cols, inplace = FALSE) {
   invisible(c(mdl = out_mdl, mmdl = out_mm))
 }
 #<<< QC piece S30
-#>>> QC piece S34: lines 7140-7195 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S34: lines 7148-7203 of step3_make_mmdl_from_mdl.R
 
 # VPC OF A FINISHED FIT, without fitting again: the fitted model of the fit folder (its .rds: model, final estimates, dataset,
 # mapping incl. ADDL / II, engine settings) is simulated nrep times; only the strata are asked. Works for any RsNLME fit folder
