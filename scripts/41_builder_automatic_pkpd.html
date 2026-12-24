@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 41 Model builder: automatic route, PK/PD - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 41. Model builder: automatic route, PK/PD</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Average PK, starting values of the PD, PK and PD fit together, VPC. Also the sequential fit with individual PK parameters.</td></tr><tr><th>Input</th><td>Dataset with a PK and a PD response</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>Which PK parameters are fixed in the sequential fit</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 41, click Source. Expected: 0 FAIL. This build: 17 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Average PK, starting values of the PD, PK and PD fit together, VPC. Also the sequential fit with individual PK parameters.</td></tr><tr><th>Input</th><td>Dataset with a PK and a PD response</td></tr><tr><th>Output</th><td>Fit folders, tables, VPC</td></tr><tr><th>To check</th><td>Which PK parameters are fixed in the sequential fit</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 41, click Source. Expected: 0 FAIL. This build: 17 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="41_builder_automatic_pkpd.R" download>Download 41_builder_automatic_pkpd.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/41_builder_automatic_pkpd.R" download>41_builder_automatic_pkpd.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,7 +96,7 @@
 #  Functions: mg_auto_pkpd_run, mg_seq_prepare, mg_seq_data
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G12: lines 3648-3959 of model_graph.R
+#&gt;&gt;&gt; QC piece G12: lines 3650-3929 of model_graph.R
 
 # ---- AUTOMATIC PK/PD ROUTE (continuous PD: direct Emax or indirect response), on top of the PK model of the builder:
 #   1. the PD model added to the PK model (any PK model the PK route handles: IV, oral, IV + oral, infusions, 1-3 compartments):
@@ -377,6 +377,9 @@ mg_auto_pkpd_run &lt;- function(A) {
   hr("AUTOMATIC PK/PD ROUTE - DONE"); cat("FINAL folder:", fdir, "\n")
   invisible(RES)
 }
+#&lt;&lt;&lt; QC piece G12
+#&gt;&gt;&gt; QC piece G14: lines 4041-4073 of model_graph.R
+# &lt;- end of the route of my list
 
 # ---- SEQUENTIAL PK/PD (IPP): the PK parameters fixed per subject at the post hoc values of an earlier PK fit,
 # the PK observations dropped, the PD parameters estimated. Returns the PD model (m$ipp = the parameters read from
@@ -409,7 +412,7 @@ mg_seq_data &lt;- function(d, idcol, S) {
   miss &lt;- unique(d[[idcol]][is.na(k)]); if (length(miss)) d &lt;- d[!is.na(k), , drop = FALSE]
   list(d = d, dropped = miss)
 }
-#&lt;&lt;&lt; QC piece G12
+#&lt;&lt;&lt; QC piece G14
 </pre>
 <div class="pn"><span><a href="40_builder_automatic_time_to_event.html">&larr; 40. Model builder: automatic route, time to event</a></span><span><a href="42_builder_diagram.html">42. Model builder: the picture of the model &rarr;</a></span></div>
 </main></div>

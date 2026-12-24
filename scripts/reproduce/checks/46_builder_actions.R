@@ -13,7 +13,7 @@ pkwf_root <- function() qc_tmp("pkwf_home")          # library folders in a temp
 scripts <- c("30_builder_model_description.R", "31_builder_categorical_irt_count.R", "32_builder_time_to_event_and_markov.R", "33_builder_pml_code.R",
              "34_builder_covariates_bootstrap_scenarios.R", "35_builder_automatic_pk.R", "36_builder_quick_nca_and_pd_models.R",
              "37_builder_automatic_categorical.R", "38_builder_automatic_count.R", "39_builder_automatic_markov.R", "40_builder_automatic_time_to_event.R",
-             "41_builder_automatic_pkpd.R", "42_builder_diagram.R", "43_builder_library.R", "44_builder_data_and_mapping.R", "45_builder_screen.R", "46_builder_actions.R")
+             "41_builder_automatic_pkpd.R", "42_builder_diagram.R", "43_builder_library.R", "44_builder_data_and_mapping.R", "45_builder_screen.R", "46_builder_actions.R", "47_builder_starting_value_search.R")
 for (f in scripts) qc_step(f)
 
 qc_truth("mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds",

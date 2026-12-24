@@ -1,0 +1,32 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), At1 (amount), At2 (amount), At3 (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   At1 -> At2 : first-order rate
+	#   At2 -> At3 : first-order rate
+	#   At3 -> Aa : first-order rate
+	# responses: CObs = C
+	# dosecol At1 = Aa
+	C = A1 / V
+	deriv(Aa = - Ka * Aa + Ktr * At3)
+	deriv(A1 = Ka * Aa - Cl * C)
+	deriv(At1 = - Ktr * At1)
+	deriv(At2 = Ktr * At1 - Ktr * At2)
+	deriv(At3 = Ktr * At2 - Ktr * At3)
+	dosepoint(At1)
+	error(CEps = 0.1)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * exp(nCl))
+	stparm(Ktr = tvKtr)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 10, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 1, ))
+	fixef(tvKtr = c(0, 1, ))
+	fixef(tvCMultStdev = c(, 0.3, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

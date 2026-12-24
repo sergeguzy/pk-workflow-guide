@@ -22,8 +22,8 @@ val <- function(m, p) { pv <- mg_params(m); pv$value[pv$name == p] }
 
 # 1. the ladder of structural models
 for (r in list(c("iv", "FALSE"), c("oral", "FALSE"), c("oral", "TRUE"), c("ivoral", "FALSE"))) qc_expect(sprintf("ladder route %s, infusion %s", r[1], r[2]), mg_auto_ladder(r[1], r[2] == "TRUE"))
-qc_truth("hand: rows of the ladder: IV 3, oral 18 (6 + 12 absorption), oral infusion 6, IV + oral 6",
-         c(nrow(mg_auto_ladder("iv")), nrow(mg_auto_ladder("oral")), nrow(mg_auto_ladder("oral", TRUE)), nrow(mg_auto_ladder("ivoral"))), c(3, 18, 6, 6), 0)
+qc_truth("hand: rows of the ladder: IV 3, oral 19 (6 + 13 absorption), oral infusion 6, IV + oral 6",
+         c(nrow(mg_auto_ladder("iv")), nrow(mg_auto_ladder("oral")), nrow(mg_auto_ladder("oral", TRUE)), nrow(mg_auto_ladder("ivoral"))), c(3, 19, 6, 6), 0)
 
 # 2. subject covariates proposed from the data
 d00 <- qc_data("sim_2cmt_tlag_wt_sex_rsnlme.csv"); cv <- mg_auto_covs(d00, "ID"); qc_expect("covariates proposed (tutorial data)", cv)
@@ -59,11 +59,12 @@ qc_truth("hand: 2 -> 3 compartments, no stripping: V3 = V = 10, Cl3 = Cl = 2; V2
 qc_expect("initial values as estimates (mg_est_of)", mg_est_of(mg_tpl_pk(1, "oral")))
 
 # 6. absorption variants and their starting values
-for (ab in c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3"))
+for (ab in c("tr1", "tr2", "tr3", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3"))
   qc_expect_text(paste("absorption variant", ab), mg_pml(mg_abs_variant(mg_tpl_pk(1, "oral"), ab)))
 a1 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr1"), "tr1", list(th = c(tvKa = 1.5, tvTlag = 0.5)))
 b2 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr2"), "tr2", list(th = c(tvKa = 1.7)))
-qc_truth("hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4 (Ka of the model before)", c(val(a1, "Ktr"), val(b2, "Ktr")), c(1.5, 3.4), 1e-12)
+b3 <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "tr3"), "tr3", list(th = c(tvKa = 1.7)))
+qc_truth("hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4; 3 x 1.7 = 5.1 (Ka of the model before)", c(val(a1, "Ktr"), val(b2, "Ktr"), val(b3, "Ktr")), c(1.5, 3.4, 5.1), 1e-12)
 TS <- function(...) { m <- mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "transit"), "transit", list(th = c(tvKa = 1.5)), ...); c(val(m, "Ktr"), val(m, "Ntr")) }
 qc_truth("hand: transit statement: the last fitted Ktr 4.4 of the chain of 2 (Ntr = 1); without a chain Ktr = (1 + 1) x 1.5 = 3", c(TS(ntr = 2, last_ktr = 4.4), TS()), c(4.4, 1, 3, 1), 1e-12)
 ST <- c(V2 = 40, Cl2 = 5, V2.3 = 12, Cl2.3 = 6, V3 = 80, Cl3 = 2); g2 <- mg_carry(mg_tpl_pk(2, "iv"), list(th = c(tvV = 20, tvCl = 3), strip = ST)); g3 <- mg_carry(mg_tpl_pk(3, "iv"), list(th = c(tvV = 20, tvCl = 3, tvV2 = 33, tvCl2 = 4), strip = ST))

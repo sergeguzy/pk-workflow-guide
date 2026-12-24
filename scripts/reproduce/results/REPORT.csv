@@ -986,7 +986,7 @@
 "35_builder_automatic_pk","ladder route oral, infusion FALSE","PASS",0,""
 "35_builder_automatic_pk","ladder route oral, infusion TRUE","PASS",0,""
 "35_builder_automatic_pk","ladder route ivoral, infusion FALSE","PASS",0,""
-"35_builder_automatic_pk","hand: rows of the ladder: IV 3, oral 18 (6 + 12 absorption), oral infusion 6, IV + oral 6","PASS",0,""
+"35_builder_automatic_pk","hand: rows of the ladder: IV 3, oral 19 (6 + 13 absorption), oral infusion 6, IV + oral 6","PASS",0,""
 "35_builder_automatic_pk","covariates proposed (tutorial data)","PASS",0,""
 "35_builder_automatic_pk","hand: WT continuous, centre = median of the subjects (4 digits)","PASS",0,""
 "35_builder_automatic_pk","hand: SEX categorical, reference = most frequent; DOSE flagged as design","PASS",0,"ARM is text: not a numeric covariate"
@@ -1002,6 +1002,7 @@
 "35_builder_automatic_pk","initial values as estimates (mg_est_of)","PASS",0,""
 "35_builder_automatic_pk","absorption variant tr1","PASS",NA,""
 "35_builder_automatic_pk","absorption variant tr2","PASS",NA,""
+"35_builder_automatic_pk","absorption variant tr3","PASS",NA,""
 "35_builder_automatic_pk","absorption variant transit","PASS",NA,""
 "35_builder_automatic_pk","absorption variant weib1","PASS",NA,""
 "35_builder_automatic_pk","absorption variant weib2","PASS",NA,""
@@ -1012,7 +1013,7 @@
 "35_builder_automatic_pk","absorption variant ig1","PASS",NA,""
 "35_builder_automatic_pk","absorption variant ig2","PASS",NA,""
 "35_builder_automatic_pk","absorption variant ig3","PASS",NA,""
-"35_builder_automatic_pk","hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4 (Ka of the model before)","PASS",0,""
+"35_builder_automatic_pk","hand: Ktr = N x Ka: 1 x 1.5 = 1.5; 2 x 1.7 = 3.4; 3 x 1.7 = 5.1 (Ka of the model before)","PASS",0,""
 "35_builder_automatic_pk","hand: transit statement: the last fitted Ktr 4.4 of the chain of 2 (Ntr = 1); without a chain Ktr = (1 + 1) x 1.5 = 3","PASS",0,""
 "35_builder_automatic_pk","hand: with curve stripping: new V2, Cl2 = 40, 5; new V3, Cl3 = 80, 2 while the fitted V2, Cl2 stay 33, 4","PASS",0,""
 "35_builder_automatic_pk","hand: stripping not possible: the backup rule V2 = V, Cl2 = Cl","PASS",0,""
@@ -1179,6 +1180,7 @@
 "43_builder_library","Library: PK - oral, transit statement (Ntr, Ktr estimated)","PASS",NA,""
 "43_builder_library","Library: PK - oral, 1 transit compartment + absorption","PASS",NA,""
 "43_builder_library","Library: PK - oral, 2 transit compartments + absorption","PASS",NA,""
+"43_builder_library","Library: PK - oral, 3 transit compartments + absorption","PASS",NA,""
 "43_builder_library","Library: PK - oral, Weibull absorption (Ntr, Ktr)","PASS",NA,""
 "43_builder_library","Library: PK - oral, double Weibull absorption (same dose, 2 sites)","PASS",NA,""
 "43_builder_library","Library: PK - oral, triple Weibull absorption (same dose, 3 sites)","PASS",NA,""
@@ -1209,7 +1211,7 @@
 "43_builder_library","Library: Markov + PK (1 compartment, oral) - 2 states + dropout","PASS",NA,""
 "43_builder_library","Library: Markov + PK (1 compartment, oral) - 3 states","PASS",NA,""
 "43_builder_library","Library: Markov + PK (1 compartment, oral) - 3 states + dropout","PASS",NA,""
-"43_builder_library","no error in the 60 Library models (mg_check)","PASS",0,""
+"43_builder_library","no error in the 61 Library models (mg_check)","PASS",0,""
 "43_builder_library","number of Library models (PK and parent-metabolite, Markov)","PASS",0,""
 "43_builder_library","20 transit statement = testing_shiny A_transit.mdl","PASS",0,"20_transit_absorption/A_transit.mdl, 28 lines"
 "43_builder_library","21 transit statement (multiple dose) = testing_shiny A_transit_md.mdl","PASS",0,"21_transit_multiple_dose/A_transit_md.mdl, 28 lines"
@@ -1285,7 +1287,7 @@
 "44_builder_data_and_mapping","hand: proposed strata = ARM and DOSE (one value per subject, 2 - 12 values)","PASS",0,""
 "44_builder_data_and_mapping","hand: transit statement on Aa: MTT = (Ntr + 1) / Ktr, Ntr 3, Ktr 2","PASS",0,""
 "44_builder_data_and_mapping","PML with a transit statement","PASS",NA,""
-"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"253896 characters"
+"45_builder_screen","the screen is built (a shiny tag list of HTML, more than 100 000 characters)","PASS",0,"257723 characters"
 "45_builder_screen","hand: the key controls are on the screen inside the module (mb-dat_path, mb-dat_load, mb-pml, mb-mmdl ...)","PASS",0,""
 "45_builder_screen","no control id used twice","PASS",0,""
 "45_builder_screen","every control id of the screen (sorted)","PASS",NA,""
@@ -1294,8 +1296,21 @@
 "45_builder_screen","hand: a table of 2 rows has 2 edit and 2 remove links sending mb-rowact","PASS",0,""
 "46_builder_actions","mb_server is a function with arguments id, run_req, handoff, open_req, s3_state, cat_start, t3_req, t3_back, data_in, tools_out, final, ask_final, cur_ds","PASS",0,""
 "46_builder_actions","hand: the server is a module (moduleServer) - started only by the app, never here","PASS",0,""
-"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"430 inputs, 297 on the static screen, 133 created by the server; missing: "
+"46_builder_actions","every input read by the server is a control of the screen or one the server creates","PASS",0,"439 inputs, 300 on the static screen, 139 created by the server; missing: "
 "46_builder_actions","inputs read by the server (sorted)","PASS",NA,""
 "46_builder_actions","hand: the main outputs of the screen are filled by the server (guide, pml, mmdl, eqs, checks)","PASS",0,""
-"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"89 placeholders; not filled: "
+"46_builder_actions","every output placeholder of the screen is filled by the server","PASS",0,"91 placeholders; not filled: "
 "46_builder_actions","outputs filled by the server (sorted)","PASS",NA,""
+"47_builder_starting_value_search","hand: constant hazard = events / total follow-up","PASS",0.000123555999997538,NA
+"47_builder_starting_value_search","hand: -2LL of the constant hazard = -2 (D log(D / T) - D)","PASS",1.68196426626695e-05,NA
+"47_builder_starting_value_search","hand: Poisson rate = total count / total time","PASS",0,NA
+"47_builder_starting_value_search","hand: score, logit of the proportion of the highest level","PASS",6.8179629006881e-05,NA
+"47_builder_starting_value_search","hand: score, shift = the difference of the two observed logits","PASS",0.000293343863414171,NA
+"47_builder_starting_value_search","hand: Markov k01 = p01 / (p01 + p10) x -log(1 - p01 - p10)","PASS",9.68721660716888e-05,NA
+"47_builder_starting_value_search","hand: Markov k10","PASS",6.67915874272184e-05,NA
+"47_builder_starting_value_search","hand: matrix exponential of a two-state process","PASS",2.91800819572245e-11,NA
+"47_builder_starting_value_search","the event: the drug effect is found (Emax, constant hazard), its present shape had none","PASS",0,NA
+"47_builder_starting_value_search","the score: Emax up is kept","PASS",0,NA
+"47_builder_starting_value_search","the score: a, b, ec50, d close to the truth (-3, 4, 1, 2)","PASS",0.1411,NA
+"47_builder_starting_value_search","the event: h0 close to 0.001","PASS",0.0909999999999999,NA
+"47_builder_starting_value_search","the shapes put together: a valid model with the same responses","PASS",0,NA

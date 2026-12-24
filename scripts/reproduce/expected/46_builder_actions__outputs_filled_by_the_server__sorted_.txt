@@ -4,6 +4,7 @@ auto_cnt_ui
 auto_covs
 auto_docs_list
 auto_info
+auto_list_ui
 auto_mkv_ui
 auto_mod_title
 auto_models
@@ -68,6 +69,7 @@ run_seq_info
 run_seq_stages
 s3_wait
 saved
+sc_out
 scen_cands
 scen_info
 scen_list

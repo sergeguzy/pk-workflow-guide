@@ -14,7 +14,7 @@
 #             mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1881-2563 of model_graph.R
+#>>> QC piece G06: lines 1881-2565 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -77,8 +77,8 @@ mg_spec_back <- function(est, spec) { th <- est$th; R <- spec$routes; ev <- whic
 mg_start_rows <- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv <- mg_params(m); th <- est$th; has <- paste0("tv", pv$name) %in% names(th)
   per <- grepl("^(V|Cl|Q)[0-9]+$", pv$name) & !has; w <- which(has); has[w] <- abs(pv$value[w] - th[paste0("tv", pv$name[w])]) <= 1e-6 * abs(pv$value[w]) + 1e-12; s <- unlist(est$strip)
   rule <- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", paste("backup rule: =", ifelse(pv$role == "volume", "V", "Cl"))), "default"))
-  if (abs %in% c("tr1", "tr2", "transit") && !same_ab) { lk <- is.finite(last_ktr) && last_ktr > 0
-    rule[pv$name == "Ktr"] <- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
+  if (abs %in% c("tr1", "tr2", "tr3", "transit") && !same_ab) { lk <- is.finite(last_ktr) && last_ktr > 0
+    rule[pv$name == "Ktr"] <- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", tr3 = "3 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
     rule[pv$name == "Ntr"] <- if (lk) "N - 1 of that chain (at least 0.5)" else "1" }
   mg_df(Model = lab, Parameter = pv$name, Start = pv$value, Rule = rule) }
 
@@ -159,13 +159,13 @@ mg_auto_gof_strata <- function(fit_dir, d, idcol, strata, out_dir) {
 # the models the automatic route can test (tag-driven). kind "cmt": number of compartments (ncmt) + lag time
 # (abs "first" / "lag"); kind "abs": an absorption model (oral bolus only), put on the number of compartments of
 # the best model so far. New standard models: add a row here (and to MG_TEMPLATES / mg_abs_variant).
-MG_ABS_LAB <- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments",
+MG_ABS_LAB <- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments", tr3 = " + 3 transit compartments",
                 transit = " + transit statement (Ntr, Ktr)", weib1 = " + Weibull absorption", weib2 = " + double Weibull absorption",
                 weib3 = " + triple Weibull absorption",
                 gam1 = " + gamma delay absorption", gam2 = " + double gamma delay absorption", gam3 = " + triple gamma delay absorption",
                 ig1 = " + inverse Gaussian delay absorption", ig2 = " + double inverse Gaussian delay absorption",
                 ig3 = " + triple inverse Gaussian delay absorption")
-MG_ABS_TAG <- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
+MG_ABS_TAG <- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", tr3 = "_tr3", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
                 gam1 = "_gam1", gam2 = "_gam2", gam3 = "_gam3", ig1 = "_ig1", ig2 = "_ig2", ig3 = "_ig3")
 mg_auto_ladder <- function(route = "oral", inf = FALSE) {
   n <- 1:3; lab <- function(k, ab) sprintf("%d compartment%s%s", k, if (k > 1) "s" else "", MG_ABS_LAB[[ab]])
@@ -173,9 +173,9 @@ mg_auto_ladder <- function(route = "oral", inf = FALSE) {
   ab <- rep(c("first", "lag"), 3); k <- rep(n, each = 2)
   L <- mg_df(id = paste0(k, "c", MG_ABS_TAG[ab]), kind = "cmt", ncmt = k, lag = ab == "lag", abs = ab, label = mapply(lab, k, ab))
   if (isTRUE(inf) || route == "ivoral") return(L)   # oral infusion / IV + oral (lag on the oral dose): the traditional models only
-  ab2 <- c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
+  ab2 <- c("tr1", "tr2", "tr3", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
   rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[ab2]), kind = "abs", ncmt = NA_integer_, lag = FALSE, abs = ab2,
-                 label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)",
+                 label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)", "Absorption: 3 transit compartments (Ktr)",
                            "Absorption: transit statement (Ntr and Ktr estimated)", "Absorption: Weibull",
                            "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)",
                            "Absorption: gamma delay (Phoenix delayInfCpt)", "Absorption: double gamma delay (same dose, 2 pathways)",
@@ -185,7 +185,7 @@ mg_auto_ladder <- function(route = "oral", inf = FALSE) {
 }
 
 # absorption variant of an oral (extravascular bolus) PK model m (dose into Aa, Aa -> A1 first-order Ka):
-#   tr1 / tr2 : 1 / 2 transit compartments before the depot: dose -> At1 (-> At2) -> Aa -> A1, rate Ktr each
+#   tr1 / tr2 / tr3 : 1 / 2 / 3 transit compartments before the depot: dose -> At1 (-> At2 -> At3) -> Aa -> A1, rate Ktr each
 #   transit   : PML transit statement: dose -> Ntr + 1 stages, MTT = (Ntr + 1) / Ktr -> Aa -> (Ka) -> A1
 #   weib1/2/3 : the dose (SAME dose column) split over 1 / 2 / 3 release sites (Aa, AaW2, AaW3), each released
 #               straight into A1 with a Weibull hazard (no Ka): n = Ntr + 1, shape b = n^0.543,
@@ -197,7 +197,7 @@ mg_abs_variant <- function(m, abs) {
   dk <- which(m$doses$cmt == "Aa")[1]; if (is.na(dk)) stop("no oral dose point (Aa) in the model")
   col <- m$doses$col[dk]; if (!nzchar(col)) col <- "Aa"
   m$doses$lag[dk] <- ""
-  if (abs %in% c("tr1", "tr2")) { n <- if (abs == "tr1") 1L else 2L; tc <- paste0("At", seq_len(n))
+  if (abs %in% c("tr1", "tr2", "tr3")) { n <- as.integer(sub("tr", "", abs)); tc <- paste0("At", seq_len(n))
     for (x in tc) m <- mg_add_cmt(m, x, "amount")
     m$doses$cmt[dk] <- tc[1]; m$doses$col[dk] <- col
     for (j in seq_len(n)) m <- mg_add_flow(m, tc[j], if (j < n) tc[j + 1L] else "Aa", "k", par = "Ktr")
@@ -267,10 +267,10 @@ mg_abs_init <- function(m, abs, est, ntr = 1, last_ktr = NA, keep = FALSE) {
   th <- est$th; if (is.null(th)) th <- numeric(0)
   g <- function(n) { v <- suppressWarnings(unname(th[paste0("tv", n)])); if (length(v) && is.finite(v)) v else NA_real_ }
   ka <- g("Ka"); if (!is.finite(ka)) ka <- g("Ktr1"); if (!is.finite(ka)) ka <- 1
-  if (abs %in% c("tr1", "tr2", "transit") && !(keep && is.finite(g("Ktr")))) {
+  if (abs %in% c("tr1", "tr2", "tr3", "transit") && !(keep && is.finite(g("Ktr")))) {
     if (abs == "transit") { lk <- is.finite(last_ktr) && last_ktr > 0; nt <- if (lk) max(ntr - 1, 0.5) else ntr
       m <- mg_set_par(m, "Ntr", value = nt); kt <- if (lk) last_ktr else (nt + 1) * ka }
-    else kt <- c(tr1 = 1, tr2 = 2)[[abs]] * ka
+    else kt <- c(tr1 = 1, tr2 = 2, tr3 = 3)[[abs]] * ka
     m <- mg_set_par(m, "Ktr", value = signif(kt, 4)) }
   if (grepl("^weib[123]$", abs)) { k <- as.integer(sub("weib", "", abs)); pv <- mg_params(m)
     val <- function(n) pv$value[pv$name == n][1]
@@ -329,6 +329,7 @@ mg_auto_run <- function(spec_file) {
   if (identical(A$what, "count")) return(mg_auto_cnt_run(A))            # count data: the rate approximation
   if (identical(A$what, "markov")) return(mg_auto_mkv_run(A))           # continuous-time Markov: the transition proportions
   if (identical(A$what, "tte")) return(mg_auto_tte_run(A))              # time to event: the Kaplan-Meier search
+  if (identical(A$what, "list")) return(mg_auto_list_run(A))            # the user's own list: any responses together
   if (identical(A$what, "pkpd")) return(mg_auto_pkpd_run(A))            # PK/PD: the average PK, then the Emax / indirect response
   status <- function(...) { x <- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE -", x)) }
   sdat <- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
@@ -422,12 +423,12 @@ mg_auto_run <- function(spec_file) {
     START <<- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f <- fitm(m, paste0("auto_", n, "c", MG_ABS_TAG[[ab]]), paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est)
-    if (!is.null(f) && ab %in% c("tr1", "tr2")) { last_tr <<- if (ab == "tr1") 1L else 2L; last_ktr <<- unname(f$est$th["tvKtr"]) }
+    if (!is.null(f) && ab %in% c("tr1", "tr2", "tr3")) { last_tr <<- as.integer(sub("tr", "", ab)); last_ktr <<- unname(f$est$th["tvKtr"]) }
     list(label = lab, ncmt = n, abs = ab, lag = ab == "lag", fit = f) }
   # nesting: a model is nested in another with as many or more compartments and an absorption that contains it
   # (first-order in every other absorption; transit chain in the transit statement; Weibull k in Weibull k + 1, k + 2)
   #   (a gamma delay with Ntr = 0 is the first-order absorption; the inverse Gaussian is not nested in it)
-  nest_abs <- function(a, b) identical(a, b) || (a == "first" && !grepl("^ig", b)) || (a %in% c("tr1", "tr2") && b == "transit") ||
+  nest_abs <- function(a, b) identical(a, b) || (a == "first" && !grepl("^ig", b)) || (a %in% c("tr1", "tr2", "tr3") && b == "transit") ||
                                  (a == "weib1" && b %in% c("weib2", "weib3")) || (a == "weib2" && b == "weib3") ||
                                  (a == "gam1" && b %in% c("gam2", "gam3")) || (a == "gam2" && b == "gam3") ||
                                  (a == "ig1" && b %in% c("ig2", "ig3")) || (a == "ig2" && b == "ig3")
@@ -461,7 +462,7 @@ mg_auto_run <- function(spec_file) {
         return(list(t = t, ok = ok, how = if (isTRUE(A$rse_on)) "LRT + RSE" else "LRT")) } }
     if (nested(cand, best)) { t <- lrt(cand$fit, best$fit); if (is.finite(t$p)) return(list(t = t, ok = !(t$p < A$a_str), how = "LRT, simpler model")) }
     list(t = NULL, ok = isTRUE(cand$fit$aic < best$fit$aic), how = "not nested: AIC") }
-  famof <- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
+  famof <- function(ab) if (ab %in% c("tr1", "tr2", "tr3", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
     if (grepl("^gam", ab)) "gamma delay" else if (grepl("^ig", ab)) "inverse Gaussian delay" else "first-order"
   step <- 0L; best <- NULL; fatal <- FALSE
   try1 <- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED", sp = NULL) {
@@ -483,7 +484,7 @@ mg_auto_run <- function(spec_file) {
   #   variant; more compartments not kept -> no more compartments. Once an absorption model (transit / Weibull)
   #   is the best, more compartments are tried with that absorption.
   #   absorption rows: on the number of compartments of the best model; rejected -> the next models of the same
-  #   family (transit: 1, 2 compartments, statement; Weibull: single, double, triple) are not tested
+  #   family (transit: 1, 2, 3 compartments, statement; Weibull: single, double, triple) are not tested
   done_n <- integer(0); cmt_stop <- FALSE; fam_stop <- character(0)
   for (i in seq_len(nrow(L))) { r <- L[i, , drop = FALSE]
     if (identical(r$kind, "spec")) {
@@ -692,7 +693,8 @@ mg_auto_report <- function(A, RES) {
   for (k in c("title", "drug", "study")) if (nzchar(A[[k]] %||% "")) meta[[k]] <- A[[k]]
   # the automatic routes of the other responses: a title that says what was modelled (not "pharmacokinetic")
   tl <- c(cat = "Population analysis of a categorical score", count = "Population analysis of count data", markov = "Population continuous-time Markov analysis",
-          tte = "Population time-to-event analysis", pkpd = "Population pharmacokinetic-pharmacodynamic analysis")
+          tte = "Population time-to-event analysis", pkpd = "Population pharmacokinetic-pharmacodynamic analysis",
+          list = "Population analysis of the pharmacokinetics and the responses")
   if (!nzchar(A$title %||% "") && isTRUE(RES$what %in% names(tl)))
     meta$title <- paste0(tl[[RES$what]], if (nzchar(meta$drug %||% "")) paste0(" of ", meta$drug) else "", if (nzchar(meta$study %||% "")) paste0(" - study ", meta$study) else "")
   meta$auto <- list(ladder = RES$ladder, screen = RES$screen, a_str = A$a_str, a_eta = A$a_eta, afwd = A$afwd, abwd = A$abwd, strata = RES$strata)

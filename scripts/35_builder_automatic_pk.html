@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 35. Model builder: automatic PK route</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 40 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
+<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 41 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="35_builder_automatic_pk.R" download>Download 35_builder_automatic_pk.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/35_builder_automatic_pk.R" download>35_builder_automatic_pk.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -98,7 +98,7 @@
 #             mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G06: lines 1881-2563 of model_graph.R
+#&gt;&gt;&gt; QC piece G06: lines 1881-2565 of model_graph.R
 mg_carry &lt;- function(m, est) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; known &lt;- character(0)
   for (n in names(th)) { b &lt;- sub("^tv", "", n); v &lt;- unname(th[[n]]); if (!is.finite(v)) next
@@ -161,8 +161,8 @@ mg_spec_back &lt;- function(est, spec) { th &lt;- est$th; R &lt;- spec$routes; e
 mg_start_rows &lt;- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv &lt;- mg_params(m); th &lt;- est$th; has &lt;- paste0("tv", pv$name) %in% names(th)
   per &lt;- grepl("^(V|Cl|Q)[0-9]+$", pv$name) &amp; !has; w &lt;- which(has); has[w] &lt;- abs(pv$value[w] - th[paste0("tv", pv$name[w])]) &lt;= 1e-6 * abs(pv$value[w]) + 1e-12; s &lt;- unlist(est$strip)
   rule &lt;- ifelse(has, paste("value of", from), ifelse(per, ifelse(pv$value %in% s, "curve stripping", paste("backup rule: =", ifelse(pv$role == "volume", "V", "Cl"))), "default"))
-  if (abs %in% c("tr1", "tr2", "transit") &amp;&amp; !same_ab) { lk &lt;- is.finite(last_ktr) &amp;&amp; last_ktr &gt; 0
-    rule[pv$name == "Ktr"] &lt;- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
+  if (abs %in% c("tr1", "tr2", "tr3", "transit") &amp;&amp; !same_ab) { lk &lt;- is.finite(last_ktr) &amp;&amp; last_ktr &gt; 0
+    rule[pv$name == "Ktr"] &lt;- switch(abs, tr1 = "1 x Ka", tr2 = "2 x Ka", tr3 = "3 x Ka", if (lk) sprintf("fitted Ktr of the chain with %d transit compartment(s)", ntr) else "(Ntr + 1) x Ka")
     rule[pv$name == "Ntr"] &lt;- if (lk) "N - 1 of that chain (at least 0.5)" else "1" }
   mg_df(Model = lab, Parameter = pv$name, Start = pv$value, Rule = rule) }
 
@@ -243,13 +243,13 @@ mg_auto_gof_strata &lt;- function(fit_dir, d, idcol, strata, out_dir) {
 # the models the automatic route can test (tag-driven). kind "cmt": number of compartments (ncmt) + lag time
 # (abs "first" / "lag"); kind "abs": an absorption model (oral bolus only), put on the number of compartments of
 # the best model so far. New standard models: add a row here (and to MG_TEMPLATES / mg_abs_variant).
-MG_ABS_LAB &lt;- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments",
+MG_ABS_LAB &lt;- c(first = "", lag = " + lag time", tr1 = " + 1 transit compartment", tr2 = " + 2 transit compartments", tr3 = " + 3 transit compartments",
                 transit = " + transit statement (Ntr, Ktr)", weib1 = " + Weibull absorption", weib2 = " + double Weibull absorption",
                 weib3 = " + triple Weibull absorption",
                 gam1 = " + gamma delay absorption", gam2 = " + double gamma delay absorption", gam3 = " + triple gamma delay absorption",
                 ig1 = " + inverse Gaussian delay absorption", ig2 = " + double inverse Gaussian delay absorption",
                 ig3 = " + triple inverse Gaussian delay absorption")
-MG_ABS_TAG &lt;- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
+MG_ABS_TAG &lt;- c(first = "", lag = "_tlag", tr1 = "_tr1", tr2 = "_tr2", tr3 = "_tr3", transit = "_transit", weib1 = "_weib1", weib2 = "_weib2", weib3 = "_weib3",
                 gam1 = "_gam1", gam2 = "_gam2", gam3 = "_gam3", ig1 = "_ig1", ig2 = "_ig2", ig3 = "_ig3")
 mg_auto_ladder &lt;- function(route = "oral", inf = FALSE) {
   n &lt;- 1:3; lab &lt;- function(k, ab) sprintf("%d compartment%s%s", k, if (k &gt; 1) "s" else "", MG_ABS_LAB[[ab]])
@@ -257,9 +257,9 @@ mg_auto_ladder &lt;- function(route = "oral", inf = FALSE) {
   ab &lt;- rep(c("first", "lag"), 3); k &lt;- rep(n, each = 2)
   L &lt;- mg_df(id = paste0(k, "c", MG_ABS_TAG[ab]), kind = "cmt", ncmt = k, lag = ab == "lag", abs = ab, label = mapply(lab, k, ab))
   if (isTRUE(inf) || route == "ivoral") return(L)   # oral infusion / IV + oral (lag on the oral dose): the traditional models only
-  ab2 &lt;- c("tr1", "tr2", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
+  ab2 &lt;- c("tr1", "tr2", "tr3", "transit", "weib1", "weib2", "weib3", "gam1", "gam2", "gam3", "ig1", "ig2", "ig3")
   rbind(L, mg_df(id = paste0("abs", MG_ABS_TAG[ab2]), kind = "abs", ncmt = NA_integer_, lag = FALSE, abs = ab2,
-                 label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)",
+                 label = c("Absorption: 1 transit compartment (Ktr)", "Absorption: 2 transit compartments (Ktr)", "Absorption: 3 transit compartments (Ktr)",
                            "Absorption: transit statement (Ntr and Ktr estimated)", "Absorption: Weibull",
                            "Absorption: double Weibull (same dose split over 2 sites)", "Absorption: triple Weibull (same dose split over 3 sites)",
                            "Absorption: gamma delay (Phoenix delayInfCpt)", "Absorption: double gamma delay (same dose, 2 pathways)",
@@ -269,7 +269,7 @@ mg_auto_ladder &lt;- function(route = "oral", inf = FALSE) {
 }
 
 # absorption variant of an oral (extravascular bolus) PK model m (dose into Aa, Aa -&gt; A1 first-order Ka):
-#   tr1 / tr2 : 1 / 2 transit compartments before the depot: dose -&gt; At1 (-&gt; At2) -&gt; Aa -&gt; A1, rate Ktr each
+#   tr1 / tr2 / tr3 : 1 / 2 / 3 transit compartments before the depot: dose -&gt; At1 (-&gt; At2 -&gt; At3) -&gt; Aa -&gt; A1, rate Ktr each
 #   transit   : PML transit statement: dose -&gt; Ntr + 1 stages, MTT = (Ntr + 1) / Ktr -&gt; Aa -&gt; (Ka) -&gt; A1
 #   weib1/2/3 : the dose (SAME dose column) split over 1 / 2 / 3 release sites (Aa, AaW2, AaW3), each released
 #               straight into A1 with a Weibull hazard (no Ka): n = Ntr + 1, shape b = n^0.543,
@@ -281,7 +281,7 @@ mg_abs_variant &lt;- function(m, abs) {
   dk &lt;- which(m$doses$cmt == "Aa")[1]; if (is.na(dk)) stop("no oral dose point (Aa) in the model")
   col &lt;- m$doses$col[dk]; if (!nzchar(col)) col &lt;- "Aa"
   m$doses$lag[dk] &lt;- ""
-  if (abs %in% c("tr1", "tr2")) { n &lt;- if (abs == "tr1") 1L else 2L; tc &lt;- paste0("At", seq_len(n))
+  if (abs %in% c("tr1", "tr2", "tr3")) { n &lt;- as.integer(sub("tr", "", abs)); tc &lt;- paste0("At", seq_len(n))
     for (x in tc) m &lt;- mg_add_cmt(m, x, "amount")
     m$doses$cmt[dk] &lt;- tc[1]; m$doses$col[dk] &lt;- col
     for (j in seq_len(n)) m &lt;- mg_add_flow(m, tc[j], if (j &lt; n) tc[j + 1L] else "Aa", "k", par = "Ktr")
@@ -351,10 +351,10 @@ mg_abs_init &lt;- function(m, abs, est, ntr = 1, last_ktr = NA, keep = FALSE) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0)
   g &lt;- function(n) { v &lt;- suppressWarnings(unname(th[paste0("tv", n)])); if (length(v) &amp;&amp; is.finite(v)) v else NA_real_ }
   ka &lt;- g("Ka"); if (!is.finite(ka)) ka &lt;- g("Ktr1"); if (!is.finite(ka)) ka &lt;- 1
-  if (abs %in% c("tr1", "tr2", "transit") &amp;&amp; !(keep &amp;&amp; is.finite(g("Ktr")))) {
+  if (abs %in% c("tr1", "tr2", "tr3", "transit") &amp;&amp; !(keep &amp;&amp; is.finite(g("Ktr")))) {
     if (abs == "transit") { lk &lt;- is.finite(last_ktr) &amp;&amp; last_ktr &gt; 0; nt &lt;- if (lk) max(ntr - 1, 0.5) else ntr
       m &lt;- mg_set_par(m, "Ntr", value = nt); kt &lt;- if (lk) last_ktr else (nt + 1) * ka }
-    else kt &lt;- c(tr1 = 1, tr2 = 2)[[abs]] * ka
+    else kt &lt;- c(tr1 = 1, tr2 = 2, tr3 = 3)[[abs]] * ka
     m &lt;- mg_set_par(m, "Ktr", value = signif(kt, 4)) }
   if (grepl("^weib[123]$", abs)) { k &lt;- as.integer(sub("weib", "", abs)); pv &lt;- mg_params(m)
     val &lt;- function(n) pv$value[pv$name == n][1]
@@ -413,6 +413,7 @@ mg_auto_run &lt;- function(spec_file) {
   if (identical(A$what, "count")) return(mg_auto_cnt_run(A))            # count data: the rate approximation
   if (identical(A$what, "markov")) return(mg_auto_mkv_run(A))           # continuous-time Markov: the transition proportions
   if (identical(A$what, "tte")) return(mg_auto_tte_run(A))              # time to event: the Kaplan-Meier search
+  if (identical(A$what, "list")) return(mg_auto_list_run(A))            # the user's own list: any responses together
   if (identical(A$what, "pkpd")) return(mg_auto_pkpd_run(A))            # PK/PD: the average PK, then the Emax / indirect response
   status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE -", x)) }
   sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
@@ -506,12 +507,12 @@ mg_auto_run &lt;- function(spec_file) {
     START &lt;&lt;- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f &lt;- fitm(m, paste0("auto_", n, "c", MG_ABS_TAG[[ab]]), paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est)
-    if (!is.null(f) &amp;&amp; ab %in% c("tr1", "tr2")) { last_tr &lt;&lt;- if (ab == "tr1") 1L else 2L; last_ktr &lt;&lt;- unname(f$est$th["tvKtr"]) }
+    if (!is.null(f) &amp;&amp; ab %in% c("tr1", "tr2", "tr3")) { last_tr &lt;&lt;- as.integer(sub("tr", "", ab)); last_ktr &lt;&lt;- unname(f$est$th["tvKtr"]) }
     list(label = lab, ncmt = n, abs = ab, lag = ab == "lag", fit = f) }
   # nesting: a model is nested in another with as many or more compartments and an absorption that contains it
   # (first-order in every other absorption; transit chain in the transit statement; Weibull k in Weibull k + 1, k + 2)
   #   (a gamma delay with Ntr = 0 is the first-order absorption; the inverse Gaussian is not nested in it)
-  nest_abs &lt;- function(a, b) identical(a, b) || (a == "first" &amp;&amp; !grepl("^ig", b)) || (a %in% c("tr1", "tr2") &amp;&amp; b == "transit") ||
+  nest_abs &lt;- function(a, b) identical(a, b) || (a == "first" &amp;&amp; !grepl("^ig", b)) || (a %in% c("tr1", "tr2", "tr3") &amp;&amp; b == "transit") ||
                                  (a == "weib1" &amp;&amp; b %in% c("weib2", "weib3")) || (a == "weib2" &amp;&amp; b == "weib3") ||
                                  (a == "gam1" &amp;&amp; b %in% c("gam2", "gam3")) || (a == "gam2" &amp;&amp; b == "gam3") ||
                                  (a == "ig1" &amp;&amp; b %in% c("ig2", "ig3")) || (a == "ig2" &amp;&amp; b == "ig3")
@@ -545,7 +546,7 @@ mg_auto_run &lt;- function(spec_file) {
         return(list(t = t, ok = ok, how = if (isTRUE(A$rse_on)) "LRT + RSE" else "LRT")) } }
     if (nested(cand, best)) { t &lt;- lrt(cand$fit, best$fit); if (is.finite(t$p)) return(list(t = t, ok = !(t$p &lt; A$a_str), how = "LRT, simpler model")) }
     list(t = NULL, ok = isTRUE(cand$fit$aic &lt; best$fit$aic), how = "not nested: AIC") }
-  famof &lt;- function(ab) if (ab %in% c("tr1", "tr2", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
+  famof &lt;- function(ab) if (ab %in% c("tr1", "tr2", "tr3", "transit")) "transit" else if (grepl("^weib", ab)) "Weibull" else
     if (grepl("^gam", ab)) "gamma delay" else if (grepl("^ig", ab)) "inverse Gaussian delay" else "first-order"
   step &lt;- 0L; best &lt;- NULL; fatal &lt;- FALSE
   try1 &lt;- function(n, ab, what, acc = "ACCEPTED", rej = "REJECTED", sp = NULL) {
@@ -567,7 +568,7 @@ mg_auto_run &lt;- function(spec_file) {
   #   variant; more compartments not kept -&gt; no more compartments. Once an absorption model (transit / Weibull)
   #   is the best, more compartments are tried with that absorption.
   #   absorption rows: on the number of compartments of the best model; rejected -&gt; the next models of the same
-  #   family (transit: 1, 2 compartments, statement; Weibull: single, double, triple) are not tested
+  #   family (transit: 1, 2, 3 compartments, statement; Weibull: single, double, triple) are not tested
   done_n &lt;- integer(0); cmt_stop &lt;- FALSE; fam_stop &lt;- character(0)
   for (i in seq_len(nrow(L))) { r &lt;- L[i, , drop = FALSE]
     if (identical(r$kind, "spec")) {
@@ -776,7 +777,8 @@ mg_auto_report &lt;- function(A, RES) {
   for (k in c("title", "drug", "study")) if (nzchar(A[[k]] %||% "")) meta[[k]] &lt;- A[[k]]
   # the automatic routes of the other responses: a title that says what was modelled (not "pharmacokinetic")
   tl &lt;- c(cat = "Population analysis of a categorical score", count = "Population analysis of count data", markov = "Population continuous-time Markov analysis",
-          tte = "Population time-to-event analysis", pkpd = "Population pharmacokinetic-pharmacodynamic analysis")
+          tte = "Population time-to-event analysis", pkpd = "Population pharmacokinetic-pharmacodynamic analysis",
+          list = "Population analysis of the pharmacokinetics and the responses")
   if (!nzchar(A$title %||% "") &amp;&amp; isTRUE(RES$what %in% names(tl)))
     meta$title &lt;- paste0(tl[[RES$what]], if (nzchar(meta$drug %||% "")) paste0(" of ", meta$drug) else "", if (nzchar(meta$study %||% "")) paste0(" - study ", meta$study) else "")
   meta$auto &lt;- list(ladder = RES$ladder, screen = RES$screen, a_str = A$a_str, a_eta = A$a_eta, afwd = A$afwd, abwd = A$abwd, strata = RES$strata)

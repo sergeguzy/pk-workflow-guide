@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 07 Parameter settings: fixed effects, random effects, omega matrix - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -305,7 +305,7 @@ fm_ps_console &lt;- function(stt) {
   list(fix = fx, eta = eta, struct = struct, blk = blk, frz_eta = fe, frz_blk = fb, om = NULL)
 }
 #&lt;&lt;&lt; QC piece S19
-#&gt;&gt;&gt; QC piece S21: lines 5038-5079 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S21: lines 5048-5089 of step3_make_mmdl_from_mdl.R
 
 # the omega matrix of the between-subject etas from the text inside ranef(...): diag(nA, nB) = c(..), block(nA, nB) =
 # c(lower triangle row by row), nA = value; (freeze) kept as a value; same(...) / occasion etas are left out (0 in the curve)

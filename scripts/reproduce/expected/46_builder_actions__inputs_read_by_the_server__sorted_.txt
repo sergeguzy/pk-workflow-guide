@@ -22,6 +22,11 @@ auto_fwd
 auto_go
 auto_how
 auto_ivk
+auto_l_ask
+auto_l_sel
+auto_l_shapes
+auto_l_strata
+auto_list_go
 auto_m_ask
 auto_m_col
 auto_m_dcol
@@ -344,6 +349,10 @@ run_take
 save
 save_as
 save_over
+sc_drop
+sc_go
+sc_use
+sc_what
 scen_add
 scen_base
 scen_clear

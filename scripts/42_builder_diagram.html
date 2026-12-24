@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 42 Model builder: the picture of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -95,7 +95,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G14: lines 3969-4174 of model_graph.R
+#&gt;&gt;&gt; QC piece G17: lines 4383-4588 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW &lt;- 140; MG_BH &lt;- 70
@@ -302,7 +302,7 @@ mg_svg &lt;- function(m, pos = NULL, drag_id = "") {
   sprintf("&lt;svg class='mg-svg' viewBox='%.0f %.0f %.0f %.0f' style='display:block; width:100%%; height:auto; aspect-ratio:%.0f / %.0f; max-height:70vh; flex-shrink:0; font-family: Segoe UI, Arial; user-select:none'&gt;&lt;defs&gt;%s&lt;/defs&gt;%s%s%s%s&lt;/svg&gt;",
           X0, Y0, W - X0, H - Y0, W - X0, H - Y0, defs, paste(el, collapse = ""), paste(nodes, collapse = ""), paste(lab, collapse = ""), lo)
 }
-#&lt;&lt;&lt; QC piece G14
+#&lt;&lt;&lt; QC piece G17
 </pre>
 <div class="pn"><span><a href="41_builder_automatic_pkpd.html">&larr; 41. Model builder: automatic route, PK/PD</a></span><span><a href="43_builder_library.html">43. Model builder: the built-in models of the library &rarr;</a></span></div>
 </main></div>

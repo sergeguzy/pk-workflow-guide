@@ -27,6 +27,8 @@ mb-auto_how-label
 mb-auto_info
 mb-auto_ivk
 mb-auto_ivk-label
+mb-auto_list_go
+mb-auto_list_ui
 mb-auto_mkv_go
 mb-auto_mkv_ui
 mb-auto_mod_title
@@ -465,6 +467,10 @@ mb-run_take
 mb-s3_wait
 mb-save
 mb-saved
+mb-sc_go
+mb-sc_out
+mb-sc_what
+mb-sc_what-label
 mb-scen_add
 mb-scen_base
 mb-scen_cands

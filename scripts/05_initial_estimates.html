@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 05 Initial estimates - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -748,7 +748,7 @@ fm_fixefs &lt;- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #&lt;&lt;&lt; QC piece S18
-#&gt;&gt;&gt; QC piece S20: lines 4060-5037 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S20: lines 4060-5047 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs &lt;- function(l, par) {
@@ -1405,6 +1405,13 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     fr &lt;- fr[!grepl("(Stdev|StDev|SD)$", fr)]
     if (length(covs)) fr &lt;- fr[!vapply(fr, function(n) any(grepl(paste0("^d[A-Za-z0-9_]+d(", paste(covs, collapse = "|"), ")[0-9]*$"), n)), TRUE)]
     fr }
+  # integration steps of the fits below: 400 over the whole curve is too coarse for a long study with a fast absorption (28 days:
+  # 1.65 h per step; Ka = 2 /h then blows up and the fit never left its starting values). The steps are doubled (at most 3200)
+  # until the curves at the starting values no longer change (2 %)
+  nst4 &lt;- function(pp, bys) { bys &lt;- bys[!vapply(bys, is.null, TRUE)]; bys &lt;- bys[unique(round(seq(1, length(bys), length.out = min(3L, length(bys)))))]
+    cv &lt;- function(n) unlist(lapply(bys, function(b) { p &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = n), error = function(e) NULL); if (is.null(p)) NA_real_ else as.vector(p) }))
+    n &lt;- 400; a &lt;- cv(n); while (n &lt; 3200) { b &lt;- cv(2 * n); ok &lt;- length(a) == length(b) &amp;&amp; all(is.finite(a) == is.finite(b)) &amp;&amp; { k &lt;- is.finite(b); any(k) &amp;&amp; all(abs(a[k] - b[k]) &lt;= 0.02 * (abs(b[k]) + 0.01 * max(abs(b[k])))) }
+      if (ok) break; n &lt;- 2 * n; a &lt;- b }; n }
   pk_fit &lt;- function(par, only = NULL, free = NULL, maxit = 200L, resp = NULL) {
     if (!length(pk_obs) || is.null(ob)) stp("no continuous (PK) response")
     ro &lt;- if (length(resp)) intersect(resp, pk_obs) else pk_obs; if (!length(ro)) stp("no such continuous response: ", paste(resp, collapse = ", "))
@@ -1441,9 +1448,10 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     x0 &lt;- pmin(pmax(x0, lo2), hi)
     bys &lt;- lapply(which(groups %in% unique(oc$dose)), function(i) { z &lt;- oc[oc$dose == groups[i], , drop = FALSE]
       list(s = rep_id[[i]], t1 = rep_seg$org[i], tu = sort(unique(z$t)), z = z) })
+    nS &lt;- nst4(utils::modifyList(as.list(par), as.list(stats::setNames(x0, free))), bys)
     pred &lt;- function(x) { pp &lt;- par; pp[free] &lt;- as.list(x)
       out &lt;- rep(NA_real_, nrow(oc))
-      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = 400), error = function(e) NULL); if (is.null(pr)) return(NULL)
+      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = nS), error = function(e) NULL); if (is.null(pr)) return(NULL)
         w &lt;- which(oc$dose == b$z$dose[1]); out[w] &lt;- pr[cbind(match(oc$t[w], b$tu), match(oc$resp[w], colnames(pr)))] }
       out }
     obj &lt;- function(x) { p &lt;- pred(x); if (is.null(p) || any(!is.finite(p))) return(1e10); s2 &lt;- sum((p - oc$y)^2 / oc$v); if (is.finite(s2)) s2 else 1e10 }
@@ -1523,9 +1531,9 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     lgt &lt;- grepl("logit", free, ignore.case = TRUE); ps &lt;- !lgt &amp; lo &gt;= 0 &amp; x0 &gt; 0
     lo[lgt] &lt;- pmax(lo[lgt], -7); hi[lgt] &lt;- pmin(hi[lgt], 7)
     lt &lt;- ifelse(ps, log(pmax(lo, x0 * 1e-6)), lo); ht &lt;- ifelse(ps, log(pmin(hi, x0 * 1e6)), hi); names(lt) &lt;- names(ht) &lt;- free
-    un &lt;- function(z) ifelse(ps, exp(z), z)
+    un &lt;- function(z) ifelse(ps, exp(z), z); nS &lt;- nst4(utils::modifyList(as.list(par), as.list(stats::setNames(x0, free))), bys)
     res &lt;- function(z) { pp &lt;- par; pp[free] &lt;- as.list(un(z)); out &lt;- numeric(0)
-      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = 400), error = function(e) NULL); if (is.null(pr)) return(NULL)
+      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = nS), error = function(e) NULL); if (is.null(pr)) return(NULL)
         p &lt;- pr[cbind(match(b$z$t, b$tu), match(b$z$resp, colnames(pr)))]; if (any(!is.finite(p))) return(NULL)
         if (logp) p &lt;- log(pmax(p, pfloor)); out &lt;- c(out, (p - b$z$y) / sqrt(b$z$v)) }
       out }
@@ -1555,8 +1563,9 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     # log scale: a prediction of 0 (before a lag time, before the first dose) is floored at 1 % of the smallest observation
     # (a large but finite residual that moves Tlag below that time) instead of rejecting the whole curve
     pfloor &lt;- if (logp) exp(min(oc$y)) * 0.01 else 0
+    nS &lt;- if (length(free) &gt; 10L &amp;&amp; maxit &gt; 0L) 400 else nst4(utils::modifyList(as.list(par), as.list(stats::setNames(x0, free))), bys)
     obj &lt;- function(x) { pp &lt;- par; pp[free] &lt;- as.list(x); s2 &lt;- 0
-      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = 400), error = function(e) NULL); if (is.null(pr)) return(1e10)
+      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = nS), error = function(e) NULL); if (is.null(pr)) return(1e10)
         p &lt;- pr[cbind(match(b$z$t, b$tu), match(b$z$resp, colnames(pr)))]
         if (logp) { if (any(!is.finite(p))) return(1e10); p &lt;- log(pmax(p, pfloor)) }
         s2 &lt;- s2 + sum((p - b$z$y)^2 / b$z$v) }
@@ -1725,10 +1734,11 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
   if (!is.null(mkv)) invisible(mk_cells(list()))
   list(curve = curve, check = check, band = band, omega = om, groups = groups, cats = names(catr), cat_free = cat_free, logit_fit = logit_fit,
        pk_obs = pk_obs, pk_free = pk_free, pk_fit = pk_fit, pd_fit = pd_fit, pd_free_of = pd_free_of, free_of = free_of,ttes = names(tte), tte_free = tte_free, tte_fit = tte_fit, tte_n = tte_n, tte_simulate = tte_simulate, tte_vpc = tte_vpc,
-       mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
+       mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit,
+       typ = function(par, s, times) sim(par, s, times))            # the typical curve of subject s (its doses) at any times (search of the starting values)
 }
 #&lt;&lt;&lt; QC piece S20
-#&gt;&gt;&gt; QC piece S22: lines 5080-5139 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S22: lines 5090-5149 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

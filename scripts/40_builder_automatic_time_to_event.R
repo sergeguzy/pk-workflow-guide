@@ -12,7 +12,7 @@
 #  Functions: mg_auto_tte_run
 ###############################################################################################
 
-#>>> QC piece G11: lines 3451-3647 of model_graph.R
+#>>> QC piece G11: lines 3453-3649 of model_graph.R
 
 # ---- AUTOMATIC TIME-TO-EVENT ROUTE (the builder's Kaplan-Meier fit of the initial estimates, made automatic):
 #   1. the TTE model: hazard = h0 x time factor x drug factor (event()); h0 starts at the crude event rate (events / follow-up),

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 45 Model builder: the screen - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -95,7 +95,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B02: lines 621-1411 of model_builder.R
+#&gt;&gt;&gt; QC piece B02: lines 621-1423 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui &lt;- function(id) {
   ns &lt;- NS(id)
@@ -196,6 +196,7 @@ mb_ui &lt;- function(id) {
               actionButton(ns("gq_go"), "Build and show the diagram", class = "btn-primary btn-sm", icon = icon("diagram-project")),
               actionButton(ns("gq_add"), "Add to my list of models", class = "btn-success btn-sm", icon = icon("plus")),
               actionButton(ns("gq_reset"), "Start again", class = "btn-outline-secondary btn-sm", icon = icon("rotate-left"))),
+          div(class = "small text-muted", "With PD or adverse event responses: map them in the Data tab, then Parameters &gt; Search the starting values (the values and the best shape of each response from your data)."),
           uiOutput(ns("gq_list")),
           tags$hr(class = "my-2"),
           row(w(260, textInput(ns("gq_name"), "Save in the Library as", "", placeholder = "e.g. PK 2 cmt oral transit")),
@@ -586,6 +587,13 @@ mb_ui &lt;- function(id) {
           div(class = "small fw-bold", "Initial estimates with the data: move the sliders, watch the live curve (right)"),
           div(class = "small text-muted mb-1", "One slider per fixed effect of the PML (also after a hand edit: new fixef = new slider). ",
               "The value box holds the value; the slider moves it (x/20 ... x20). Dataset and mapping: Data tab."),
+          div(class = "border rounded px-2 py-2 mb-2", style = "background:#f4f9f4;",
+            div(class = "small fw-bold", icon("magnifying-glass-chart"), " Search of the starting values (PD, scores, counts, events, Markov)"),
+            div(class = "small text-muted mb-1", "The average PK is fitted to the concentrations and fixed; then every other response of the model is fitted in plain R (all subjects pooled, no NLME run) ",
+                "from many starting points. The result is ranked, compared with the data and called good, doubtful or poor. From a few seconds to 2 minutes."),
+            radioButtons(ns("sc_what"), NULL, c("Only the values, with the shapes of my model" = "own", "Try the other shapes of each response too (drug effect, time effect, distribution)" = "all"), "all"),
+            div(class = "pk-btns", actionButton(ns("sc_go"), "Search the starting values", class = "btn-success btn-sm", icon = icon("magnifying-glass-chart"))),
+            uiOutput(ns("sc_out"))),
           uiOutput(ns("sl_ui")),
           uiOutput(ns("sg_ui")),
           uiOutput(ns("om_ui")))),
@@ -600,7 +608,8 @@ mb_ui &lt;- function(id) {
                        c("The PK model" = "pk", "PK/PD: a continuous PD response on top of the PK model (Emax, indirect response)" = "pkpd", "A categorical score (ordered levels: 0/1/2, mild/moderate/severe ...)" = "cat",
                          "Count data (number of events per interval: seizures, episodes ...)" = "count",
                          "A continuous-time Markov process (states that change over time: responder / non-responder / dropout ...)" = "markov",
-                         "Time to event (first or repeated events: death, relapse, seizure, adverse event ...)" = "tte"), "pk", inline = TRUE),
+                         "Time to event (first or repeated events: death, relapse, seizure, adverse event ...)" = "tte",
+                         "My list of models (Guided tab): one, two, three or more responses together, with the search of the starting values" = "list"), "pk", inline = TRUE),
           # PK + a response: fit both together, or the PK first (its post hoc values then fixed per subject) and then the response
           conditionalPanel("input.auto_what != 'pk'", ns = ns,
             div(class = "border rounded p-2 mb-2", style = "background:#f7f4fb;",
@@ -616,6 +625,7 @@ mb_ui &lt;- function(id) {
           conditionalPanel("input.auto_what == 'pkpd'", ns = ns, uiOutput(ns("auto_pkpd_ui"))),
           conditionalPanel("input.auto_what == 'markov'", ns = ns, uiOutput(ns("auto_mkv_ui"))),
           conditionalPanel("input.auto_what == 'count'", ns = ns, uiOutput(ns("auto_cnt_ui"))),
+          conditionalPanel("input.auto_what == 'list'", ns = ns, uiOutput(ns("auto_list_ui"))),
           conditionalPanel("input.auto_what == 'pk'", ns = ns,
           # the two questions first: who picks the structural model, and how the drug is given (= the dose points)
           div(class = "border rounded p-2 mb-2", style = "background:#f4f9f4;",
@@ -677,6 +687,8 @@ mb_ui &lt;- function(id) {
             div(class = "pk-btns", actionButton(ns("auto_tte_go"), "Run the time to event automatically", class = "btn-success", icon = icon("wand-magic-sparkles")))),
           conditionalPanel("input.auto_what == 'pkpd'", ns = ns,
             div(class = "pk-btns", actionButton(ns("auto_pkpd_go"), "Run the PK/PD automatically", class = "btn-success", icon = icon("wand-magic-sparkles")))),
+          conditionalPanel("input.auto_what == 'list'", ns = ns,
+            div(class = "pk-btns", actionButton(ns("auto_list_go"), "Run my list automatically", class = "btn-success", icon = icon("wand-magic-sparkles")))),
           uiOutput(ns("auto_info")))),
         tabPanel("Run", value = "run", div(class = "mt-2",
           div(class = "small text-muted mb-1", "Fits THIS model (drawn or edited by hand) to the dataset of the Data tab with the step 3 engine: ",

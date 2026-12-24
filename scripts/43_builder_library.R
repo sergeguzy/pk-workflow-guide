@@ -12,7 +12,7 @@
 #             mg_tpl_mkv, mg_tpl_mkv_expo, mg_mkv_pos
 ###############################################################################################
 
-#>>> QC piece G15: lines 4175-4466 of model_graph.R
+#>>> QC piece G18: lines 4589-4881 of model_graph.R
 
 # ---- built-in models (the library starts with them) ------------------------------------------------
 # route "iv", "oral" or "ivoral" (IV and oral doses in the same study: IV into A1 (bolus or infusion = inf),
@@ -178,6 +178,7 @@ MG_TEMPLATES <- list(
   "PK - oral, transit statement (Ntr, Ktr estimated)"    = function() { m <- mg_abs_variant(mg_tpl_pk(1, "oral"), "transit"); mg_set_par(m, "Ntr", value = 2) },
   "PK - oral, 1 transit compartment + absorption"        = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "tr1"),
   "PK - oral, 2 transit compartments + absorption"       = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "tr2"),
+  "PK - oral, 3 transit compartments + absorption"       = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "tr3"),
   "PK - oral, Weibull absorption (Ntr, Ktr)"             = function() mg_abs_variant(mg_tpl_pk(1, "oral"), "weib1"),
   "PK - oral, double Weibull absorption (same dose, 2 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib2"), "weib2", list()),
   "PK - oral, triple Weibull absorption (same dose, 3 sites)" = function() mg_abs_init(mg_abs_variant(mg_tpl_pk(1, "oral"), "weib3"), "weib3", list()),
@@ -305,4 +306,4 @@ MG_OLD_COMBOS <- list(
   "PK/PD - tolerance compartment (effect fades with exposure)"             = function() mg_tpl_pdyn("tolcmt"),
   "PK/PD - precursor pool (stimulated release: tolerance and rebound)"     = function() mg_tpl_pdyn("precursor"),
   "PK/PD - myelosuppression (Friberg: transits + feedback)"                = function() mg_tpl_pdyn("friberg"))
-#<<< QC piece G15
+#<<< QC piece G18

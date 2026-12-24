@@ -11,7 +11,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#>>> QC piece G14: lines 3969-4174 of model_graph.R
+#>>> QC piece G17: lines 4383-4588 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW <- 140; MG_BH <- 70
@@ -218,4 +218,4 @@ mg_svg <- function(m, pos = NULL, drag_id = "") {
   sprintf("<svg class='mg-svg' viewBox='%.0f %.0f %.0f %.0f' style='display:block; width:100%%; height:auto; aspect-ratio:%.0f / %.0f; max-height:70vh; flex-shrink:0; font-family: Segoe UI, Arial; user-select:none'><defs>%s</defs>%s%s%s%s</svg>",
           X0, Y0, W - X0, H - Y0, W - X0, H - Y0, defs, paste(el, collapse = ""), paste(nodes, collapse = ""), paste(lab, collapse = ""), lo)
 }
-#<<< QC piece G14
+#<<< QC piece G17

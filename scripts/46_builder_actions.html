@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -138,12 +138,14 @@
 #    - AUTOMATIC CONTINUOUS-TIME MARKOV (mg_auto_mkv_run): states from the data -&gt; transition-p
 #    - AUTOMATIC TIME TO EVENT (mg_auto_tte_run): hazard model -&gt; Kaplan-Meier search of the in
 #    - AUTOMATIC PK/PD (mg_auto_pkpd_run): the PK model of the builder + Emax / indirect respon
+#    - MY LIST WITH ANY RESPONSES (mg_auto_list_run): the models of the Guided list (and the on
+#    - SEARCH OF THE STARTING VALUES in the builder (mg_scout): a proposal; nothing changes bef
 #    - initial estimates before the automatic route: from the step 3 NCA or a fit if there is o
 #    - GUIDED STEPS (Back / Next): the whole model made in the builder, in order
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B03: lines 1412-4840 of model_builder.R
+#&gt;&gt;&gt; QC piece B03: lines 1424-4930 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL, final = NULL, ask_final = NULL, cur_ds = NULL) {   # final: the final dataset of the project (used for every model); cur_ds: the dataset loaded here   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -194,6 +196,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         if (identical(q$type, "check")) checkboxInput(ns(gqid(v, q$id)), lab, isTRUE(q$default))
         else if (identical(q$type, "count"))
           radioButtons(ns(gqid(v, q$id)), lab, stats::setNames(as.character(q$choices), as.character(q$choices)), as.character(q$default), inline = TRUE)
+        else if (identical(q$type, "text")) textInput(ns(gqid(v, q$id)), lab, q$default)
         else radioButtons(ns(gqid(v, q$id)), lab, q$choices, q$default)
       }
       output$gq_ui &lt;- renderUI({ v &lt;- gq$ver
@@ -229,7 +232,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         div(class = "border rounded px-2 py-1 mt-2", style = "background:#f4f9f4;", div(class = "small fw-bold", sprintf("My list of models (%d)", length(L))),
           tags$table(class = "table table-sm small mb-1", tags$tbody(lapply(seq_along(L), function(i) tags$tr(tags$td(i), tags$td(L[[i]]$label),
             tags$td(style = "white-space:nowrap;", lk(L[[i]]$id, "gq_open", "Open", "diagram-project"), lk(L[[i]]$id, "gq_drop", "Remove", "xmark")))))),
-          div(class = "small text-muted", "Open = the model comes into the builder (diagram, sliders, fit). The Automatic tab tests the whole list in one search (The PK model).")) })
+          div(class = "small text-muted", "Open = the model comes into the builder (diagram, sliders, fit). The Automatic tab tests the whole list in one search: The PK model (PK only, with the covariate search) or My list of models (any responses).")) })
       observeEvent(input$gq_open, { e &lt;- Filter(function(z) identical(z$id, input$gq_open$id), mspec_mine()); if (!length(e)) return(); s &lt;- e[[1]]$spec
         m &lt;- mspec_build(s); if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
         gq$spec &lt;- s; gq$ver &lt;- gq$ver + 1L                  # the questions show its answers: change one and add the variant
@@ -2817,7 +2820,8 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
     # search can answer. Everything else the components can describe IS offered here: 3 routes, a split dose, a
     # saturable peripheral, a one-way peripheral - none of which the built-in ladder can express.
     # why a model of the user's list cannot be in this search ("" = it can)
-    auto_mine_why &lt;- function(m) { if (is.null(m) || is.character(m)) return("it cannot be built")
+    auto_mine_why &lt;- function(m, pk = TRUE) { if (is.null(m) || is.character(m)) return("it cannot be built")
+      if (pk &amp;&amp; length(x &lt;- setdiff(m$obs$name, pk_obs_of(m)))) return(sprintf("it has other responses than the PK (%s): choose My list of models above", paste(x, collapse = ", ")))
       if (!identical(sort(m$obs$name), sort(rv$m$obs$name))) return(sprintf("its responses (%s) are not those of the model in the builder (%s)", paste(m$obs$name, collapse = ", "), paste(rv$m$obs$name, collapse = ", ")))
       if (any(m$doses$inf) &amp;&amp; !"Dur" %in% names(bmap())) return("it has an infusion and the Data tab has no column for the duration (Dur)")
       a &lt;- auto_colkey(unique(rv$m$doses$col)); b &lt;- auto_colkey(unique(m$doses$col)); x &lt;- setdiff(a, b)
@@ -2843,7 +2847,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
       out &lt;- list(); seen &lt;- list()
       for (e in L) { m &lt;- tryCatch(mspec_build(e$spec), error = function(err) "")
         if (is.null(m) || is.character(m)) next
-        if (!identical(sort(m$obs$name), want)) next
+        if (!identical(sort(m$obs$name), want) || length(setdiff(m$obs$name, pk_obs_of(m)))) next
         if (any(vapply(seen, function(x) identical(x, e$spec), TRUE))) next       # the ladder and the draws overlap
         seen[[length(seen) + 1L]] &lt;- e$spec
         out[[length(out) + 1L]] &lt;- list(id = if (isTRUE(e$mine)) e$id else paste0("spec_", e$id), label = paste0(if (isTRUE(e$mine)) "my list: " else "components: ", e$label),
@@ -2912,7 +2916,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
       MINE_SEEN$id &lt;- union(MINE_SEEN$id, mine); left &lt;- auto_mine_left()
       tagList(div(class = "small text-muted mb-1", "Pick the models in the order you want them tested (click them one after the other; x removes one; ",
                   "to change the order remove and pick again). Nested models: e.g. 1 compartment, 1 compartment + lag time, 2 compartments ...",
-                  if (any(L$kind == "abs")) paste(" Absorption models (oral bolus): click in the box to add them (1 or 2 transit compartments, transit statement,",
+                  if (any(L$kind == "abs")) paste(" Absorption models (oral bolus): click in the box to add them (1, 2 or 3 transit compartments, transit statement,",
                                                   "Weibull, double or triple Weibull, gamma delay and inverse Gaussian delay - single, double or triple - as in Phoenix).")
                   else if (R$route == "ivoral") " (IV + oral: the traditional models; the lag time is on the oral dose; F estimated.)"
                   else if (R$route == "oral") " (Infusion into the depot: the traditional models only.)" else " (IV: the traditional models.)"),
@@ -3275,6 +3279,82 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
       showNotification(sprintf("Automatic PK/PD route sent to tab 3: PD column %s, %s%s.", col, if (identical(input$auto_p_kind, "indirect")) "indirect response" else "direct effect",
                                if (length(extra)) sprintf(" (the other responses of the model, %s, are left out: only its PK part is used)", paste(extra, collapse = ", ")) else ""),
                        type = "message", duration = 10) })
+    # ---- MY LIST WITH ANY RESPONSES (mg_auto_list_run): the models of the Guided list (and the one in the builder), each complete,
+    # with its own columns; the search of the starting values, NLME, comparison, VPC of every response, report
+    alist_cands &lt;- reactive({ mp &lt;- bmap(); if (is.null(mp)) return(list()); L &lt;- list()
+      add &lt;- function(id, label, spec, m) { w &lt;- auto_mine_why(m, pk = FALSE); if (!nzchar(w) &amp;&amp; !length(pk_obs_of(m))) w &lt;- "it has no concentration response"
+        if (!nzchar(w) &amp;&amp; (!length(setdiff(m$obs$name, pk_obs_of(m))) || !nrow(m$doses))) w &lt;- if (nrow(m$doses)) "" else "it has no dose"
+        dm &lt;- if (nzchar(w)) NULL else auto_dmap(list(dcol = stats::setNames(m$doses$col, m$doses$cmt))); if (!nzchar(w) &amp;&amp; length(x &lt;- setdiff(m$doses$cmt, names(dm)))) w &lt;- sprintf("the dose column of %s is not mapped (Data tab)", paste(x, collapse = ", "))
+        if (!nzchar(w)) { o &lt;- m$obs$name; if (length(x &lt;- o[!o %in% names(mp) | is.na(mp[o])])) w &lt;- sprintf("%s is not mapped to a column (Data tab)", paste(x, collapse = ", ")) }
+        map &lt;- NULL; if (!nzchar(w)) { map &lt;- mp[!names(mp) %in% c(rv$m$doses$cmt, rv$m$obs$name, rv$m$covs$name, names(mk_cov_obs())) &amp; !is.na(mp)]; map[names(dm)] &lt;- dm; map[m$obs$name] &lt;- mp[m$obs$name]
+          for (o in mg_mkv(m)$obs) map[mg_mkv_of(m, o)$cov] &lt;- mp[[o]]; cv &lt;- names(mg_cov_model(m)$decl); for (k in cv) map[k] &lt;- if (k %in% names(mp) &amp;&amp; !is.na(mp[[k]])) mp[[k]] else k
+          p &lt;- mg_scout_levels(m, dat()$d, map); if (length(p)) w &lt;- p[1] }
+        L[[length(L) + 1L]] &lt;&lt;- list(id = id, label = label, spec = spec, m = m, map = map, why = w) }
+      for (e in mspec_mine()) add(e$id, e$label, e$spec, tryCatch(mspec_build(e$spec), error = function(err) NULL))
+      if (!isTRUE(input$hand) &amp;&amp; nrow(rv$m$cmts)) { now &lt;- mg_pml(rv$m)
+        if (!any(vapply(L, function(e) !is.null(e$m) &amp;&amp; !is.character(e$m) &amp;&amp; identical(mg_pml(e$m)[-1], now[-1]), TRUE))) add("builder", paste("the model in the builder:", rv$name), NULL, rv$m) }
+      L })
+    output$auto_list_ui &lt;- renderUI({ X &lt;- acat_cols()
+      if (is.null(X)) return(div(class = "alert alert-warning py-1 px-2 small", "Load the dataset and map the subject ID and the time (Data tab) first."))
+      L &lt;- alist_cands(); ok &lt;- Filter(function(e) !nzchar(e$why), L); no &lt;- Filter(function(e) nzchar(e$why), L); iso &lt;- function(k, d) { v &lt;- isolate(input[[k]]); if (is.null(v)) d else v }
+      cand &lt;- tryCatch(mb_strata_cand(X$d, X$mp[["id"]], skip = X$used), error = function(e) character(0)); st0 &lt;- tryCatch(mb_strata_cols(X$d, X$mp[["id"]], skip = X$used), error = function(e) character(0))
+      ids &lt;- vapply(ok, `[[`, "", "id"); was &lt;- isolate(input$auto_l_sel); mine &lt;- ids[ids != "builder"]
+      div(class = "border rounded p-2 mb-2", style = "background:#f4f6fb;",
+        div(class = "small text-muted mb-2", "Each model of the list is complete: its PK and all its responses. ", tags$b("(1)"), " the average PK (quick NCA, curve stripping, the starting values of the transit and delay models), then fixed; ",
+          tags$b("(2)"), " the search of the starting values of every other response in plain R; ", tags$b("(3)"), " the complete model in NLME; ", tags$b("(4)"), " compared with the best so far (likelihood ratio test when one contains the other, else AIC); ",
+          tags$b("(5)"), " VPC of every response and the report. No covariate search here: do it afterwards on the final model."),
+        if (!length(ok)) div(class = "alert alert-warning py-1 px-2 small", "No model ready. Make the models in the Guided tab (Add to my list of models), open one of them in the builder and map its responses in the Data tab.")
+        else checkboxGroupInput(ns("auto_l_sel"), tags$span(class = "fw-bold", "1. The models, in this order"), stats::setNames(ids, vapply(ok, `[[`, "", "label")), if (is.null(was) || !length(intersect(was, ids))) (if (length(mine)) mine else ids) else intersect(was, ids), width = "100%"),
+        if (length(no)) div(class = "small text-muted mb-2", tags$b("Not possible now: "), tags$ul(class = "mb-0", lapply(no, function(e) tags$li(e$label, ": ", e$why, ".")))),
+        checkboxInput(ns("auto_l_shapes"), "2. Let the search choose the best shape of each response (drug effect, time effect, PD model). Off = my shapes, only their starting values", iso("auto_l_shapes", FALSE), width = "100%"),
+        selectizeInput(ns("auto_l_strata"), tags$span(class = "fw-bold", "3. Strata (average PK and VPC; none = all subjects together)"), cand, iso("auto_l_strata", st0), multiple = TRUE, width = "100%", options = list(plugins = list("remove_button"), placeholder = "none: all subjects together")),
+        checkboxInput(ns("auto_l_ask"), "When the model is found, ask me (tab 3) how to stratify the VPC and how many replicates", iso("auto_l_ask", TRUE))) })
+    observeEvent(input$auto_list_go, { X &lt;- acat_cols()
+      if (is.null(X)) { showNotification("Load the dataset and map ID and time first (Data tab).", type = "error"); return() }
+      L &lt;- Filter(function(e) !nzchar(e$why) &amp;&amp; e$id %in% input$auto_l_sel, alist_cands()); if (!length(L)) { showNotification("Choose at least one model of the list.", type = "error"); return() }
+      rd &lt;- file.path(MB_RUNS, paste0("auto_list_", format(Sys.time(), "%m%d_%H%M"))); dir.create(rd, recursive = TRUE, showWarnings = FALSE); rd &lt;- normalizePath(rd, winslash = "/")
+      df &lt;- tryCatch(put_data(rd), error = function(e) { showNotification(conditionMessage(e), type = "error", duration = 10); NULL }); if (is.null(df)) return(); RS &lt;- run_settings(); sh &lt;- isTRUE(input$auto_l_shapes)
+      C &lt;- lapply(L, function(e) { e$map &lt;- as.list(e$map); e$pk &lt;- if (is.null(e$spec)) "builder" else mspec_label(mspec_part(e$spec))
+        if (sh &amp;&amp; !is.null(e$spec) &amp;&amp; e$spec$pd$kind != "none") { A &lt;- mspec_resp_alts(e$spec, "pd"); e$pdm &lt;- stats::setNames(lapply(A, mspec_build), vapply(A, mspec_label, "")) }; e })
+      N &lt;- outer(seq_along(C), seq_along(C), Vectorize(function(a, b) a != b &amp;&amp; !is.null(C[[a]]$spec) &amp;&amp; !is.null(C[[b]]$spec) &amp;&amp; isTRUE(mspec_nested(C[[a]]$spec, C[[b]]$spec))))
+      sf &lt;- file.path(rd, "auto_spec.rds"); ad &lt;- get0("APP_DIR", ifnotfound = getwd()); mp &lt;- X$mp
+      saveRDS(list(what = "list", m = rv$m, map = as.list(mp), cands = C, nest = N, shapes = sh, strata = input$auto_l_strata %||% character(0), idcol = mp[["id"]], tcol = mp[["time"]], data_file = normalizePath(df, winslash = "/"),
+                   estargs = RS$est, host = list(cores = RS$cores, mode = RS$mode), rd = rd, ask_final = isTRUE(input$auto_l_ask), seq = identical(input$auto_seq, "seq"), a_str = 0.05,
+                   docs = unname(auto_docs()), drug = trimws(input$auto_drug %||% ""), study = trimws(input$auto_study %||% ""), title = "", author = Sys.getenv("USERNAME", ""), pkr_file = normalizePath(file.path(ad, "pk_report.R"), winslash = "/")), sf)
+      auto_dir(rd); mgf &lt;- normalizePath(file.path(ad, "model_graph.R"), winslash = "/"); dq &lt;- function(x) paste(deparse(unname(x)), collapse = "")
+      run_req(list(main = sprintf("{ source(%s, encoding = 'UTF-8'); mg_auto_run(%s) }", dq(mgf), dq(sf)), label = "the automatic route of my list of models", t = Sys.time(), rd = rd))
+      showNotification(sprintf("Automatic route sent to tab 3: %d model(s) of the list%s.", length(C), if (sh) ", the shapes chosen by the search" else ""), type = "message", duration = 10) })
+    # ---- SEARCH OF THE STARTING VALUES in the builder (mg_scout): a proposal; nothing changes before "Use these"
+    sc_res &lt;- reactiveVal(NULL)
+    observeEvent(input$sc_go, { m &lt;- rv$m; D &lt;- dat(); mp &lt;- bmap(); no &lt;- function(x) showNotification(x, type = "error", duration = 10)
+      if (isTRUE(input$hand)) return(no("The PML was edited by hand: the search works on the drawn model."))
+      if (is.null(D) || is.null(mp)) return(no("Choose the dataset in the Data tab first.")); W &lt;- mg_scout_split(m)
+      if (!length(c(W$pd, W$ae))) return(no("The model has only the PK: its starting values come from the quick NCA and the sliders. Add a PD, a score, a count, an event or a Markov response first."))
+      if (length(p &lt;- mg_check(m)$errors)) return(no(p[1])); miss &lt;- setdiff(c("id", "time", m$doses$cmt, m$obs$name), names(mp)[!is.na(mp)]); if (length(miss)) return(no(paste("Map", paste(miss, collapse = ", "), "to a column of the dataset (Data tab).")))
+      mp &lt;- mp[!is.na(mp)]; if (length(p &lt;- mg_scout_levels(m, D$d, mp))) return(no(p[1])); all &lt;- !identical(input$sc_what, "own"); pdm &lt;- NULL
+      # the other PD models: when the model in the builder is the one the Guided questions describe
+      s &lt;- mspec_cur(); if (all &amp;&amp; length(W$pd) == 1L &amp;&amp; !is.null(s) &amp;&amp; s$pd$kind != "none") { g &lt;- mspec_build(s); if (!is.character(g) &amp;&amp; identical(g$cmts$name, m$cmts$name) &amp;&amp; identical(g$flows$expr, m$flows$expr) &amp;&amp; identical(g$obs$name, m$obs$name) &amp;&amp; identical(g$obs$pred, m$obs$pred)) { A &lt;- mspec_resp_alts(s, "pd"); pdm &lt;- stats::setNames(lapply(A, mspec_build), vapply(A, mspec_label, "")) } }
+      st &lt;- tryCatch(mb_strata_cols(D$d, mp[["id"]], skip = unname(mp)), error = function(e) character(0)); st &lt;- if (length(st)) st[1] else NULL
+      r &lt;- withProgress(message = "Search of the starting values", value = 0.05, tryCatch(mg_scout(m, D$d, as.list(mp), shapes = all, keep = FALSE, pd_models = pdm, strata = st, say = function(...) incProgress(0.02, detail = paste(..., sep = ": "))), error = function(e) conditionMessage(e)))
+      if (is.character(r)) return(no(paste("Search of the starting values:", r))); r$pml &lt;- mg_pml(m); r$gen &lt;- (sc_res()$gen %||% 0L) + 1L; sc_res(r) })
+    sc_id &lt;- function(r, o) paste0("sc", r$gen, "_", gsub("[^A-Za-z0-9_]", "_", o)); sc_pick &lt;- function(r) { P &lt;- list(); for (o in names(r$res)) P[[o]] &lt;- input[[sc_id(r, o)]]; P }
+    output$sc_out &lt;- renderUI({ r &lt;- sc_res(); if (is.null(r)) return(NULL); col &lt;- c(good = "#2e7d32", doubtful = "#b26a00", poor = "#c62828")
+      div(class = "mt-2", if (!identical(r$pml, tryCatch(mg_pml(rv$m), error = function(e) ""))) div(class = "alert alert-warning py-1 px-2 small mb-1", "The model changed after this search: search again before using it."),
+        div(class = "small text-muted", r$pk), if (nzchar(r$note)) div(class = "small text-muted", r$note),
+        lapply(names(r$res), function(o) { S &lt;- r$res[[o]]; if (is.null(S$tab)) return(div(class = "alert alert-warning py-1 px-2 small my-1", tags$b(o), ": ", S$err)); t &lt;- S$tab[S$tab$Quality != "not computed", ]
+          div(class = "border rounded p-2 my-2", style = "background:white;",
+            selectInput(ns(sc_id(r, o)), tags$span(class = "fw-bold", paste0(o, ": the shape to use")), stats::setNames(t$Shape, sprintf("%s%s  (AIC +%.1f, %s)", t$Shape, ifelse(t$Present, " [my model]", ""), t$dAIC, t$Quality)), S$best, width = "100%"),
+            plotOutput(ns(paste0(sc_id(r, o), "_p")), height = "260px"),
+            tags$details(tags$summary(class = "small", sprintf("All the shapes tried (%d) and their values", nrow(S$tab))), div(style = "overflow-x:auto; max-height:320px;", tags$table(class = "table table-sm small mb-1", tags$thead(tags$tr(lapply(c("Shape", "-2LL", "Parameters", "AIC difference", "Quality", "Values", "Comparison with the data"), tags$th))),
+              tags$tbody(lapply(seq_len(nrow(S$tab)), function(i) { z &lt;- S$tab[i, ]; tags$tr(tags$td(z$Shape, if (z$Present) tags$b(" (my model)")), tags$td(z[["-2LL"]]), tags$td(z$NPar), tags$td(z$dAIC), tags$td(style = paste0("color:", if (z$Quality %in% names(col)) col[[z$Quality]] else "#666", ";font-weight:bold;"), z$Quality), tags$td(z$Values), tags$td(z$Note)) }))))) ) }),
+        div(class = "small text-muted mb-1", "All the subjects are pooled here: differences between subjects are not seen, so the AIC is a guide to the shape, not the final test (the NLME fit decides). A count keeps its distribution unless you choose another one."),
+        div(class = "pk-btns", actionButton(ns("sc_use"), "Use these shapes and values", class = "btn-primary btn-sm", icon = icon("check")), actionButton(ns("sc_drop"), "Close", class = "btn-outline-secondary btn-sm"))) })
+    observe({ r &lt;- sc_res(); if (is.null(r)) return(); for (o in names(r$res)) if (!is.null(r$res[[o]]$tab)) local({ S &lt;- r$res[[o]]; k &lt;- sc_id(r, o); output[[paste0(k, "_p")]] &lt;- renderPlot({ sh &lt;- input[[k]] %||% S$best; req(!is.null(S$fits[[sh]]$cells)); mg_scout_plot(S, sh) }) }) })
+    observeEvent(input$sc_drop, sc_res(NULL))
+    observeEvent(input$sc_use, { r &lt;- sc_res(); if (is.null(r)) return(); if (!identical(r$pml, mg_pml(rv$m))) { showNotification("The model changed after the search: search again first.", type = "error"); return() }
+      m &lt;- tryCatch(mg_scout_use(r, sc_pick(r)), error = function(e) conditionMessage(e)); if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
+      same &lt;- identical(m$cmts$name, rv$m$cmts$name); load_model(m, if (same) rv$pos else tryCatch(mg_layout(m), error = function(e) NULL), rv$name); sc_res(NULL)
+      showNotification("The shapes and the starting values are in the model: look at the curves, then Run.", type = "message", duration = 8) })
     observeEvent(input$auto_cat_go, { X &lt;- acat_cols()
       if (is.null(X)) { showNotification("Load the dataset and map ID and time first (Data tab).", type = "error"); return() }
       col &lt;- input$auto_c_col %||% ""; if (!nzchar(col)) { showNotification("Choose the score column.", type = "error"); return() }
@@ -3575,7 +3655,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
 }
 #&lt;&lt;&lt; QC piece B03
 </pre>
-<div class="pn"><span><a href="45_builder_screen.html">&larr; 45. Model builder: the screen</a></span><span></span></div>
+<div class="pn"><span><a href="45_builder_screen.html">&larr; 45. Model builder: the screen</a></span><span><a href="47_builder_starting_value_search.html">47. Model builder: search of the starting values, automatic route of my list &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>
 </body></html>

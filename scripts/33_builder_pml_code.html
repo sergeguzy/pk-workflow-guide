@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 33 Model builder: from the drawing to the PML code - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 33. Model builder: from the drawing to the PML code</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Finds the parameters, adds the covariate effects, checks the model and writes the PML (for the fit, and for the VPC of a Markov model); saves and reads the drawing in the .mdl; makes the drawing from a PML text.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>Model file (.mdl)</td></tr><tr><th>To check</th><td>The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 33, click Source. Expected: 0 FAIL. This build: 45 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>Finds the parameters, adds the covariate effects, checks the model and writes the PML (for the fit, and for the VPC of a Markov model); saves and reads the drawing in the .mdl; makes the drawing from a PML text.</td></tr><tr><th>Input</th><td>The model description of script 30</td></tr><tr><th>Output</th><td>Model file (.mdl)</td></tr><tr><th>To check</th><td>The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 33, click Source. Expected: 0 FAIL. This build: 45 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="33_builder_pml_code.R" download>Download 33_builder_pml_code.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/33_builder_pml_code.R" download>33_builder_pml_code.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -844,7 +844,9 @@ mg_from_text &lt;- function(txt, old = NULL) {
     if (!is.null(op) &amp;&amp; mg_same_frame(txt, op)) { m &lt;- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #&lt;&lt;&lt; QC piece G04
-#&gt;&gt;&gt; QC piece G13: lines 3960-3968 of model_graph.R
+#&gt;&gt;&gt; QC piece G16: lines 4372-4382 of model_graph.R
+# &lt;- end of the search of the starting values
+
 
 mg_read &lt;- function(file) { l &lt;- readLines(file, warn = FALSE); j &lt;- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }
@@ -854,7 +856,7 @@ mg_read_edited &lt;- function(file) { l &lt;- readLines(file, warn = FALSE); j &
   if (!length(j)) return(NULL)
   g &lt;- tryCatch(mg_from_json(sub("^\\s*# mg_graph_before_edit ", "", j[1])), error = function(e) NULL); if (is.null(g)) return(NULL)
   list(model = g$model, pos = g$pos, text = l[!grepl("^\\s*# (mg_graph_before_edit|edited by hand in the Model builder)", l)]) }
-#&lt;&lt;&lt; QC piece G13
+#&lt;&lt;&lt; QC piece G16
 </pre>
 <div class="pn"><span><a href="32_builder_time_to_event_and_markov.html">&larr; 32. Model builder: time-to-event and Markov responses</a></span><span><a href="34_builder_covariates_bootstrap_scenarios.html">34. Model builder: covariate search, bootstrap, profile, simulation, scenarios &rarr;</a></span></div>
 </main></div>

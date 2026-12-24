@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 47 Model builder: search of the starting values, automatic route of my list - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../guide/ch03.html">3. The order of work</a>
+<a href="../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../guide/ch09.html">9. Tab 12 Trial simulation</a>
+<a href="../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../guide/ch12.html">12. What the Model builder is</a>
+<a href="../guide/ch13.html">13. A tour of the interface</a>
+<a href="../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../guide/ch15.html">15. Defining a model from its components (the Guided tab)</a>
+<a href="../guide/ch16.html">16. Initial estimates: one method per type of data</a>
+<a href="../guide/ch17.html">17. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../guide/ch18.html">18. Ordered categorical response</a>
+<a href="../guide/ch19.html">19. Count response, and the cumulative count</a>
+<a href="../guide/ch20.html">20. Time to the first event</a>
+<a href="../guide/ch21.html">21. Repeated time to event</a>
+<a href="../guide/ch22.html">22. Graded event: time to event × severity given the event</a>
+<a href="../guide/ch23.html">23. Joint model: PK + categorical + count + time to event</a>
+<a href="../guide/ch24.html">24. Power residual error and BQL data</a>
+<a href="../guide/ch25.html">25. Reset column (two periods) and the sort option</a>
+<a href="../guide/ch26.html">26. Action code: dobefore and doafter</a>
+<a href="../guide/ch27.html">27. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../guide/ch28.html">28. Time after the first dose, and times before the first dose</a>
+<a href="../guide/ch29.html">29. Output tables</a>
+<a href="../guide/ch30.html">30. Closed form (cfMicro)</a>
+<a href="../guide/ch31.html">31. Continuous-time Markov process</a>
+<a href="../guide/ch32.html">32. Markov process with PK, drug effect and random effect</a>
+<a href="../guide/ch33.html">33. Item response theory (IRT)</a>
+<a href="../guide/ch34.html">34. Initial value of a compartment (sequence)</a>
+<a href="../guide/ch35.html">35. Automatic route: let the app find the best PK model</a>
+<a href="../guide/ch36.html">36. Automatic route: a categorical score</a>
+<a href="../guide/ch37.html">37. Automatic route: count data</a>
+<a href="../guide/ch38.html">38. Automatic route: continuous-time Markov process</a>
+<a href="../guide/ch39.html">39. Automatic route: time to event</a>
+<a href="../guide/ch40.html">40. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../guide/ch41.html">41. Step 3: fit, goodness of fit and VPC</a>
+<a href="../guide/ch42.html">42. Covariate scenarios (as in Phoenix)</a>
+<a href="../guide/ch43.html">43. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../guide/ch44.html">44. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../guide/ch45.html">45. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../guide/ch46.html">46. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../guide/ch47.html">47. Fitting order: simultaneous or sequential</a>
+<a href="../guide/ch48.html">48. More worked examples</a>
+<a href="../guide/ch49.html">49. Tab 6 My work: every model and fit of the project</a>
+<a href="../guide/ch50.html">50. Tab 5 Report: the model-development table and the report</a>
+<a href="../guide/ch51.html">51. Tab 5 Report: the FDA submission package</a>
+<a href="../guide/ch52.html">52. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../guide/ch53.html">53. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../guide/ch54.html">54. The scripts of steps 1 to 5, without the app</a>
+<a href="../guide/ch55.html">55. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../guide/ch56.html">56. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../guide/ch57.html">57. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../guide/ch58.html">58. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../guide/ch59.html">59. Testing and regenerating the examples</a>
+<a href="../guide/ch60.html">60. How this guide is kept up to date</a>
+<a href="../guide/ch61.html">61. Troubleshooting and known limits</a>
+<a href="../guide/ch62.html">62. Words used in this guide</a>
+<a href="../guide/versions.html">63. Version history of this guide</a>
+<div class="part">More</div><a href="../examples/">All worked examples</a><a href="../datasets/">Practice datasets</a><a href="../movies/">Demo movies</a><a href="../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<h1>Step 47. Model builder: search of the starting values, automatic route of my list</h1>
+<p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
+<table><tr><th>Does</th><td>With the average PK fixed, the likelihood of each response (PD, score, count, events, Markov) computed in plain R for several shapes from many starting points; then the automatic route of the user's own list of models.</td></tr><tr><th>Input</th><td>Dataset with a PK and other responses</td></tr><tr><th>Output</th><td>Ranked shapes, starting values, observed against predicted; fit folders, VPC, report</td></tr><tr><th>To check</th><td>One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 47, click Source. Expected: 0 FAIL. This build: 13 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
+<p><a href="47_builder_starting_value_search.R" download>Download 47_builder_starting_value_search.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/47_builder_starting_value_search.R" download>47_builder_starting_value_search.R</a> (<a href="index.html#reproduce">how</a>)</p>
+<pre>
+###############################################################################################
+#  QC STEP 47 - Model builder: search of the starting values, automatic route of my list
+#
+#  Does:      With the average PK fixed, the likelihood of each response (PD, score, count,
+#             events, Markov) computed in plain R for several shapes from many starting
+#             points; then the automatic route of the user's own list of models.
+#  Input:     Dataset with a PK and other responses
+#  Output:    Ranked shapes, starting values, observed against predicted; fit folders, VPC,
+#             report
+#  Check:     One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality
+#             (function mg_scout_fit)
+#
+#  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
+#
+#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_scout_asg,
+#             mg_scout_reach, mg_scout_core, mg_scout_ctx, mg_scout_prep, mg_scout_loop,
+#             mg_scout_ode, mg_scout_expm, mg_scout_pred, mg_scout_m2ll, mg_scout_starts,
+#             mg_scout_fit, mg_scout_bins, mg_scout_set, mg_scout_label, mg_mkv_dir,
+#             mg_scout_shapes, mg_scout_one, mg_scout_pick, mg_scout_split, mg_scout_pk,
+#             mg_scout, mg_scout_use, mg_scout_levels
+###############################################################################################
+
+#&gt;&gt;&gt; QC piece G13: lines 3930-4040 of model_graph.R
+
+# ---- AUTOMATIC ROUTE FOR "MY LIST OF MODELS" WITH ANY RESPONSES (PK alone, PK + PD, scores, counts, events, Markov, together):
+#   1. the average PK of each PK structure: quick NCA + curve stripping -&gt; Ka, lag time, Ktr of 1, 2, 3 transit compartments, transit
+#      statement, Weibull, gamma, inverse Gaussian (mg_spec_start) -&gt; the typical curve of each dose group fitted, then fixed
+#   2. the search of the starting values of every other response in plain R (mg_scout); A$shapes: the shape of each response too
+#   3. the complete model in NLME (all the responses together, or the PK first: A$seq), model after model of the list
+#   4. comparison with the best so far: likelihood ratio test when one model is a special case of the other, else AIC
+#   5. VPC of every response (a Markov response by simulation), then the report. No covariate search in this route
+# the Markov VPC of a fit: simulation by the engine on the design of the data, proportion of subjects in each state per time
+mg_auto_mkv_vpc &lt;- function(fin, o, d, idcol, tcol, ycol, data_file, mstr, rd, vb = character(0), nrep = 100L) { num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+  mf &lt;- mg_carry(fin$model, fin$est); X &lt;- mg_mkv_of(mf, o); cds &lt;- num(X$codes); sname &lt;- function(k) X$states[match(num(k), cds)]
+  dd &lt;- data.frame(id = d[[idcol]], time = num(d[[tcol]]), y = num(d[[ycol]])); dd &lt;- dd[is.finite(dd$y) &amp; is.finite(dd$time), , drop = FALSE]
+  S &lt;- mg_mkv_sim_run(mf, o, normalizePath(data_file, winslash = "/"), paste("##MAP ", paste(mstr, collapse = " ")), file.path(rd, paste0("MARKOV_SIM_", o)), nrep = nrep)
+  d2 &lt;- mg_mkv_extend(dd, "id", "time", "y", cds[X$states %in% X$absorbing]); vdir &lt;- file.path(rd, paste0("VPC_", basename(fin$fit_dir), "_", o)); dir.create(vdir, showWarnings = FALSE)
+  vb &lt;- intersect(vb, names(d)); sv &lt;- if (length(vb)) do.call(paste, c(lapply(vb, function(s) paste(s, "=", d[[s]])), sep = ", ")) else rep("all subjects", nrow(d)); smap &lt;- tapply(sv, as.character(d[[idcol]]), `[`, 1); PR &lt;- NULL; TT &lt;- NULL
+  for (g in unique(smap)) { ids &lt;- names(smap)[smap == g]; V &lt;- mg_mkv_vpc_sum(d2[as.character(d2$id) %in% ids, , drop = FALSE], S[as.character(S$id) %in% ids, , drop = FALSE], cds); PR &lt;- rbind(PR, cbind(stratum = g, V$prop))
+    po &lt;- prop.table(V$tobs, 1); ps &lt;- prop.table(V$tsim, 1); TT &lt;- rbind(TT, data.frame(stratum = g, from = rep(rownames(po), ncol(po)), to = rep(colnames(po), each = nrow(po)), observed = round(as.vector(po), 3), simulated = round(as.vector(ps), 3))) }
+  utils::write.csv(PR, file.path(vdir, "markov_vpc_proportions.csv"), row.names = FALSE); utils::write.csv(TT, file.path(vdir, "markov_vpc_transitions.csv"), row.names = FALSE)
+  cat(sprintf("   %s (Markov): observed proportion inside the simulated 90%% interval in %d %% of the %d stratum x state x time points\n", o, round(100 * mean(PR$obs &gt;= PR$lo - 1e-9 &amp; PR$obs &lt;= PR$hi + 1e-9, na.rm = TRUE)), nrow(PR)))
+  if (requireNamespace("ggplot2", quietly = TRUE)) { so &lt;- unique(PR$stratum); nv &lt;- suppressWarnings(as.numeric(sub("^.*?(-?[0-9.]+)[^0-9]*$", "\\1", so))); if (all(is.finite(nv))) so &lt;- so[order(nv)]
+    PR$stratum &lt;- factor(PR$stratum, so); PR$lab &lt;- factor(sprintf("%s = %s", sname(PR$state), PR$state), sprintf("%s = %s", X$states, cds))
+    p &lt;- ggplot2::ggplot(PR, ggplot2::aes(t)) + ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi), fill = "#3a7bd5", alpha = 0.25) + ggplot2::geom_line(ggplot2::aes(y = md), colour = "#3a7bd5", linewidth = 0.8) +
+      ggplot2::geom_line(ggplot2::aes(y = obs), colour = "black") + ggplot2::geom_point(ggplot2::aes(y = obs), size = 1.2) + ggplot2::facet_grid(lab ~ stratum) + ggplot2::coord_cartesian(ylim = c(0, 1)) + ggplot2::theme_bw(base_size = 10) +
+      ggplot2::labs(title = sprintf("Markov VPC %s (%d replicates)", o, nrep), subtitle = "black = observed proportion of subjects in the state; blue = simulated median and 5-95 % (after an absorbing state the subject stays in it)", x = "Time", y = "proportion")
+    suppressMessages(ggplot2::ggsave(file.path(vdir, sprintf("VPC_%s_markov.png", o)), p, width = min(18, 4 + 3 * length(so)), height = 2.5 + 2 * length(X$states), dpi = 120)); print(p) }
+  vdir }
+# observed against predicted of one shape of the search: per dose group (columns) and time bin (x)
+mg_scout_plot &lt;- function(S, shape = S$used) { C &lt;- S$fits[[shape]]$cells; if (is.null(C) || !requireNamespace("ggplot2", quietly = TRUE)) return(NULL); k &lt;- strsplit(C$cell, " ", fixed = TRUE); C$g &lt;- paste("dose group", vapply(k, `[`, "", 1L)); C$b &lt;- as.integer(vapply(k, `[`, "", 2L))
+  if (any(lengths(k) &gt; 2L)) C$what &lt;- paste("from state", vapply(k, `[`, "", 3L), C$what)
+  C$g &lt;- factor(C$g, unique(C$g[order(as.integer(vapply(k, `[`, "", 1L)))])); m1 &lt;- identical(unique(C$what), "mean"); dv &lt;- if (m1) 1 else pmax(C$n, 1); D &lt;- rbind(data.frame(C[c("g", "b", "what")], v = C$observed / dv, w = "observed"), data.frame(C[c("g", "b", "what")], v = C$predicted / dv, w = "predicted"))
+  ggplot2::ggplot(D, ggplot2::aes(b, v, colour = w)) + ggplot2::geom_line() + ggplot2::geom_point(size = 1.6) + ggplot2::facet_grid(what ~ g, scales = "free_y") + ggplot2::scale_colour_manual(values = c(observed = "black", predicted = "#3a7bd5"), name = NULL) + ggplot2::theme_bw(base_size = 11) + ggplot2::theme(legend.position = "top") +
+    ggplot2::labs(title = paste0(S$o, ": ", shape), subtitle = S$fits[[shape]]$crit, x = "time bin (1 = the earliest)", y = if (m1) "mean of the bin" else "per record of the bin") }
+mg_auto_list_run &lt;- function(A) {
+  on.exit(options(pkwf.seq_ipp = NULL, pkwf.seq_tried = NULL), add = TRUE); rd &lt;- A$rd; a_str &lt;- A$a_str %||% 0.05; num &lt;- function(v) suppressWarnings(as.numeric(as.character(v)))
+  status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("AUTOMATIC ROUTE, MY LIST -", x)) }
+  sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", ".")); C &lt;- A$cands; if (!length(C)) stop("the list has no model", call. = FALSE)
+  st &lt;- intersect(A$strata %||% character(0), names(sdat)); scol &lt;- NULL; fdat &lt;- sdat
+  if (length(st) == 1L) scol &lt;- st else if (length(st) &gt; 1L) { fdat$STRATUM__ &lt;- do.call(paste, c(lapply(st, function(s) paste(s, sdat[[s]])), sep = ", ")); scol &lt;- "STRATUM__" }
+  sdir &lt;- file.path(rd, "STARTING_VALUES"); dir.create(sdir, showWarnings = FALSE); PKC &lt;- list(); INI &lt;- NULL; LOG &lt;- list(); SQ &lt;- list(); best &lt;- NULL; done &lt;- list(); FITS &lt;- list()
+  bad &lt;- function(f) is.null(f) || !is.finite(f$ofv %||% NA) || (is.finite(f$ret %||% NA) &amp;&amp; !f$ret %in% 1:4); disc &lt;- c("cat", "count", "tte", "markov")
+  addlog &lt;- function(lab, ref, test, t, dec, f) LOG[[length(LOG) + 1L]] &lt;&lt;- data.frame(Step = length(LOG) + 1L, Model = lab, `Compared with` = ref, Test = test, NPar = if (is.null(f)) NA else f$npar, `-2LL` = if (is.null(f)) NA else round(f$ofv, 3),
+    dOFV = if (is.null(t)) NA else round(-t$d, 3), df = if (is.null(t)) NA else t$df, p = if (is.null(t)) NA else signif(t$p, 4), RetCode = if (is.null(f)) NA else f$ret, Decision = dec, Fit = if (is.null(f)) "FAILED" else basename(f$fit_dir), check.names = FALSE)
+  fitm &lt;- function(e, m, tag, lab) { mstr &lt;- paste0(names(e$map), "=", unlist(e$map)); pk &lt;- mg_scout_split(m)$pk
+    # the PK stage of the sequential fit: once per PK structure
+    options(pkwf.seq_ipp = SQ[[e$pk]]$ipp, pkwf.seq_tried = SQ[[e$pk]]$tried); if (length(setdiff(m$obs$name, pk))) { mg_auto_seq_on(A, m, pk, mstr, A$data_file, rd); SQ[[e$pk]] &lt;&lt;- list(ipp = getOption("pkwf.seq_ipp"), tried = getOption("pkwf.seq_tried")) }
+    ea &lt;- A$estargs; if (any(m$obs$err %in% disc)) ea &lt;- sub("method=[^ ]+", paste0("method=", if (any(mg_params(m)$eta)) "Laplacian" else "Naive-Pooled"), ea)
+    if (nrow(mg_trans(m)) || nrow(mg_dly(m))) ea &lt;- sub("ODE=(MatrixExponent|DVERK)", "ODE=AutoDetect", ea) else if (any(m$doses$clock) || any(m$flows$type %in% c("expr", "mm"))) ea &lt;- sub("ODE=MatrixExponent", "ODE=DVERK", ea, fixed = TRUE)
+    l &lt;- mg_pml(m); l[1] &lt;- sub("^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\(", "test(", l[1])
+    r &lt;- tryCatch(fm2_fit(list(mdir = rd), paste0("auto_", tag), l, mstr, paste("Automatic route, my list:", lab), A$data_file, ea, A$host, list(), list()), error = function(err) { cat("   fit error:", conditionMessage(err), "\n"); NULL })
+    if (!is.null(r)) { r$model &lt;- m; r$mstr &lt;- mstr; r$fit_dir &lt;- normalizePath(r$fit_dir, winslash = "/") }; r }
+  for (i in seq_along(C)) { e &lt;- C[[i]]; m &lt;- e$m; lab &lt;- e$label; W &lt;- mg_scout_split(m); hr(sprintf("MODEL %d of %d: %s", i, length(C), lab))
+    # ---- 1. the PK
+    status(sprintf("%d/%d %s: average PK", i, length(C), lab)); pn &lt;- mg_params(mg_scout_core(m, W$pk))$name
+    if (is.null(PKC[[e$pk]])) { qn &lt;- if (length(W$pk)) tryCatch(mg_strip_of(m, sdat, e$map, W$pk[1], st), error = function(err) { cat("NCA not possible:", conditionMessage(err), "\n"); NULL })
+      if (!is.null(qn)) { try(mg_strip_say(qn)); try(fm_qc_files(rd, qn$strip_tab, qn$strip_prof)); th &lt;- qn$tv[intersect(names(qn$tv), c("tvCl", "tvV", "tvKa", "tvTlag"))]; th &lt;- th[is.finite(th) &amp; th &gt; 0]; f &lt;- qn$tv["F"]; if (length(f) &amp;&amp; is.finite(f) &amp;&amp; f &gt; 0 &amp;&amp; f &lt; 1) th["tvlogitF"] &lt;- log(f / (1 - f))
+        est &lt;- list(th = th, strip = qn$strip); if (!is.null(e$spec)) est &lt;- mg_spec_start(m, est, e$spec, NULL); m &lt;- mg_carry(m, est); cat("Starting values of the PK (NCA, stripping and the rules of the delays):", paste(sprintf("%s = %s", sub("^tv", "", names(est$th)), signif(est$th, 4)), collapse = ", "), "\n") } }
+    else for (n in names(PKC[[e$pk]])) m &lt;- mg_set_par(m, n, value = PKC[[e$pk]][[n]])
+    # ---- 2. the other responses
+    SC &lt;- tryCatch(mg_scout(m, fdat, e$map, shapes = isTRUE(A$shapes), keep = isTRUE(A$shapes), pd_models = e$pdm, pk_fit = is.null(PKC[[e$pk]]), strata = scol, say = function(...) status(sprintf("%d/%d %s: search of the starting values, %s", i, length(C), lab, paste(..., sep = ": ")))), error = function(err) { cat("SEARCH OF THE STARTING VALUES:", conditionMessage(err), "- the values of the model are kept\n"); NULL })
+    chg &lt;- FALSE
+    if (!is.null(SC)) { cat(SC$pk, "\n", if (nzchar(SC$note)) paste0(SC$note, "\n") else "", sep = ""); m &lt;- SC$model
+      for (o in names(SC$res)) { S &lt;- SC$res[[o]]; if (is.null(S$tab)) { cat(sprintf("%s: no search (%s): the values of the model are kept.\n", o, S$err)); next }
+        cat("\n", o, "\n", sep = ""); print(S$tab[, c("Shape", "-2LL", "NPar", "dAIC", "Quality")], row.names = FALSE); k &lt;- match(S$used, S$tab$Shape); cat(sprintf("-&gt; %s (%s): %s\n   %s\n", S$used, S$tab$Quality[k], S$tab$Values[k], S$tab$Note[k]))
+        if (S$tab$Quality[k] == "poor") cat("   POOR: this shape does not follow the data even at its best values. The fit goes on; look at the plot in STARTING_VALUES and consider another shape.\n")
+        if (!isTRUE(S$tab$Present[k])) { chg &lt;- TRUE; lab &lt;- paste0(lab, " | ", o, " -&gt; ", sub("^.*PD ", "PD ", S$used)) }
+        tg &lt;- sprintf("model%d_%s", i, o); utils::write.csv(S$tab, file.path(sdir, paste0(tg, "_shapes.csv")), row.names = FALSE); utils::write.csv(S$fits[[S$used]]$cells, file.path(sdir, paste0(tg, "_observed_predicted.csv")), row.names = FALSE)
+        p &lt;- tryCatch(mg_scout_plot(S), error = function(err) NULL); if (!is.null(p)) try(suppressMessages(ggplot2::ggsave(file.path(sdir, paste0(tg, ".png")), p, width = 9, height = 5.5, dpi = 110))) } }
+    if (is.null(PKC[[e$pk]])) { v &lt;- mg_params(m); v &lt;- v[v$name %in% pn, ]; PKC[[e$pk]] &lt;- stats::setNames(as.list(num(v$value)), v$name) }
+    key &lt;- paste(mg_pml(m), collapse = "\n"); if (any(vapply(done, identical, TRUE, key))) { cat("The search arrives at a model already fitted: not fitted again.\n"); addlog(lab, "", "", NULL, "the same model as one already fitted", NULL); LOG[[length(LOG)]]$Fit &lt;- "FAILED"; next }; done[[length(done) + 1L]] &lt;- key
+    v &lt;- mg_params(m); INI &lt;- rbind(INI, data.frame(Model = lab, Parameter = v$name, Start = v$value, Random_effect = v$eta))
+    # ---- 3. the complete model in NLME
+    status(sprintf("%d/%d %s: NLME fit", i, length(C), lab)); f &lt;- fitm(e, m, sprintf("list%d", i), lab)
+    if (bad(f)) { cat("The fit had a problem", if (!is.null(f)) sprintf("(RetCode %s, -2LL %s)", f$ret, signif(f$ofv, 6)) else "", "- second try: random effects only on the PK and the baselines.\n"); pv &lt;- mg_params(m)
+      dro &lt;- setdiff(pv$name[pv$eta], c(intersect(pn, pv$name[pv$role %in% c("volume", "cle", "ka")]), grep("^(E0|R0|h0|a|Ebase|Circ0)(pd|_.*)?$", pv$name, value = TRUE)))
+      if (length(dro)) { m1 &lt;- m; for (n in dro) m1 &lt;- mg_set_par(m1, n, eta = FALSE); f1 &lt;- fitm(e, m1, sprintf("list%d_try2", i), paste(lab, "(fewer random effects)")); if (!bad(f1) || is.null(f)) { addlog(lab, "", "", NULL, "FIT PROBLEM: second try with fewer random effects", f); f &lt;- f1; lab &lt;- paste(lab, "(fewer random effects)"); chg &lt;- TRUE } } }
+    if (is.null(f)) { addlog(lab, if (is.null(best)) "" else best$lab, "", NULL, "FIT FAILED", NULL); next }
+    # ---- 4. against the best so far. A model that did not converge never replaces one that did
+    if (is.null(best)) { addlog(lab, "", "", NULL, if (bad(f)) "starting model (FIT PROBLEM)" else "starting model", f); best &lt;- list(lab = lab, fit = f, i = i, chg = chg, e = e); next }
+    sm &lt;- !chg &amp;&amp; !best$chg &amp;&amp; !is.null(A$nest); up &lt;- sm &amp;&amp; isTRUE(A$nest[best$i, i]) &amp;&amp; f$npar &gt; best$fit$npar; dn &lt;- sm &amp;&amp; isTRUE(A$nest[i, best$i]) &amp;&amp; f$npar &lt; best$fit$npar
+    if (up || dn) { s &lt;- if (up) best$fit else f; b &lt;- if (up) f else best$fit; d &lt;- s$ofv - b$ofv; df &lt;- b$npar - s$npar; p &lt;- if (d &gt; 0) stats::pchisq(d, df, lower.tail = FALSE) else 1; win &lt;- if (up) p &lt; a_str else p &gt;= a_str; t &lt;- list(d = if (up) d else -d, df = df, p = p); tx &lt;- if (up) "LRT, bigger model" else "LRT, smaller model" }
+    else { da &lt;- (f$ofv + 2 * f$npar) - (best$fit$ofv + 2 * best$fit$npar); win &lt;- da &lt; 0; t &lt;- list(d = best$fit$ofv - f$ofv, df = NA, p = NA); tx &lt;- sprintf("AIC (not nested): %s%.2f", if (da &gt; 0) "+" else "", da) }
+    if (bad(f) &amp;&amp; !bad(best$fit)) win &lt;- FALSE else if (!bad(f) &amp;&amp; bad(best$fit)) win &lt;- TRUE
+    addlog(lab, best$lab, tx, t, paste0(if (win) "ACCEPTED" else "REJECTED", if (bad(f)) " (FIT PROBLEM)" else ""), f); cat(sprintf("-&gt; %s: %s\n", tx, if (win) "this model becomes the best" else "the previous one stays")); if (win) best &lt;- list(lab = lab, fit = f, i = i, chg = chg, e = e)
+    utils::write.csv(do.call(rbind, LOG), file.path(rd, "auto_structural_models.csv"), row.names = FALSE) }
+  if (is.null(best)) { status("STOPPED: no model of the list could be fitted (see the log)"); return(invisible(NULL)) }
+  lad &lt;- do.call(rbind, LOG); utils::write.csv(lad, file.path(rd, "auto_structural_models.csv"), row.names = FALSE); utils::write.csv(INI, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
+  fin &lt;- best$fit; m &lt;- fin$model; mp &lt;- best$e$map; options(pkwf.seq_ipp = SQ[[best$e$pk]]$ipp); hr(sprintf("FINAL MODEL: %s, -2LL %s", best$lab, round(fin$ofv, 3))); print(lad[, c("Model", "Test", "NPar", "-2LL", "Decision")], row.names = FALSE)
+  th &lt;- tryCatch(utils::read.csv(file.path(fin$fit_dir, "theta.csv"), check.names = FALSE), error = function(e) NULL); pv &lt;- mg_params(m)
+  if (!is.null(th)) { cmp &lt;- data.frame(Parameter = th$Parameter, `Start (average PK + search)` = signif({ fx &lt;- mg_pml_values(mg_pml(m))$fx; fx$value[match(th$Parameter, fx$name)] }, 4), `NLME estimate` = signif(num(th$Estimate), 4), check.names = FALSE); print(cmp, row.names = FALSE); utils::write.csv(cmp, file.path(rd, "auto_search_vs_nlme.csv"), row.names = FALSE) }
+  # ---- 5. the VPC of every response
+  status("VPC"); G &lt;- list(vpc = TRUE, vpc_by = st, nrep = 200L); mk &lt;- m$obs$name[m$obs$err == "markov"]
+  if (isTRUE(A$ask_final)) { scols &lt;- Filter(function(n) { x &lt;- sdat[[n]]; ok &lt;- !is.na(x); any(ok) &amp;&amp; length(unique(x[ok])) %in% 2:12 &amp;&amp; all(tapply(as.character(x[ok]), sdat[[A$idcol]][ok], function(v) length(unique(v))) == 1) }, setdiff(names(sdat), unlist(mp)))
+    hr("MODEL FOUND - choose the VPC"); cat("Columns that can stratify (one value per subject, 2 - 12 values):", if (length(scols)) paste(scols, collapse = ", ") else "none", "\n"); old_a &lt;- options(pkwf.auto = FALSE)
+    G &lt;- tryCatch({ v &lt;- ask_choice("VPC of every response (observed vs simulated):", c("VPC", "No VPC"), "VPC"); vb &lt;- if (v == "VPC") ask_names("  Stratify the VPC by (comma-separated, blank = none)", paste(st, collapse = ", "), allowed = scols) else character(0)
+      nr &lt;- if (v == "VPC") as.integer(ask_number("  VPC replicates", 200, integer = TRUE, min = 20, max = 2000)) else 200L; list(vpc = v == "VPC", vpc_by = vb, nrep = nr) }, error = function(e) { cat("   (question not answered - the defaults are used)\n"); G }); options(old_a) }
+  fdir &lt;- file.path(rd, "FINAL_MODEL"); dir.create(fdir, showWarnings = FALSE); fin$par_file &lt;- tryCatch(fm_param_table(fin$fit_dir, fdir), error = function(e) NULL); vd &lt;- character(0)
+  if (isTRUE(G$vpc)) { err &lt;- function(e) { cat("VPC error:", conditionMessage(e), "\n"); NULL }
+    if (length(setdiff(m$obs$name, mk))) { fin$vpc_dir &lt;- tryCatch(fm_vpc(fin, sdat, A$idcol, A$tcol, G$vpc_by, A$host, "Linear", label = paste(best$lab, "(automatic route)"), nrep = G$nrep), error = err); vd &lt;- c(vd, fin$vpc_dir) }
+    for (o in mk) { v &lt;- tryCatch(mg_auto_mkv_vpc(fin, o, sdat, A$idcol, A$tcol, mp[[o]], A$data_file, fin$mstr, rd, G$vpc_by, min(G$nrep, 100L)), error = err); vd &lt;- c(vd, v); if (is.null(fin$vpc_dir)) fin$vpc_dir &lt;- v } }
+  try(fm_finalize(fdir, fin))
+  for (x in c(fin$mmdl, fin$mdl, A$data_file, file.path(rd, c("auto_search_vs_nlme.csv", "auto_structural_models.csv", "initial_estimates.csv")), list.files(sdir, sprintf("^model%d_", best$i), full.names = TRUE), unlist(lapply(vd, list.files, pattern = "\\.png$", full.names = TRUE)))) if (!is.null(x) &amp;&amp; file.exists(x)) file.copy(x, fdir, overwrite = TRUE)
+  REF &lt;- list(); for (i in seq_len(nrow(lad))) { a &lt;- lad$Fit[i]; b &lt;- lad$Fit[match(lad[["Compared with"]][i], lad$Model)]; if (!is.na(b) &amp;&amp; a != "FAILED" &amp;&amp; b != "FAILED") REF[[normalizePath(file.path(rd, a), winslash = "/")]] &lt;- normalizePath(file.path(rd, b), winslash = "/") }
+  RES &lt;- list(ladder = lad, screen = NULL, base = fin$fit_dir, base_label = best$lab, final = fin$fit_dir, kept = character(0), strata = G$vpc_by, ref = REF, final_dir = normalizePath(fdir, winslash = "/"), scm_dir = NULL, t = Sys.time(), what = "list"); saveRDS(RES, file.path(rd, "auto_result.rds"))
+  status("report (Word + HTML)"); rep &lt;- tryCatch(mg_auto_report(A, RES), error = function(e) { cat("REPORT ERROR:", conditionMessage(e), "\n"); NULL }); if (!is.null(rep)) { RES$report &lt;- rep; saveRDS(RES, file.path(rd, "auto_result.rds")) }
+  try(writeLines(c(sprintf("AUTOMATIC RUN OF MY LIST OF MODELS %s - finished %s", basename(rd), format(Sys.time(), "%Y-%m-%d %H:%M")), "", "ALL the results of this run are in this folder:", paste0("  ", normalizePath(rd, winslash = "\\")), "",
+    "REPORT (Word + HTML):", if (!is.null(rep)) paste0("  ", normalizePath(c(rep$docx, rep$html), winslash = "\\")) else "  (not made: see the log in tab 3)", "", "FINAL MODEL:", paste0("  ", normalizePath(fdir, winslash = "\\"), "   (", best$lab, ")"), "",
+    "  STARTING_VALUES\\model&lt;n&gt;_&lt;response&gt;_shapes.csv   the shapes tried for each response, ranked (search in plain R)", "  STARTING_VALUES\\model&lt;n&gt;_&lt;response&gt;.png          observed vs predicted at the starting values",
+    "  initial_estimates.csv                            the starting values of every model fitted", "  auto_structural_models.csv                       the models compared (likelihood ratio test or AIC)",
+    "  auto_search_vs_nlme.csv                          the starting values next to the NLME estimates (final model)", "  fitmodel_auto_*                                  every fit;  VPC_*: the VPC of every response", "",
+    "No covariate search was made: open the final model in the builder and use the covariate search on it."), file.path(rd, "READ_ME_RESULTS.txt")), silent = TRUE)
+  status(if (!is.null(rep)) paste("DONE - report:", rep$docx) else "DONE (no report: see the log)"); hr("AUTOMATIC ROUTE, MY LIST - DONE"); cat("FINAL folder:", fdir, "\n"); invisible(RES) }
+#&lt;&lt;&lt; QC piece G13
+#&gt;&gt;&gt; QC piece G15: lines 4074-4371 of model_graph.R
+
+# ---- SEARCH OF THE STARTING VALUES ("scout"): behind the scenes, before any NLME fit, the response models are tried in plain R.
+# The AVERAGE PK is fixed; for every other response (PD, score, count, time to event, repeated events, continuous-time Markov) the
+# likelihood of the data is computed for the typical subject of each dosing pattern (naive pooled: no random effect), from many
+# starting points, for several shapes of the drug effect and of the time effect. The shapes are ranked by AIC and the best values
+# become the starting values of the NLME fit. Everything is read from the model itself (its hazard, rates, logits, equations), so
+# any driver works: C, an effect compartment (ke0 searched too), a PD response, your own expression.
+#   continuous PD   n log(SSE / n)              time to event   the 4 codes of the event column (1, 0, 2, -n), repeated events too
+#   count           Poisson, NB, ZIP, ZINB      score           cumulative logits
+#   Markov          log P(state at t2 | state at t1), P = the product of the exponentials of the mean rate matrix x step
+# Quality of the best values, observed against predicted per dose group x time (r2 of the means for a continuous PD): good /
+# doubtful / poor; the parameters the data do not determine (standard error above 100 %, or no curvature) are named.
+mg_scout_asg &lt;- function(m) { l &lt;- sub("\\s*#.*$", "", mg_pml(m)); q &lt;- grep("^\\tsequence", l)[1]; if (!is.na(q)) l &lt;- l[-seq(q, grep("^\\t\\}", l)[1])]
+  g &lt;- function(p) { r &lt;- regmatches(l, regexec(p, l)); r &lt;- r[lengths(r) == 3L]; stats::setNames(lapply(r, `[`, 3L), vapply(r, `[`, "", 2L)) }
+  list(der = g("^\\tderiv\\(([A-Za-z_]\\w*) = (.*)\\)$"), asg = g("^\\t([A-Za-z_]\\w*) = (.*\\S)\\s*$")) }
+# everything the expressions ex depend on (compartments, definitions, parameters)
+mg_scout_reach &lt;- function(m, S, ex) { seen &lt;- character(0); todo &lt;- mg_ids(ex); ini &lt;- stats::setNames(as.character(m$cmts$init %||% rep("", nrow(m$cmts))), m$cmts$name)
+  while (length(todo)) { n &lt;- todo[1]; todo &lt;- todo[-1]; if (n %in% seen) next; seen &lt;- c(seen, n)
+    nx &lt;- c(S$asg[[n]], S$der[[n]], if (n %in% names(ini) &amp;&amp; !is.na(ini[[n]])) ini[[n]]); if (length(nx)) todo &lt;- c(todo, setdiff(mg_ids(nx), seen)) }
+  seen }
+# the part of the model that the responses obs and the doses need (obs = the PK responses: the PK model alone)
+mg_scout_core &lt;- function(m, obs) { S &lt;- mg_scout_asg(m); m$obs &lt;- m$obs[m$obs$name %in% obs, , drop = FALSE]
+  r &lt;- mg_scout_reach(m, S, c(m$obs$pred, unlist(lapply(m$doses, as.character)), m$doses$cmt)); k &lt;- m$cmts$name %in% r
+  # a transit chain or a depot is reached by the compartment it feeds
+  repeat { up &lt;- m$flows$from[m$flows$to %in% m$cmts$name[k] &amp; nzchar(m$flows$from)]; k2 &lt;- k | m$cmts$name %in% up; if (identical(k, k2)) break; k &lt;- k2 }
+  gone &lt;- m$cmts$name[!k]; m$cmts &lt;- m$cmts[k, , drop = FALSE]; m$flows &lt;- m$flows[!m$flows$from %in% gone &amp; !m$flows$to %in% gone, , drop = FALSE]
+  r &lt;- unique(c(r, mg_scout_reach(m, S, m$cmts$name))); m$defs &lt;- m$defs[m$defs$name %in% r, , drop = FALSE]; m }
+# the subjects grouped by dosing pattern (at most maxp groups: beyond, subjects with close total doses share the pattern of one of
+# them), the common time grid, and the curves of everything the known part of the model gives (concentrations, amounts, PD)
+mg_scout_ctx &lt;- function(m, d, mp, known = character(0), par = list(), maxp = 40L, nt = 500L) {
+  num &lt;- function(v) suppressWarnings(as.numeric(as.character(v))); mp &lt;- unlist(mp); id &lt;- as.character(d[[mp[["id"]]]]); tt &lt;- num(d[[mp[["time"]]]]); ids &lt;- unique(id)
+  dc &lt;- unique(unname(mp[intersect(m$doses$cmt, names(mp))])); ad &lt;- if ("ADDL" %in% names(mp)) num(d[[mp[["ADDL"]]]]) else rep(0, nrow(d)); ii &lt;- if ("II" %in% names(mp)) num(d[[mp[["II"]]]]) else rep(0, nrow(d))
+  ad[!is.finite(ad)] &lt;- 0; ii[!is.finite(ii)] &lt;- 0
+  am &lt;- vapply(dc, function(k) { a &lt;- num(d[[k]]); a[!is.finite(a) | a &lt; 0] &lt;- 0; a }, numeric(nrow(d))); if (is.null(dim(am))) am &lt;- matrix(am, nrow = nrow(d)); tot &lt;- rowSums(am)
+  cv &lt;- intersect(m$covs$name, names(mp)); cvv &lt;- lapply(stats::setNames(cv, cv), function(k) { x &lt;- num(d[[mp[[k]]]]); vapply(split(x, factor(id, ids)), function(z) c(z[is.finite(z)], NA)[1], 0) })
+  key &lt;- vapply(split(seq_along(id), factor(id, ids)), function(w) { w &lt;- w[tot[w] &gt; 0]; paste(c(paste(signif(tt[w], 6), apply(signif(am[w, , drop = FALSE], 6), 1, paste, collapse = ","), ad[w], ii[w])), collapse = ";") }, "")
+  if (length(cvv)) key &lt;- paste(key, do.call(paste, lapply(cvv, signif, 6)))
+  sd_ &lt;- vapply(split(tot * (1 + ad), factor(id, ids)), sum, 0); note &lt;- ""
+  if (length(unique(key)) &gt; maxp) { note &lt;- sprintf("%d different dosing patterns: subjects with close total doses share one of %d patterns.", length(unique(key)), maxp)
+    g &lt;- cut(rank(sd_, ties.method = "first"), maxp, labels = FALSE); key &lt;- paste("group", g) }
+  pat &lt;- match(key, unique(key)); rep_id &lt;- ids[match(unique(key), key)]; np &lt;- length(rep_id)
+  t0 &lt;- min(0, tt, na.rm = TRUE); t1 &lt;- max(tt, na.rm = TRUE); dose_t &lt;- as.numeric(unlist(lapply(which(tot &gt; 0), function(i) tt[i] + ii[i] * seq(0, ad[i])))); dose_t &lt;- unique(round(dose_t[dose_t &lt;= t1], 9))
+  if (length(dose_t) &gt; 1500L) dose_t &lt;- dose_t[round(seq(1, length(dose_t), length.out = 1500L))]
+  gap &lt;- if (length(dose_t) &gt; 1L) stats::median(diff(sort(dose_t))) else Inf; n &lt;- as.integer(min(2500, max(nt, if (is.finite(gap) &amp;&amp; gap &gt; 0) 10 * (t1 - t0) / gap else 0)))
+  # more points after the doses: the absorption phase of the first interval
+  sp &lt;- min(gap, t1 - t0); near &lt;- if (length(dose_t) &amp;&amp; length(dose_t) &lt;= 40L) as.vector(outer(dose_t, sp * c(0.005, 0.01, 0.02, 0.03, 0.05, 0.08, 0.12, 0.17), `+`)) else numeric(0)
+  tg &lt;- sort(unique(round(c(seq(t0, t1, length.out = n), dose_t, dose_t - 1e-6 * (t1 - t0), near[near &lt;= t1]), 9))); tg &lt;- tg[tg &gt;= t0]
+  out &lt;- list(d = d, mp = mp, id = id, ids = ids, tt = tt, pat = stats::setNames(pat, ids), np = np, tg = tg, dose = sd_, note = note, X = list(t = matrix(tg, length(tg), np)), S3 = mg_s3("fm_pml_to_r"), known = known, par = par)
+  for (k in cv) out$X[[k]] &lt;- matrix(rep(cvv[[k]][match(rep_id, ids)], each = length(tg)), length(tg), np)
+  # the curves of the known part
+  S &lt;- mg_scout_asg(m); dyn &lt;- c(m$cmts$name, setdiff(names(S$asg), m$cmts$name)); pn &lt;- mg_params(m)$name
+  fix &lt;- dyn[vapply(dyn, function(n) { r &lt;- mg_scout_reach(m, S, n); any(m$cmts$name %in% r) &amp;&amp; all(intersect(r, pn) %in% known) }, TRUE)]; hz &lt;- grep("^(hazard|cumhaz|P[0-9]+_|Zp)", fix); if (length(hz)) fix &lt;- fix[-hz]
+  mk &lt;- mg_mkv_states(m); fix &lt;- setdiff(fix, mk)
+  if (length(fix) &amp;&amp; nrow(m$doses)) { mT &lt;- mg_scout_core(m, character(0)); add &lt;- setdiff(intersect(m$cmts$name, fix), mT$cmts$name)
+    if (length(add)) { mT$cmts &lt;- m$cmts[m$cmts$name %in% c(mT$cmts$name, add), , drop = FALSE]; mT$flows &lt;- m$flows[(m$flows$from %in% mT$cmts$name | !nzchar(m$flows$from)) &amp; (m$flows$to %in% c(mT$cmts$name, "elim")), , drop = FALSE] }
+    mT$defs &lt;- m$defs[m$defs$name %in% mg_scout_reach(m, S, c(fix, mT$cmts$name)) | m$defs$name %in% mT$defs$name, , drop = FALSE]
+    fix &lt;- fix[fix %in% c(mT$cmts$name, mT$cmts$conc, mT$defs$name)]
+    ob &lt;- paste0("trk", seq_along(fix)); mT$obs &lt;- mg_df(name = ob, pred = fix, err = rep("add", length(fix)), sd = rep(0.1, length(fix)), psd = rep(0.3, length(fix)))
+    for (n in names(par)) if (n %in% mg_params(mT)$name) mT &lt;- mg_set_par(mT, n, value = par[[n]])
+    mm &lt;- c(mp[names(mp) %in% c("id", "time", mT$doses$cmt, m$covs$name, "ADDL", "II", if (any(mT$doses$inf %in% c(TRUE, "TRUE"))) "Dur")], stats::setNames(rep("TRK__", length(ob)), ob))
+    d2 &lt;- d; d2$TRK__ &lt;- 0                                            # a column of its own: the rows made from ADDL blank the response columns
+    f &lt;- mg_s3("fm_fast_sim")(mg_pml(mT), paste0(names(mm), "=", mm), d2, max_groups = 1L)
+    Y &lt;- lapply(rep_id, function(s) f$typ(list(), s, tg))
+    for (j in seq_along(fix)) out$X[[fix[j]]] &lt;- vapply(Y, function(y) y[, ob[j]], numeric(length(tg))) }
+  out }
+# one response of the model made ready: its expressions with the definitions written out, its free parameters, its own differential
+# equations (an effect compartment, an indirect response ... whose parameters are searched), its records on the time grid
+mg_scout_prep &lt;- function(m, o, ctx) {
+  S &lt;- mg_scout_asg(m); i &lt;- match(o, m$obs$name); er &lt;- m$obs$err[i]; drv &lt;- m$obs$pred[i]; pv &lt;- mg_params(m); R &lt;- list(o = o, err = er)
+  if (er == "tte") { ex &lt;- mg_tte_hazard(m, o, drv); xp &lt;- character(0) }
+  else if (er == "count") { N &lt;- mg_cnt_names(m, o); ex &lt;- mg_cnt_hazard(m, o, drv); R$dist &lt;- N$dist; R$reset &lt;- N$reset; xp &lt;- c(beta = if (N$dist %in% c("nb", "zinb")) N$beta, z = if (N$dist %in% c("zip", "zinb")) N$logitZ); R$xp &lt;- xp }
+  else if (er == "cat") { N &lt;- mg_cat_names(m, o); ex &lt;- mg_cat_logits(m, o, drv); xp &lt;- character(0); R$N &lt;- N }
+  else if (er == "markov") { X &lt;- mg_mkv_of(m, o); w &lt;- which(m$flows$from %in% X$states &amp; m$flows$to %in% X$states); fp &lt;- mg_flow_pars(m)
+    ex &lt;- vapply(w, function(k) if (m$flows$type[k] == "expr") gsub(sprintf("\\b%s\\b", m$flows$from[k]), "1", m$flows$expr[k], perl = TRUE) else fp[[k]][1], ""); xp &lt;- character(0)
+    R$K &lt;- length(X$states); R$from &lt;- match(m$flows$from[w], X$states); R$to &lt;- match(m$flows$to[w], X$states); R$codes &lt;- as.numeric(X$codes); R$states &lt;- X$states }
+  else { ex &lt;- drv; xp &lt;- character(0) }
+  have &lt;- names(ctx$X); out &lt;- function(e) { for (z in 1:20) { n &lt;- setdiff(intersect(mg_ids(e), names(S$asg)), have); if (!length(n)) break
+    for (k in n) e &lt;- gsub(sprintf("\\b%s\\b", k), sprintf("(%s)", S$asg[[k]]), e, perl = TRUE) }; e }
+  ex &lt;- vapply(ex, out, "", USE.NAMES = FALSE); st &lt;- character(0); der &lt;- character(0)                     # the response's own states
+  repeat { n &lt;- setdiff(intersect(mg_ids(c(ex, der)), names(S$der)), c(have, st)); if (!length(n)) break; for (k in n) { st &lt;- c(st, k); der[k] &lt;- out(S$der[[k]]) } }
+  ini &lt;- vapply(st, function(k) { v &lt;- m$cmts$init[match(k, m$cmts$name)]; if (is.na(v) || !nzchar(v)) "0" else out(v) }, "")
+  R$free &lt;- unique(c(intersect(mg_ids(c(ex, der, ini)), pv$name), unname(xp))); q &lt;- match(R$free, pv$name)
+  R$free &lt;- R$free[!(pv$freeze[q] %in% TRUE)]; q &lt;- match(R$free, pv$name); R$val &lt;- stats::setNames(as.numeric(pv$value[q]), R$free); R$lo &lt;- as.numeric(pv$lower[q]); R$hi &lt;- as.numeric(pv$upper[q]); R$lo[!is.finite(R$lo)] &lt;- -Inf; R$hi[!is.finite(R$hi)] &lt;- Inf
+  use &lt;- intersect(mg_ids(c(ex, der)), setdiff(have, "t")); R$drv &lt;- use; lost &lt;- setdiff(mg_ids(c(ex, der, ini)), c(R$free, use, st, pv$name, MG_RESERVED, "ilogit", "logit"))
+  if (length(lost)) stop(sprintf("%s depends on %s, which the search cannot compute", o, paste(lost, collapse = ", ")), call. = FALSE)
+  R$other &lt;- as.list(stats::setNames(as.numeric(pv$value), pv$name)); for (n in names(ctx$par)) R$other[[n]] &lt;- ctx$par[[n]]
+  r &lt;- function(e) if (is.null(ctx$S3)) e else ctx$S3(e); P &lt;- function(e) parse(text = r(e), keep.source = FALSE)[[1]]
+  R$ex &lt;- lapply(ex, P); R$st &lt;- st; R$tdep &lt;- any(c("t", use, st) %in% mg_ids(c(ex, der)))
+  if (length(st)) { R$ini &lt;- lapply(ini, P); R$rhs &lt;- mg_scout_loop(st, use, vapply(der, r, "")) }
+  # the records
+  y &lt;- suppressWarnings(as.numeric(as.character(ctx$d[[ctx$mp[[o]]]]))); if ("MDV" %in% names(ctx$mp)) y[suppressWarnings(as.numeric(ctx$d[[ctx$mp[["MDV"]]]])) %in% 1] &lt;- NA
+  if (er == "cat") { cm &lt;- mg_cat_map(m, o); if (!is.null(cm) &amp;&amp; all(y[is.finite(y)] %in% cm$original)) y &lt;- cm$code[match(y, cm$original)] }                             # the levels of the data -&gt; 0, 1, 2 ...
+  w &lt;- which(is.finite(y) &amp; is.finite(ctx$tt)); if (length(w) &lt; 5L) stop("fewer than 5 values of ", o, call. = FALSE)
+  w &lt;- w[order(match(ctx$id[w], ctx$ids), ctx$tt[w])]; s &lt;- ctx$id[w]; t1 &lt;- ctx$tt[w]; n &lt;- length(w); same &lt;- c(FALSE, s[-1] == s[-n]); first &lt;- tapply(ctx$tt, factor(ctx$id, ctx$ids), min, na.rm = TRUE)
+  t0 &lt;- ifelse(same, c(NA, t1[-n]), pmin(0, first[s])); if (er == "count" &amp;&amp; isFALSE(R$reset)) t0 &lt;- pmin(0, first[s])
+  D &lt;- data.frame(id = s, p = unname(ctx$pat[s]), t0 = unname(t0), t1 = t1, y = y[w], dose = unname(ctx$dose[s]))
+  if (er == "markov") { D$y0 &lt;- ifelse(same, c(NA, D$y[-n]), NA); D &lt;- D[same &amp; D$t1 &gt; D$t0, , drop = FALSE]; if (nrow(D) &lt; 5L) stop("fewer than 5 transitions of ", o, call. = FALSE)
+    D$fr &lt;- match(D$y0, R$codes); D$to &lt;- match(D$y, R$codes); D &lt;- D[!is.na(D$fr) &amp; !is.na(D$to), , drop = FALSE] }
+  if (er %in% c("tte", "count")) D &lt;- D[!(D$t1 &lt;= D$t0 &amp; D$y == 0), , drop = FALSE]
+  if (er == "count") D &lt;- D[D$y &gt;= 0 &amp; D$t1 &gt; D$t0, , drop = FALSE]
+  nt &lt;- length(ctx$tg); at &lt;- function(t) { a &lt;- findInterval(t, ctx$tg, all.inside = TRUE); list(a = a, w = pmin(pmax((t - ctx$tg[a]) / (ctx$tg[a + 1L] - ctx$tg[a]), 0), 1)) }
+  off &lt;- (D$p - 1L) * nt; a &lt;- at(D$t1); R$i1 &lt;- a$a + off; R$w1 &lt;- a$w; a &lt;- at(D$t0); R$i0 &lt;- a$a + off; R$w0 &lt;- a$w; R$D &lt;- D; R$nt &lt;- nt; R$dt &lt;- diff(ctx$tg)
+  # groups of the comparison observed / predicted: dose x time (the total dose of the subject in at most 4 groups, 5 time bins)
+  ud &lt;- unique(D$dose); dg &lt;- if (length(ud) &lt;= 4L) match(D$dose, sort(ud)) else findInterval(D$dose, unique(stats::quantile(tapply(D$dose, D$id, `[`, 1), c(0, 0.25, 0.5, 0.75))), all.inside = FALSE)
+  ut &lt;- sort(unique(D$t1)); tb &lt;- if (length(ut) &lt;= 6L) match(D$t1, ut) else findInterval(D$t1, unique(stats::quantile(D$t1, seq(0, 1, 0.2))), rightmost.closed = TRUE, all.inside = TRUE)
+  R$cell &lt;- paste(dg, tb)
+  if (er == "markov") { u &lt;- paste(R$i0, R$w0, R$i1, R$w1); k &lt;- match(u, unique(u)); f &lt;- which(!duplicated(u)); R$iv &lt;- k; ns &lt;- if (R$tdep) 6L else 1L                # the different intervals, cut into steps
+    g &lt;- vapply(0:ns, function(z) D$t0[f] + (D$t1[f] - D$t0[f]) * z / ns, numeric(length(f))); g &lt;- matrix(g, length(f)); a &lt;- at(as.vector(g)); R$ga &lt;- a$a + rep((D$p[f] - 1L) * nt, ns + 1L); R$gw &lt;- a$w; R$gdt &lt;- (D$t1[f] - D$t0[f]) / ns; R$ns &lt;- ns; R$nf &lt;- length(f) }
+  R$env &lt;- new.env(parent = baseenv()); assign("ilogit", function(x) 1 / (1 + exp(-x)), envir = R$env); assign("logit", function(p) log(p / (1 - p)), envir = R$env); assign("pow", function(a, b) a^b, envir = R$env)
+  for (n in names(R$other)) assign(n, R$other[[n]], envir = R$env); for (n in c("t", use)) assign(n, as.vector(ctx$X[[n]]), envir = R$env); R$np &lt;- ctx$np; R$X &lt;- ctx$X[c("t", use)]
+  if (length(st)) environment(R$rhs) &lt;- R$env
+  R }
+# the response's own differential equations: Runge-Kutta 4 on the common grid, every dosing pattern at once. The loop is written for
+# the equations of the response (states st, known curves use) and compiled: much faster than calling a general function
+mg_scout_loop &lt;- function(st, use, der) { v &lt;- c("t", use); j &lt;- seq_along(st)
+  stage &lt;- function(k, x, y) c(sprintf("%s &lt;- %s", v, sprintf(x, seq_along(v))), sprintf("%s &lt;- %s", st, sprintf(y, j)), sprintf("k%d_%d &lt;- %s", k, j, der))
+  yk &lt;- function(k, h) sub("KK", k, paste0("y_%1$d + ", h, " * kKK_%1$d"), fixed = TRUE)
+  src &lt;- c("function(X, y0, dt, nt, np) {", sprintf("X_%1$d &lt;- X[[%1$d]]; a_%1$d &lt;- X_%1$d[1L, ]", seq_along(v)), sprintf("y_%1$d &lt;- y0[[%1$d]]; Y_%1$d &lt;- matrix(NA_real_, nt, np); Y_%1$d[1L, ] &lt;- y_%1$d", j),
+    "for (i in seq_len(nt - 1L)) { h &lt;- dt[i]", sprintf("b_%1$d &lt;- X_%1$d[i + 1L, ]; m_%1$d &lt;- (a_%1$d + b_%1$d) / 2", seq_along(v)),
+    stage(1, "a_%d", "y_%d"), stage(2, "m_%d", yk(1, "h / 2")), stage(3, "m_%d", yk(2, "h / 2")), stage(4, "b_%d", yk(3, "h")),
+    sprintf("y_%1$d &lt;- y_%1$d + h / 6 * (k1_%1$d + 2 * k2_%1$d + 2 * k3_%1$d + k4_%1$d); Y_%1$d[i + 1L, ] &lt;- y_%1$d", j), "if (anyNA(y_1) || any(abs(y_1) &gt; 1e100)) return(NULL)", sprintf("a_%1$d &lt;- b_%1$d", seq_along(v)), "}",
+    sprintf("list(%s) }", paste0("Y_", j, collapse = ", ")))
+  compiler::cmpfun(eval(parse(text = paste(src, collapse = "\n"), keep.source = FALSE)[[1]])) }
+mg_scout_ode &lt;- function(R) { Y &lt;- R$rhs(R$X, lapply(R$ini, function(z) rep_len(as.numeric(eval(z, R$env)), R$np)), R$dt, R$nt, R$np); if (is.null(Y)) return(FALSE)
+  for (j in seq_along(Y)) assign(R$st[j], as.vector(Y[[j]]), envir = R$env); all(vapply(Y, function(z) all(is.finite(z)), TRUE)) }
+# exponential of n small matrices at once (A: n x K x K), scaling and squaring
+mg_scout_expm &lt;- function(A) { K &lt;- dim(A)[2]; n &lt;- dim(A)[1]; mul &lt;- function(P, Q) { Z &lt;- array(0, c(n, K, K)); for (i in seq_len(K)) for (j in seq_len(K)) { z &lt;- 0; for (k in seq_len(K)) z &lt;- z + P[, i, k] * Q[, k, j]; Z[, i, j] &lt;- z }; Z }
+  s &lt;- max(0, ceiling(log2(max(abs(A), 1e-9) * 2 * K))); A &lt;- A / 2^s; E &lt;- array(rep(diag(K), each = n), c(n, K, K)); T &lt;- E; for (k in 1:8) { T &lt;- mul(T, A) / k; E &lt;- E + T }; for (i in seq_len(s)) E &lt;- mul(E, E); E }
+# what the model predicts for the records at the values x: ll = the log-likelihood of each record, and what the comparison needs
+mg_scout_pred &lt;- function(R, x) { e &lt;- R$env; for (n in names(x)) assign(n, x[[n]], envir = e); if (length(R$st) &amp;&amp; !mg_scout_ode(R)) return(NULL)
+  N &lt;- R$nt * R$np; ev &lt;- function(z) rep_len(as.numeric(eval(z, e)), N); lin &lt;- function(v, i, w) v[i] + w * (v[i + 1L] - v[i]); y &lt;- R$D$y
+  cum &lt;- function(h) { M &lt;- matrix(h, R$nt); as.vector(rbind(0, apply(R$dt * (M[-1L, , drop = FALSE] + M[-R$nt, , drop = FALSE]) / 2, 2L, cumsum))) }
+  if (R$err %in% c("tte", "count")) { h &lt;- ev(R$ex[[1]]); if (anyNA(h) || any(h &lt; 0) || any(!is.finite(h))) return(NULL); H &lt;- cum(h); mu &lt;- pmax(lin(H, R$i1, R$w1) - lin(H, R$i0, R$w0), 1e-300)
+    if (R$err == "tte") { ll &lt;- -mu; k &lt;- y == 1; ll[k] &lt;- ll[k] + log(pmax(lin(h, R$i1, R$w1)[k], 1e-300)); k &lt;- y == 2; ll[k] &lt;- log(-expm1(-mu[k])); k &lt;- y &lt; 0; ll[k] &lt;- stats::dpois(-y[k], mu[k], log = TRUE); return(list(ll = ll, mu = mu, v = mu, H = H)) }
+    b &lt;- if ("beta" %in% names(R$xp)) exp(x[[R$xp[["beta"]]]]) else 0; z &lt;- if ("z" %in% names(R$xp)) stats::plogis(x[[R$xp[["z"]]]]) else 0
+    ll &lt;- if (b &gt; 1e-8) stats::dnbinom(y, size = 1 / b, mu = mu, log = TRUE) else stats::dpois(y, mu, log = TRUE); if (z &gt; 0) ll &lt;- log(z * (y == 0) + (1 - z) * exp(ll))
+    return(list(ll = ll, mu = (1 - z) * mu, v = (1 - z) * mu * (1 + (z + b) * mu))) }
+  if (R$err == "cat") { P &lt;- vapply(R$ex, function(z) stats::plogis(lin(ev(z), R$i1, R$w1)), numeric(length(y))); P &lt;- matrix(P, length(y)); if (anyNA(P)) return(NULL)
+    Q &lt;- cbind(1, P, 0); return(list(ll = log(pmax(Q[cbind(seq_along(y), y + 1L)] - Q[cbind(seq_along(y), y + 2L)], 1e-300)), P = P)) }
+  if (R$err == "markov") { K &lt;- R$K; A &lt;- array(0, c(R$nf * R$ns, K, K)); a &lt;- matrix(R$ga, R$nf); w &lt;- matrix(R$gw, R$nf); lo &lt;- as.vector(a[, -(R$ns + 1L)]); hi &lt;- as.vector(a[, -1L]); wl &lt;- as.vector(w[, -(R$ns + 1L)]); wh &lt;- as.vector(w[, -1L])
+    for (k in seq_along(R$ex)) { r &lt;- if (R$tdep) { h &lt;- ev(R$ex[[k]]); if (anyNA(h) || any(h &lt; 0) || any(!is.finite(h))) return(NULL); H &lt;- cum(h); lin(H, hi, wh) - lin(H, lo, wl) } else { h &lt;- as.numeric(eval(R$ex[[k]], e)); if (!is.finite(h) || h &lt; 0) return(NULL); h * R$gdt }
+      A[, R$from[k], R$to[k]] &lt;- A[, R$from[k], R$to[k]] + r; A[, R$from[k], R$from[k]] &lt;- A[, R$from[k], R$from[k]] - r }
+    if (max(abs(A)) &gt; 1e5) return(NULL); E &lt;- mg_scout_expm(A); P &lt;- E[seq_len(R$nf), , , drop = FALSE]
+    for (z in seq_len(R$ns)[-1]) { Q &lt;- E[(z - 1L) * R$nf + seq_len(R$nf), , , drop = FALSE]; Z &lt;- P; for (i in seq_len(K)) for (j in seq_len(K)) { v &lt;- 0; for (k in seq_len(K)) v &lt;- v + P[, i, k] * Q[, k, j]; Z[, i, j] &lt;- v }; P &lt;- Z }
+    return(list(ll = log(pmax(P[cbind(R$iv, R$D$fr, R$D$to)], 1e-300)), P = P)) }
+  p &lt;- lin(ev(R$ex[[1]]), R$i1, R$w1); if (any(!is.finite(p))) return(NULL); list(p = p) }
+mg_scout_m2ll &lt;- function(R, x) { r &lt;- tryCatch(mg_scout_pred(R, x), error = function(e) NULL); if (is.null(r)) return(1e10); n &lt;- nrow(R$D)
+  v &lt;- if (is.null(r$ll)) n * log(max(mean((r$p - R$D$y)^2), 1e-300)) else -2 * sum(r$ll); if (is.finite(v)) v else 1e10 }
+# the points the search starts from: per parameter a few values taken from the data (exposure, follow-up, proportions, first values)
+mg_scout_starts &lt;- function(R, m) { n &lt;- R$free; b &lt;- sub("(_.*|pd|PD|Up[0-9]*|Dn[0-9]*|[ST][0-9]([ST][0-9]|Drop[0-9]*))$", "", n); y &lt;- R$D$y; tm &lt;- max(R$D$t1) - min(0, R$D$t0); cont &lt;- !R$err %in% c("tte", "count", "cat", "markov")
+  dv &lt;- if (length(R$drv)) as.vector(R$X[[R$drv[1]]]) else 1; dv &lt;- dv[is.finite(dv) &amp; dv &gt; 0]; if (length(dv)) dv &lt;- dv[dv &gt; 0.01 * max(dv)] else dv &lt;- 1; qd &lt;- as.numeric(stats::quantile(dv, c(0.15, 0.5, 0.9))); md &lt;- qd[2]
+  f1 &lt;- R$D$y[!duplicated(R$D$id)]; b0 &lt;- stats::median(f1); if (cont) { mn &lt;- tapply(y, paste(R$D$p, findInterval(R$D$t1, unique(stats::quantile(R$D$t1, seq(0, 1, 0.1))))), mean); up &lt;- max(mn) - b0; dn &lt;- b0 - min(mn); span &lt;- max(up, dn, stats::sd(y) / 5) }
+  lgt &lt;- function(p) stats::qlogis(min(max(p, 0.002), 0.998)); L &lt;- stats::setNames(vector("list", length(n)), n)
+  if (R$err == "cat") { q &lt;- vapply(seq_len(R$N$K), function(k) lgt(mean(y &gt;= k)), 0); L[[R$N$a]] &lt;- q[R$N$K] + c(-1.5, 0, 1.5); for (j in seq_along(R$N$sh)) L[[R$N$sh[j]]] &lt;- max(q[R$N$K - j] - q[R$N$K - j + 1L], 0.05) }
+  if (R$err == "markov") { v &lt;- tryCatch(mg_mkv_init(m, R$o, data.frame(id = R$D$id, time = R$D$t1, y = R$D$y))$values, error = function(e) numeric(0)); tot &lt;- tapply(R$D$t1 - R$D$t0, factor(R$D$fr, seq_len(R$K)), sum); tot[is.na(tot)] &lt;- 0
+    for (k in seq_along(R$ex)) { p &lt;- grep("^k", intersect(all.vars(R$ex[[k]]), n), value = TRUE)[1]; if (is.na(p)) next; nn &lt;- sum(R$D$fr == R$from[k] &amp; R$D$to == R$to[k]); u &lt;- if (tot[[R$from[k]]] &gt; 0) (nn + 0.3) / tot[[R$from[k]]] else 0.1 / tm; if (p %in% names(v)) u &lt;- c(u, v[[p]]); L[[p]] &lt;- unique(signif(u, 3)) } }
+  for (i in seq_along(n)) if (is.null(L[[i]])) { v0 &lt;- R$val[[i]]; k &lt;- b[i]
+    L[[i]] &lt;- if (grepl("^(EC50|IC50|ec50|ED50|T50)$", k)) qd else if (k == "h0") 1 else if (k %in% c("Emax")) (if (cont) (if (any(grepl("^R0", b))) c(0.5, 2, 8) else span * c(1, 2)) else c(0.7, 3, 12)) else if (k == "Imax") c(0.3, 0.8) else if (k == "logitImax") c(-0.5, 1.5, 3) else if (k == "b") (if (R$lo[i] &gt;= 0) c(1, 4) else c(-4, -1, 1, 4))
+      else if (k == "Slope") (if (cont &amp;&amp; !any(grepl("^Circ0", b))) c(-1, 1) * span / md else if (cont) c(0.2, 1) / md else c(-0.3 / max(dv), 0.5 / md, 3 / md)) else if (k == "Beta") c(-1, 0.3, 1) / md else if (k == "gam") (if (R$err == "tte" &amp;&amp; R$lo[i] &lt; 0) c(-2, 0.1, 2) / tm else if (R$err == "tte") c(0.6, 1, 1.8) else c(1, 3))
+      else if (k == "Gam") (if (any(grepl("^Circ0", b))) c(0.1, 0.25) else c(1, 3)) else if (k == "k") c(-0.5, 0.5, 3) / tm else if (k == "Pmax") c(0.5, 3) else if (k == "kpl") c(2, 10) / tm else if (k == "beta") c(-1.5, 0.3) else if (k == "logitZ") c(-2, 0)
+      else if (k %in% c("E0", "R0", "Ebase", "Circ0")) b0 else if (k == "Ess") max(y) * c(1.2, 3) else if (k == "Kg") c(0.5, 2, 6) / tm else if (k == "Kdel") c(1, 4, 15) / tm * (if (identical(attr(R, "kill0"), TRUE)) b0 else 1) else if (k == "MTT") tm * c(0.05, 0.15, 0.4)
+      else if (k %in% c("Kout", "ke0", "Kt", "Ktol", "Kp")) c(2, 10, 50) / tm else if (R$lo[i] &gt;= 0) (if (v0 &gt; 0) v0 else 1) * c(0.1, 1, 10) else v0 + c(-1, 0, 1) }
+  G &lt;- expand.grid(L, KEEP.OUT.ATTRS = FALSE); if (nrow(G) &gt; 400L) G &lt;- G[unique(round(seq(1, nrow(G), length.out = 397L))), , drop = FALSE]
+  G &lt;- rbind(as.data.frame(as.list(R$val), check.names = FALSE)[names(G)], G)
+  for (i in seq_along(n)) G[[i]] &lt;- pmin(pmax(G[[i]], if (is.finite(R$lo[i])) R$lo[i] + 1e-6 else -Inf), if (is.finite(R$hi[i])) R$hi[i] - 1e-6 else Inf); G }
+# the search of one response: every starting point evaluated, the best ones (different from each other) refined; returns the values,
+# -2LL (naive pooled), AIC, the quality and the parameters that stay undetermined
+mg_scout_fit &lt;- function(m, o, ctx, ntop = 3L, nmax = 90L) { t00 &lt;- proc.time()[["elapsed"]]; R &lt;- mg_scout_prep(m, o, ctx); attr(R, "kill0") &lt;- FALSE; n &lt;- R$free; if (!length(n)) stop("no parameter of ", o, " to search", call. = FALSE)
+  ps &lt;- R$lo &gt;= 0 &amp; !is.finite(R$hi); lg &lt;- R$lo &gt;= 0 &amp; is.finite(R$hi); lt &lt;- grepl("^logit", n)
+  to &lt;- function(x) ifelse(ps, log(pmax(x, 1e-12)), ifelse(lg, stats::qlogis(pmin(pmax((x - R$lo) / (R$hi - R$lo), 1e-6), 1 - 1e-6)), x)); un &lt;- function(u) stats::setNames(as.list(ifelse(ps, exp(pmin(u, 50)), ifelse(lg, R$lo + (R$hi - R$lo) * stats::plogis(u), ifelse(lt, pmin(pmax(u, -7), 7), u)))), n)
+  suppressWarnings({ G &lt;- mg_scout_starts(R, m)
+  if (length(R$st) &amp;&amp; nrow(G) &gt; nmax) G &lt;- G[unique(round(seq(1, nrow(G), length.out = nmax))), , drop = FALSE]
+  h0 &lt;- if (R$err %in% c("tte", "count")) intersect(c("h0", grep("^h0_", n, value = TRUE)), n)[1] else NA; nev &lt;- if (R$err == "tte") sum(ifelse(R$D$y &lt; 0, -R$D$y, R$D$y &gt; 0)) else sum(R$D$y)
+  # the baseline hazard of a starting point: the value that gives the observed number of events
+  if (!is.na(h0)) for (i in seq_len(nrow(G))) { x &lt;- as.list(G[i, , drop = FALSE]); x[[h0]] &lt;- 1; r &lt;- tryCatch(mg_scout_pred(R, x), error = function(e) NULL); if (!is.null(r)) { s &lt;- sum(r$mu); if (is.finite(s) &amp;&amp; s &gt; 0) G[i, h0] &lt;- max(nev, 0.5) / s } }
+  v &lt;- vapply(seq_len(nrow(G)), function(i) mg_scout_m2ll(R, as.list(G[i, , drop = FALSE])), 0); if (min(v) &gt;= 1e10) stop("the model cannot be computed at any starting point", call. = FALSE)
+  obj &lt;- function(u) mg_scout_m2ll(R, un(u)); U &lt;- t(vapply(order(v), function(i) to(unlist(G[i, ])), numeric(length(n)))); if (length(n) == 1L) U &lt;- matrix(U, ncol = 1L); vs &lt;- sort(v); keep &lt;- 1L
+  for (i in seq_along(vs)) { if (length(keep) &gt;= ntop || vs[i] &gt;= 1e10) break; if (min(apply(U[keep, , drop = FALSE], 1, function(z) max(abs(z - U[i, ])))) &gt; 0.4) keep &lt;- c(keep, i) }
+  scl &lt;- pmax(abs(U[1L, ]), 0.5); opt &lt;- function(u, it) tryCatch(stats::optim(u, obj, method = "BFGS", control = list(maxit = it, reltol = 1e-7, parscale = ifelse(ps | lg | lt, 1, scl))), error = function(e) list(par = u, value = obj(u), convergence = 1L))
+  T &lt;- lapply(keep, function(i) opt(U[i, ], 40L)); vv &lt;- vapply(T, `[[`, 0, "value"); B &lt;- T[[which.min(vv)]]; z &lt;- stats::optim(B$par, obj, method = "Nelder-Mead", control = list(maxit = if (length(R$st)) 120L else 400L)); if (z$value &lt; B$value) B &lt;- z; z &lt;- opt(B$par, 60L); if (z$value &lt; B$value) B &lt;- z
+  H &lt;- tryCatch(stats::optimHess(B$par, obj, control = list(parscale = ifelse(ps | lg | lt, 1, scl))) / 2, error = function(e) NULL); se &lt;- rep(NA_real_, length(n)); C &lt;- if (!is.null(H)) tryCatch(solve(H), error = function(e) NULL); if (!is.null(C)) se &lt;- sqrt(pmax(diag(C), 0)); se[!is.null(C) &amp; !is.na(se) &amp; se == 0] &lt;- NA
+  bad &lt;- n[!is.finite(se) | se &gt; ifelse(ps | lg | lt, 1, pmax(abs(B$par), 1e-8) * 3 + ifelse(R$err == "cat", 1, 0))] })
+  x &lt;- un(B$par); r &lt;- mg_scout_pred(R, x); D &lt;- R$D; k &lt;- length(n) + (if (is.null(r$ll)) 1L else 0L)
+  # observed against predicted, per dose group x time
+  if (is.null(r$ll)) { a &lt;- tapply(D$y, R$cell, mean); w &lt;- tapply(D$y, R$cell, length); q &lt;- tapply(r$p, R$cell, mean); f &lt;- sum(w * (a - q)^2) / max(sum(w * (a - sum(w * a) / sum(w))^2), 1e-300); r2 &lt;- 1 - f; ql &lt;- if (r2 &gt;= 0.8) "good" else if (r2 &gt;= 0.4) "doubtful" else "poor"
+    CL &lt;- data.frame(cell = names(a), what = "mean", n = as.vector(w), observed = as.vector(a), predicted = as.vector(q)); crit &lt;- sprintf("r2 of the means %.2f", r2) }
+  else { if (R$err %in% c("tte", "count")) { ob &lt;- if (R$err == "tte") ifelse(D$y &lt; 0, -D$y, D$y &gt; 0) else D$y; if (R$err == "tte" &amp;&amp; all(D$y %in% 0:1)) CL &lt;- mg_scout_bins(R, r$H) else CL &lt;- data.frame(cell = names(tapply(ob, R$cell, sum)), what = "events", n = as.vector(tapply(ob, R$cell, length)), observed = as.vector(tapply(ob, R$cell, sum)), predicted = as.vector(tapply(r$mu, R$cell, sum)), v = as.vector(tapply(r$v, R$cell, sum))); den &lt;- sum(CL$observed) }
+    else if (R$err == "cat") { CL &lt;- do.call(rbind, lapply(seq_len(ncol(r$P)), function(j) data.frame(cell = sort(unique(R$cell)), what = paste0("&gt;= level ", j), n = as.vector(table(R$cell)), observed = as.vector(tapply(D$y &gt;= j, R$cell, sum)), predicted = as.vector(tapply(r$P[, j], R$cell, sum)), v = as.vector(tapply(r$P[, j] * (1 - r$P[, j]), R$cell, sum))))); den &lt;- sum(CL$n) / 2 }
+    else { ce &lt;- paste(R$cell, D$fr); CL &lt;- do.call(rbind, lapply(seq_len(R$K), function(j) { p &lt;- r$P[cbind(R$iv, D$fr, j)]; data.frame(cell = sort(unique(ce)), what = paste("to", R$states[j]), n = as.vector(tapply(p, ce, length)), observed = as.vector(tapply(D$to == j, ce, sum)), predicted = as.vector(tapply(p, ce, sum)), v = as.vector(tapply(p * (1 - p), ce, sum))) })); den &lt;- sum(CL$n) / R$K }
+    u &lt;- CL$predicted &gt;= 3 &amp; CL$v &gt; 1e-9; if (sum(u) &lt; 2L) u &lt;- CL$v &gt; 1e-9; phi &lt;- sum((CL$observed - CL$predicted)[u]^2 / CL$v[u]) / max(1, sum(u) - length(n)); rel &lt;- sum(abs(CL$observed - CL$predicted)) / max(den, 1)
+    ql &lt;- if (phi &lt;= 2 || rel &lt;= 0.08) "good" else if (phi &lt;= 5 || rel &lt;= 0.2) "doubtful" else "poor"; crit &lt;- sprintf("observed / predicted: chi-square per cell %.1f, mean difference %.0f %%", phi, 100 * rel); CL$v &lt;- NULL }
+  if (ql == "good" &amp;&amp; length(bad) &gt;= 2L &amp;&amp; length(bad) &gt;= length(n) / 2) ql &lt;- "doubtful"
+  list(o = o, par = vapply(x, function(z) signif(as.numeric(z), 4), 0), m2ll = B$value, npar = k, aic = B$value + 2 * k, n = nrow(D), quality = ql, crit = crit, undetermined = bad, agree = sum(vv &lt; min(vv) + 2), tried = nrow(G), top = length(keep), cells = CL, sec = proc.time()[["elapsed"]] - t00) }
+# exact event times: the bin of a record cannot be the time of its event (the early bins would hold events only). The observed events and
+# the hazard accumulated by the subjects still followed are counted per dose group and time bin (bins with about the same number of events)
+mg_scout_bins &lt;- function(R, H) { D &lt;- R$D; et &lt;- D$t1[D$y == 1]; nb &lt;- max(1L, min(5L, length(et) %/% 15L)); e &lt;- unique(c(min(D$t0), if (nb &gt; 1L) stats::quantile(et, seq_len(nb - 1L) / nb, names = FALSE), max(D$t1))); g &lt;- sub(" .*", "", R$cell)
+  tg &lt;- as.vector(R$X$t[, 1]); cH &lt;- function(t) { a &lt;- findInterval(t, tg, all.inside = TRUE); w &lt;- pmin(pmax((t - tg[a]) / (tg[a + 1L] - tg[a]), 0), 1); i &lt;- a + (D$p - 1L) * R$nt; H[i] + w * (H[i + 1L] - H[i]) }
+  do.call(rbind, lapply(seq_len(length(e) - 1L), function(b) { ex &lt;- cH(pmax(pmin(D$t1, e[b + 1L]), D$t0)) - cH(pmin(pmax(D$t0, e[b]), D$t1)); ex &lt;- pmax(ex, 0); ob &lt;- D$y == 1 &amp; D$t1 &lt;= e[b + 1L] &amp; (D$t1 &gt; e[b] | b == 1L); u &lt;- sort(unique(g))
+    data.frame(cell = paste(u, b), what = "events", n = as.vector(tapply(D$t1 &gt; e[b], factor(g, u), sum)), observed = as.vector(tapply(ob, factor(g, u), sum)), predicted = as.vector(tapply(ex, factor(g, u), sum)), v = as.vector(tapply(ex, factor(g, u), sum))) })) }
+# the values of the search written into the model
+mg_scout_set &lt;- function(m, r) { for (n in names(r$par)) m &lt;- mg_set_par(m, n, value = r$par[[n]]); m }
+# ---- the other shapes of a response of a drawn model. The random effect of the baseline, the levels and the form of the likelihood
+# stay; a response with your own hazard or logits keeps them (nothing else is tried). Returns a named list of models, the present first
+mg_scout_label &lt;- function(m, o) { er &lt;- m$obs$err[match(o, m$obs$name)]; nn &lt;- function(x) if (x == "none") "no drug effect" else x
+  dl &lt;- c(emax = "Emax", imax = "Imax (inhibition)", lin = "linear", linear = "linear", expo = "exp(Beta x)", emax0 = "Emax without baseline", none = "no drug effect", emax_inc = "Emax up", emax_dec = "Emax down", hill_inc = "sigmoid Emax up", hill_dec = "sigmoid Emax down", latent = "latent response", expr = "own expression", loglin = "log-linear", inv = "full inhibition", emaxh = "sigmoid Emax", imaxh = "sigmoid Imax", own = "own")
+  tl &lt;- c(none = "constant", weib = "Weibull", gomp = "Gompertz", exp = "exp(-k t)", plac = "placebo plateau", expr = "own time factor"); g &lt;- function(v, k) if (k %in% names(v)) v[[k]] else k
+  if (er == "tte") { N &lt;- mg_tte_names(m, o); k &lt;- match(o, mg_tte(m)$obs); if (nzchar(trimws(mg_tte(m)$hazard[k]))) "own hazard" else sprintf("%s hazard, %s", g(tl, N$time), g(dl, N$drug)) }
+  else if (er == "count") { N &lt;- mg_cnt_names(m, o); k &lt;- match(o, mg_cnt(m)$obs); if (nzchar(trimws(mg_cnt(m)$hazard[k]))) paste("own hazard,", N$dist) else sprintf("%s rate, %s, %s", g(tl, N$time), g(dl, N$drug), c(pois = "Poisson", nb = "negative binomial", zip = "zero-inflated Poisson", zinb = "zero-inflated NB")[[N$dist]]) }
+  else if (er == "cat") { C &lt;- mg_cat(m); k &lt;- match(o, C$obs); if (nzchar(C$logits[k])) "own logits" else g(dl, C$eff[k]) }
+  else if (er == "markov") { X &lt;- mg_mkv_of(m, o); w &lt;- which(m$flows$from %in% X$states &amp; m$flows$to %in% setdiff(X$states, X$absorbing)); up &lt;- match(m$flows$to[w], X$states) &gt; match(m$flows$from[w], X$states)
+    f &lt;- vapply(w, function(k) if (m$flows$type[k] != "expr") "none" else { e &lt;- m$flows$expr[k]; if (grepl("\\bEmax", e)) "emax" else if (grepl("\\bImax", e)) "imax" else if (grepl("\\bSlope", e)) "lin" else if (grepl("\\bBeta", e)) "expo" else "own" }, "")
+    u &lt;- function(z) if (length(z &lt;- unique(z)) == 1L) g(dl, z) else if (length(z)) "mixed" else "-"; sprintf("up: %s; down: %s", u(f[up]), u(f[!up])) }
+  else "present model" }
+# the drug effect on all the transitions of one direction (up = to a state of a higher code, down = to a lower one) of Markov
+# response o; share = one set of drug parameters per direction (EmaxUp, EC50Up / EmaxDn ...), else one per transition
+mg_mkv_dir &lt;- function(m, o, up = "none", down = "none", drv = "C", share = TRUE, tag = "") { X &lt;- mg_mkv_of(m, o); st &lt;- setdiff(X$states, X$absorbing)
+  for (w in which(m$flows$from %in% st &amp; m$flows$to %in% st)) { a &lt;- m$flows$from[w]; b &lt;- m$flows$to[w]; hi &lt;- match(b, X$states) &gt; match(a, X$states); form &lt;- if (hi) up else down
+    m &lt;- mg_mkv_drug(m, a, b, drv, "none"); if (form == "none") next
+    if (!share) { m &lt;- mg_mkv_drug(m, a, b, drv, form); next }
+    FA &lt;- mg_expo_factor(form, drv, function(n) paste0(n, if (hi) "Up" else "Dn", tag)); k &lt;- mg_mkv_base(a, b); m$flows$type[w] &lt;- "expr"; m$flows$par[w] &lt;- ""; m$flows$expr[w] &lt;- sprintf("%s * %s * %s", k, FA$fac, a)
+    m &lt;- mg_expo_start(m, FA$pars); if (!k %in% m$pars$name) m &lt;- mg_set_par(m, k, value = 0.1, lower = 0, eta = FALSE) }
+  m }
+mg_scout_shapes &lt;- function(m, o, drv = NULL, dist = FALSE, up = NULL) { i &lt;- match(o, m$obs$name); er &lt;- m$obs$err[i]; first &lt;- mg_scout_label(m, o); out &lt;- stats::setNames(list(m), first); FN &lt;- stats::setNames(list(function(m) m), first); UP &lt;- character(0)
+  done &lt;- function() { attr(out, "fn") &lt;- FN; attr(out, "up") &lt;- UP; out }; if (startsWith(first, "own")) return(done())
+  if (is.null(drv)) { drv &lt;- m$obs$pred[i]; if (er == "markov") { X &lt;- mg_mkv_of(m, o); e &lt;- m$flows$expr[m$flows$from %in% X$states &amp; m$flows$to %in% X$states]; drv &lt;- intersect(mg_ids(e), c(m$cmts$conc[nzchar(m$cmts$conc)], m$defs$name, setdiff(m$cmts$name, X$states)))[1] }
+    if (is.na(drv) || !nzchar(drv) || drv == "0") drv &lt;- c(m$cmts$conc[nzchar(m$cmts$conc)], "0")[1] }
+  # every shape is kept with the function that writes it into a model (used again when several responses are put together)
+  add &lt;- function(fn, u = NA) { z &lt;- fn(m); l &lt;- mg_scout_label(z, o); if (!is.na(u)) UP[[l]] &lt;&lt;- u; if (!l %in% names(out)) { out[[l]] &lt;&lt;- z; FN[[l]] &lt;&lt;- fn } }; has &lt;- drv != "0"
+  back &lt;- function(z, ord) { z$obs &lt;- z$obs[match(ord, z$obs$name), , drop = FALSE]; rownames(z$obs) &lt;- NULL; z }; pv &lt;- mg_params(m)
+  clean &lt;- function(z, nm) { z$pars &lt;- z$pars[!z$pars$name %in% nm, , drop = FALSE]; z }; eta &lt;- function(z, n) { k &lt;- match(n, pv$name); if (!is.na(k)) mg_set_par(z, n, eta = isTRUE(pv$eta[k]), omega = pv$omega[k]) else z }
+  if (er == "tte") { N &lt;- mg_tte_names(m, o); own &lt;- unlist(N[c("h0", "Emax", "EC50", "Imax", "IC50", "Slope", "Beta", "gam")])
+    F &lt;- function(tm, d) { force(tm); force(d); function(m) eta(back(mg_add_tte(clean(m, own), o, drv, form = N$form, drug = d, time = tm), m$obs$name), N$h0) }
+    for (tm in unique(c(N$time[N$time != "expr"], "none", "weib", "gomp"))) for (d in if (has) c("none", "emax", "imax", "lin", "expo") else "none") add(F(tm, d)) }
+  else if (er == "count") { N &lt;- mg_cnt_names(m, o); own &lt;- unlist(N[c("h0", "Emax", "EC50", "Imax", "IC50", "Slope", "k", "Pmax", "kpl", "beta", "logitZ")]); re &lt;- !isFALSE(N$reset); tx &lt;- if (is.null(N$texpr)) "" else N$texpr
+    F &lt;- function(tm, d, di) { force(tm); force(d); force(di); function(m) eta(back(mg_add_count(clean(m, own), o, drv, dist = di, form = N$form, drug = d, time = tm, texpr = if (tm == "expr") tx else "", reset = re), m$obs$name), N$h0) }
+    if (dist) for (di in unname(MG_CNT_DIST)) add(F(N$time, N$drug, di))
+    else for (tm in unname(MG_CNT_TIME[MG_CNT_TIME != "expr"])) for (d in if (has) c("none", "emax", "imax", "lin") else "none") add(F(tm, d, N$dist)) }
+  else if (er == "cat") { C &lt;- mg_cat(m); k &lt;- match(o, C$obs); if (identical(C$eff[k], "latent") || nzchar(C$given[k])) return(done()); N &lt;- mg_cat_names(m, o); own &lt;- unlist(N[c("a", "b", "ec50", "gam", "sh")]); lv &lt;- as.numeric(strsplit(C$levels[k], ",")[[1]])
+    F &lt;- function(e) { force(e); function(m) { ord &lt;- m$obs$name; m &lt;- clean(m, own); m$obs &lt;- m$obs[m$obs$name != o, , drop = FALSE]; eta(back(mg_add_cat(m, o, if (e == "none") "0" else drv, lv, e, form = C$form[k]), ord), N$a) } }
+    for (e in if (has) c("none", "linear", "emax_inc", "emax_dec", "hill_inc", "hill_dec") else "none") add(F(e)) }
+  # Markov: first the drug effect on the transitions up, then (up = the best one) the drug effect on the transitions down
+  else if (er == "markov" &amp;&amp; has) { X &lt;- mg_mkv_of(m, o); q &lt;- match(o, mg_mkv(m)$obs); tag &lt;- if (q &gt; 1L) q else ""; A &lt;- c("none", "emax", "imax", "lin", "expo")
+    F &lt;- function(u, d) { force(u); force(d); function(m) mg_mkv_dir(m, o, u, d, drv, TRUE, tag) }
+    if (length(setdiff(X$states, X$absorbing)) &gt; 1L) { if (is.null(up)) for (u in A) add(F(u, "none"), u) else for (d in A) add(F(up, d), up) } }
+  done() }
+# THE SEARCH OF ONE RESPONSE: shapes = FALSE -&gt; the present shape only (its starting values); TRUE -&gt; the other shapes too (a count: the
+# rate first, then the distribution of the best rate). Returns list(tab = the ranking, fits, models: named like the rows of tab)
+mg_scout_one &lt;- function(m, o, ctx, shapes = TRUE, models = NULL, say = function(...) NULL) {
+  L &lt;- if (!is.null(models)) models else if (shapes) mg_scout_shapes(m, o) else structure(stats::setNames(list(m), mg_scout_label(m, o)), fn = stats::setNames(list(function(m) m), mg_scout_label(m, o))); F &lt;- list(); FN &lt;- attr(L, "fn"); er &lt;- m$obs$err[match(o, m$obs$name)]
+  run &lt;- function(L) for (n in names(L)) { say(o, n); r &lt;- tryCatch(mg_scout_fit(L[[n]], o, ctx), error = function(e) conditionMessage(e)); F[[n]] &lt;&lt;- if (is.character(r)) list(err = r) else r }
+  aics &lt;- function(n = names(F)) vapply(F[n], function(r) r$aic %||% Inf, 0); more &lt;- function(D) { new &lt;- setdiff(names(D), names(L)); FN &lt;&lt;- c(FN, attr(D, "fn")[new]); L &lt;&lt;- c(L, D[new]); run(D[new]) }
+  run(L); if (shapes &amp;&amp; is.null(models) &amp;&amp; any(is.finite(aics()))) { if (er == "count") more(mg_scout_shapes(L[[which.min(aics())]], o, dist = TRUE))
+    if (er == "markov" &amp;&amp; length(U &lt;- attr(L, "up"))) { u &lt;- U[[names(which.min(aics(names(U))))]]; more(mg_scout_shapes(m, o, up = u)) } }
+  a &lt;- vapply(F, function(r) r$aic %||% Inf, 0); w &lt;- order(a); if (!any(is.finite(a))) return(list(o = o, tab = NULL, err = F[[1]]$err %||% "no shape could be computed"))
+  tab &lt;- do.call(rbind, lapply(w, function(k) { r &lt;- F[[k]]; data.frame(Response = o, Shape = names(L)[k], Present = k == 1L, `-2LL` = round(r$m2ll %||% NA, 2), NPar = r$npar %||% NA, dAIC = round(a[k] - min(a), 2), Quality = r$quality %||% "not computed", Note = if (!is.null(r$err)) r$err else paste(c(r$crit, if (length(r$undetermined)) paste("not determined by the data:", paste(r$undetermined, collapse = ", "))), collapse = "; "),
+                                                           Values = if (is.null(r$par)) "" else paste(sprintf("%s = %s", names(r$par), r$par), collapse = ", "), check.names = FALSE, stringsAsFactors = FALSE) })); rownames(tab) &lt;- NULL
+  M &lt;- lapply(names(L), function(n) if (is.null(F[[n]]$par)) L[[n]] else mg_scout_set(L[[n]], F[[n]])); names(M) &lt;- names(L); list(o = o, err = NULL, kind = er, tab = tab, fits = F[w], models = M[w], fn = FN) }
+# the shape to keep: the smallest AIC; a shape with fewer parameters within 2 AIC units of it is preferred; a poor one never wins
+# against one that is not poor. A count keeps its distribution: here all the subjects are pooled, and the differences between subjects
+# (the random effect of the NLME fit) look like a negative binomial
+mg_scout_pick &lt;- function(S) { t &lt;- S$tab; t &lt;- t[t$Quality != "not computed", , drop = FALSE]; if (any(t$Quality != "poor")) t &lt;- t[t$Quality != "poor", , drop = FALSE]
+  if (identical(S$kind, "count")) { ds &lt;- sub("^.*, ", "", t$Shape); k &lt;- ds == sub("^.*, ", "", S$tab$Shape[S$tab$Present]); if (any(k)) t &lt;- t[k, , drop = FALSE] }
+  w &lt;- which(t$dAIC &lt;= min(t$dAIC) + 2); t$Shape[w[order(t$NPar[w], t$dAIC[w])][1]] }
+# the PK responses of a model (continuous, predicted by a concentration or an expression made of the PK part) and the others
+mg_scout_split &lt;- function(m) { co &lt;- m$obs$name[!m$obs$err %in% c("cat", "count", "tte", "markov")]; if (!length(co) || !nrow(m$doses)) return(list(pk = character(0), pd = setdiff(co, character(0)), ae = setdiff(m$obs$name, co)))
+  S &lt;- mg_scout_asg(m); base &lt;- mg_scout_core(m, character(0))$cmts$name; vol &lt;- m$cmts$name[m$cmts$kind == "volume"]
+  pk &lt;- co[vapply(co, function(o) { r &lt;- intersect(mg_scout_reach(m, S, m$obs$pred[m$obs$name == o]), m$cmts$name); m$obs$pred[m$obs$name == o] %in% c(m$cmts$conc[nzchar(m$cmts$conc)], vol) || (length(r) &amp;&amp; all(r %in% c(base, vol)) &amp;&amp; !grepl("^(E|R|PD)", o)) }, TRUE)]
+  list(pk = pk, pd = setdiff(co, pk), ae = setdiff(m$obs$name, co)) }
+# the average PK: the typical curves of the dose groups fitted to the concentrations (the PK part of the model alone); returns the
+# model with these values
+mg_scout_pk &lt;- function(m, d, mp, pk, strata = NULL, fit = TRUE) { mK &lt;- mg_scout_core(m, pk); pn &lt;- mg_params(mK)$name; msg &lt;- "PK values of the model"
+  if (fit &amp;&amp; length(pk) &amp;&amp; all(pk %in% names(mp))) { mm &lt;- mp[names(mp) %in% c("id", "time", mK$doses$cmt, pk, m$covs$name, "ADDL", "II", "MDV", "Dur")]; r &lt;- tryCatch({ f &lt;- mg_s3("fm_fast_sim")(mg_pml(mK), paste0(names(mm), "=", unlist(mm)), d, max_groups = 12L, strat = strata); f$pk_fit(list(), resp = pk, maxit = 60L) }, error = function(e) conditionMessage(e))
+    if (is.character(r)) msg &lt;- paste("the average PK could not be fitted (", r, "): the PK values of the model are used") else { for (k in names(r$par)) { p &lt;- sub("^tv", "", k); if (p %in% pn) m &lt;- mg_set_par(m, p, value = signif(r$par[[k]], 4)) }; msg &lt;- paste("average PK:", paste(sprintf("%s = %s", sub("^tv", "", names(r$par)), signif(r$par, 4)), collapse = ", ")) } }
+  list(m = m, known = pn, msg = msg) }
+# THE WHOLE SEARCH for a model m: average PK -&gt; each PD response -&gt; each score / count / event / Markov response, one after the other
+# (the PD already found drives what depends on it). shapes = try other shapes; pd_models = the other PD models (made from the
+# components; the builder cannot redraw them); keep = TRUE: the best shape is kept in the model, FALSE: the present one, with its values
+mg_scout &lt;- function(m, d, mp, shapes = TRUE, keep = FALSE, pd_models = NULL, pk_fit = TRUE, strata = NULL, resp = NULL, say = function(...) NULL) {
+  mp &lt;- as.list(unlist(mp)); W &lt;- mg_scout_split(m); say("average PK"); K &lt;- mg_scout_pk(m, d, mp, W$pk, strata, pk_fit); m &lt;- K$m; m0 &lt;- m; known &lt;- K$known; out &lt;- list(m0 = m0, pk = K$msg, res = list(), note = ""); vals &lt;- function(m, n) { v &lt;- mg_params(m); as.list(stats::setNames(as.numeric(v$value), v$name)[intersect(n, v$name)]) }
+  todo &lt;- c(W$pd, W$ae); if (length(resp)) todo &lt;- intersect(todo, resp); ctx &lt;- NULL
+  for (o in todo) { if (is.null(mp[[o]]) || !mp[[o]] %in% names(d)) { out$res[[o]] &lt;- list(o = o, tab = NULL, err = "not mapped to a column of the dataset"); next }
+    if (is.null(ctx)) ctx &lt;- tryCatch(mg_scout_ctx(m, d, mp, known, vals(m, known)), error = function(e) conditionMessage(e)); if (is.character(ctx)) { out$res[[o]] &lt;- list(o = o, tab = NULL, err = ctx); ctx &lt;- NULL; next }
+    if (nzchar(ctx$note)) out$note &lt;- ctx$note; pd &lt;- o %in% W$pd; L &lt;- NULL
+    if (pd &amp;&amp; shapes &amp;&amp; length(pd_models) &amp;&amp; length(W$pd) == 1L) { L &lt;- lapply(pd_models, function(z) { for (n in known) { v &lt;- vals(m, n); if (length(v) &amp;&amp; n %in% mg_params(z)$name) z &lt;- mg_set_par(z, n, value = v[[1]]) }; z }); names(L) &lt;- names(pd_models); attr(L, "fn") &lt;- lapply(L, function(z) { force(z); function(m) z }) }
+    S &lt;- mg_scout_one(m, o, ctx, shapes = shapes &amp;&amp; !pd, models = L, say = say); if (!is.null(S$tab)) { S$best &lt;- mg_scout_pick(S); S$used &lt;- if (keep) S$best else S$tab$Shape[S$tab$Present]; if (!is.null(S$fits[[S$used]]$par)) m &lt;- S$models[[S$used]]; if (pd) { m$obs$sd[m$obs$name == o] &lt;- signif(max(sqrt(exp(S$fits[[S$used]]$m2ll / S$fits[[S$used]]$n)), 1e-6), 3) }
+      if (pd &amp;&amp; !is.null(S$fits[[S$used]]$par)) { known &lt;- union(known, names(S$fits[[S$used]]$par)); ctx &lt;- NULL } }
+    out$res[[o]] &lt;- S }
+  out$model &lt;- m; out }
+# the model with the shape chosen for every response (pick: response -&gt; row name of its table; NULL = the kept ones)
+mg_scout_use &lt;- function(SC, pick = NULL) { m &lt;- SC$m0; for (o in names(SC$res)) { S &lt;- SC$res[[o]]; if (is.null(S$tab)) next; l &lt;- pick[[o]] %||% S$used; r &lt;- S$fits[[l]]; if (is.null(r$par)) next
+    m &lt;- mg_scout_set(S$fn[[l]](m), r); if (!S$kind %in% c("cat", "count", "tte", "markov")) m$obs$sd[m$obs$name == o] &lt;- signif(max(sqrt(exp(r$m2ll / r$n)), 1e-6), 3) }; m }
+# do the levels of the scores and the states of the Markov responses fit the data? Returns the problems in words
+mg_scout_levels &lt;- function(m, d, mp) { mp &lt;- unlist(mp); p &lt;- character(0)
+  for (o in m$obs$name[m$obs$err %in% c("cat", "markov")]) { v &lt;- suppressWarnings(as.numeric(as.character(d[[mp[[o]]]]))); v &lt;- sort(unique(v[is.finite(v)])); lv &lt;- if (o %in% mg_mkv(m)$obs) as.numeric(mg_mkv_of(m, o)$codes) else mg_cat_map(m, o)$original
+    s &lt;- function(x) paste(utils::head(x, 12), collapse = ", ")
+    if (!length(v)) p &lt;- c(p, sprintf("%s has no value in the dataset", o)) else if (!all(v %in% lv)) p &lt;- c(p, sprintf("%s has the values %s in the dataset, the model has %s: change the number of levels or the lowest value", o, s(v), s(lv)))
+    else if (o %in% m$obs$name[m$obs$err == "cat"] &amp;&amp; !all(lv %in% v)) p &lt;- c(p, sprintf("%s: the level %s of the model is never observed in the dataset", o, s(setdiff(lv, v)))) }
+  p }
+#&lt;&lt;&lt; QC piece G15
+</pre>
+<div class="pn"><span><a href="46_builder_actions.html">&larr; 46. Model builder: what each button does</a></span><span></span></div>
+</main></div>
+<script src="../search.js"></script>
+</body></html>

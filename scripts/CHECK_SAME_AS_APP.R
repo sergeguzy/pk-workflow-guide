@@ -51,7 +51,8 @@ local({
               "43_builder_library.R",
               "44_builder_data_and_mapping.R",
               "45_builder_screen.R",
-              "46_builder_actions.R")) {
+              "46_builder_actions.R",
+              "47_builder_starting_value_search.R")) {
     l <- rd(file.path(here, f)); a <- grep("^#>>> QC piece ", l); b <- grep("^#<<< QC piece ", l)
     for (i in seq_along(a)) P[[substr(l[a[i]], 15, 17)]] <- l[seq_len(b[i] - a[i] - 1L) + a[i]] }
   piece <- function(k) { q <- P[startsWith(names(P), k)]; unlist(q[order(names(q))], use.names = FALSE) }

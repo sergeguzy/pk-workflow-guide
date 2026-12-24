@@ -7,6 +7,7 @@
 "3c_tlag","cmt","               3",TRUE,"lag","3 compartments + lag time"
 "abs_tr1","abs",NA,FALSE,"tr1","Absorption: 1 transit compartment (Ktr)"
 "abs_tr2","abs",NA,FALSE,"tr2","Absorption: 2 transit compartments (Ktr)"
+"abs_tr3","abs",NA,FALSE,"tr3","Absorption: 3 transit compartments (Ktr)"
 "abs_transit","abs",NA,FALSE,"transit","Absorption: transit statement (Ntr and Ktr estimated)"
 "abs_weib1","abs",NA,FALSE,"weib1","Absorption: Weibull"
 "abs_weib2","abs",NA,FALSE,"weib2","Absorption: double Weibull (same dose split over 2 sites)"

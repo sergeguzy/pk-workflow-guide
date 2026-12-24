@@ -760,7 +760,9 @@ mg_from_text <- function(txt, old = NULL) {
     if (!is.null(op) && mg_same_frame(txt, op)) { m <- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #<<< QC piece G04
-#>>> QC piece G13: lines 3960-3968 of model_graph.R
+#>>> QC piece G16: lines 4372-4382 of model_graph.R
+# <- end of the search of the starting values
+
 
 mg_read <- function(file) { l <- readLines(file, warn = FALSE); j <- grep("^\\s*# mg_model ", l, value = TRUE)
   if (!length(j)) return(NULL); mg_from_json(sub("^\\s*# mg_model ", "", j[1])) }
@@ -770,4 +772,4 @@ mg_read_edited <- function(file) { l <- readLines(file, warn = FALSE); j <- grep
   if (!length(j)) return(NULL)
   g <- tryCatch(mg_from_json(sub("^\\s*# mg_graph_before_edit ", "", j[1])), error = function(e) NULL); if (is.null(g)) return(NULL)
   list(model = g$model, pos = g$pos, text = l[!grepl("^\\s*# (mg_graph_before_edit|edited by hand in the Model builder)", l)]) }
-#<<< QC piece G13
+#<<< QC piece G16

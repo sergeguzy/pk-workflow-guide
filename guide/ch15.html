@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Defining a model from its components (the Guided tab) - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.87</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of the app</summary><div class="in">
-<p><b>What they are:</b> the code of the app, one R script per step (47 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
+<p><b>What they are:</b> the code of the app, one R script per step (48 scripts). <a href="../scripts/index.html">The list</a> says for each one what it does, what goes in, what comes out and what to check.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
 <p><b>Quick check of one script:</b> open <code>QC_ONE_STEP.R</code> in RStudio, set <code>STEP</code> to the number of the script, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>Check of your own run:</b> the app puts <code>QC_THIS_RUN.R</code> in the folder of each PK run. Leave it there, open it in RStudio, click Source. Expected: <b>0 FAIL</b>.</p></div></details>
@@ -86,7 +86,7 @@
 <p>The diagram is the most flexible way to write a model: you place any box and any arrow, so nothing is out of reach. It is not always the <strong>fastest</strong> way. A plain PK structure - three routes, two compartments, a split dose - is quicker to describe in words than to draw, and a modeller who is new to the app does not yet know which boxes to place.</p>
 <p>The <strong>Guided</strong> tab is that second way in. You answer a short series of questions about the parts of the model; the app assembles the same diagram the drawing would have produced, shows it, and saves it in the Library. Nothing is replaced: the Library, the drawing and the PK/PD builder all work exactly as before, and a model built from the questions is an ordinary model afterwards - you can keep editing it graphically, in the PML text, or with the sliders.</p>
 <p><strong>The questions are not a form.</strong> They change as you answer them: say three routes and you get three sets of route questions; say three compartments and you get two peripheral compartments to describe; say two metabolites and the questions for the second metabolite appear once the first is done. Every question has a default, and the defaults are the common case, so a 1-compartment oral model needs almost no answers at all.</p>
-<p><strong>The five sections, in order</strong></p>
+<p><strong>The six sections, in order</strong></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -116,11 +116,16 @@
 <td>How many (0 by default). Then, for each: where its flow comes from (the central compartment <code>A1</code> by default, or an earlier metabolite), one way or two ways, how many compartments it has - with the peripheral questions again if it has two - and its elimination.</td>
 </tr>
 <tr>
-<td><strong>PD</strong></td>
-<td>No PD, a direct effect, or an indirect response; and whether the drug acts through an <strong>effect compartment</strong>.</td>
+<td><strong>PD (efficacy)</strong></td>
+<td>No PD; a <strong>direct effect</strong> (linear, log-linear, Emax, sigmoid Emax; raising or lowering the response); one of the four <strong>indirect responses</strong>; or a model with its own dynamics: <strong>growth and kill</strong> (tumour), <strong>tolerance</strong>, <strong>feedback</strong>, <strong>precursor</strong>, <strong>myelosuppression</strong> … Then whether the drug acts through an <strong>effect compartment</strong>.</td>
+</tr>
+<tr>
+<td><strong>Adverse events and clinical responses</strong></td>
+<td>How many (0 to 3). Then, for each: a <strong>score</strong> (grades 0, 1, 2 …), a <strong>count</strong> (number of events per interval), a <strong>time to event</strong> (first event, or repeated events) or a <strong>continuous-time Markov process</strong> (states that change over time, with or without dropout). Each has its own drug effect, its own exposure (the concentration, the effect compartment, or the PD response itself, for example the tumour size) and, for counts and events, its own change with time.</td>
 </tr>
 </tbody>
 </table>
+<p><strong>The name of a response is the name of its column.</strong> Type the name of the dataset column (for example <code>CAT</code> or <code>DEATH</code>): the Data tab then maps it by itself. Empty = <code>Score</code>, <code>Count</code>, <code>Event</code> or <code>State</code>. For a score or a Markov process, also say how many levels or states the data have and whether the lowest one is 0 or 1; a mismatch with the data is reported before any run.</p>
 <p><strong>How the parts are named.</strong> The first extravascular route doses into <code>Aa1</code>, the second into <code>Aa2</code>, and so on; an IV route doses into the central compartment <code>A1</code>. The parts of a split route are <code>Aa1</code>, <code>Aa1S2</code>, <code>Aa1S3</code> …; they all read the <strong>same dose column</strong> of the dataset, which is what a split dose means - one dose travelling along parallel pathways, not several doses. So in the Data tab you map <strong>one</strong> column per route: when you choose the column of <code>Aa1</code>, its other parts take the same column by themselves (you can still change any of them). A route with a transit chain doses into the first stage of its chain (<code>AtR1_1</code>) while still reading that same column. Each route gets its own parameters, prefixed by the route (<code>R1Ka1</code>, <code>R2Fbio</code>, <code>KtrR3</code> …), so two routes never share an absorption rate by accident.</p>
 <p><strong>The fractions of a split are estimated in the logit domain,</strong> as the model writes them, so they always lie between 0 and 1 and always sum to 1. With three parts the PML reads:</p>
 <pre><code>R2F1 = ilogit(R2logitF1)
@@ -136,8 +141,42 @@ R2F3 = 1 - ilogit(R2logitF1 + R2dlogitF2)</code></pre>
 <p>The same model cannot be added twice, and a combination that cannot be built is refused with the reason. The list holds up to 40.</p>
 <p><strong>The name.</strong> The app proposes a short name made of the answers, for example <code>Guided_EV2_EV3_IVtr_2c</code>: an extravascular route split in 2, another split in 3, an IV route with the transit statement, 2 compartments. You can change it. The name is used several times in the path of the fit files and Windows stops at 260 characters: a name that is too long is refused before the run, with the number of characters allowed.</p>
 <p><strong>Starting values are not asked for,</strong> and that is deliberate: the builder already gives every parameter a starting value from its role (a volume, an absorption rate, a clearance, a <code>Vmax</code> …), and the Data tab’s pre-fit improves them from the data. The parts of a split dose start at <strong>different</strong> rates (2 and 0.5, or 2, 0.5 and 0.125): with equal rates they would be the same pathway and the fit could not separate them. The live curve and the pre-fit also work with the transit statement. Do the pre-fit before the first fit of a model with several routes: it takes seconds and gives the fit a much better start. Answering questions about the structure should not mean inventing numbers.</p>
+<p><strong>Models with a PD, scores, counts, events or states: let the app search the starting values.</strong> Map the responses in the Data tab, then open <strong>Parameters</strong> and click <strong>Search the starting values</strong>. The app fits the average PK to the concentrations and fixes it. Then it fits every other response in plain R, without any NLME run, from many starting points. It takes from a few seconds to 2 minutes.</p>
+<ul>
+<li><em>Only the values</em> keeps the shapes of your model and finds their starting values.</li>
+<li><em>Try the other shapes too</em> also compares other drug effects (none, linear, Emax, inhibition …), other time effects (constant, Weibull, Gompertz …) and, for a PD defined in the Guided tab, the other models of the same kind.</li>
+</ul>
+<p>For each response you see the shapes ranked by AIC, a plot of the observed against the predicted values, and one word:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>good</strong></td>
+<td>The predictions follow the data in every dose group and time bin.</td>
+</tr>
+<tr>
+<td><strong>doubtful</strong></td>
+<td>The general trend is there, some groups or times are missed, or several parameters cannot be told from these data.</td>
+</tr>
+<tr>
+<td><strong>poor</strong></td>
+<td>This shape does not describe the data, even at its best values: choose another one.</td>
+</tr>
+</tbody>
+</table>
+<p>The parameters that the data do not determine are named (for example an <code>EC50</code> far above every concentration of the study). Choose the shape of each response and click <strong>Use these shapes and values</strong>: nothing in your model changes before that click.</p>
+<p><em>One limit to know.</em> The search puts all the subjects together, so it cannot see that they differ from each other. A count with real differences between subjects therefore looks more scattered than a Poisson count, and the negative binomial can come first for that reason alone. For this reason the app never changes the distribution of a count by itself; you can choose it, and the NLME fit decides.</p>
 <p><strong>A model the questions refuse.</strong> Two routes cannot put an input delay on the same compartment - a compartment can carry only one - so two IV routes that both ask for a delay are refused with a message naming the route, rather than built into something that will not run. Change that route’s delay, or drop the route.</p>
-<p><strong>When to draw instead.</strong> The questions cover the structures that are made of these parts. Anything outside them - a flow with your own expression, a gallbladder emptied at each meal, an IRT model, a continuous-time Markov process, a response that is not a concentration - is the drawing’s business, and the drawing composes pieces freely in a way a questionnaire cannot. The sensible division: let the questions carry the ordinary PK structures quickly, and reach for the canvas when the model stops being ordinary. A model started from the questions can always be finished by hand.</p>
+<p><strong>When to draw instead.</strong> The questions cover the structures that are made of these parts. Anything outside them - a flow with your own expression, a gallbladder emptied at each meal, an IRT model, a graded event - is the drawing’s business, and the drawing composes pieces freely in a way a questionnaire cannot. The sensible division: let the questions carry the ordinary PK structures quickly, and reach for the canvas when the model stops being ordinary. A model started from the questions can always be finished by hand.</p>
 <p><strong>The questions also feed the automatic search.</strong> A structure defined this way can be tested as a candidate of the structural optimisation in the Automatic tab, next to the models of its built-in ladder - which is how a three-route or split-dose model gets into the model development at all (<a href="ch35.html">chapter 35</a>).</p>
 <div class="pn"><span><a href="ch14.html">&larr; 14. The seven steps of a model</a></span><span><a href="ch16.html">16. Initial estimates: one method per type of data &rarr;</a></span></div>
 </main></div>
