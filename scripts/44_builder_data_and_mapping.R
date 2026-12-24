@@ -19,7 +19,7 @@
 #             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-618 of model_builder.R
+#>>> QC piece B01: lines 1-620 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -349,7 +349,9 @@ mb_auto_map <- function(m, cols, covs = character(0), hints = NULL) {
   ac <- unique(c(intersect(hints$doses, cols), grep("^AMT_CMT", cols, value = TRUE)))
   oc <- unique(c(intersect(hints$resps, cols), grep("^DV_(DVID|CMT)", cols, value = TRUE)))
   ld <- mb_dose_lead(m); nk <- 0L                               # parts of a split dose: the column of their first part (after the loop)
-  for (k in seq_len(nrow(m$doses))) { d <- m$doses$cmt[k]; h <- m$doses$col[k]; if (d %in% names(ld)) { out[d] <- if (h %in% cols) h else ""; next }
+  # one extravascular dose in the model and one in the dataset, written differently (Aa1 of a Guided model, Aa of the dataset): the same doses
+  xm <- unique(grep("^Aa[0-9]*$", m$doses$col, value = TRUE)); xd <- grep("^Aa([0-9]+|_.*)?$", cols, value = TRUE); same_ev <- length(xm) == 1L && length(xd) == 1L
+  for (k in seq_len(nrow(m$doses))) { d <- m$doses$cmt[k]; h <- m$doses$col[k]; if (same_ev && h == xm) h <- xd; if (d %in% names(ld)) { out[d] <- if (h %in% cols) h else ""; next }
     nk <- nk + 1L
     v <- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) >= nk) ac[nk] else if (length(ac)) ac[1] else ""
     # the usual dose column (AMT ...) for the FIRST dose point when nothing else was found (a second dose point = another

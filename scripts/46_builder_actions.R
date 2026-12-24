@@ -59,7 +59,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1408-4790 of model_builder.R
+#>>> QC piece B03: lines 1412-4840 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL, final = NULL, ask_final = NULL, cur_ds = NULL) {   # final: the final dataset of the project (used for every model); cur_ds: the dataset loaded here   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -93,6 +93,12 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     # saturable peripheral) can be tested at any point of the model development. Defined unconditionally: the
     # Automatic tab reads it whether or not model_spec.R is there.
     mspec_cur <- reactiveVal(NULL)
+    # MY LIST OF MODELS (a file of the project): the combinations the user keeps, opened in the builder one by one or tested
+    # all together by the automatic search
+    MB_MYLIST <- file.path(MB_HOME, "my_models.rds")
+    mspec_mine <- reactiveVal(if (exists("mspec_list_read", mode = "function")) mspec_list_read(MB_MYLIST) else list())
+    mine_keep <- function(L) { mspec_mine(L)
+      tryCatch(mspec_list_write(L, MB_MYLIST), error = function(e) showNotification(paste("The list could not be saved in the project:", conditionMessage(e)), type = "error", duration = 10)) }
     if (exists("mspec_questions")) {
       gq <- reactiveValues(spec = mspec_default(), ver = 0L, msg = "")
       # Every redraw of the form gives its inputs a NEW id (gq<ver>_<question>), the same trick as mapid() for the
@@ -130,6 +136,22 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         load_model(m, tryCatch(mg_layout(m), error = function(e) NULL),
                    mb_slug(paste("Guided", mspec_short(gq$spec))))
         showNotification("Model built: the diagram is on the right. Change anything as usual.", type = "message", duration = 6) })
+      observeEvent(input$gq_add, { L <- mspec_list_add(mspec_mine(), gq$spec)
+        if (is.character(L)) { showNotification(L, type = "warning", duration = 8); return() }
+        mine_keep(L); showNotification(sprintf("Added: %s. Your list has %d model(s).", L[[length(L)]]$label, length(L)), type = "message", duration = 6) })
+      output$gq_list <- renderUI({ L <- mspec_mine()
+        if (!length(L)) return(div(class = "small text-muted mt-2", "Your list of models is empty. Answer the questions, click \"Add to my list of models\", change the answers and add the next one: as many combinations as you want."))
+        lk <- function(id, what, txt, ic) tags$a(href = "#", class = "me-2", onclick = sprintf("Shiny.setInputValue('%s', {id: '%s', t: Date.now()}, {priority: 'event'}); return false;", ns(what), id), icon(ic), txt)
+        div(class = "border rounded px-2 py-1 mt-2", style = "background:#f4f9f4;", div(class = "small fw-bold", sprintf("My list of models (%d)", length(L))),
+          tags$table(class = "table table-sm small mb-1", tags$tbody(lapply(seq_along(L), function(i) tags$tr(tags$td(i), tags$td(L[[i]]$label),
+            tags$td(style = "white-space:nowrap;", lk(L[[i]]$id, "gq_open", "Open", "diagram-project"), lk(L[[i]]$id, "gq_drop", "Remove", "xmark")))))),
+          div(class = "small text-muted", "Open = the model comes into the builder (diagram, sliders, fit). The Automatic tab tests the whole list in one search (The PK model).")) })
+      observeEvent(input$gq_open, { e <- Filter(function(z) identical(z$id, input$gq_open$id), mspec_mine()); if (!length(e)) return(); s <- e[[1]]$spec
+        m <- mspec_build(s); if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
+        gq$spec <- s; gq$ver <- gq$ver + 1L                  # the questions show its answers: change one and add the variant
+        load_model(m, tryCatch(mg_layout(m), error = function(e) NULL), mb_slug(paste("Guided", mspec_short(s))))
+        showNotification(paste("Opened in the builder:", e[[1]]$label), type = "message", duration = 6) })
+      observeEvent(input$gq_drop, mine_keep(Filter(function(z) !identical(z$id, input$gq_drop$id), mspec_mine())))
       observeEvent(input$gq_save, { nm <- trimws(input$gq_name %||% ""); if (!nzchar(nm)) nm <- mspec_label(gq$spec)
         f <- mspec_save(gq$spec, nm, overwrite = isTRUE(input$gq_over))
         if (is.character(f) && !file.exists(f)) { gq$msg <- f; showNotification(f, type = "error", duration = 10); return() }
@@ -2710,11 +2732,22 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     # Library instead - whether its extra response belongs in the model is a question about the data, not one this
     # search can answer. Everything else the components can describe IS offered here: 3 routes, a split dose, a
     # saturable peripheral, a one-way peripheral - none of which the built-in ladder can express.
+    # why a model of the user's list cannot be in this search ("" = it can)
+    auto_mine_why <- function(m) { if (is.null(m) || is.character(m)) return("it cannot be built")
+      if (!identical(sort(m$obs$name), sort(rv$m$obs$name))) return(sprintf("its responses (%s) are not those of the model in the builder (%s)", paste(m$obs$name, collapse = ", "), paste(rv$m$obs$name, collapse = ", ")))
+      if (any(m$doses$inf) && !"Dur" %in% names(bmap())) return("it has an infusion and the Data tab has no column for the duration (Dur)")
+      a <- auto_colkey(unique(rv$m$doses$col)); b <- auto_colkey(unique(m$doses$col)); x <- setdiff(a, b)
+      if (length(x)) return(sprintf("it leaves out the doses of %s", paste(x, collapse = ", ")))
+      "" }
+    # the only extravascular dose is Aa in the ladder models and Aa1 in a model made of its components: the same doses
+    auto_colkey <- function(x) if (sum(grepl("^Aa[0-9]*$", x)) == 1L) sub("^Aa[0-9]*$", "Aa", x) else x
     auto_spec_cands <- reactive({
       if (!exists("mspec_ladder", mode = "function")) return(list())
       s <- mspec_cur(); if (is.null(s)) return(list())
       nv <- max(0L, as.integer(input$auto_spec_n %||% 0L))
-      L <- tryCatch(mspec_ladder(s), error = function(err) NULL) %||% list()
+      M <- lapply(mspec_mine(), function(e) { e$mine <- TRUE; e })                 # the user's own list first, in its order
+      M <- Filter(function(e) !nzchar(auto_mine_why(tryCatch(mspec_build(e$spec), error = function(err) ""))), M)
+      L <- c(M, tryCatch(mspec_ladder(s), error = function(err) NULL) %||% list())
       if (nv > 0L && exists("mspec_variants", mode = "function"))                 # alternatives, compared by AIC
         L <- c(L, lapply(tryCatch(mspec_variants(s, nv + 1L, seed = 7L), error = function(err) NULL) %||% list(),
                          function(e) { e$id <- paste0("v_", e$id); e }))
@@ -2729,7 +2762,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         if (!identical(sort(m$obs$name), want)) next
         if (any(vapply(seen, function(x) identical(x, e$spec), TRUE))) next       # the ladder and the draws overlap
         seen[[length(seen) + 1L]] <- e$spec
-        out[[length(out) + 1L]] <- list(id = paste0("spec_", e$id), label = paste0("components: ", e$label),
+        out[[length(out) + 1L]] <- list(id = if (isTRUE(e$mine)) e$id else paste0("spec_", e$id), label = paste0(if (isTRUE(e$mine)) "my list: " else "components: ", e$label),
                                         spec = e$spec, model = m, ncmt = sum(m$cmts$kind == "volume"),
                                         dcol = stats::setNames(m$doses$col, m$doses$cmt)) }
       out })
@@ -2740,6 +2773,8 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     auto_dmap <- function(e) { mp <- bmap(); cur <- rv$m
       key <- stats::setNames(as.character(mp[cur$doses$cmt]), cur$doses$col)
       key <- key[!is.na(key) & nzchar(key)]
+      if (!any(names(key) %in% e$dcol[grepl("^Aa", e$dcol)]) && sum(grepl("^Aa[0-9]*$", names(key))) == 1L && length(unique(e$dcol[grepl("^Aa", e$dcol)])) == 1L)
+        names(key)[grepl("^Aa[0-9]*$", names(key))] <- unique(e$dcol[grepl("^Aa", e$dcol)])                  # Aa and Aa1: the same doses
       v <- unname(key[e$dcol]); stats::setNames(v, names(e$dcol))[!is.na(v)] }
     # the whole candidate list of the tab: the built-in ladder of the route, then the models from the components
     auto_rows <- reactive({ R <- auto_route(); if (is.null(R)) return(NULL)
@@ -2778,13 +2813,19 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         div(class = if (nc == 1L && isTRUE(na > 2)) "alert alert-warning py-1 px-2 small mb-2" else "small text-muted mb-2", icon("microchip"),
             sprintf(" Cores for every fit: %d%s (this computer: %s). Change it in the Run tab (Cores) before starting; more than 1 = MPI, the subjects split over the cores.",
                     nc, if (nc == 1L) " = no parallelization" else "", if (is.na(na)) "unknown" else na))) })
+    MINE_SEEN <- new.env(); MINE_SEEN$id <- character(0)
+    auto_mine_left <- reactive({ L <- mspec_mine(); w <- vapply(L, function(e) auto_mine_why(tryCatch(mspec_build(e$spec), error = function(err) "")), "")
+      sprintf("%s: %s", vapply(L, function(e) e$label, ""), w)[nzchar(w)] })
+    observeEvent(input$auto_only_mine, { L <- auto_rows(); updateSelectizeInput(session, "auto_mod", selected = grep("^mine_", L$id, value = TRUE)) })
     output$auto_models <- renderUI({ R <- auto_route(); if (is.null(R)) return(div(class = "small text-muted", "Choose how the drug is given (above), then 'Use this route'."))
       L <- auto_rows(); cur <- isolate(input$auto_mod)
       if (identical(input$auto_how, "mine")) {             # one model, chosen by the user: no structural search
         sel <- if (length(intersect(cur, L$id))) intersect(cur, L$id)[1] else L$id[1]
         return(tagList(div(class = "small text-muted mb-1", sprintf("The structural models of the %s route. The app fits this one, then tests the covariates, runs the final model and writes the report.", rt_label(R))),
                        selectInput(ns("auto_mod"), NULL, stats::setNames(L$id, L$label), sel, width = "100%"))) }
-      sel <- if (length(intersect(cur, L$id))) intersect(cur, L$id) else L$id[L$kind == "cmt"]
+      mine <- grep("^mine_", L$id, value = TRUE)          # a model just added to the user's list is ticked by itself, once
+      sel <- if (length(intersect(cur, L$id))) c(intersect(cur, L$id), setdiff(mine, c(cur, MINE_SEEN$id))) else c(L$id[L$kind == "cmt"], mine)
+      MINE_SEEN$id <- union(MINE_SEEN$id, mine); left <- auto_mine_left()
       tagList(div(class = "small text-muted mb-1", "Pick the models in the order you want them tested (click them one after the other; x removes one; ",
                   "to change the order remove and pick again). Nested models: e.g. 1 compartment, 1 compartment + lag time, 2 compartments ...",
                   if (any(L$kind == "abs")) paste(" Absorption models (oral bolus): click in the box to add them (1 or 2 transit compartments, transit statement,",
@@ -2793,12 +2834,17 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                   else if (R$route == "oral") " (Infusion into the depot: the traditional models only.)" else " (IV: the traditional models.)"),
               if (any(L$kind == "spec")) div(class = "small mb-1", style = "color:#5b3b8c;",
                   icon("diagram-project"), tags$b(" From the components: "),
-                  sprintf("%d model(s) of the Guided tab are in the list (\"components: ...\"). ", sum(L$kind == "spec")),
+                  sprintf("%d model(s) of the Guided tab are in the list (\"my list: ...\", \"components: ...\"). ", sum(L$kind == "spec")),
                   "They are tested like any other candidate, so a structure the built-in ladder cannot express - 3 routes, a split dose, ",
                   "a saturable or one-way peripheral - can be compared at any point of the model development. Two of them are compared by ",
                   "the likelihood ratio test when one is the other with something switched off, otherwise by AIC; a component model against ",
                   "a built-in rung is always AIC. Only models with ONE response are offered: a metabolite or PD response would be fitted to ",
                   "more data than the others, and then neither test means anything."),
+              if (length(mine) || length(left)) div(class = "border rounded px-2 py-1 mb-1 small", style = "background:#f4f9f4;",
+                  if (length(mine)) tagList(tags$b(sprintf("My list of models: %d in this search. ", length(mine))),
+                    actionLink(ns("auto_only_mine"), "Test only my list"), " (the first one is the starting model)."),
+                  if (length(left)) tagList(div(class = "text-warning", "Not in this search:"), tags$ul(class = "mb-0", lapply(left, tags$li))))
+              else div(class = "small text-muted mb-1", "Your own combinations: Guided tab, \"Add to my list of models\"; they then appear here."),
               selectizeInput(ns("auto_mod"), NULL, stats::setNames(L$id, L$label), sel, multiple = TRUE, width = "100%",
                              options = list(plugins = list("remove_button"))),
               uiOutput(ns("auto_order"))) })

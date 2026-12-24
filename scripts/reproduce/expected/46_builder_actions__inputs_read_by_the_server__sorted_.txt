@@ -46,6 +46,7 @@ auto_n_kind
 auto_n_strata
 auto_n_time
 auto_n_ttest
+auto_only_mine
 auto_open_dir
 auto_open_doc
 auto_open_rep
@@ -161,8 +162,11 @@ g_jump
 g_next
 g_tab3
 go_data
+gq_add
+gq_drop
 gq_go
 gq_name
+gq_open
 gq_over
 gq_reset
 gq_save

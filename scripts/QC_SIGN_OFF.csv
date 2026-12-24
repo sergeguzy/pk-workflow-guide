@@ -34,7 +34,7 @@
 "32","32_builder_time_to_event_and_markov.R","Model builder: time-to-event and Markov responses","Hazard and likelihood formulas; the transitions allowed","2026-12-23","","","",""
 "33","33_builder_pml_code.R","Model builder: from the drawing to the PML code","The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml)","2026-12-23","","","",""
 "34","34_builder_covariates_bootstrap_scenarios.R","Model builder: covariate search, bootstrap, profile, simulation, scenarios","p-value limits; number of bootstrap replicates and how many converged","2026-12-22","","","",""
-"35","35_builder_automatic_pk.R","Model builder: automatic PK route","The decision at each stage: -2LL, degrees of freedom, p-value","2026-12-23","","","",""
+"35","35_builder_automatic_pk.R","Model builder: automatic PK route","The decision at each stage: -2LL, degrees of freedom, p-value","2026-12-24","","","",""
 "36","36_builder_quick_nca_and_pd_models.R","Model builder: quick NCA, PD models, average PK","CL and V against script 04; the indirect response equations","2026-12-22","","","",""
 "37","37_builder_automatic_categorical.R","Model builder: automatic route, categorical data","Starting values against final estimates; the VPC proportions","2026-12-21","","","",""
 "38","38_builder_automatic_count.R","Model builder: automatic route, count data","The rates of one group; the choice between count models","2026-12-21","","","",""

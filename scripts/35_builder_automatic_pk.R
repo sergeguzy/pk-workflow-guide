@@ -9,12 +9,12 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_carry, mg_est_of, mg_start_rows, mg_auto_covs, mg_auto_screen,
-#             mg_auto_gof_strata, mg_auto_ladder, mg_abs_variant, mg_abs_init,
-#             mg_auto_dose_strat, mg_auto_run, mg_auto_report
+#  Functions: mg_carry, mg_est_of, mg_spec_start, mg_spec_back, mg_start_rows,
+#             mg_auto_covs, mg_auto_screen, mg_auto_gof_strata, mg_auto_ladder,
+#             mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#>>> QC piece G06: lines 1881-2525 of model_graph.R
+#>>> QC piece G06: lines 1881-2563 of model_graph.R
 mg_carry <- function(m, est) {
   th <- est$th; if (is.null(th)) th <- numeric(0); pv <- mg_params(m); cfx <- mg_cov_model(m, pv)$fx$name; known <- character(0)
   for (n in names(th)) { b <- sub("^tv", "", n); v <- unname(th[[n]]); if (!is.finite(v)) next
@@ -36,6 +36,42 @@ mg_carry <- function(m, est) {
 # initial values of a drawn model, written like the estimates of a fit (for mg_carry)
 mg_est_of <- function(m) { pv <- mg_params(m)
   list(th = stats::setNames(pv$value, paste0("tv", pv$name)), om = stats::setNames(pv$omega[pv$eta], paste0("n", pv$name[pv$eta]))) }
+
+# starting values of a model made of its components (spec = its components, from = the components of the model it starts from, NULL = a
+# ladder model or the first model): its absorption parameters carry the number of the route (Ka1, TlagR1, KtrR1 ...), so the values
+# of the same route under the usual names (Ka, Tlag, logitF) are taken, and the owner's rules apply per route: N transit
+# compartments Ktr = N x Ka, transit statement Ktr = 2 x Ka (Ntr 1; after a fitted chain its Ktr and Ntr = N - 1, at least 0.5),
+# Weibull Ktr = Ka (Ntr 0), distributed delay MDT = 1 / Ka; the parts of a split: Ka, Ka / 4, Ka / 16.
+# Returns est with these values added + rule = where each one comes from
+mg_spec_start <- function(m, est, spec, from = NULL) {
+  th <- est$th; if (is.null(th)) th <- numeric(0); om <- est$om; pn <- mg_params(m)$name; rule <- character(0)
+  g <- function(n) { v <- suppressWarnings(unname(th[paste0("tv", n)])); if (length(v) && is.finite(v)) v else NA_real_ }
+  put <- function(n, v, why, force = FALSE) if (n %in% pn && length(v) && is.finite(v) && (force || !is.finite(g(n)))) { th[paste0("tv", n)] <<- signif(v, 4); rule[n] <<- why }
+  omg <- function(n, o) if (n %in% pn && !paste0("n", n) %in% names(om) && paste0("n", o) %in% names(om)) om[paste0("n", n)] <<- om[[paste0("n", o)]]
+  R <- spec$routes; evs <- which(vapply(R, function(r) identical(r$type, "ev"), TRUE)); one <- length(evs) == 1L
+  for (i in evs) { r <- R[[i]]; ev <- match(i, evs); k <- r$split; K <- paste0("Ka", ev); pre <- paste0("R", i); fr <- if (is.null(from)) NULL else from$routes[[i]]
+    ka <- g(K); src <- K; if (!is.finite(ka) && one) { ka <- g("Ka"); src <- "Ka" }
+    if (!is.finite(ka) && identical(fr$delay, "weibull")) { src <- paste0("Ktr", pre); ka <- g(src) }
+    if (one) { put(paste0(pre, "logitF"), g("logitF"), "value of logitF"); omg(K, "Ka") }
+    for (p in seq_len(k)) { sf <- paste0(pre, if (k > 1L) paste0("p", p) else ""); div <- 4^(p - 1L)
+      put(paste0("Tlag", sf), if (is.finite(g(paste0("Tlag", pre)))) g(paste0("Tlag", pre)) else if (one) g("Tlag") else NA_real_, "lag time of the route")
+      if (!is.finite(ka) || ka <= 0) next
+      kp <- ka / div; by <- if (div > 1) paste0(src, " / ", div) else src
+      put(if (p == 1L) K else paste0(K, "S", p), kp, paste("=", by))
+      if (identical(r$delay, "none") || (identical(fr$delay, r$delay) && identical(fr$split, k))) next           # the same delay: its fitted values stay
+      Kt <- paste0("Ktr", sf); Nt <- paste0("Ntr", sf)
+      if (grepl("^tr[123]$", r$delay)) { n <- as.integer(sub("tr", "", r$delay)); put(Kt, n * kp, paste(n, "x", by), TRUE) }
+      else if (r$delay == "transit") { nc <- if (identical(fr$split, k) && grepl("^tr[123]$", fr$delay %||% "")) as.integer(sub("tr", "", fr$delay)) else NA_integer_
+        if (!is.na(nc) && is.finite(g(Kt))) { put(Kt, g(Kt), "fitted Ktr of the chain", TRUE); put(Nt, max(nc - 1, 0.5), "N - 1 of that chain (at least 0.5)", TRUE) }
+        else { put(Kt, 2 * kp, paste("(Ntr + 1) x", by), TRUE); put(Nt, 1, "1", TRUE) } }
+      else if (r$delay == "weibull") { put(Kt, kp, paste("=", by), TRUE); put(Nt, 0, "0 (first-order release)", TRUE) }
+      else { put(paste0("MDT", sf), 1 / kp, paste("1 /", by), TRUE); put(Nt, 1, "1", TRUE) } } }
+  est$th <- th; est$om <- om; est$rule <- rule; est }
+# the way back: a ladder model that starts from a model made of its components takes its Ka1, lag time and F under the usual names
+mg_spec_back <- function(est, spec) { th <- est$th; R <- spec$routes; ev <- which(vapply(R, function(r) identical(r$type, "ev"), TRUE)); if (length(ev) != 1L) return(est)
+  for (z in list(c("Ka", "Ka1"), c("Tlag", paste0("TlagR", ev)), c("logitF", paste0("R", ev, "logitF")))) { a <- paste0("tv", z); if (!a[1] %in% names(th) && a[2] %in% names(th)) th[a[1]] <- th[[a[2]]]
+    if (!paste0("n", z[1]) %in% names(est$om) && paste0("n", z[2]) %in% names(est$om)) est$om[paste0("n", z[1])] <- est$om[[paste0("n", z[2])]] }
+  est$th <- th; est }
 
 # the starting values of one model of the automatic route and the rule each one comes from (initial_estimates.csv, for QC)
 mg_start_rows <- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv <- mg_params(m); th <- est$th; has <- paste0("tv", pv$name) %in% names(th)
@@ -359,9 +395,10 @@ mg_auto_run <- function(spec_file) {
     if (is.null(m)) { cat("   this model could not be built from its components\n")
       return(list(label = lab, ncmt = NA_integer_, abs = "spec", lag = FALSE, fit = NULL, spec = e$spec)) }
     m$obs <- cur$obs; m$obs$pred <- "C"; m$covs <- A$covdecl      # the response and its error model: the builder's
+    est <- mg_spec_start(m, est, e$spec, if (is.null(from) || bad_from) NULL else from$spec)
     m <- mg_carry(m, est)
-    START <<- rbind(START, mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label,
-                                         "first", last_tr, last_ktr, FALSE))
+    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE)
+    i <- match(names(est$rule), SR$Parameter); SR$Rule[i] <- unname(est$rule); START <<- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f <- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
               paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est,
@@ -373,6 +410,7 @@ mg_auto_run <- function(spec_file) {
     if (bad_from) cat(sprintf("   (%s did not minimise (RetCode %s): its estimates are not carried over - starting from the values of the data)\n",
                               from$label, from$fit$ret))
     est <- if (is.null(from) || bad_from) A$est0 else from$fit$est
+    if (!is.null(from) && !bad_from && !is.null(from$spec)) est <- mg_spec_back(est, from$spec)
     est$strip <- STRIP; same_ab <- !is.null(from) && !bad_from && identical(from$abs, ab)
     m <- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
     SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab)

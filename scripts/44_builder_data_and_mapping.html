@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.85</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -103,7 +103,7 @@
 #             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B01: lines 1-618 of model_builder.R
+#&gt;&gt;&gt; QC piece B01: lines 1-620 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -433,7 +433,9 @@ mb_auto_map &lt;- function(m, cols, covs = character(0), hints = NULL) {
   ac &lt;- unique(c(intersect(hints$doses, cols), grep("^AMT_CMT", cols, value = TRUE)))
   oc &lt;- unique(c(intersect(hints$resps, cols), grep("^DV_(DVID|CMT)", cols, value = TRUE)))
   ld &lt;- mb_dose_lead(m); nk &lt;- 0L                               # parts of a split dose: the column of their first part (after the loop)
-  for (k in seq_len(nrow(m$doses))) { d &lt;- m$doses$cmt[k]; h &lt;- m$doses$col[k]; if (d %in% names(ld)) { out[d] &lt;- if (h %in% cols) h else ""; next }
+  # one extravascular dose in the model and one in the dataset, written differently (Aa1 of a Guided model, Aa of the dataset): the same doses
+  xm &lt;- unique(grep("^Aa[0-9]*$", m$doses$col, value = TRUE)); xd &lt;- grep("^Aa([0-9]+|_.*)?$", cols, value = TRUE); same_ev &lt;- length(xm) == 1L &amp;&amp; length(xd) == 1L
+  for (k in seq_len(nrow(m$doses))) { d &lt;- m$doses$cmt[k]; h &lt;- m$doses$col[k]; if (same_ev &amp;&amp; h == xm) h &lt;- xd; if (d %in% names(ld)) { out[d] &lt;- if (h %in% cols) h else ""; next }
     nk &lt;- nk + 1L
     v &lt;- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) &gt;= nk) ac[nk] else if (length(ac)) ac[1] else ""
     # the usual dose column (AMT ...) for the FIRST dose point when nothing else was found (a second dose point = another

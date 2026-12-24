@@ -62,7 +62,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 32 | `32_builder_time_to_event_and_markov.R` | Model builder: time-to-event and Markov responses | Hazard and likelihood formulas; the transitions allowed | 402 | 2026-12-23 |
 | 33 | `33_builder_pml_code.R` | Model builder: from the drawing to the PML code | The PML of a known model (function mg_pml); errors and warnings (function mg_check); a drawing is made from a text only when both give the same equations (function mg_same_pml) | 745 | 2026-12-23 |
 | 34 | `34_builder_covariates_bootstrap_scenarios.R` | Model builder: covariate search, bootstrap, profile, simulation, scenarios | p-value limits; number of bootstrap replicates and how many converged | 229 | 2026-12-22 |
-| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 645 | 2026-12-23 |
+| 35 | `35_builder_automatic_pk.R` | Model builder: automatic PK route | The decision at each stage: -2LL, degrees of freedom, p-value | 683 | 2026-12-24 |
 | 36 | `36_builder_quick_nca_and_pd_models.R` | Model builder: quick NCA, PD models, average PK | CL and V against script 04; the indirect response equations | 275 | 2026-12-22 |
 | 37 | `37_builder_automatic_categorical.R` | Model builder: automatic route, categorical data | Starting values against final estimates; the VPC proportions | 152 | 2026-12-21 |
 | 38 | `38_builder_automatic_count.R` | Model builder: automatic route, count data | The rates of one group; the choice between count models | 223 | 2026-12-21 |
@@ -71,9 +71,9 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 41 | `41_builder_automatic_pkpd.R` | Model builder: automatic route, PK/PD | Which PK parameters are fixed in the sequential fit | 312 | 2026-12-21 |
 | 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 206 | 2026-12-23 |
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 292 | 2026-12-23 |
-| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 618 | 2026-12-24 |
-| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 789 | 2026-12-24 |
-| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,383 | 2026-12-24 |
+| 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 620 | 2026-12-24 |
+| 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 791 | 2026-12-24 |
+| 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,429 | 2026-12-24 |
 
 ## Not in this folder
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic route: let the app find the best PK model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.85</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -80,7 +80,7 @@
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Automatic PK model</b></p><ul>
 <li><a href="../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
 <li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">47 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
-<li><a href="../scripts/35_builder_automatic_pk.html">35. Model builder: automatic PK route</a> (<a href="../scripts/35_builder_automatic_pk.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/35_builder_automatic_pk.html">35. Model builder: automatic PK route</a> (<a href="../scripts/35_builder_automatic_pk.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
@@ -121,6 +121,12 @@
 </blockquote>
 <p>and a three-route model is part of the model development instead of something you fit separately afterwards.</p>
 <p>The box <strong>Also propose N models from the components</strong> adds <code>N</code> structural alternatives around the model of the Guided tab - other splits, other input delays, other numbers of compartments, one-way or saturable peripherals, another elimination. Keep <code>N</code> small (5 to 20): <strong>every model in the list is a fit</strong>, so twenty candidates means twenty NLME runs. The point is to draw a handful of sensible structures out of the very many the components can describe, not to fit them all.</p>
+<p><strong>Your own list of combinations.</strong> In the Guided tab, <strong>Add to my list of models</strong> keeps any number of combinations of absorption, distribution and elimination. They appear here as <em>my list: …</em>, ticked, after the models of the app. Click <strong>Test only my list</strong> to leave out the app’s own models; the first model of your list is then the starting model.</p>
+<ul>
+<li>Two models of the list are compared by the likelihood ratio test when one is the other with something switched off, else by AIC.</li>
+<li>Each model starts from the estimates of the best model so far. Its absorption starts from the <code>Ka</code> already found: <code>N</code> transit compartments <code>Ktr = N x Ka</code>, the parts of a split dose <code>Ka</code>, <code>Ka / 4</code> and <code>Ka / 16</code>. Every starting value and its rule are in <code>initial_estimates.csv</code>.</li>
+<li>A model that cannot take part is shown under <em>Not in this search</em> with the reason: other responses than the model in the builder, a route of the data left out, or an infusion without its duration column.</li>
+</ul>
 <p><strong>Two rules decide what may be compared, and they are worth understanding.</strong></p>
 <ul>
 <li><em>Nesting is needed only for the chi-square.</em> The LRT below compares a model with a bigger one that contains it. Most alternatives are not like that: a 2-part split is not a 3-part split with something switched off, a saturable peripheral is not a linear one made bigger. Those are compared by <strong>AIC</strong> instead, which needs no nesting - and that is exactly what makes them possible. The log of the search says which test was used for each comparison.</li>

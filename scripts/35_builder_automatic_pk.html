@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.85</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.86</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 35. Model builder: automatic PK route</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 40 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>Structural models in order, tests of random effects against covariates, covariate search, final run, report.</td></tr><tr><th>Input</th><td>Dataset, mapping, the choices of the Automatic tab</td></tr><tr><th>Output</th><td>Fit folders, final model, report</td></tr><tr><th>To check</th><td>The decision at each stage: -2LL, degrees of freedom, p-value</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 35, click Source. Expected: 0 FAIL. This build: 40 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="35_builder_automatic_pk.R" download>Download 35_builder_automatic_pk.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/35_builder_automatic_pk.R" download>35_builder_automatic_pk.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -93,12 +93,12 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_carry, mg_est_of, mg_start_rows, mg_auto_covs, mg_auto_screen,
-#             mg_auto_gof_strata, mg_auto_ladder, mg_abs_variant, mg_abs_init,
-#             mg_auto_dose_strat, mg_auto_run, mg_auto_report
+#  Functions: mg_carry, mg_est_of, mg_spec_start, mg_spec_back, mg_start_rows,
+#             mg_auto_covs, mg_auto_screen, mg_auto_gof_strata, mg_auto_ladder,
+#             mg_abs_variant, mg_abs_init, mg_auto_dose_strat, mg_auto_run, mg_auto_report
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G06: lines 1881-2525 of model_graph.R
+#&gt;&gt;&gt; QC piece G06: lines 1881-2563 of model_graph.R
 mg_carry &lt;- function(m, est) {
   th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); pv &lt;- mg_params(m); cfx &lt;- mg_cov_model(m, pv)$fx$name; known &lt;- character(0)
   for (n in names(th)) { b &lt;- sub("^tv", "", n); v &lt;- unname(th[[n]]); if (!is.finite(v)) next
@@ -120,6 +120,42 @@ mg_carry &lt;- function(m, est) {
 # initial values of a drawn model, written like the estimates of a fit (for mg_carry)
 mg_est_of &lt;- function(m) { pv &lt;- mg_params(m)
   list(th = stats::setNames(pv$value, paste0("tv", pv$name)), om = stats::setNames(pv$omega[pv$eta], paste0("n", pv$name[pv$eta]))) }
+
+# starting values of a model made of its components (spec = its components, from = the components of the model it starts from, NULL = a
+# ladder model or the first model): its absorption parameters carry the number of the route (Ka1, TlagR1, KtrR1 ...), so the values
+# of the same route under the usual names (Ka, Tlag, logitF) are taken, and the owner's rules apply per route: N transit
+# compartments Ktr = N x Ka, transit statement Ktr = 2 x Ka (Ntr 1; after a fitted chain its Ktr and Ntr = N - 1, at least 0.5),
+# Weibull Ktr = Ka (Ntr 0), distributed delay MDT = 1 / Ka; the parts of a split: Ka, Ka / 4, Ka / 16.
+# Returns est with these values added + rule = where each one comes from
+mg_spec_start &lt;- function(m, est, spec, from = NULL) {
+  th &lt;- est$th; if (is.null(th)) th &lt;- numeric(0); om &lt;- est$om; pn &lt;- mg_params(m)$name; rule &lt;- character(0)
+  g &lt;- function(n) { v &lt;- suppressWarnings(unname(th[paste0("tv", n)])); if (length(v) &amp;&amp; is.finite(v)) v else NA_real_ }
+  put &lt;- function(n, v, why, force = FALSE) if (n %in% pn &amp;&amp; length(v) &amp;&amp; is.finite(v) &amp;&amp; (force || !is.finite(g(n)))) { th[paste0("tv", n)] &lt;&lt;- signif(v, 4); rule[n] &lt;&lt;- why }
+  omg &lt;- function(n, o) if (n %in% pn &amp;&amp; !paste0("n", n) %in% names(om) &amp;&amp; paste0("n", o) %in% names(om)) om[paste0("n", n)] &lt;&lt;- om[[paste0("n", o)]]
+  R &lt;- spec$routes; evs &lt;- which(vapply(R, function(r) identical(r$type, "ev"), TRUE)); one &lt;- length(evs) == 1L
+  for (i in evs) { r &lt;- R[[i]]; ev &lt;- match(i, evs); k &lt;- r$split; K &lt;- paste0("Ka", ev); pre &lt;- paste0("R", i); fr &lt;- if (is.null(from)) NULL else from$routes[[i]]
+    ka &lt;- g(K); src &lt;- K; if (!is.finite(ka) &amp;&amp; one) { ka &lt;- g("Ka"); src &lt;- "Ka" }
+    if (!is.finite(ka) &amp;&amp; identical(fr$delay, "weibull")) { src &lt;- paste0("Ktr", pre); ka &lt;- g(src) }
+    if (one) { put(paste0(pre, "logitF"), g("logitF"), "value of logitF"); omg(K, "Ka") }
+    for (p in seq_len(k)) { sf &lt;- paste0(pre, if (k &gt; 1L) paste0("p", p) else ""); div &lt;- 4^(p - 1L)
+      put(paste0("Tlag", sf), if (is.finite(g(paste0("Tlag", pre)))) g(paste0("Tlag", pre)) else if (one) g("Tlag") else NA_real_, "lag time of the route")
+      if (!is.finite(ka) || ka &lt;= 0) next
+      kp &lt;- ka / div; by &lt;- if (div &gt; 1) paste0(src, " / ", div) else src
+      put(if (p == 1L) K else paste0(K, "S", p), kp, paste("=", by))
+      if (identical(r$delay, "none") || (identical(fr$delay, r$delay) &amp;&amp; identical(fr$split, k))) next           # the same delay: its fitted values stay
+      Kt &lt;- paste0("Ktr", sf); Nt &lt;- paste0("Ntr", sf)
+      if (grepl("^tr[123]$", r$delay)) { n &lt;- as.integer(sub("tr", "", r$delay)); put(Kt, n * kp, paste(n, "x", by), TRUE) }
+      else if (r$delay == "transit") { nc &lt;- if (identical(fr$split, k) &amp;&amp; grepl("^tr[123]$", fr$delay %||% "")) as.integer(sub("tr", "", fr$delay)) else NA_integer_
+        if (!is.na(nc) &amp;&amp; is.finite(g(Kt))) { put(Kt, g(Kt), "fitted Ktr of the chain", TRUE); put(Nt, max(nc - 1, 0.5), "N - 1 of that chain (at least 0.5)", TRUE) }
+        else { put(Kt, 2 * kp, paste("(Ntr + 1) x", by), TRUE); put(Nt, 1, "1", TRUE) } }
+      else if (r$delay == "weibull") { put(Kt, kp, paste("=", by), TRUE); put(Nt, 0, "0 (first-order release)", TRUE) }
+      else { put(paste0("MDT", sf), 1 / kp, paste("1 /", by), TRUE); put(Nt, 1, "1", TRUE) } } }
+  est$th &lt;- th; est$om &lt;- om; est$rule &lt;- rule; est }
+# the way back: a ladder model that starts from a model made of its components takes its Ka1, lag time and F under the usual names
+mg_spec_back &lt;- function(est, spec) { th &lt;- est$th; R &lt;- spec$routes; ev &lt;- which(vapply(R, function(r) identical(r$type, "ev"), TRUE)); if (length(ev) != 1L) return(est)
+  for (z in list(c("Ka", "Ka1"), c("Tlag", paste0("TlagR", ev)), c("logitF", paste0("R", ev, "logitF")))) { a &lt;- paste0("tv", z); if (!a[1] %in% names(th) &amp;&amp; a[2] %in% names(th)) th[a[1]] &lt;- th[[a[2]]]
+    if (!paste0("n", z[1]) %in% names(est$om) &amp;&amp; paste0("n", z[2]) %in% names(est$om)) est$om[paste0("n", z[1])] &lt;- est$om[[paste0("n", z[2])]] }
+  est$th &lt;- th; est }
 
 # the starting values of one model of the automatic route and the rule each one comes from (initial_estimates.csv, for QC)
 mg_start_rows &lt;- function(m, est, lab, from, abs, ntr, last_ktr, same_ab) { pv &lt;- mg_params(m); th &lt;- est$th; has &lt;- paste0("tv", pv$name) %in% names(th)
@@ -443,9 +479,10 @@ mg_auto_run &lt;- function(spec_file) {
     if (is.null(m)) { cat("   this model could not be built from its components\n")
       return(list(label = lab, ncmt = NA_integer_, abs = "spec", lag = FALSE, fit = NULL, spec = e$spec)) }
     m$obs &lt;- cur$obs; m$obs$pred &lt;- "C"; m$covs &lt;- A$covdecl      # the response and its error model: the builder's
+    est &lt;- mg_spec_start(m, est, e$spec, if (is.null(from) || bad_from) NULL else from$spec)
     m &lt;- mg_carry(m, est)
-    START &lt;&lt;- rbind(START, mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label,
-                                         "first", last_tr, last_ktr, FALSE))
+    SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE)
+    i &lt;- match(names(est$rule), SR$Parameter); SR$Rule[i] &lt;- unname(est$rule); START &lt;&lt;- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f &lt;- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
               paste0("Automatic route: ", lab, if (!is.null(from)) paste0(" (initial values from ", from$label, ")") else ""), est,
@@ -457,6 +494,7 @@ mg_auto_run &lt;- function(spec_file) {
     if (bad_from) cat(sprintf("   (%s did not minimise (RetCode %s): its estimates are not carried over - starting from the values of the data)\n",
                               from$label, from$fit$ret))
     est &lt;- if (is.null(from) || bad_from) A$est0 else from$fit$est
+    if (!is.null(from) &amp;&amp; !bad_from &amp;&amp; !is.null(from$spec)) est &lt;- mg_spec_back(est, from$spec)
     est$strip &lt;- STRIP; same_ab &lt;- !is.null(from) &amp;&amp; !bad_from &amp;&amp; identical(from$abs, ab)
     m &lt;- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
     SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab)

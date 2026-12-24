@@ -11,7 +11,7 @@
 #  Functions: mb_ui
 ###############################################################################################
 
-#>>> QC piece B02: lines 619-1407 of model_builder.R
+#>>> QC piece B02: lines 621-1411 of model_builder.R
 # ---------------------------------------------------------------------------- UI
 mb_ui <- function(id) {
   ns <- NS(id)
@@ -110,7 +110,9 @@ mb_ui <- function(id) {
               div(class = "small fw-bold", "This model"), div(class = "small", textOutput(ns("gq_sum"), inline = TRUE))),
           div(class = "pk-btns",
               actionButton(ns("gq_go"), "Build and show the diagram", class = "btn-primary btn-sm", icon = icon("diagram-project")),
+              actionButton(ns("gq_add"), "Add to my list of models", class = "btn-success btn-sm", icon = icon("plus")),
               actionButton(ns("gq_reset"), "Start again", class = "btn-outline-secondary btn-sm", icon = icon("rotate-left"))),
+          uiOutput(ns("gq_list")),
           tags$hr(class = "my-2"),
           row(w(260, textInput(ns("gq_name"), "Save in the Library as", "", placeholder = "e.g. PK 2 cmt oral transit")),
               w(190, div(class = "mb-3", checkboxInput(ns("gq_over"), "replace one of the same name", FALSE)))),
