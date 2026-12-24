@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 05 Initial estimates - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 05. Initial estimates</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Starting values from the NCA (CL, V, Ka from Tmax), Michaelis-Menten starting values, predicted curves over the observed data, sliders.</td></tr><tr><th>Input</th><td>The NCA results of step 04</td></tr><tr><th>Output</th><td>preview_*.png, the starting values written in the .mdl</td></tr><tr><th>To check</th><td>The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 05, click Source. Expected: 0 FAIL. This build: 44 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>Starting values from the NCA (CL, V, Ka from Tmax), Michaelis-Menten starting values, predicted curves over the observed data, sliders.</td></tr><tr><th>Input</th><td>The NCA results of step 04</td></tr><tr><th>Output</th><td>preview_*.png, the starting values written in the .mdl</td></tr><tr><th>To check</th><td>The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv)</td></tr><tr><th>Where to run it</th><td>With the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 05, click Source. Expected: 0 FAIL. This build: 47 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="05_initial_estimates.R" download>Download 05_initial_estimates.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/05_initial_estimates.R" download>05_initial_estimates.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -748,7 +748,7 @@ fm_fixefs &lt;- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #&lt;&lt;&lt; QC piece S18
-#&gt;&gt;&gt; QC piece S20: lines 4053-4975 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S20: lines 4053-5030 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs &lt;- function(l, par) {
@@ -806,7 +806,7 @@ fm_engine_preview &lt;- function(par, tmpl, data_file, wroot) {
 # ---- FAST curve of a PML model in R (typical values, eta = 0), so the curve follows the sliders LIVE --------------
 # Reads the PML text: assignments, deriv, sequence{} initial values, dosepoint (tlag, bioavail, duration, rate,
 # doafter resets), stparm, fixef, error / observe (epsilon = 0), covariates (first value per subject).
-# Anything else (closed forms, transit(), delay(), LL(), ...) -&gt; stop() -&gt; the NLME engine draws the curve.
+# Anything else (closed forms, delay(), LL(), ...) -&gt; stop() -&gt; the NLME engine draws the curve.
 # Self-contained (base R only): its closures are saved for the app process.
 # Returns list(curve = function(par) -&gt; data.frame(resp, dose, t, p) + attr "obs", check = function(rows) -&gt; max % diff)
 # strat: a dataset column -&gt; one panel per (dosing group x value of that column); the value may change with time
@@ -874,6 +874,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
   # sum over the past doses of amount x f(t - t_dose), f = the density of the delay (mean = MeanDelayTime, shape n =
   # ParamRelatedToShape + 1 for Gamma / Weibull, = ParamRelatedToShape for InverseGaussian, where lambda = n x mean).
   # So the curve keeps deriv(A) = that input + the out = ... part, and the doses of A become delayed inputs (see sim()).
+  # transit(A, MTT, Ntr, max = , out = ): Ntr + 1 stages at the rate (Ntr + 1) / MTT = the Gamma delay of mean MTT, shape Ntr + 1.
   dlyc &lt;- list()
   for (s in st) {
     kw &lt;- if (grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*\\(", s)) sub("\\s*\\(.*$", "", s) else if (grepl("^sequence\\s*\\{", s)) "sequence" else ""
@@ -890,6 +891,12 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
       if (!dsx %in% c("Gamma", "Weibull", "InverseGaussian")) stp("delayInfCpt dist ", dsx, ": not supported by the fast curve")
       dlyc[[cm]] &lt;- list(mdt = p[2], sh = p[3], dist = dsx)
       der[[cm]] &lt;- sprintf("fm_dly_in__(t, dly_t__%s, dly_a__%s, (%s), (%s), \"%s\") + (%s)", cm, cm, p[2], p[3], dsx, outx) }
+    else if (kw == "transit") { p &lt;- splitc(inner(s))
+      if (length(p) &lt; 3) stp("transit needs the compartment, the mean transit time and the number of stages")
+      cm &lt;- p[1]; outx &lt;- "0"
+      for (q in p[-(1:3)]) { a &lt;- eqs(q); if (a[1] == "out") outx &lt;- a[2] else if (a[1] != "max") stp("transit option ", a[1], ": drawn by the NLME engine") }
+      dlyc[[cm]] &lt;- list(mdt = p[2], sh = p[3], dist = "Gamma")
+      der[[cm]] &lt;- sprintf("fm_dly_in__(t, dly_t__%s, dly_a__%s, (%s), (%s), \"Gamma\") + (%s)", cm, cm, p[2], p[3], outx) }
     else if (kw %in% c("dosepoint", "dosepoint1")) { p &lt;- splitc(inner(s)); o &lt;- list(cmt = p[1])
       for (q in p[-1]) { a &lt;- eqs(q)
         if (a[1] %in% c("idosevar", "infdosevar", "infratevar", "dosevar")) next      # names of the dose variables (Phoenix): no effect on the curve
@@ -1060,7 +1067,17 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
       d &lt;- if (dist == "Gamma") stats::dgamma(x, shape = n, rate = n / mdt)
            else if (dist == "Weibull") stats::dweibull(x, n, mdt / gamma(1 + 1 / n))
            else { lam &lt;- n * mdt; sqrt(lam / (2 * pi * x^3)) * exp(-lam * (x - mdt)^2 / (2 * mdt^2 * x)) }
-      sum(am[w] * d) } }, envir = fenv)
+      sum(am[w] * d) }
+    # the same for simulated subjects: td, am = matrices subjects x doses; mdt, sh = one value per subject
+    fm_dly_inv__ &lt;- function(tt, td, am, mdt, sh, dist) {
+      if (!length(td)) return(0)
+      N &lt;- nrow(td); x &lt;- tt - td; m &lt;- matrix(rep_len(mdt, N), N, ncol(td)); n &lt;- matrix(rep_len(if (dist == "InverseGaussian") sh else sh + 1, N), N, ncol(td))
+      w &lt;- which(x &gt; 0 &amp; is.finite(m) &amp; m &gt; 0 &amp; is.finite(n) &amp; n &gt; 0); out &lt;- matrix(0, N, ncol(td)); if (!length(w)) return(rep(0, N))
+      x &lt;- x[w]; m &lt;- m[w]; n &lt;- n[w]
+      out[w] &lt;- am[w] * (if (dist == "Gamma") stats::dgamma(x, shape = n, rate = n / m)
+           else if (dist == "Weibull") stats::dweibull(x, n, m / gamma(1 + 1 / n))
+           else { lam &lt;- n * m; sqrt(lam / (2 * pi * x^3)) * exp(-lam * (x - m)^2 / (2 * m^2 * x)) })
+      rowSums(out) } }, envir = fenv)
   dorder &lt;- topo(defs, c(states, "t", names(stparm), names(fixv), covs, epsn))
   P &lt;- function(e) parse(text = gsub("\\*\\*", "^", e), keep.source = FALSE)[[1]]
   dex &lt;- lapply(defs[dorder], P); dder &lt;- lapply(der, P); dobs &lt;- lapply(obs, P); dst &lt;- lapply(stparm, P); dini &lt;- lapply(init, P)
@@ -1084,19 +1101,25 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
   cnt_times &lt;- function(s, o) { w &lt;- which(D$id == s &amp; !is.na(D[[paste0("o_", o)]])); round(D$t[w], 9) }
   cnt_resets &lt;- function(s) { out &lt;- list(); for (o in names(cnt)) { j &lt;- match(cnt[[o]], states); if (is.na(j)) next
       out[[length(out) + 1L]] &lt;- list(j = j, t = cnt_times(s, o)) }; out }
+  # definitions that depend neither on the time nor on a compartment: computed once per curve, not at every step
+  dcst &lt;- local({ k &lt;- character(0); for (n in dorder) { u &lt;- ids(defs[[n]]); if (!any(c(states, "t") %in% u) &amp;&amp; all(intersect(u, names(defs)) %in% k)) k &lt;- c(k, n) }; k })
+  simE &lt;- new.env(parent = fenv); simF &lt;- NULL                      # the equations are compiled once; each curve puts its values in simE
   # states = TRUE: list(Y = every state at tout (after the doses at that time), rhs = the compiled derivatives, e = the
   # parameter environment) instead of the predictions (Markov: the transition rates at any time from the PK states)
   sim &lt;- function(par, s, tout, nst = 1500, states_out = FALSE) {
     e &lt;- sub_env(par, s); r &lt;- D[D$id == s, , drop = FALSE]
     fx &lt;- function(tt, y) { assign("t", tt, envir = e); for (i in seq_len(ns)) assign(states[i], y[i], envir = e)
       for (n in names(dex)) assign(n, eval(dex[[n]], e), envir = e); e }
+    for (n in dcst) assign(n, eval(dex[[n]], e), envir = e); dvar &lt;- setdiff(dorder, dcst)
     # the equations as ONE compiled R function (much faster than evaluating statement by statement)
     head &lt;- paste0("t &lt;- tt; ", paste0(states, " &lt;- y[", seq_len(ns), "L]", collapse = "; "), "; ",
-                   if (length(defs)) paste0(dorder, " &lt;- (", gsub("\\*\\*", "^", unlist(defs[dorder])), ")", collapse = "; ") else "")
+                   if (length(dvar)) paste0(dvar, " &lt;- (", gsub("\\*\\*", "^", unlist(defs[dvar])), ")", collapse = "; ") else "")
     mk &lt;- function(args, res) { g &lt;- eval(parse(text = sprintf("function(%s) { %s; %s }", args, head, res), keep.source = FALSE)[[1]])
-      environment(g) &lt;- e; compiler::cmpfun(g) }
+      environment(g) &lt;- if (states_out) e else simE; compiler::cmpfun(g) }
+    if (states_out || is.null(simF)) {
     rhs &lt;- mk("tt, y, rate", paste0("c(", paste0("(", gsub("\\*\\*", "^", unlist(der)), ")", collapse = ", "), ") + rate"))
     ofun &lt;- mk("tt, y", if (length(obs)) paste0("c(", paste0("(", gsub("\\*\\*", "^", unlist(obs)), ")", collapse = ", "), ")") else "numeric(0)")
+    if (!states_out) simF &lt;&lt;- list(rhs = rhs, ofun = ofun) } else { rhs &lt;- simF$rhs; ofun &lt;- simF$ofun }
     y &lt;- numeric(ns); names(y) &lt;- states
     if (length(dini)) { fx(0, y); for (n in names(dini)) if (n %in% states) y[n] &lt;- eval(dini[[n]], e) }
     # dose events: bolus (time, state, amount), infusions (start, end, state, rate), resets (time, assignments)
@@ -1116,6 +1139,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     cl &lt;- function(M, k) if (is.null(M)) numeric(0) else M[, k]
     # the delayed doses of this subject, read by fm_dly_in__ through the environment of the compiled derivatives
     for (cm in names(dlyc)) { assign(paste0("dly_t__", cm), dlt[[cm]], envir = e); assign(paste0("dly_a__", cm), dla[[cm]], envir = e) }
+    if (!states_out) list2env(as.list(e, all.names = TRUE), envir = simE)
     cres &lt;- cnt_resets(s)
     bt &lt;- c(cl(bol, 1), cl(inf, 1), cl(inf, 2), vapply(rst, function(z) z$t, 0), unlist(lapply(cres, `[[`, "t")), unlist(dlt))
     t0 &lt;- min(c(0, bt, tout)); grid &lt;- sort(unique(round(c(t0, tout, bt), 9))); h &lt;- max(diff(range(grid)) / nst, 1e-4)
@@ -1238,20 +1262,24 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     ofun &lt;- mk("tt, y", paste0("cbind(", paste0("rep_len(", gsub("\\*\\*", "^", unlist(obs)), ", N_)", collapse = ", "), ")"))
     y &lt;- matrix(0, N, ns)
     if (length(dini)) { fx(0, y); for (n in names(dini)) if (n %in% states) y[, match(n, states)] &lt;- rl(eval(dini[[n]], e)) }
-    bol &lt;- NULL; inf &lt;- NULL; rst &lt;- list()
+    bol &lt;- NULL; inf &lt;- NULL; rst &lt;- list(); dlt &lt;- list(); dla &lt;- list()
+    assign("fm_dly_in__", get("fm_dly_inv__", envir = fenv), envir = e)
     for (d in dose) { k &lt;- mcol(d$cmt); a &lt;- r[[paste0("d_", k)]]; w &lt;- which(!is.na(a) &amp; a &gt; 0); if (!length(w)) next
       j &lt;- match(d$cmt, states); if (is.na(j)) stp("dose into ", d$cmt, " which is not a deriv state")
       for (i in w) { fx(r$t[i], y)
         lg &lt;- if (!is.null(d$tlag)) rl(eval(P(d$tlag), e)) else rep(0, N); f &lt;- if (!is.null(d$bioavail)) rl(eval(P(d$bioavail), e)) else rep(1, N)
         ta &lt;- r$t[i] + lg; am &lt;- a[i] * f
         du &lt;- if (!is.null(d$duration)) rl(eval(P(d$duration), e)) else if (!is.null(d$rate)) am / rl(eval(P(d$rate), e)) else rep(0, N)
+        if (!is.null(dlyc[[d$cmt]])) { if (any(du &gt; 0)) stp("an infusion into the distributed-delay compartment ", d$cmt, ": drawn by the NLME engine")
+          dlt[[d$cmt]] &lt;- cbind(dlt[[d$cmt]], ta); dla[[d$cmt]] &lt;- cbind(dla[[d$cmt]], am); next }
         ib &lt;- which(!(du &gt; 0)); ii &lt;- which(du &gt; 0)
         if (length(ib)) bol &lt;- rbind(bol, cbind(round(ta[ib], 9), j, am[ib], ib))
         if (length(ii)) inf &lt;- rbind(inf, cbind(round(ta[ii], 9), round(ta[ii] + du[ii], 9), j, am[ii] / du[ii], ii))
         if (!is.null(d$doafter)) rst[[length(rst) + 1L]] &lt;- list(t = round(ta + du, 9), a = trimws(unlist(strsplit(sub("^\\{(.*)\\}$", "\\1", d$doafter), "[;,\n]")))) } }
     cl &lt;- function(M, k) if (is.null(M)) numeric(0) else M[, k]
+    for (cm in names(dlyc)) { assign(paste0("dly_t__", cm), dlt[[cm]], envir = e); assign(paste0("dly_a__", cm), dla[[cm]], envir = e) }
     cres &lt;- cnt_resets(s)
-    bt &lt;- c(cl(bol, 1), cl(inf, 1), cl(inf, 2), unlist(lapply(rst, function(z) z$t)), unlist(lapply(cres, `[[`, "t")))
+    bt &lt;- c(cl(bol, 1), cl(inf, 1), cl(inf, 2), unlist(lapply(rst, function(z) z$t)), unlist(lapply(cres, `[[`, "t")), round(as.numeric(unlist(dlt)), 9))
     bt &lt;- bt[is.finite(bt)]
     tr &lt;- round(tout, 9); grid &lt;- sort(unique(c(min(c(0, bt, tr)), tr, bt))); h &lt;- max(diff(range(grid)) / 1000, 1e-4)
     res &lt;- array(NA_real_, c(length(tout), N, length(dobs))); rate &lt;- matrix(0, N, ns); tp &lt;- grid[1]
@@ -1488,6 +1516,32 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
     rmse &lt;- sqrt(r$value / nrow(oc))
     list(par = stats::setNames(r$par, free), start = stats::setNames(x0, free), searched = stats::setNames(xs, free), wsse = r$value, wsse0 = s0,
          wsse_search = ss, n = nrow(oc), conv = r$convergence, rmse = rmse, good = is.finite(rmse) &amp;&amp; rmse &lt;= 0.08, evals = nev) }
+  # many parameters (more than 10: several routes, split doses ...): Levenberg-Marquardt least squares, a few iterations where the
+  # general optimiser needs hundreds. Positive parameters move on the log scale (at most a factor e^1.5 per iteration), logits stay
+  # within -7 ... 7; stops when the sum of squares changes by less than 0.01 % twice, or after 90 s (the best point is kept)
+  gfit_lm &lt;- function(par, free, x0, lo, hi, bys, pfloor, logp, maxit, tmax = 90) {
+    lgt &lt;- grepl("logit", free, ignore.case = TRUE); ps &lt;- !lgt &amp; lo &gt;= 0 &amp; x0 &gt; 0
+    lo[lgt] &lt;- pmax(lo[lgt], -7); hi[lgt] &lt;- pmin(hi[lgt], 7)
+    lt &lt;- ifelse(ps, log(pmax(lo, x0 * 1e-6)), lo); ht &lt;- ifelse(ps, log(pmin(hi, x0 * 1e6)), hi); names(lt) &lt;- names(ht) &lt;- free
+    un &lt;- function(z) ifelse(ps, exp(z), z)
+    res &lt;- function(z) { pp &lt;- par; pp[free] &lt;- as.list(un(z)); out &lt;- numeric(0)
+      for (b in bys) { pr &lt;- tryCatch(sim(pp, b$s, b$tu + b$t1, nst = 400), error = function(e) NULL); if (is.null(pr)) return(NULL)
+        p &lt;- pr[cbind(match(b$z$t, b$tu), match(b$z$resp, colnames(pr)))]; if (any(!is.finite(p))) return(NULL)
+        if (logp) p &lt;- log(pmax(p, pfloor)); out &lt;- c(out, (p - b$z$y) / sqrt(b$z$v)) }
+      out }
+    z &lt;- pmin(pmax(ifelse(ps, log(x0), x0), lt), ht); r0 &lt;- res(z); if (is.null(r0)) stp("the curve cannot be computed at the starting values")
+    ss &lt;- s0 &lt;- sum(r0^2); lam &lt;- 0.01; small &lt;- 0L; conv &lt;- 1L; clock &lt;- proc.time()[["elapsed"]]
+    for (it in seq_len(maxit)) {
+      J &lt;- vapply(seq_along(z), function(j) { d &lt;- if (z[j] + 1e-4 &gt; ht[j]) -1e-4 else 1e-4; q &lt;- z; q[j] &lt;- q[j] + d; a &lt;- res(q); if (is.null(a)) numeric(length(r0)) else (a - r0) / d }, r0)
+      A &lt;- crossprod(J); g &lt;- drop(crossprod(J, r0)); moved &lt;- FALSE; was &lt;- ss
+      for (k in 1:8) { st &lt;- tryCatch(solve(A + lam * diag(pmax(diag(A), 1e-6 * max(diag(A)), 1e-12), length(z)), -g), error = function(e) NULL)
+        if (!is.null(st)) { q &lt;- pmin(pmax(z + pmin(pmax(st, -1.5), 1.5), lt), ht); a &lt;- res(q)
+          if (!is.null(a) &amp;&amp; sum(a^2) &lt; ss) { z &lt;- q; r0 &lt;- a; ss &lt;- sum(a^2); lam &lt;- max(lam / 5, 1e-8); moved &lt;- TRUE; break } }
+        lam &lt;- lam * 5 }
+      small &lt;- if ((was - ss) &lt; 1e-4 * was) small + 1L else 0L
+      if (!moved || small &gt;= 2L) { conv &lt;- 0L; break }
+      if (proc.time()[["elapsed"]] - clock &gt; tmax) break }
+    list(par = stats::setNames(un(z), free), start = stats::setNames(x0, free), wsse = ss, wsse0 = s0, n = length(r0), conv = conv) }
   # weighted least squares of the typical curve of each stratum on the rows oc (dose, t, y, resp, v); logp: log(prediction)
   gfit &lt;- function(par, oc, free, maxit, logp = FALSE) {
     free &lt;- setdiff(free, fixfz); if (!length(free)) stp("no parameter to estimate (all frozen?)")
@@ -1507,6 +1561,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
         if (logp) { if (any(!is.finite(p))) return(1e10); p &lt;- log(pmax(p, pfloor)) }
         s2 &lt;- s2 + sum((p - b$z$y)^2 / b$z$v) }
       if (is.finite(s2)) s2 else 1e10 }
+    if (length(free) &gt; 10L &amp;&amp; maxit &gt; 0L) return(gfit_lm(par, free, x0, lo2, hi, bys, pfloor, logp, maxit))
     s0 &lt;- obj(x0)
     r &lt;- stats::optim(x0, obj, method = "L-BFGS-B", lower = lo2, upper = hi, control = list(maxit = maxit, parscale = pmax(abs(x0), 0.1)))
     list(par = stats::setNames(r$par, free), start = stats::setNames(x0, free), wsse = r$value, wsse0 = s0, n = nrow(oc), conv = r$convergence) }
@@ -1673,7 +1728,7 @@ fm_fast_sim &lt;- function(model, map, data, max_groups = 12L, ngrid = 250L, str
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #&lt;&lt;&lt; QC piece S20
-#&gt;&gt;&gt; QC piece S22: lines 5018-5077 of step3_make_mmdl_from_mdl.R
+#&gt;&gt;&gt; QC piece S22: lines 5073-5132 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file

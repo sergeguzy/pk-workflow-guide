@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -81,7 +81,7 @@
 <li><a href="../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
-<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 </ul><p><b>In the app:</b> tab 4.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
 <p><b>In RStudio:</b></p><ul>
@@ -401,14 +401,15 @@
 <li>Compare the PML with A_transit.mdl</li>
 </ol>
 <p><strong>Initial estimates</strong></p>
-<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
 <p><img loading="lazy" src="../img/20_transit_absorption_09.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
 <p><img loading="lazy" src="../img/20_transit_absorption_10.webp" /></p>
 <ol type="1">
-<li>Move the sliders, then click Write these values into the model</li>
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
@@ -482,14 +483,15 @@
 <li>Compare the PML with A_transit_md.mdl</li>
 </ol>
 <p><strong>Initial estimates</strong></p>
-<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
 <p><img loading="lazy" src="../img/21_transit_multiple_dose_09.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
 <p><img loading="lazy" src="../img/21_transit_multiple_dose_10.webp" /></p>
 <ol type="1">
-<li>Move the sliders, then click Write these values into the model</li>
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
 </ol>
 <p><strong>Run the fit</strong></p>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>

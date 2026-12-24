@@ -63,7 +63,7 @@ fm_gof <- function(fit_dir, gof_dir) {
   invisible(allp)
 }
 #<<< QC piece S13
-#>>> QC piece S29: lines 5827-5902 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S29: lines 5885-5960 of step3_make_mmdl_from_mdl.R
 
 # GOF: plots saved, panel shown in the Plots pane AND opened in front
 fm_show_gof <- function(m, label, all = FALSE) {

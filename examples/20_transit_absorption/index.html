@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>transit statement (Ntr, Ktr estimated), single dose - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
-<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Absorption models</b></p><ul>
-<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">44 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">47 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../../scripts/06_structural_model.html">06. Structural model: compartments, absorption, elimination, residual error</a> (<a href="../../scripts/06_structural_model.R" download>.R</a>)<br><span class="ok">35 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../../scripts/33_builder_pml_code.html">33. Model builder: from the drawing to the PML code</a> (<a href="../../scripts/33_builder_pml_code.R" download>.R</a>)<br><span class="ok">45 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../../scripts/43_builder_library.html">43. Model builder: the built-in models of the library</a> (<a href="../../scripts/43_builder_library.R" download>.R</a>)<br><span class="ok">103 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
@@ -91,7 +91,7 @@
 <p><b>What to look for:</b> Ktr = N x Ka; the model code of the expected .mdl files.</p></div></details>
 <h1>Example 20</h1><p><b>transit statement (Ntr, Ktr estimated), single dose</b></p>
 <p class="files"><b>Files:</b> <a href="A_transit.mdl">A_transit.mdl</a> <a href="A_transit.mmdl">A_transit.mmdl</a> <a href="data.csv">data.csv</a> <a href="data_nonmem.csv">data_nonmem.csv</a> <a href="README.md">README.md</a> <a href="reference_fit.csv">reference_fit.csv</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="20_transit_absorption.zip"><b>Download all (20_transit_absorption.zip)</b></a></p>
-<p>Pictures made automatically from the app on 2026-12-23 (tools.ps1); they are made again when the app changes.</p>
+<p>Pictures made automatically from the app on 2026-12-24 (tools.ps1); they are made again when the app changes.</p>
 <p>Each picture shows the app as you will see it. The red arrows are numbered in the order of the clicks: do 1, then 2, then 3 … The list under each picture says what each number does.</p>
 <h2 id="in-pictures">In pictures</h2>
 <h3 id="step-0---open-a-project-for-this-example">Step 0 - Open a project for this example</h3>
@@ -141,14 +141,15 @@
 <li>Compare the PML with A_transit.mdl</li>
 </ol>
 <h3 id="initial-estimates">Initial estimates</h3>
-<p>Parameters tab: move the sliders until the curves follow the data (the transit delay needs a start near the mean transit time), then “Write these values into the model”.</p>
+<p>Parameters tab: “A. Pre-fit the PK” fits the typical PK curve to the data; then “Write these values into the model”.</p>
 <p><img loading="lazy" src="../../img/20_transit_absorption_09.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
 <p><img loading="lazy" src="../../img/20_transit_absorption_10.webp" /></p>
 <ol type="1">
-<li>Move the sliders, then click Write these values into the model</li>
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
 </ol>
 <h3 id="run-the-fit">Run the fit</h3>
 <p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>

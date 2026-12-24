@@ -9,17 +9,17 @@
 #
 #  Source:    06_shiny_app/model_builder.R (copied word for word; do not edit here)
 #
-#  Functions: mb_slug, mb_init_library, mb_is_owner, mb_sync_shared, mb_share,
-#             mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model, mb_cores_desc,
-#             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_dly, mb_del_dly,
-#             mb_add_trans, mb_del_trans, mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io,
-#             mb_map_model, mb_auto_map, mb_dosing_problem, mb_get, mb_pred_choices,
-#             mb_strata_cols, mb_strata_cand, mb_last_fit, mb_fit_ntransit, mb_take_est,
-#             mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat, mb_curve_win,
-#             mb_curve_plot
+#  Functions: mb_slug, mb_long_path, mb_init_library, mb_is_owner, mb_sync_shared,
+#             mb_share, mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model,
+#             mb_cores_desc, mb_write_host, mb_uniq, mb_word, mb_table, mb_add_dly,
+#             mb_del_dly, mb_add_trans, mb_del_trans, mb_cov_guess, mb_nm_wide,
+#             mb_pml_covs, mb_pml_io, mb_map_model, mb_dose_lead, mb_auto_map,
+#             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
+#             mb_last_fit, mb_fit_ntransit, mb_take_est, mb_add_cat, mb_drop_cat,
+#             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#>>> QC piece B01: lines 1-605 of model_builder.R
+#>>> QC piece B01: lines 1-618 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -53,6 +53,13 @@ MB_ROLE <- c(volume = "volume", ka = "absorption rate", k = "rate constant", cle
              dist = "distribution clearance", mm = "Michaelis-Menten", custom = "used in your expressions")
 
 mb_slug <- function(x) { s <- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-Za-z0-9]+", "_", x))); if (nzchar(s)) s else "my_model" }
+
+# the longest path of a fit (the model name is in it 3 times: run folder, fit folder, fit file; or 2 times + the engine folder):
+# Windows stops at 260 characters, then the fit file is not saved. NULL = fine, else the message
+mb_long_path <- function(runs, stem, max = 255L) { if (.Platform$OS.type != "windows") return(NULL)
+  b <- nchar(normalizePath(runs, winslash = "/", mustWork = FALSE)); n <- nchar(stem); len <- max(b + 3L * n + 44L, b + 2L * n + 70L); if (len <= max) return(NULL)
+  sprintf("The model name is too long for Windows (%d characters): the fit file could not be saved. Give a name of at most %d characters (Model name, above).",
+          n, max(1L, min((max - b - 44L) %/% 3L, (max - b - 70L) %/% 2L))) }
 
 # the library starts with the built-in models (written once; delete or change them as you like)
 mb_init_library <- function() {
@@ -331,6 +338,9 @@ mb_map_model <- function(m, txt = NULL) { if (is.null(txt)) return(m); io <- mb_
   for (s in grep("^\\s*observe\\s*\\(.*,\\s*bql\\s*\\)", unlist(strsplit(paste(txt, collapse = "\n"), "\n")), value = TRUE)) {
     b <- sub("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", s); if (b %in% m$obs$name) m <- mg_set_oopt(m, b, bql = "flag") }
   m }
+# dose points that read the column of ANOTHER dose point (the parts of a split dose): part -> first part
+mb_dose_lead <- function(m) { d <- m$doses; if (is.null(d) || !NROW(d) || is.null(d$col)) return(character(0))
+  k <- which(!is.na(d$col) & nzchar(d$col) & d$col != d$cmt & d$col %in% d$cmt); k <- k[!d$col[k] %in% d$cmt[k]]; stats::setNames(d$col[k], d$cmt[k]) }
 mb_auto_map <- function(m, cols, covs = character(0), hints = NULL) {
   ci <- function(x) { j <- match(tolower(x), tolower(cols)); if (is.na(j)) "" else cols[j] }
   f1 <- function(c) { for (x in c) { h <- ci(x); if (nzchar(h)) return(h) }; "" }   # first candidate found, any upper / lower case
@@ -338,12 +348,15 @@ mb_auto_map <- function(m, cols, covs = character(0), hints = NULL) {
   out <- c(id = f1(c(hints$id, "ID", "SUBJ", "SUBJECT", "USUBJID")), time = f1(c(hints$time, "TIME", "TAFD", "ATFD", "TSFD", "ATIME")))
   ac <- unique(c(intersect(hints$doses, cols), grep("^AMT_CMT", cols, value = TRUE)))
   oc <- unique(c(intersect(hints$resps, cols), grep("^DV_(DVID|CMT)", cols, value = TRUE)))
-  for (k in seq_len(nrow(m$doses))) { d <- m$doses$cmt[k]; h <- m$doses$col[k]
-    v <- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) >= k) ac[k] else if (length(ac)) ac[1] else ""
+  ld <- mb_dose_lead(m); nk <- 0L                               # parts of a split dose: the column of their first part (after the loop)
+  for (k in seq_len(nrow(m$doses))) { d <- m$doses$cmt[k]; h <- m$doses$col[k]; if (d %in% names(ld)) { out[d] <- if (h %in% cols) h else ""; next }
+    nk <- nk + 1L
+    v <- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) >= nk) ac[nk] else if (length(ac)) ac[1] else ""
     # the usual dose column (AMT ...) for the FIRST dose point when nothing else was found (a second dose point = another
     # route usually reads another column: left to the user)
-    if (!nzchar(v) && k == 1L) for (nm in c("AMT", "AMOUNT", "DOSEAMT", "DOSE_AMT")) { v <- ci(nm); if (nzchar(v)) break }
+    if (!nzchar(v) && nk == 1L) for (nm in c("AMT", "AMOUNT", "DOSEAMT", "DOSE_AMT")) { v <- ci(nm); if (nzchar(v)) break }
     out[d] <- v }
+  for (d in names(ld)) if (!nzchar(out[[d]])) out[d] <- out[[ld[[d]]]]
   for (k in seq_len(nrow(m$obs))) { o <- m$obs$name[k]
     left <- setdiff(oc, out); v <- if (o %in% cols) o else if (nzchar(ci(o))) ci(o) else if (length(left)) left[1] else ""
     # the concentration of the model (CObs, C1Obs, CpObs ...): the usual concentration columns when no column has its name

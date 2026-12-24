@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 44 Model builder: files, dataset, mapping, results of a fit - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 44. Model builder: files, dataset, mapping, results of a fit</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 30 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
+<table><tr><th>Does</th><td>Reads the dataset, proposes the mapping, reads the estimates of a fit, draws the curve over the data.</td></tr><tr><th>Input</th><td>Dataset (.csv), fit folders</td></tr><tr><th>Output</th><td>The ##MAP line, the curve on the screen</td></tr><tr><th>To check</th><td>The mapping proposed for each column (function mb_auto_map)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 44, click Source. Expected: 0 FAIL. This build: 33 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="44_builder_data_and_mapping.R" download>Download 44_builder_data_and_mapping.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/44_builder_data_and_mapping.R" download>44_builder_data_and_mapping.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -93,17 +93,17 @@
 #
 #  Source:    06_shiny_app/model_builder.R (copied word for word; do not edit here)
 #
-#  Functions: mb_slug, mb_init_library, mb_is_owner, mb_sync_shared, mb_share,
-#             mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model, mb_cores_desc,
-#             mb_write_host, mb_uniq, mb_word, mb_table, mb_add_dly, mb_del_dly,
-#             mb_add_trans, mb_del_trans, mb_cov_guess, mb_nm_wide, mb_pml_covs, mb_pml_io,
-#             mb_map_model, mb_auto_map, mb_dosing_problem, mb_get, mb_pred_choices,
-#             mb_strata_cols, mb_strata_cand, mb_last_fit, mb_fit_ntransit, mb_take_est,
-#             mb_add_cat, mb_drop_cat, mb_cat_recode, mb_has_cat, mb_curve_win,
-#             mb_curve_plot
+#  Functions: mb_slug, mb_long_path, mb_init_library, mb_is_owner, mb_sync_shared,
+#             mb_share, mb_model_files, mb_model_text, mb_read_mmdl, mb_put_model,
+#             mb_cores_desc, mb_write_host, mb_uniq, mb_word, mb_table, mb_add_dly,
+#             mb_del_dly, mb_add_trans, mb_del_trans, mb_cov_guess, mb_nm_wide,
+#             mb_pml_covs, mb_pml_io, mb_map_model, mb_dose_lead, mb_auto_map,
+#             mb_dosing_problem, mb_get, mb_pred_choices, mb_strata_cols, mb_strata_cand,
+#             mb_last_fit, mb_fit_ntransit, mb_take_est, mb_add_cat, mb_drop_cat,
+#             mb_cat_recode, mb_has_cat, mb_curve_win, mb_curve_plot
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B01: lines 1-605 of model_builder.R
+#&gt;&gt;&gt; QC piece B01: lines 1-618 of model_builder.R
 ###############################################################################
 #  model_builder.R - GRAPHICAL MODEL BUILDER (Phoenix-style) for the app, on the generic core
 #  model_graph.R (source that file first).
@@ -137,6 +137,13 @@ MB_ROLE &lt;- c(volume = "volume", ka = "absorption rate", k = "rate constant", 
              dist = "distribution clearance", mm = "Michaelis-Menten", custom = "used in your expressions")
 
 mb_slug &lt;- function(x) { s &lt;- gsub("^_|_$", "", gsub("_+", "_", gsub("[^A-Za-z0-9]+", "_", x))); if (nzchar(s)) s else "my_model" }
+
+# the longest path of a fit (the model name is in it 3 times: run folder, fit folder, fit file; or 2 times + the engine folder):
+# Windows stops at 260 characters, then the fit file is not saved. NULL = fine, else the message
+mb_long_path &lt;- function(runs, stem, max = 255L) { if (.Platform$OS.type != "windows") return(NULL)
+  b &lt;- nchar(normalizePath(runs, winslash = "/", mustWork = FALSE)); n &lt;- nchar(stem); len &lt;- max(b + 3L * n + 44L, b + 2L * n + 70L); if (len &lt;= max) return(NULL)
+  sprintf("The model name is too long for Windows (%d characters): the fit file could not be saved. Give a name of at most %d characters (Model name, above).",
+          n, max(1L, min((max - b - 44L) %/% 3L, (max - b - 70L) %/% 2L))) }
 
 # the library starts with the built-in models (written once; delete or change them as you like)
 mb_init_library &lt;- function() {
@@ -415,6 +422,9 @@ mb_map_model &lt;- function(m, txt = NULL) { if (is.null(txt)) return(m); io &lt
   for (s in grep("^\\s*observe\\s*\\(.*,\\s*bql\\s*\\)", unlist(strsplit(paste(txt, collapse = "\n"), "\n")), value = TRUE)) {
     b &lt;- sub("^\\s*observe\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*).*$", "\\1", s); if (b %in% m$obs$name) m &lt;- mg_set_oopt(m, b, bql = "flag") }
   m }
+# dose points that read the column of ANOTHER dose point (the parts of a split dose): part -&gt; first part
+mb_dose_lead &lt;- function(m) { d &lt;- m$doses; if (is.null(d) || !NROW(d) || is.null(d$col)) return(character(0))
+  k &lt;- which(!is.na(d$col) &amp; nzchar(d$col) &amp; d$col != d$cmt &amp; d$col %in% d$cmt); k &lt;- k[!d$col[k] %in% d$cmt[k]]; stats::setNames(d$col[k], d$cmt[k]) }
 mb_auto_map &lt;- function(m, cols, covs = character(0), hints = NULL) {
   ci &lt;- function(x) { j &lt;- match(tolower(x), tolower(cols)); if (is.na(j)) "" else cols[j] }
   f1 &lt;- function(c) { for (x in c) { h &lt;- ci(x); if (nzchar(h)) return(h) }; "" }   # first candidate found, any upper / lower case
@@ -422,12 +432,15 @@ mb_auto_map &lt;- function(m, cols, covs = character(0), hints = NULL) {
   out &lt;- c(id = f1(c(hints$id, "ID", "SUBJ", "SUBJECT", "USUBJID")), time = f1(c(hints$time, "TIME", "TAFD", "ATFD", "TSFD", "ATIME")))
   ac &lt;- unique(c(intersect(hints$doses, cols), grep("^AMT_CMT", cols, value = TRUE)))
   oc &lt;- unique(c(intersect(hints$resps, cols), grep("^DV_(DVID|CMT)", cols, value = TRUE)))
-  for (k in seq_len(nrow(m$doses))) { d &lt;- m$doses$cmt[k]; h &lt;- m$doses$col[k]
-    v &lt;- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) &gt;= k) ac[k] else if (length(ac)) ac[1] else ""
+  ld &lt;- mb_dose_lead(m); nk &lt;- 0L                               # parts of a split dose: the column of their first part (after the loop)
+  for (k in seq_len(nrow(m$doses))) { d &lt;- m$doses$cmt[k]; h &lt;- m$doses$col[k]; if (d %in% names(ld)) { out[d] &lt;- if (h %in% cols) h else ""; next }
+    nk &lt;- nk + 1L
+    v &lt;- if (h %in% cols) h else if (d %in% cols) d else if (nzchar(ci(d))) ci(d) else if (length(ac) &gt;= nk) ac[nk] else if (length(ac)) ac[1] else ""
     # the usual dose column (AMT ...) for the FIRST dose point when nothing else was found (a second dose point = another
     # route usually reads another column: left to the user)
-    if (!nzchar(v) &amp;&amp; k == 1L) for (nm in c("AMT", "AMOUNT", "DOSEAMT", "DOSE_AMT")) { v &lt;- ci(nm); if (nzchar(v)) break }
+    if (!nzchar(v) &amp;&amp; nk == 1L) for (nm in c("AMT", "AMOUNT", "DOSEAMT", "DOSE_AMT")) { v &lt;- ci(nm); if (nzchar(v)) break }
     out[d] &lt;- v }
+  for (d in names(ld)) if (!nzchar(out[[d]])) out[d] &lt;- out[[ld[[d]]]]
   for (k in seq_len(nrow(m$obs))) { o &lt;- m$obs$name[k]
     left &lt;- setdiff(oc, out); v &lt;- if (o %in% cols) o else if (nzchar(ci(o))) ci(o) else if (length(left)) left[1] else ""
     # the concentration of the model (CObs, C1Obs, CpObs ...): the usual concentration columns when no column has its name

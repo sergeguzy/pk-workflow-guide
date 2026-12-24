@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.81</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.82</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -143,7 +143,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B03: lines 1395-4749 of model_builder.R
+#&gt;&gt;&gt; QC piece B03: lines 1408-4772 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -212,7 +212,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
       observeEvent(input$gq_go, { m &lt;- mspec_build(gq$spec)
         if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
         load_model(m, tryCatch(mg_layout(m), error = function(e) NULL),
-                   substr(mb_slug(paste("Guided", mspec_label(gq$spec))), 1, 80))
+                   mb_slug(paste("Guided", mspec_short(gq$spec))))
         showNotification("Model built: the diagram is on the right. Change anything as usual.", type = "message", duration = 6) })
       observeEvent(input$gq_save, { nm &lt;- trimws(input$gq_name %||% ""); if (!nzchar(nm)) nm &lt;- mspec_label(gq$spec)
         f &lt;- mspec_save(gq$spec, nm, overwrite = isTRUE(input$gq_over))
@@ -509,6 +509,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur &lt;- isolate(input[[mapid(k)]]); sel &lt;- if (!is.null(cur) &amp;&amp; cur %in% c("", cols)) cur else mb_get(am, k)
           mo &lt;- mk_cov_obs()[k]; if (!is.na(mo) &amp;&amp; !nzchar(sel %||% "")) sel &lt;- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response
+          le &lt;- mb_dose_lead(map_m())[k]; if (!is.na(le) &amp;&amp; !nzchar(sel %||% "")) sel &lt;- isolate(input[[mapid(le)]]) %||% mb_get(am, le)
           div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", stats::setNames(cols, with_u(cols))), sel)) })),
         div(class = "small text-muted", "Same names are mapped automatically: a first guess, change any of them. Time = any column you choose (e.g. TAFD even when the file also has TIME); ",
             "the first guess is TIME, then TAFD (never TAD: it restarts at each dose). NONMEM files: AMT_CMT&lt;k&gt; = doses into CMT k, DV_DVID&lt;k&gt; / DV_CMT&lt;k&gt; = observations. ",
@@ -523,7 +524,15 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
     bmap &lt;- reactive({ D &lt;- dat(); if (is.null(D)) return(NULL); it &lt;- map_items(); am &lt;- auto_map(names(D$d))
       v &lt;- vapply(names(it), function(k) { x &lt;- input[[mapid(k)]]; if (is.null(x)) mb_get(am, k) else x }, "")
       mo &lt;- mk_cov_obs(); for (k in intersect(names(mo), names(v))) if (!nzchar(v[[k]]) &amp;&amp; mo[[k]] %in% names(v)) v[[k]] &lt;- v[[mo[[k]]]]   # Markov copy covariate
+      le &lt;- mb_dose_lead(map_m()); for (k in intersect(names(le), names(v))) if (!nzchar(v[[k]]) &amp;&amp; le[[k]] %in% names(v)) v[[k]] &lt;- v[[le[[k]]]]   # part of a split dose
       v[nzchar(v)] })
+    # the first part of a split dose is mapped -&gt; its other parts show the same column (one you set differently yourself is kept)
+    lead_was &lt;- new.env()
+    observe({ if (is.null(dat())) return(); le &lt;- mb_dose_lead(map_m())
+      for (k in names(le)) { v &lt;- input[[mapid(le[[k]])]]; if (is.null(v) || !nzchar(v)) next
+        id &lt;- mapid(k); cur &lt;- isolate(input[[id]])
+        if (!is.null(cur) &amp;&amp; !identical(cur, v) &amp;&amp; (!nzchar(cur) || identical(cur, lead_was[[id]]))) updateSelectInput(session, id, selected = v)
+        assign(id, v, envir = lead_was) } })
     # Markov: the copy covariate of each Markov response (name -&gt; response), mapped to the SAME column as the response
     mk_cov_obs &lt;- reactive({ m &lt;- map_m(); X &lt;- mg_mkv(m); if (!nrow(X)) return(character(0))
       stats::setNames(X$obs, vapply(X$obs, function(o) mg_mkv_of(m, o)$cov, "")) })
@@ -2304,6 +2313,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         p &lt;- c(p, "A categorical response (multi) needs the Laplacian method (random effects) or Naive-Pooled (no random effect): FOCE is refused by the engine and QRPEM / IT2S-EM do not honour the bounds (shifts &gt; 0). Run tab, Estimation method.")
       if ((mg_has_hazard(rv$m) || mg_has_bql(rv$m)) &amp;&amp; (input$run_method %||% "FOCE-ELS") %in% c("FOCE-ELS", "FOCE-LB", "FO"))
         p &lt;- c(p, "A count, time-to-event, Markov or BQL (censored) response is not Gaussian: FOCE-ELS / FOCE-LB / FO are not used. Use Laplacian (random effects), QRPEM, or Naive-Pooled (no random effect). Run tab, Estimation method.")
+      p &lt;- c(p, mb_long_path(MB_RUNS, fname()))
       if (is.null(run_req)) p &lt;- c(p, "Running needs the whole app (step 3 tab).")
       if (!requireNamespace("Certara.RsNLME", quietly = TRUE)) p &lt;- c(p, "Certara.RsNLME is not installed.")
       p })

@@ -43,3 +43,6 @@
 "05_initial_estimates","truth: pre-fit of the transit statement from a far start: Ntr 4.3, Ktr 2.65, Ka 1.5 (5 %)","PASS",0.0139999999999999,""
 "05_initial_estimates","hand: no delay in the data, or a negative Ka: no pre-fit, the values of the rule stay","PASS",0,""
 "05_initial_estimates","hand: a negative Ka gives no Ktr (the earlier rule is used)","PASS",0,""
+"05_initial_estimates","transit() in the fast R curve, Ntr = 3 = a chain of 4 stages, Ktr 2.5 (matrix exponential)","PASS",5.73904901707369e-05,""
+"05_initial_estimates","hand: simulated subjects with a variance of 0 = the typical curve (transit)","PASS",0.00016243202308425,""
+"05_initial_estimates","hand: absorption table of two routes with their own Ka1, Ka2 (no logitF1): none, and no error","PASS",0,""

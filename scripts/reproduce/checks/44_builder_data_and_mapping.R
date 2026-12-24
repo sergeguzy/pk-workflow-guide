@@ -40,6 +40,15 @@ a24 <- mb_auto_map(m24, cols("sim_1cmt_oral_split_absorption_md_rsnlme.csv")); q
 qc_truth("24 mapping = ##MAP of A_split_absorption.mmdl (AaS2 reads the column Aa)", as.numeric(same_map(a24[names(a24) != "MDV"], map_of(mmdl("24_split_absorption", "A_split_absorption.mmdl")))), 1, 0)
 qc_truth("hand: ADDL without II is a problem, with II none", as.numeric(c(is.character(mb_dosing_problem(c(ADDL = "ADDL"))), is.null(mb_dosing_problem(c(ADDL = "ADDL", II = "II"))))), c(1, 1), 0)
 
+# parts of a split dose read the column of their first part, and never take the column of the next route
+mr <- mg_empty(); for (z in c("A1", "Aa1", "Aa1S2", "Aa2", "Aa2S2")) mr <- mg_add_cmt(mr, z, if (z == "A1") "volume" else "amount")
+for (z in c("Aa1", "Aa1S2", "Aa2", "Aa2S2")) mr <- mg_add_dose(mr, z, col = sub("S2$", "", z))
+qc_truth("hand: the parts Aa1S2 and Aa2S2 read the column of Aa1 and Aa2", as.numeric(identical(mb_dose_lead(mr), c(Aa1S2 = "Aa1", Aa2S2 = "Aa2"))), 1, 0)
+am <- mb_auto_map(mr, c("ID", "TIME", "AMT_CMT1", "AMT_CMT2", "DV_CMT3"))
+qc_truth("hand: AMT_CMT1 -> Aa1 and Aa1S2, AMT_CMT2 -> Aa2 and Aa2S2", as.numeric(identical(unname(am[c("Aa1", "Aa1S2", "Aa2", "Aa2S2")]), c("AMT_CMT1", "AMT_CMT1", "AMT_CMT2", "AMT_CMT2"))), 1, 0)
+if (.Platform$OS.type == "windows") qc_truth("hand: a model name of 80 letters is refused in a runs folder of 50, one of 25 is accepted",
+  as.numeric(c(is.character(mb_long_path(strrep("a", 50), strrep("m", 80))), is.null(mb_long_path("C:/x", strrep("m", 25))))), c(1, 1), 0)
+
 # 2. a .mmdl read back
 r07 <- mb_read_mmdl(mmdl("07_reset_sort", "A_reset.mmdl"))
 qc_truth("hand: A_reset.mmdl: dataset data.csv next to it, map id ID time TIME Aa AMT CObs CONC, RESET from ##COLDEF",

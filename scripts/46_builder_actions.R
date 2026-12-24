@@ -59,7 +59,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1395-4749 of model_builder.R
+#>>> QC piece B03: lines 1408-4772 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL, tools_out = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -128,7 +128,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
       observeEvent(input$gq_go, { m <- mspec_build(gq$spec)
         if (is.character(m)) { showNotification(m, type = "error", duration = 10); return() }
         load_model(m, tryCatch(mg_layout(m), error = function(e) NULL),
-                   substr(mb_slug(paste("Guided", mspec_label(gq$spec))), 1, 80))
+                   mb_slug(paste("Guided", mspec_short(gq$spec))))
         showNotification("Model built: the diagram is on the right. Change anything as usual.", type = "message", duration = 6) })
       observeEvent(input$gq_save, { nm <- trimws(input$gq_name %||% ""); if (!nzchar(nm)) nm <- mspec_label(gq$spec)
         f <- mspec_save(gq$spec, nm, overwrite = isTRUE(input$gq_over))
@@ -425,6 +425,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur <- isolate(input[[mapid(k)]]); sel <- if (!is.null(cur) && cur %in% c("", cols)) cur else mb_get(am, k)
           mo <- mk_cov_obs()[k]; if (!is.na(mo) && !nzchar(sel %||% "")) sel <- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response
+          le <- mb_dose_lead(map_m())[k]; if (!is.na(le) && !nzchar(sel %||% "")) sel <- isolate(input[[mapid(le)]]) %||% mb_get(am, le)
           div(style = "flex: 1 1 170px; min-width: 150px;", selectInput(ns(mapid(k)), it[[k]], c("(none)" = "", stats::setNames(cols, with_u(cols))), sel)) })),
         div(class = "small text-muted", "Same names are mapped automatically: a first guess, change any of them. Time = any column you choose (e.g. TAFD even when the file also has TIME); ",
             "the first guess is TIME, then TAFD (never TAD: it restarts at each dose). NONMEM files: AMT_CMT<k> = doses into CMT k, DV_DVID<k> / DV_CMT<k> = observations. ",
@@ -439,7 +440,15 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
     bmap <- reactive({ D <- dat(); if (is.null(D)) return(NULL); it <- map_items(); am <- auto_map(names(D$d))
       v <- vapply(names(it), function(k) { x <- input[[mapid(k)]]; if (is.null(x)) mb_get(am, k) else x }, "")
       mo <- mk_cov_obs(); for (k in intersect(names(mo), names(v))) if (!nzchar(v[[k]]) && mo[[k]] %in% names(v)) v[[k]] <- v[[mo[[k]]]]   # Markov copy covariate
+      le <- mb_dose_lead(map_m()); for (k in intersect(names(le), names(v))) if (!nzchar(v[[k]]) && le[[k]] %in% names(v)) v[[k]] <- v[[le[[k]]]]   # part of a split dose
       v[nzchar(v)] })
+    # the first part of a split dose is mapped -> its other parts show the same column (one you set differently yourself is kept)
+    lead_was <- new.env()
+    observe({ if (is.null(dat())) return(); le <- mb_dose_lead(map_m())
+      for (k in names(le)) { v <- input[[mapid(le[[k]])]]; if (is.null(v) || !nzchar(v)) next
+        id <- mapid(k); cur <- isolate(input[[id]])
+        if (!is.null(cur) && !identical(cur, v) && (!nzchar(cur) || identical(cur, lead_was[[id]]))) updateSelectInput(session, id, selected = v)
+        assign(id, v, envir = lead_was) } })
     # Markov: the copy covariate of each Markov response (name -> response), mapped to the SAME column as the response
     mk_cov_obs <- reactive({ m <- map_m(); X <- mg_mkv(m); if (!nrow(X)) return(character(0))
       stats::setNames(X$obs, vapply(X$obs, function(o) mg_mkv_of(m, o)$cov, "")) })
@@ -2220,6 +2229,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         p <- c(p, "A categorical response (multi) needs the Laplacian method (random effects) or Naive-Pooled (no random effect): FOCE is refused by the engine and QRPEM / IT2S-EM do not honour the bounds (shifts > 0). Run tab, Estimation method.")
       if ((mg_has_hazard(rv$m) || mg_has_bql(rv$m)) && (input$run_method %||% "FOCE-ELS") %in% c("FOCE-ELS", "FOCE-LB", "FO"))
         p <- c(p, "A count, time-to-event, Markov or BQL (censored) response is not Gaussian: FOCE-ELS / FOCE-LB / FO are not used. Use Laplacian (random effects), QRPEM, or Naive-Pooled (no random effect). Run tab, Estimation method.")
+      p <- c(p, mb_long_path(MB_RUNS, fname()))
       if (is.null(run_req)) p <- c(p, "Running needs the whole app (step 3 tab).")
       if (!requireNamespace("Certara.RsNLME", quietly = TRUE)) p <- c(p, "Certara.RsNLME is not installed.")
       p })

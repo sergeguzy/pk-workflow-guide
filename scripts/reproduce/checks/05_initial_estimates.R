@@ -12,7 +12,7 @@
 source(file.path(.d, "qc_framework.R"))
 qc_begin("05_initial_estimates", "predicted curves vs exact solutions, Ka from Tmax, MM regression, fixef helpers, fast R curve")
 qc_step("00_shared_questions_and_files.R"); qc_step("03_exploratory_data_analysis.R")
-qc_step("06_structural_model.R"); qc_step("07_parameter_settings.R"); qc_step("05_initial_estimates.R")
+qc_step("06_structural_model.R"); qc_step("07_parameter_settings.R"); qc_step("05_initial_estimates.R"); qc_step("10_results_and_model_comparison.R")
 qc_truthL <- function(item, got, truth, tol = 0, note = "") qc_truth(item, as.numeric(got), as.numeric(truth), tol, note)
 quiet <- function(expr) { r <- NULL; utils::capture.output(r <- expr); r }
 
@@ -150,4 +150,14 @@ qc_truthL("truth: pre-fit of the transit statement from a far start: Ntr 4.3, Kt
 nd <- fm_transit_prefit(data.frame(Stratum = "all", Time = tp, Mean = 100 * 1.5 / 1.4 / 50 * (exp(-0.1 * tp) - exp(-1.5 * tp))), list(V = 50, Cl = 5, Ka = 1.5, Ntr = 1, Ktr = 3))
 qc_truthL("hand: no delay in the data, or a negative Ka: no pre-fit, the values of the rule stay", as.numeric(c(nd$ok, fm_transit_prefit(pt, list(V = 50, Cl = 5, Ka = -1, Ntr = 1, Ktr = 1))$ok)), c(0, 0), 0)
 qc_truthL("hand: a negative Ka gives no Ktr (the earlier rule is used)", as.numeric(is.na(kt(2L, -1))), 1, 0)
+# ---- 12. transit() in the fast curve: Ntr = 3 is a chain of 4 stages of rate Ktr -> matrix exponential; then many parameters at once
+tr <- "test(){\n transit(Aa, MTT, Ntr, max = 50, out = -Ka * Aa)\n deriv(A1 = Ka * Aa - Cl / V * A1)\n dosepoint(Aa)\n MTT = (Ntr + 1) / Ktr\n C = A1 / V\n error(CEps = 0.1)\n observe(CObs = C * (1 + CEps))\n stparm(V = tvV * exp(nV))\n stparm(Cl = tvCl)\n stparm(Ka = tvKa)\n stparm(Ntr = tvNtr)\n stparm(Ktr = tvKtr)\n fixef(tvV = c(0, 50, ))\n fixef(tvCl = c(0, 5, ))\n fixef(tvKa = c(0, 1.5, ))\n fixef(tvNtr = c(0, 3, ))\n fixef(tvKtr = c(0, 2.5, ))\n ranef(diag(nV) = c(0.1))\n}"
+dt <- data.frame(ID = 1, TIME = c(0, tp), Aa = c(100, rep(NA, length(tp))), CObs = c(NA, rep(1, length(tp))))
+ft <- fm_fast_sim(strsplit(tr, "\n")[[1]], c("id=ID", "time=TIME", "Aa=Aa", "CObs=CObs"), dt); ct <- ft$curve(ft$par); ct <- ct[ct$t > 0, ]
+K6 <- matrix(0, 6, 6); for (i in 1:4) { K6[i, i] <- -2.5; K6[i + 1, i] <- 2.5 }; K6[5, 5] <- -1.5; K6[6, 5] <- 1.5; K6[6, 6] <- -0.1
+qc_truthL("transit() in the fast R curve, Ntr = 3 = a chain of 4 stages, Ktr 2.5 (matrix exponential)", ct$p, lin_sol(K6, c(100, 0, 0, 0, 0, 0), ct$t)[6, ] / 50, 1e-4)
+bz <- ft$band(ft$par, omd = c(nV = 0), n = 3L); mz <- merge(bz, ft$curve(ft$par), by = c("dose", "t"))
+qc_truthL("hand: simulated subjects with a variance of 0 = the typical curve (transit)", mz$hi, mz$p, 1e-3)
+qc_truthL("hand: absorption table of two routes with their own Ka1, Ka2 (no logitF1): none, and no error",
+          as.numeric(is.null(quiet(fm_report_weibull(c(tvKa1 = 2, tvKa2 = 0.5, tvR1logitF1 = 0))))), 1, 0)
 qc_end()

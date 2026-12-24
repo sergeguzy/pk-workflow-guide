@@ -16,10 +16,13 @@
 #             fm_param_table, fm_compare
 ###############################################################################################
 
-#>>> QC piece S24: lines 5092-5339 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S24: lines 5147-5397 of step3_make_mmdl_from_mdl.R
 
 # Weibull absorption: classical Weibull parameters and fractions computed from the estimates (typical values)
 fm_report_weibull <- function(tv, fit_dir = NULL) {
+  # several pathways need the fraction logitF1 of the library models. Without it (Guided models: R1logitF1 ..., or two oral / SC
+  # routes with their own Ka1 and Ka2) it is another model: no table
+  if (is.na(tv["tvlogitF1"]) && any(c("tvKa2", "tvMDT2", "tvKtr2") %in% names(tv))) return(invisible(NULL))
   if (!is.na(tv["tvKa1"]) && !is.na(tv["tvKa2"])) return(fm_report_split(tv, fit_dir))
   if (!is.na(tv["tvMDT1"])) return(fm_report_delay(tv, fit_dir))
   if (is.na(tv["tvKtr1"]) || is.na(tv["tvNtr1"])) return(invisible(NULL))
@@ -129,7 +132,7 @@ fm_report <- function(fit_dir) {
     if (any(lb)) tt <- rbind(tt, data.frame(Parameter = "bio (= ilogit)", Estimate = signif(1 / (1 + exp(-tt$Estimate[lb])), 4), RSE_pct = NA))
     cat("\nFixed effects (theta) and residual error:\n"); print(tt, row.names = FALSE)
     fm_se_hint(th, fit_dir)
-    fm_report_weibull(stats::setNames(eda_num(th$Estimate), th$Parameter), fit_dir)
+    tryCatch(fm_report_weibull(stats::setNames(eda_num(th$Estimate), th$Parameter), fit_dir), error = function(e) cat("   (no absorption table:", conditionMessage(e), ")\n"))
     sc <- fm_secondary(fit_dir)
     if (!is.null(sc)) { cat("\nSecondary parameters (functions of the fixed effects):\n"); print(sc[, c("Parameter", "Estimate", "RSE_pct")], row.names = FALSE) }
   }
@@ -259,14 +262,14 @@ fm_param_table <- function(fit_dir, out_dir) {
   sc <- fm_secondary(fit_dir)
   if (!is.null(sc)) { cat("\nSecondary parameters (secondary() of the model: functions of the fixed effects; SE by the delta method):\n")
     print(sc, row.names = FALSE); utils::write.csv(sc, file.path(out_dir, "final_secondary_parameters.csv"), row.names = FALSE) }
-  W <- fm_report_weibull(stats::setNames(est, th$Parameter))           # Weibull absorption: classical parameters
+  W <- tryCatch(fm_report_weibull(stats::setNames(est, th$Parameter)), error = function(e) NULL)           # Weibull absorption: classical parameters
   if (!is.null(W)) utils::write.csv(W, file.path(out_dir, if ("Ka" %in% names(W)) "final_split_absorption_parameters.csv" else
     if ("MDT" %in% names(W)) "final_delay_absorption_parameters.csv" else "final_weibull_parameters.csv"), row.names = FALSE)
   cat("   written:", f, "\n")
   f
 }
 #<<< QC piece S24
-#>>> QC piece S28: lines 5812-5826 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S28: lines 5870-5884 of step3_make_mmdl_from_mdl.R
 
 fm_compare <- function(models) {
   hr("MODEL COMPARISON (likelihood ratio test, chi-square)")
