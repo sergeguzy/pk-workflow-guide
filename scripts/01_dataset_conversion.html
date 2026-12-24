@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 01 Dataset: NONMEM layout to RsNLME layout - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 01. Dataset: NONMEM layout to RsNLME layout</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Reads a NONMEM dataset, checks it, and writes one column per dose point and per observation.</td></tr><tr><th>Input</th><td>NONMEM dataset (.csv)</td></tr><tr><th>Output</th><td>RsNLME dataset (.csv), its column mapping (.rds) and a QC log (.txt)</td></tr><tr><th>To check</th><td>Number of subjects, doses and observations before and after the conversion</td></tr><tr><th>Where to run it</th><td>On its own: open it in RStudio and click Source.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 01, click Source. Expected: 0 FAIL. This build: 25 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Reads a NONMEM dataset, checks it, and writes one column per dose point and per observation.</td></tr><tr><th>Input</th><td>NONMEM dataset (.csv)</td></tr><tr><th>Output</th><td>RsNLME dataset (.csv), its column mapping (.rds) and a QC log (.txt)</td></tr><tr><th>To check</th><td>Number of subjects, doses and observations before and after the conversion</td></tr><tr><th>Where to run it</th><td>On its own: open it in RStudio and click Source.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 01, click Source. Expected: 0 FAIL. This build: 25 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="01_dataset_conversion.R" download>Download 01_dataset_conversion.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/01_dataset_conversion.R" download>01_dataset_conversion.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -94,7 +94,9 @@
 #  Source:    02_nonmem_to_rsnlme/step2_nonmem_to_rsnlme_dataset.R (copied word for word;
 #             do not edit here)
 #
-#  Functions: .ensure_pkgs, .bridge_ask, .nm_project_home, nm_to_rsnlme
+#  Functions: .ensure_pkgs, .bridge_ask, .nm_project_home, .nm_define_file,
+#             .nm_define_read, .nm_define_write, .nm_define_get, .nm_define_codes,
+#             .nm_route, .nm_unit_check, nm_to_rsnlme
 ###############################################################################################
 
 #&gt;&gt;&gt; QC whole file
@@ -126,6 +128,14 @@
 #    6. Runs QC checks (record counts, total dose, subjects) and asks where
 #       to save the result. A QC log and a mapping file (.rds) for the next
 #       steps are written next to the dataset.
+#
+#  THE DEFINE FILE (&lt;dataset&gt;_define.csv, next to the dataset; optional)
+#    One row per column of the dataset, 3 columns: name, description, units (units may be empty).
+#    It says what cannot be found in the data: e.g. that CMT 1 is the oral depot and CMT 2 the
+#    subcutaneous one. Codes are written in the description:
+#      CMT, "Doses: 1 = oral depot; 2 = SC depot; 3 = central (IV). Observations: 3 = plasma concentration"
+#    Found by itself when it is next to the dataset; without one, this script ASKS the route of each
+#    dose. A define file of the RsNLME dataset is written with it in every case.
 #
 #  How to run
 #    ONE SCRIPT ONLY: open this file in RStudio and EITHER
@@ -161,7 +171,7 @@
 # ---- bridge to the Shiny app (06_shiny_app): only active when the app runs this script
 # (option pkwf.bridge_dir). Each question is written to q.json; the app writes the
 # answer to a.txt. Outside the app nothing changes.
-.bridge_ask &lt;- function(prompt, key = NULL, type = NULL, choices = NULL, title = NULL, default = NULL) {
+.bridge_ask &lt;- function(prompt, key = NULL, type = NULL, choices = NULL, title = NULL, default = NULL, labels = NULL) {
   bd &lt;- getOption("pkwf.bridge_dir")
   if (is.null(default)) {
     m &lt;- regmatches(prompt, regexpr("\\[([^][]*)\\][[:space:]]*:?[[:space:]]*$", prompt))
@@ -172,7 +182,7 @@
       if (grepl("full path", prompt, ignore.case = TRUE) &amp;&amp; !grepl("output", prompt, ignore.case = TRUE)) "file" else "text"
   try(grDevices::graphics.off(), silent = TRUE)
   n &lt;- getOption("pkwf.qn", 0L) + 1L; options(pkwf.qn = n)
-  q &lt;- list(id = n, prompt = trimws(prompt), type = type, title = title, choices = choices, default = default)
+  q &lt;- list(id = n, prompt = trimws(prompt), type = type, title = title, choices = choices, default = default, labels = labels)
   qf &lt;- file.path(bd, "q.json"); af &lt;- file.path(bd, "a.txt"); tf &lt;- paste0(qf, ".tmp")
   writeLines(jsonlite::toJSON(q, auto_unbox = TRUE, null = "null"), tf); file.rename(tf, qf)
   cat(prompt); flush(stdout())
@@ -198,6 +208,77 @@
   h &lt;- file.path(root, "projects", n); if (dir.exists(h)) h else ""
 }
 
+# ---- THE DEFINE FILE: name, description, units (one row per column of the dataset)
+.nm_define_file &lt;- function(data_file) paste0(sub("\\.[^.\\/]*$", "", data_file), "_define.csv")      # its usual place: next to the dataset
+# reads it (csv with comma, semicolon or tab, or Excel) -&gt; data.frame(name, description, units); stops with a clear message
+.nm_define_read &lt;- function(path) {
+  if (grepl("\\.xlsx?$", path, ignore.case = TRUE)) {
+    if (!requireNamespace("readxl", quietly = TRUE)) stop("reading an Excel define file needs the package readxl (or save it as .csv)", call. = FALSE)
+    d &lt;- as.data.frame(readxl::read_excel(path, col_types = "text"), check.names = FALSE)
+  } else {
+    l &lt;- readLines(path, warn = FALSE); l &lt;- sub("^\xef\xbb\xbf", "", l, useBytes = TRUE)
+    bad &lt;- !validUTF8(l); l[bad] &lt;- iconv(l[bad], "latin1", "UTF-8"); Encoding(l) &lt;- "UTF-8"      # Excel "CSV" = Windows characters
+    l &lt;- l[nzchar(gsub("[,;[:space:]\"]", "", l))]; if (length(l) &lt; 2L) stop("the define file is empty", call. = FALSE)
+    nc &lt;- function(s) lengths(regmatches(l[1], gregexpr(s, l[1], fixed = TRUE)))
+    sep &lt;- c(",", ";", "\t")[which.max(c(nc(","), nc(";"), nc("\t")))]
+    n &lt;- utils::count.fields(textConnection(l), sep = sep, quote = "\"", comment.char = ""); k &lt;- n[1]
+    if (anyNA(n)) stop("the define file has a quote that is not closed", call. = FALSE)
+    if (any(n &gt; k)) stop(sprintf("line %d of the define file has %d cells instead of %d: put the description between \"double quotes\" (Excel does it by itself)", which(n &gt; k)[1], n[n &gt; k][1], k), call. = FALSE)
+    d &lt;- utils::read.table(text = l, header = TRUE, sep = sep, quote = "\"", comment.char = "", fill = TRUE, colClasses = "character",
+                           check.names = FALSE, na.strings = character(0), strip.white = TRUE, encoding = "UTF-8")
+  }
+  h &lt;- tolower(trimws(names(d))); pick &lt;- function(w, j) { i &lt;- which(h %in% w); if (length(i)) i[1] else if (j &lt;= ncol(d)) j else NA }
+  a &lt;- pick(c("name", "column", "header", "variable", "column name", "header name"), 1L)
+  b &lt;- pick(c("description", "definition", "label", "meaning"), 2L); u &lt;- pick(c("units", "unit"), 3L)
+  if (is.na(b)) stop("the define file needs at least 2 columns: name and description (units is the third one)", call. = FALSE)
+  g &lt;- function(i) { v &lt;- if (is.na(i)) rep("", nrow(d)) else trimws(as.character(d[[i]])); v[is.na(v) | v == "."] &lt;- ""; v }
+  r &lt;- data.frame(name = sub("^#", "", g(a)), description = gsub("[[:space:]]+", " ", g(b)), units = g(u), stringsAsFactors = FALSE)
+  r &lt;- r[nzchar(r$name), , drop = FALSE]; dup &lt;- unique(r$name[duplicated(toupper(r$name))])
+  if (length(dup)) stop("the define file describes a column twice: ", paste(dup, collapse = ", "), call. = FALSE)
+  if (!nrow(r)) stop("the define file describes no column", call. = FALSE)
+  rownames(r) &lt;- NULL; r
+}
+.nm_define_write &lt;- function(def, path) {
+  l &lt;- c("name,description,units", apply(def[c("name", "description", "units")], 1, function(v) paste0("\"", gsub("\"", "\"\"", v), "\"", collapse = ",")))
+  con &lt;- file(path, "wb"); on.exit(close(con)); writeLines(enc2utf8(l), con, sep = "\r\n", useBytes = TRUE); invisible(path)
+}
+.nm_define_get &lt;- function(def, col, what = "description") {      # "" when the column is not described
+  if (is.null(def) || !length(col) || is.na(col) || !nzchar(col)) return("")
+  i &lt;- match(toupper(col), toupper(def$name)); if (is.na(i)) "" else def[[what]][i]
+}
+# the codes written in a description: "Doses: 1 = oral depot; 2 = SC depot. Observations: 3 = plasma" -&gt; c("1" = "oral depot", ...)
+# use = "dose" / "obs": the part after "Doses:" / "Observations:" when the text has these words, else the whole text
+.nm_define_codes &lt;- function(txt, use = "") {
+  if (!nzchar(txt)) return(character(0))
+  pd &lt;- regexpr("\\b(dose|doses|dosing)\\s*:", txt, ignore.case = TRUE, perl = TRUE); po &lt;- regexpr("\\b(obs|observation|observations|response|responses)\\s*:", txt, ignore.case = TRUE, perl = TRUE)
+  if (nzchar(use) &amp;&amp; (pd &gt; 0 || po &gt; 0)) { me &lt;- if (use == "dose") pd else po; ot &lt;- if (use == "dose") po else pd
+    if (me &lt; 0) return(character(0))
+    txt &lt;- substr(txt, me + attr(me, "match.length"), if (ot &gt; me) ot - 1L else nchar(txt)) }
+  p &lt;- gregexpr("(?&lt;![A-Za-z0-9_.])-?[0-9]+\\s*=\\s*", txt, perl = TRUE)[[1]]; if (p[1] &lt; 0) return(character(0))
+  s &lt;- p + attr(p, "match.length"); e &lt;- c(p[-1] - 1L, nchar(txt))
+  v &lt;- substring(txt, s, e); v &lt;- sub(";.*$", "", v); v &lt;- sub("\\.\\s.*$", "", v); v &lt;- trimws(sub("[[:space:],;.]+$", "", v))
+  k &lt;- sub("\\s*=\\s*$", "", substring(txt, p, s - 1L)); ok &lt;- nzchar(v) &amp; !duplicated(k); stats::setNames(v[ok], k[ok])
+}
+# the route named in a text: oral, sc, im, iv, or "" (the first one written)
+.nm_route &lt;- function(txt) {
+  re &lt;- c(oral = "\\boral(ly)?\\b|\\bmouth\\b|\\bpo\\b|per os", sc = "subcut|\\bsc\\b|\\bs\\.c\\.", im = "intramusc|\\bim\\b|\\bi\\.m\\.", iv = "intraven|\\biv\\b|\\bi\\.v\\.")
+  t &lt;- gsub("_", " ", tolower(txt)); p &lt;- vapply(re, function(r) as.integer(regexpr(r, t, perl = TRUE)), 1L); p &lt;- p[p &gt; 0]
+  if (length(p)) names(p)[which.min(p)] else ""
+}
+.NM_ROUTES &lt;- c(oral = "oral (by mouth)", sc = "subcutaneous (SC)", im = "intramuscular (IM)", iv = "intravenous (IV), into the central compartment", other = "other, or I do not know")
+# dose unit against concentration unit: in which unit does the volume come out? list(ok, text), NULL when a unit is not known
+.nm_unit_check &lt;- function(dose, conc) {
+  m &lt;- c(kg = 1e3, g = 1, mg = 1e-3, ug = 1e-6, mcg = 1e-6, ng = 1e-9, pg = 1e-12, mol = 1, mmol = 1e-3, umol = 1e-6, nmol = 1e-9, pmol = 1e-12)
+  v &lt;- c(l = 1, dl = 0.1, ml = 1e-3, ul = 1e-6); cl &lt;- function(u) gsub("\\s", "", gsub("\u00b5|\u03bc", "u", tolower(u)))
+  a &lt;- cl(dose); perkg &lt;- grepl("/kg$", a); a &lt;- sub("/kg$", "", a); b &lt;- strsplit(cl(conc), "/", fixed = TRUE)[[1]]
+  if (length(b) == 1L &amp;&amp; b %in% c("nm", "um", "mm", "pm")) b &lt;- c(paste0(substr(b, 1, 1), "mol"), "l")
+  if (length(b) != 2L || !a %in% names(m) || !b[1] %in% names(m) || !b[2] %in% names(v)) return(NULL)
+  if (grepl("mol", a) != grepl("mol", b[1])) return(list(ok = FALSE, text = sprintf("the dose is in %s and the concentration in %s: one is in moles, the other in grams. The molecular weight is needed to convert (Data tools, Properties, Convert).", dose, conc)))
+  k &lt;- unname(m[a] / (m[b[1]] / v[b[2]])); kg &lt;- if (perkg) " per kg" else ""
+  if (abs(k - 1) &lt; 1e-9) return(list(ok = TRUE, text = sprintf("the units agree: dose in %s and concentration in %s give a volume in L%s.", dose, conc, kg)))
+  list(ok = FALSE, text = sprintf("UNITS: dose in %s and concentration in %s give a volume in units of %s L%s, not in L. To have L, convert the concentration to %s/L (Data tools, Properties, Convert).", dose, conc, format(k, scientific = FALSE, big.mark = ""), kg, a))
+}
+
 nm_to_rsnlme &lt;- function(answers = NULL) {
   .ensure_pkgs("rstudioapi")
 
@@ -207,18 +288,26 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   .ans_env &lt;- new.env()
   .ans_env$queue &lt;- answers          # optional pre-recorded answers
   .ans_env$log   &lt;- character(0)     # every answer given (for replay)
+  .ans_env$replay &lt;- length(answers) &gt; 0
 
   ask &lt;- function(question, default = "") {
     prompt &lt;- if (nzchar(default)) sprintf("%s [%s]: ", question, default)
               else sprintf("%s: ", question)
     qt &lt;- .ans_env$qtype; qch &lt;- .ans_env$choices; qti &lt;- .ans_env$ctitle      # for this question only
-    .ans_env$qtype &lt;- NULL; .ans_env$choices &lt;- NULL; .ans_env$ctitle &lt;- NULL
-    if (length(.ans_env$queue) &gt; 0) {
+    qlb &lt;- .ans_env$labels; key &lt;- .ans_env$key; if (is.null(key)) key &lt;- ""
+    .ans_env$qtype &lt;- NULL; .ans_env$choices &lt;- NULL; .ans_env$ctitle &lt;- NULL; .ans_env$labels &lt;- NULL; .ans_env$key &lt;- NULL
+    # a question with a key (define file, route, Data tools) is saved under its key. Replay: it takes only the answer with
+    # that key, else its default (a list saved by an older version has none); the other questions skip the keyed answers
+    kq &lt;- function() { n &lt;- names(.ans_env$queue); if (length(n)) n[1] else "" }
+    if (!nzchar(key)) while (length(.ans_env$queue) &amp;&amp; nzchar(kq())) .ans_env$queue &lt;- .ans_env$queue[-1]
+    if (.ans_env$replay &amp;&amp; nzchar(key) &amp;&amp; !(length(.ans_env$queue) &amp;&amp; identical(kq(), key))) {
+      x &lt;- ""; cat(prompt, "(not in the saved answers: default)\n", sep = "")
+    } else if (length(.ans_env$queue) &gt; 0) {
       x &lt;- as.character(.ans_env$queue[[1]])
       .ans_env$queue &lt;- .ans_env$queue[-1]
       cat(prompt, x, "\n", sep = "")
     } else if (!is.null(getOption("pkwf.bridge_dir"))) {     # run from the Shiny app
-      x &lt;- .bridge_ask(prompt, type = qt, choices = qch, title = qti, default = default)
+      x &lt;- .bridge_ask(prompt, type = qt, choices = qch, title = qti, default = default, labels = qlb)
     } else if (interactive()) {
       x &lt;- readline(prompt)
     } else {
@@ -227,12 +316,13 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     }
     x &lt;- trimws(x)
     if (!nzchar(x)) x &lt;- default
-    .ans_env$log &lt;- c(.ans_env$log, x)
+    .ans_env$log &lt;- c(.ans_env$log, stats::setNames(x, key))
     x
   }
 
-  ask_yn &lt;- function(question, default = "y") {
+  ask_yn &lt;- function(question, default = "y", key = "") {
     repeat {
+      .ans_env$key &lt;- key
       x &lt;- tolower(ask(paste0(question, " (y/n)"), default))
       if (x %in% c("y", "yes")) return(TRUE)
       if (x %in% c("n", "no"))  return(FALSE)
@@ -240,11 +330,12 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     }
   }
 
-  ask_choice &lt;- function(question, choices, default = 1) {
+  ask_choice &lt;- function(question, choices, default = 1, key = "") {
     .ans_env$choices &lt;- choices; .ans_env$ctitle &lt;- question    # for the Shiny app
     cat(question, "\n", sep = "")
     for (i in seq_along(choices)) cat(sprintf("   %d) %s\n", i, choices[i]))
     repeat {
+      .ans_env$key &lt;- key
       x &lt;- suppressWarnings(as.integer(ask("  Choice", as.character(default))))
       if (!is.na(x) &amp;&amp; x &gt;= 1 &amp;&amp; x &lt;= length(choices)) return(x)
       cat("  Please type a number between 1 and", length(choices), "\n")
@@ -281,6 +372,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
       # in the app: a drop-down list of the dataset columns (+ 'none' when the column is optional)
       .ans_env$qtype &lt;- "select"; .ans_env$choices &lt;- c(nms, if (!required) "none")
       .ans_env$ctitle &lt;- sprintf("Column for %s%s", label, if (required) "" else "  (none = absent)")
+      .ans_env$labels &lt;- define_labels(nms, if (!required) "none")
       x &lt;- ask(sprintf("  Column for %-6s (type 'none' if absent)", label),
                if (nzchar(default)) default else "none")
       if (tolower(x) == "none") {
@@ -292,6 +384,67 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
       cat("  Column '", x, "' not found in the dataset.\n", sep = "")
     }
   }
+
+  # ---- the define file of a dataset: found next to it, or chosen, or a draft to fill in, or none
+  def &lt;- NULL; def_path &lt;- ""
+  define_labels &lt;- function(nms, more = NULL) {          # "AMT_SC - Dose given subcutaneously [mg]" in the lists of the app
+    if (is.null(def)) return(NULL)
+    c(vapply(nms, function(k) { t &lt;- .nm_define_get(def, k); u &lt;- .nm_define_get(def, k, "units")
+      if (nchar(t) &gt; 90) t &lt;- paste0(substr(t, 1, 87), "...")
+      paste0(k, if (nzchar(t)) paste0("  -  ", t), if (nzchar(u)) sprintf("  [%s]", u)) }, "", USE.NAMES = FALSE), more) }
+  read_define &lt;- function(p, nms) {
+    d &lt;- tryCatch(.nm_define_read(p), error = function(e) { cat("\n  The define file cannot be used:", conditionMessage(e), "\n"); NULL })
+    if (is.null(d)) return(FALSE)
+    if (!any(toupper(d$name) %in% toupper(nms))) { cat("\n  This define file describes no column of the dataset:", basename(p), "\n"); return(FALSE) }
+    def &lt;&lt;- d; def_path &lt;&lt;- normalizePath(p, winslash = "/")
+    note(sprintf("Define file: %s (%d columns described).", basename(p), sum(toupper(nms) %in% toupper(d$name))))
+    i &lt;- match(toupper(nms), toupper(d$name)); w &lt;- max(nchar(nms))
+    for (j in seq_along(nms)) if (!is.na(i[j])) {
+      cat(paste(strwrap(paste0(d$description[i[j]], if (nzchar(d$units[i[j]])) sprintf("  [%s]", d$units[i[j]])), width = 95,
+                        initial = sprintf("   %-*s  ", w, nms[j]), prefix = strrep(" ", w + 5L)), collapse = "\n"), "\n", sep = "") }
+    if (anyNA(i)) note("Columns not in the define file: ", paste(nms[is.na(i)], collapse = ", "), ".")
+    more &lt;- setdiff(toupper(d$name), toupper(nms))
+    if (length(more)) note("In the define file but not in the dataset (check the names): ", paste(d$name[toupper(d$name) %in% more], collapse = ", "), ".")
+    TRUE }
+  get_define &lt;- function(data_file, nms) {
+    section("Q1b - DEFINE FILE (what each column is: name, description, units)")
+    own &lt;- .nm_define_file(data_file)
+    if (file.exists(own) &amp;&amp; read_define(own, nms)) return(invisible())
+    cat("  The data alone cannot say what a code means: oral and subcutaneous depots, for example, look the same.\n",
+        "  A define file says it. It has one row per column of the dataset and 3 columns: name, description, units.\n", sep = "")
+    repeat {
+      ch &lt;- ask_choice("Do you have a define file for this dataset?",
+                       c("No  -&gt; continue, I answer the questions about the doses here",
+                         "Yes  -&gt; choose the file",
+                         "Make a draft now  -&gt; I fill it in (Excel), then continue"), 1, key = "define")
+      if (ch == 1) return(invisible())
+      if (ch == 3) {
+        if (!file.exists(own)) {
+          .nm_define_write(data.frame(name = nms, description = "", units = "", stringsAsFactors = FALSE), own)
+          cat("\n  Draft written:\n  ", own, "\n  Open it in Excel, fill description and units, save it and close Excel.\n",
+              "  For a column of codes, write them in the description: Doses: 1 = oral; 2 = SC. Observations: 3 = plasma concentration\n", sep = "")
+        } else cat("\n  This file already exists, it is not replaced:\n  ", own, "\n", sep = "")
+        if (!ask_yn("  Is it filled in and saved? (y = read it, n = continue without it)", "y", key = "define_filled")) return(invisible())
+        if (read_define(own, nms)) return(invisible())
+        next }
+      if (interactive() &amp;&amp; !.ans_env$replay) p &lt;- browse_file("Select the define file") else {
+        .ans_env$key &lt;- "define_file"; .ans_env$qtype &lt;- "file"; .ans_env$ctitle &lt;- "The define file (.csv or Excel: name, description, units)"
+        p &lt;- ask("Full path of the define file", "") }
+      p &lt;- gsub("\\\\", "/", gsub("^\"|\"$", "", p))
+      if (nzchar(p) &amp;&amp; file.exists(p) &amp;&amp; read_define(p, nms)) return(invisible())
+      if (!nzchar(p) || !file.exists(p)) cat("  File not found.\n")
+      if (.ans_env$replay || (!interactive() &amp;&amp; is.null(getOption("pkwf.bridge_dir")))) return(invisible()) } }
+  # after the RsNLME dataset exists (it is already saved): change it in the Data tools (tab 11 of the app)?
+  offer_data_tools &lt;- function(file, bad_units = FALSE) {
+    bd &lt;- getOption("pkwf.bridge_dir"); if (is.null(bd)) return(invisible())
+    section("DATA TOOLS - change the dataset before the model?")
+    cat("  Tab 11 Data tools can filter, transform, convert units, join, flag BQL ... (like the data objects of Phoenix).\n",
+        "  The original RsNLME dataset is always kept as it is now: the changes make a new dataset, with the list of steps\n",
+        "  and an R script that redoes them.\n", sep = "")
+    if (ask_yn("Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?", if (bad_units) "y" else "n", key = "data_tools")) {
+      writeLines(jsonlite::toJSON(list(path = normalizePath(file, winslash = "/"), define = def_path), auto_unbox = TRUE), file.path(bd, "datatools.tmp"))
+      file.rename(file.path(bd, "datatools.tmp"), file.path(bd, "datatools_handoff.json")) }
+    invisible() }
 
   qc &lt;- character(0)
   note &lt;- function(...) { msg &lt;- paste0(...); qc &lt;&lt;- c(qc, msg); cat(msg, "\n") }
@@ -382,6 +535,9 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
                 if (nzchar(id_c)) sprintf(", %d subjects (%s)", length(unique(rs[[id_c]])), id_c) else "",
                 rs_file))
     cat("  Columns:", paste(names(rs), collapse = ", "), "\n")
+    get_define(rs_file, names(rs))
+    own &lt;- .nm_define_file(rs_file)                       # chosen elsewhere: a copy next to the dataset (tabs 4 and 11 read it there)
+    if (!is.null(def) &amp;&amp; !file.exists(own)) { .nm_define_write(def, own); def_path &lt;- own; cat("\n  Define file copied next to the dataset:\n  ", own, "\n", sep = "") }
     cat("\n  No conversion needed - this dataset is used as is in the next steps.\n")
     mapping &lt;- list(
       created     = format(Sys.time()),
@@ -389,7 +545,9 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
       start_type  = "rsnlme",
       input_file  = normalizePath(rs_file, winslash = "/"),
       output_file = normalizePath(rs_file, winslash = "/"),
-      answers     = as.list(.ans_env$log))
+      define      = def)
+    offer_data_tools(rs_file)
+    mapping$answers &lt;- as.list(.ans_env$log)
     return(invisible(list(data = rs, mapping = mapping)))
   }
 
@@ -443,6 +601,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   names(nm) &lt;- sub("^#", "", names(nm))
   cat(sprintf("\n  Read %d records x %d columns from:\n  %s\n", nrow(nm), ncol(nm), in_file))
   nms &lt;- names(nm)
+  get_define(in_file, nms)
 
   ## ---------------------------------------------------------------------
   ## Q2 - confirm standard NONMEM columns
@@ -453,7 +612,28 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   col$TIME &lt;- ask_col("TIME", nms, find_col(nms, c("TIME", "TAFD", "ATFD")), TRUE)
   col$EVID &lt;- ask_col("EVID", nms, find_col(nms, "EVID"))
   col$CMT  &lt;- ask_col("CMT",  nms, find_col(nms, c("CMT", "CMP", "PCMT")))
-  col$AMT  &lt;- ask_col("AMT",  nms, find_col(nms, c("AMT", "DOSE")), TRUE)
+  # one amount column per route (AMT_ORAL, AMT_SC, AMT_IV ...) instead of AMT + CMT: every column becomes a dose point.
+  # (Taking DOSE as the amount here would put all the routes in one dose point.)
+  dose_cols &lt;- if (nzchar(find_col(nms, "AMT")) || nzchar(col$CMT)) character(0) else
+    nms[grepl("^(AMT|DOSE)[_.]?[A-Za-z0-9]+", nms, ignore.case = TRUE) &amp; vapply(nm, function(v) { v &lt;- suppressWarnings(as.numeric(v)); pos &lt;- !is.na(v) &amp; v &gt; 0
+      ob &lt;- if (nzchar(col$EVID)) suppressWarnings(as.numeric(nm[[col$EVID]])) %in% 0 else rep(FALSE, length(v))
+      any(pos) &amp;&amp; !all(pos) &amp;&amp; !any(pos &amp; ob) }, TRUE)]          # amounts on dose rows only (a dose GROUP is on every row)
+  if (length(dose_cols) &gt; 1) {
+    cat("\n  Several dose amount columns: ", paste(dose_cols, collapse = ", "), "\n", sep = "")
+    if (!ask_yn(sprintf("  One dose point for each of these columns: %s?", paste(dose_cols, collapse = ", ")), "y", key = "dose_columns")) dose_cols &lt;- character(0)
+  } else dose_cols &lt;- character(0)
+  n_file &lt;- nrow(nm); orig_row &lt;- seq_len(n_file)
+  if (length(dose_cols)) {
+    A &lt;- vapply(dose_cols, function(k) { v &lt;- suppressWarnings(as.numeric(nm[[k]])); !is.na(v) &amp; v &gt; 0 }, logical(nrow(nm)))
+    if (is.null(dim(A))) A &lt;- matrix(A, nrow = nrow(nm)); reps &lt;- pmax(rowSums(A), 1L)                  # a row with 2 doses = 2 dose records
+    k_of &lt;- unlist(lapply(seq_len(nrow(nm)), function(i) if (any(A[i, ])) which(A[i, ]) else 0L))
+    orig_row &lt;- rep(orig_row, reps); nm &lt;- nm[orig_row, , drop = FALSE]; rownames(nm) &lt;- NULL
+    nm$AMT &lt;- NA_real_; for (j in seq_along(dose_cols)) nm$AMT[k_of == j] &lt;- as.numeric(nm[[dose_cols[j]]][k_of == j])
+    nm$CMT &lt;- ifelse(k_of &gt; 0, k_of, length(dose_cols) + 1L); col$AMT &lt;- "AMT"; col$CMT &lt;- "CMT"      # observations: the next number
+    note(sprintf("Dose columns: %s -&gt; one dose point each (numbered %s; observations %d).", paste(dose_cols, collapse = ", "),
+                 paste(seq_along(dose_cols), collapse = ", "), length(dose_cols) + 1L))
+    if (any(reps &gt; 1)) note(sprintf("%d row(s) with several doses were written as one record per dose.", sum(reps &gt; 1)))
+  } else col$AMT  &lt;- ask_col("AMT",  nms, find_col(nms, c("AMT", "DOSE")), TRUE)
   col$DV   &lt;- ask_col("DV",   nms, find_col(nms, c("DV", "CONC", "ODV")), TRUE)
   col$MDV  &lt;- ask_col("MDV",  nms, find_col(nms, "MDV"))
   col$DVID &lt;- ask_col("DVID", nms, find_col(nms, c("DVID", "TYPE", "YTYPE")))
@@ -476,7 +656,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     if (any(flag)) {
       cat(sprintf("\n  %d records are flagged in column '%s' (NONMEM IGNORE).\n", sum(flag), ccol))
       if (ask_yn("  Exclude these records?", "y")) {
-        nm &lt;- nm[!flag, , drop = FALSE]
+        nm &lt;- nm[!flag, , drop = FALSE]; orig_row &lt;- orig_row[!flag]
         note(sprintf("Excluded %d records flagged in column %s.", sum(flag), ccol))
       }
     }
@@ -552,10 +732,29 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   if (length(obs_cmts0)) for (k in dose_cmts) cat(sprintf("  CMT %s: %s\n", k,
     if (is_depot(k)) "doses with NO observation in this CMT -&gt; proposed as an ABSORPTION depot (Aa, oral / sc / im ...)"
     else "doses into an observed CMT -&gt; proposed as the CENTRAL compartment (A1, IV)"))
+  # what each dosing CMT is: from the define file (codes of CMT, or the description of its own dose column); not written
+  # there -&gt; ASKED, because an oral and a subcutaneous depot cannot be told apart from the data
+  cmt_doses &lt;- .nm_define_codes(.nm_define_get(def, col$CMT), "dose")
+  meaning &lt;- vapply(seq_along(dose_cmts), function(j) { k &lt;- dose_cmts[j]
+    if (length(dose_cols)) { t &lt;- .nm_define_get(def, dose_cols[k]); if (nzchar(t)) t else dose_cols[k] } else {
+      v &lt;- cmt_doses[as.character(k)]; if (!is.na(v)) unname(v) else if (length(dose_cmts) == 1L) .nm_define_get(def, col$AMT) else "" } }, "")
+  route &lt;- vapply(meaning, .nm_route, "", USE.NAMES = FALSE)
+  for (j in seq_along(dose_cmts)) {
+    k &lt;- dose_cmts[j]; lab &lt;- if (length(dose_cols)) dose_cols[k] else paste("CMT", k)
+    if (nzchar(route[j])) { cat(sprintf("\n  %s: %s  -&gt; route: %s\n", lab, meaning[j], .NM_ROUTES[[route[j]]])); next }
+    if (nzchar(meaning[j])) cat(sprintf("\n  %s: %s\n", lab, meaning[j]))
+    guess &lt;- if (is_depot(k)) { if (sum(vapply(dose_cmts, is_depot, logical(1))) &gt; 1L) 5 else 1 } else if (k %in% obs_cmts0) 4 else 5
+    r &lt;- names(.NM_ROUTES)[ask_choice(sprintf("What is the route of the doses into %s? (the data cannot say it)", lab), unname(.NM_ROUTES), guess, key = paste0("route_", k))]
+    if (r != "other") route[j] &lt;- r }
+  n_ev &lt;- sum(route %in% c("oral", "sc", "im"))
+  name_dp &lt;- function(j, k) {                             # A1 = IV; Aa = the only extravascular dose, else Aa_oral, Aa_sc ...
+    b &lt;- if (!nzchar(route[j])) default_dp(j, k) else if (route[j] == "iv") "A1" else if (n_ev == 1L) "Aa" else paste0("Aa_", route[j])
+    n &lt;- b; i &lt;- 1L; while (toupper(n) %in% toupper(taken)) { i &lt;- i + 1L; n &lt;- paste0(b, if (grepl("[0-9]$", b)) "_", i) }; n }
   for (j in seq_along(dose_cmts)) {
     k &lt;- dose_cmts[j]
-    cat(sprintf("\n  -- Dosing CMT %s  (%s)\n", k, dose_tab$input_type[j]))
-    dp &lt;- ask_name(sprintf("  RsNLME dose-point name for CMT %s", k), default_dp(j, k), taken)
+    cat(sprintf("\n  -- Dosing CMT %s  (%s)%s\n", k, dose_tab$input_type[j], if (nzchar(route[j])) paste0("  route: ", route[j]) else ""))
+    if (length(dose_cols)) cat("     column", dose_cols[k], "\n")
+    dp &lt;- ask_name(sprintf("  RsNLME dose-point name for CMT %s%s", k, if (length(dose_cols)) sprintf(" (%s)", dose_cols[k]) else if (nzchar(route[j])) sprintf(" (%s)", route[j]) else ""), name_dp(j, k), taken)
     taken &lt;- c(taken, dp)
     i &lt;- is_dose &amp; cmt == k
     r &lt;- rate_v[i]
@@ -573,7 +772,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
       cat("  RATE = -1: rate is estimated in the model (NONMEM R", k, ").\n", sep = "")
       inf &lt;- "modelled_rate"
     }
-    dosing[[j]] &lt;- list(CMT = k, dosepoint = dp, infusion = inf,
+    dosing[[j]] &lt;- list(CMT = k, dosepoint = dp, infusion = inf, route = route[j], meaning = meaning[j],
                         rate_col = if (inf == "rate") paste0(dp, "_Rate") else "",
                         dur_col  = if (inf == "duration") paste0(dp, "_Duration") else "")  # names match the .mmdl generator defaults
     taken &lt;- c(taken, dosing[[j]]$rate_col, dosing[[j]]$dur_col)
@@ -618,9 +817,13 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   names(resp_tab)[1] &lt;- key_nm
   print(resp_tab, row.names = FALSE)
 
+  # what each observed CMT / DVID is, when the define file says it
+  obs_codes &lt;- .nm_define_codes(.nm_define_get(def, key_nm), "obs")
   responses &lt;- list()
   for (j in seq_along(resp_ids)) {
     k &lt;- resp_ids[j]
+    mean_k &lt;- unname(obs_codes[as.character(k)]); if (is.na(mean_k)) mean_k &lt;- if (length(resp_ids) == 1) .nm_define_get(def, col$DV) else ""
+    if (nzchar(mean_k)) cat(sprintf("\n  %s = %s: %s\n", key_nm, k, mean_k))
     # neutral suggestion tied to the NONMEM CMT/DVID value (e.g. Obs2, Obs4)
     # one response only: CObs, the name every PK model of the library observes (no renaming later)
     def_nm &lt;- if (length(resp_ids) == 1) "CObs" else paste0("Obs", gsub("[^A-Za-z0-9_]", "_", as.character(k)))
@@ -628,7 +831,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     nmj &lt;- ask_name(sprintf("  RsNLME response name for %s = %s (e.g. PARENT, MET, EFFECT)", key_nm, k),
                     def_nm, taken)
     taken &lt;- c(taken, nmj)
-    responses[[j]] &lt;- list(key = key_nm, value = k, name = nmj)
+    responses[[j]] &lt;- list(key = key_nm, value = k, name = nmj, meaning = mean_k)
   }
 
   ## ---------------------------------------------------------------------
@@ -704,8 +907,8 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   # every NONMEM column except the ID and the time (always in the dataset): the user picks the ones to keep (all by default).
   # Kept: AMT, DV, EVID, CMT, RATE, MDV as &lt;name&gt;_NM (the dataset has its own dose / response / MDV columns); the others
   # under their own name (covariates, flags, the NONMEM TIME when TAFD is the time ...).
-  used &lt;- unique(c(col$ID, col$TIME, col$MDV))
-  extra &lt;- setdiff(nms, c(col$ID, col$TIME))
+  used &lt;- unique(c(col$ID, col$TIME, col$MDV, dose_cols))      # (separate dose columns became the dose points)
+  extra &lt;- setdiff(nms, c(col$ID, col$TIME, dose_cols))
   keep_mdv_nm &lt;- TRUE
   if (length(extra)) {
     section("Q5b - NONMEM COLUMNS TO KEEP")
@@ -743,7 +946,7 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     out[[nv]] &lt;- nm[[v]]
   }
   if (keep_mdv_nm) out$MDV_NM &lt;- mdv
-  out$ORIG_ROW &lt;- seq_len(n)
+  out$ORIG_ROW &lt;- orig_row
 
   keep &lt;- rep(TRUE, n)
   if (length(other_evid)) {
@@ -849,7 +1052,36 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   write.csv(out, out_file, row.names = FALSE, na = "")
   base &lt;- sub("\\.csv$", "", out_file, ignore.case = TRUE)
 
+  # the define file of the RsNLME dataset (every column: name, description, units). Units or descriptions that you wrote in an
+  # earlier version of it are kept where this run has none.
+  dsc &lt;- function(k) .nm_define_get(def, k); un &lt;- function(k) .nm_define_get(def, k, "units")
+  oneline &lt;- function(...) gsub("[[:space:]]+", " ", trimws(paste0(...)))
+  dv_units &lt;- .nm_define_codes(un(col$DV)); amt_unit &lt;- function(d) if (length(dose_cols)) un(dose_cols[d$CMT]) else { v &lt;- .nm_define_codes(un(col$AMT))[as.character(d$CMT)]; if (is.na(v)) un(col$AMT) else unname(v) }
+  obs_unit &lt;- function(r) { v &lt;- dv_units[as.character(r$value)]; if (is.na(v)) un(col$DV) else unname(v) }
+  per &lt;- function(a, b) if (nzchar(a) &amp;&amp; nzchar(b)) paste0(a, "/", b) else ""
+  D &lt;- list(); add &lt;- function(k, d, u = "") D[[length(D) + 1L]] &lt;&lt;- data.frame(name = k, description = d, units = u, stringsAsFactors = FALSE)
+  add("ID", if (nzchar(dsc(col$ID))) dsc(col$ID) else "Subject identifier"); add(tname, if (nzchar(dsc(col$TIME))) dsc(col$TIME) else "Time of the record", un(col$TIME))
+  add("RECORD_TYPE", "Kind of record: &lt;dose point&gt;_DOSE for a dose, or the name of the response")
+  for (d in dosing) { src &lt;- if (length(dose_cols)) paste("column", dose_cols[d$CMT]) else paste("CMT", d$CMT)
+    add(d$dosepoint, oneline("Dose amount", if (nzchar(d$route)) paste0(", route: ", .NM_ROUTES[[d$route]]), " (NONMEM ", src, ").", if (nzchar(d$meaning) &amp;&amp; !identical(d$meaning, dose_cols[d$CMT])) paste0(" ", d$meaning)), amt_unit(d))
+    if (nzchar(d$rate_col)) add(d$rate_col, paste("Infusion rate of", d$dosepoint), per(amt_unit(d), un(col$TIME)))
+    if (nzchar(d$dur_col)) add(d$dur_col, paste("Infusion duration of", d$dosepoint), un(col$TIME)) }
+  for (r in responses) add(r$name, oneline(if (nzchar(r$meaning)) r$meaning else "Observed response", " (NONMEM ", r$key, " = ", r$value, ")"), obs_unit(r))
+  add("MDV", "1 = not used in the fit, 0 = used")
+  for (v in setdiff(names(out), vapply(D, function(z) z$name, ""))) { o &lt;- if (v %in% nms) v else sub("_NM$", "", v)
+    add(v, if (v == "ORIG_ROW") "Row number in the NONMEM dataset" else if (v == "MDV_NM") "MDV of the NONMEM dataset, before the rule of step 2" else
+             if (o != v) oneline("NONMEM column ", o, if (nzchar(dsc(o))) paste0(": ", dsc(o))) else dsc(v), un(o)) }
+  D &lt;- do.call(rbind, D); D &lt;- D[match(names(out), D$name), , drop = FALSE]; own &lt;- paste0(base, "_define.csv")
+  old &lt;- if (file.exists(own)) tryCatch(.nm_define_read(own), error = function(e) NULL)
+  if (!is.null(old)) for (w in c("description", "units")) { i &lt;- match(D$name, old$name); k &lt;- !nzchar(D[[w]]) &amp; !is.na(i); D[[w]][k] &lt;- old[[w]][i[k]] }
+  .nm_define_write(D, own); def_path &lt;- normalizePath(own, winslash = "/")
+  # units: dose against concentration (information; the values are not changed here)
+  uc &lt;- lapply(dosing, function(d) .nm_unit_check(D$units[D$name == d$dosepoint], D$units[D$name == responses[[1]]$name]))
+  bad_units &lt;- any(vapply(uc, function(z) !is.null(z) &amp;&amp; !z$ok, logical(1)))
+  for (t in unique(unlist(lapply(uc, `[[`, "text")))) note(t)
+
   mapping &lt;- list(
+    define       = D,
     created      = format(Sys.time()),
     R_version    = R.version.string,
     input_file   = normalizePath(in_file, winslash = "/"),
@@ -863,7 +1095,8 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     id_col = "ID", time_col = tname, mdv_col = "MDV",
     answers      = as.list(.ans_env$log)
   )
-  saveRDS(mapping, paste0(base, "_mapping.rds"))
+  save_map &lt;- function() { mapping$answers &lt;&lt;- as.list(.ans_env$log); saveRDS(mapping, paste0(base, "_mapping.rds")) }
+  save_map()
 
   log_lines &lt;- c(
     "STEP 2 - NONMEM -&gt; RsNLME DATASET QC LOG",
@@ -871,7 +1104,8 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
     paste("R           :", mapping$R_version),
     paste("Input       :", mapping$input_file),
     paste("Output      :", mapping$output_file),
-    sprintf("Records     : NONMEM %d -&gt; RsNLME %d", n, nrow(out)), "",
+    sprintf("Records     : NONMEM %d -&gt; RsNLME %d", n_file, nrow(out)),
+    paste("Define file :", if (is.null(def)) "none given" else .nm_define_file(in_file), "-&gt; written:", basename(own)), "",
     "DOSE POINTS:",
     sapply(dosing, function(d) sprintf("  CMT %s -&gt; %s  (input: %s%s)", d$CMT, d$dosepoint, d$infusion,
                                        if (nzchar(d$dur_col)) paste0(", column ", d$dur_col)
@@ -885,7 +1119,8 @@ nm_to_rsnlme &lt;- function(answers = NULL) {
   writeLines(log_lines, paste0(base, "_QC_log.txt"))
 
   cat("\n  Written:\n   ", out_file, "\n   ", paste0(base, "_mapping.rds"),
-      "  (column mapping, for reference)\n   ", paste0(base, "_QC_log.txt"), "\n", sep = "")
+      "  (column mapping, for reference)\n   ", own, "  (define file: name, description, units of every column)\n   ", paste0(base, "_QC_log.txt"), "\n", sep = "")
+  offer_data_tools(out_file, bad_units); save_map()
   cat("\n  STEP 2 complete. Next: STEP 3 - step3_make_mmdl_from_mdl.R (.mdl + this dataset -&gt; .mmdl).\n")
   invisible(list(data = out, mapping = mapping))
 }

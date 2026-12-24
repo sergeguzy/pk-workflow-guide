@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 11 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>From raw files to the dataset of the model</b></p><ul>
-<li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">79 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/28_data_tools.html">28. Data tools: from raw files to the dataset of the model</a> (<a href="../scripts/28_data_tools.R" download>.R</a>)<br><span class="ok">79 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 </ul><p><b>In the app:</b> tab 11.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
 <p><b>In RStudio:</b></p><ul>
@@ -86,7 +86,7 @@
 </ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "28"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
 <p><b>What to look for:</b> The numbers of rows before and after each operation.</p></div></details>
 <h1>8. Tab 11 Data tools: from raw files to the dataset of the model</h1>
-<p><strong>When to use it.</strong> If you already have a NONMEM dataset, tab 2 converts it, and you can skip this tab. If the data come as several raw files (concentrations from the laboratory, doses from the clinic, demographics in another file, values written as “BQL” or “&lt;0.5”), this tab turns them into one dataset that is ready for the model. It does what the data objects of Phoenix do: filter, transform, join, merge, BQL rules, stack, pivot, statistics, and more.</p>
+<p><strong>When to use it.</strong> To change the RsNLME dataset made in tab 2 (see “Changing the dataset of tab 2” below), or to build a dataset from raw files. If the data come as several raw files (concentrations from the laboratory, doses from the clinic, demographics in another file, values written as “BQL” or “&lt;0.5”), this tab turns them into one dataset that is ready for the model. It does what the data objects of Phoenix do: filter, transform, join, merge, BQL rules, stack, pivot, statistics, and more.</p>
 <p><strong>The picture.</strong> Think of a kitchen recipe. The files are the ingredients. Each <strong>step</strong> takes one or more datasets and makes a new one, for example “conc2 = the concentrations with BQL replaced by 0”, then “pk = conc2 joined with the demographics”. The list of steps is the <strong>recipe</strong>. It is saved with the project, it can be run again when new files arrive, and it writes an R script that does exactly the same, so anyone can check it (QC).</p>
 <p><strong>The panels (left side).</strong></p>
 <ol type="1">
@@ -95,7 +95,14 @@
 <li><strong>The steps.</strong> The recipe in order, with arrows to move a step and a cross to delete it. Deleting a step also deletes the steps that use its result.</li>
 <li><strong>Save, R script, use.</strong> <strong>Save</strong> writes, in the <code>data_tools</code> folder of the project: the recipe (<code>&lt;name&gt;.json</code>), its R script (<code>&lt;name&gt;.R</code>) and every dataset made (<code>&lt;name&gt;_&lt;dataset&gt;.csv</code>, units in <code>_units.csv</code>). <strong>Open</strong> reloads a recipe; if a file has moved, remove it and add the new one under the same name. <strong>Use it in the Model builder</strong> writes the chosen dataset and loads it in tab 4.</li>
 </ol>
-<p>The right side shows any dataset: <strong>Rows</strong> (sortable, with a search box per column) and <strong>Columns</strong> (type, unit, number of missing values, number of different values, range).</p>
+<p><strong>Changing the dataset of tab 2.</strong> At its end, tab 2 asks whether you want to use the Data tools. Answer Yes and this tab opens with the RsNLME dataset, its units and its descriptions already loaded.</p>
+<ol type="1">
+<li>The original is copied to <code>data_tools/original/</code> of the project and is never written again. Your steps work on that copy.</li>
+<li>Add the steps you need (panel 2), e.g. convert <code>CObs</code> from ng/mL to mg/L.</li>
+<li><strong>Keep the changed dataset</strong> (blue box at the top right) writes a <strong>new</strong> file next to the first one, <code>&lt;name&gt;_changed.csv</code>. The next time it is <code>&lt;name&gt;_changed_2.csv</code>: no version is replaced. Its define file and its column mapping are written too, and tab 3 proposes this dataset.</li>
+<li>Every change adds one line to <code>data_tools/dataset_changes.csv</code>: the date, the original and the changed file with their checksums (md5: a number that changes when the file changes), rows and columns before and after, and the steps. The R script of the recipe does the same steps again.</li>
+</ol>
+<p>The right side shows any dataset: <strong>Rows</strong> (sortable, with a search box per column) and <strong>Columns</strong> (description and unit from the define file, type, number of missing values, number of different values, range).</p>
 <p><strong>The steps.</strong></p>
 <table>
 <colgroup>

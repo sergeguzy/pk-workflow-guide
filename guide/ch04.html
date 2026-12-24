@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: a complete population PK analysis, step by step - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -150,12 +150,12 @@
 <h3 id="step-3.-convert-the-dataset-tab-2-dataset">Step 3. Convert the dataset (tab 2 Dataset)</h3>
 <p>The NONMEM version of the data is <code>data_nonmem.csv</code> (columns ID, TIME, AMT, DV, EVID, MDV, CMT, DVID, WT, SEX, AGE, DOSE, ARM; CMT 1 = depot, CMT 2 = central).</p>
 <ol type="1">
-<li>Click <strong>Start</strong>. Answer “Which dataset do you have?” with “A NONMEM dataset -&gt; convert it to an RsNLME dataset”, and pick <code>data_nonmem.csv</code> with “Browse …”, then “Use this file”.</li>
+<li>Click <strong>Start</strong>. Answer “Which dataset do you have?” with “A NONMEM dataset -&gt; convert it to an RsNLME dataset”, and pick <code>data_nonmem.csv</code> with “Browse …”, then “Use this file”. This example has no define file: answer <strong>No</strong>.</li>
 <li>The standard columns are recognised (ID, TIME, EVID, CMT, AMT, DV, MDV, DVID): accept them.</li>
-<li>Dosing: the doses are in CMT 1, a depot. Accept the proposed dose-point name <strong>Aa</strong>.</li>
+<li>Dosing: the doses are in CMT 1, a depot. Its route is oral. Accept the proposed dose-point name <strong>Aa</strong>.</li>
 <li>Responses: the observations are in CMT 2. The proposed name is <strong>CObs</strong> (one response: the name the PK models of the library observe); accept it.</li>
 <li>“Set MDV = 1 (exclude from fit) for:” keep “observations at TIME = 0”.</li>
-<li>Read the QC checks (all PASS), and save: the proposed file is <code>data_rsnlme.csv</code> in the project folder. You get the RsNLME dataset, its <code>_mapping.rds</code> (used by step 3) and a <code>_QC_log.txt</code>.</li>
+<li>Read the QC checks (all PASS), and save: the proposed file is <code>data_rsnlme.csv</code> in the project folder. You get the RsNLME dataset, its <code>_mapping.rds</code> (used by step 3) and a <code>_QC_log.txt</code>. “Do you want to use the Data tools …?” <strong>No</strong>.</li>
 </ol>
 <p><code>data.csv</code> in the example folder is the same data already converted: you can use it directly in the next step.</p>
 <h3 id="step-4.-explore-the-data-and-run-the-nca-tab-3-model">Step 4. Explore the data and run the NCA (tab 3 Model)</h3>
@@ -202,7 +202,7 @@
 <p><em>Steps, from <a href="../examples/00_tutorial_pk/steps.txt"><code>steps.txt</code> of example 00_tutorial_pk</a>:</em></p>
 <ol type="1">
 <li>Tab 1 Setup: every row green (‘Check again’). Project window: New project, ‘Create and open’.</li>
-<li>Tab 2 Dataset: Start; ‘A NONMEM dataset -&gt; convert it’; data_nonmem.csv of this folder; columns ID TIME EVID CMT AMT DV MDV DVID proposed; CMT 1 -&gt; Aa; CMT 2 -&gt; CObs (proposed); save: the proposed <project>/data_rsnlme.csv.</li>
+<li>Tab 2 Dataset: Start; ‘A NONMEM dataset -&gt; convert it’; data_nonmem.csv of this folder; no define file (No); columns ID TIME EVID CMT AMT DV MDV DVID proposed; route of CMT 1: oral; CMT 1 -&gt; Aa; CMT 2 -&gt; CObs (proposed); save: the proposed <project>/data_rsnlme.csv; Data tools: No.</li>
 <li>Tab 3 Model: Start; .mdl? No; R; ‘Use the dataset of step 2: …?’ Yes; ID, TIME, CObs; covariates WT, AGE (continuous), SEX, DOSE (categorical); ARM (text) only as a stratum.</li>
 <li>‘Use the Model builder?’ Yes; NCA: first dose, extravascular, stratum DOSE -&gt; the Model builder opens with the data, the mapping, the covariates and CL, V, Ka of the NCA.</li>
 <li>Model builder: Library: PK model ‘PK - 1 compartment, oral’, PD ‘No PD’ -&gt; ‘Build the PK/PD model’ (‘Start from the NCA?’ Yes; covariates kept) = A_1cmt_oral.mdl (values aside); 3 Initial estimates: ‘A. Pre-fit the PK’, Write these values; Run (FOCE-ELS); answer step 3 (SE, VPC by DOSE).</li>

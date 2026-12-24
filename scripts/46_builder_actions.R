@@ -59,7 +59,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#>>> QC piece B03: lines 1395-4729 of model_builder.R
+#>>> QC piece B03: lines 1395-4735 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -351,7 +351,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                                                          type = "warning", duration = 12) } }) }) })
     root0 <- get0("ROOT", ifnotfound = dirname(getwd()))
     ex_files <- local({ f <- unlist(lapply(file.path(root0, c("data_nonmem", "example_data")), list.files, pattern = "\\.csv$", full.names = TRUE))
-      f <- f[!grepl("true_param", basename(f))]; stats::setNames(normalizePath(f, winslash = "/"), basename(f)) })
+      f <- f[!grepl("true_param|_define[.]csv$", basename(f))]; stats::setNames(normalizePath(f, winslash = "/"), basename(f)) })
     # the app file carries no datasets: the practice datasets are on the online user guide (datasets/list.txt), downloaded
     # into PK_workflow/example_data when picked (the list is kept there too, so it also shows without internet)
     # one folder for all projects: <the unpacked PK_workflow folder>/example_data, also listed above (= on the disk next time)
@@ -363,7 +363,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
                        on.exit(close(con), add = TRUE); readLines(con, warn = FALSE) }, error = function(e) character(0))
       nm <- grep("^sim_[A-Za-z0-9_.-]+\\.csv$", nm, value = TRUE)
       if (length(nm)) writeLines(nm, lf) else if (file.exists(lf)) nm <- readLines(lf, warn = FALSE)
-      nm <- setdiff(nm[!grepl("true_param", nm)], names(ex_files))
+      nm <- setdiff(nm[!grepl("true_param|_define[.]csv$", nm)], names(ex_files))
       here <- file.exists(file.path(ex_dir, nm))   # downloaded before: opened from the disk
       if (length(nm)) ex_files <<- c(ex_files, stats::setNames(ifelse(here, normalizePath(file.path(ex_dir, nm), winslash = "/", mustWork = FALSE),
                                                                       paste0("online:", nm)), nm))
@@ -374,7 +374,7 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         showNotification(paste("Downloading", nm, "from the online user guide ..."), id = "dlex", duration = NULL)
         ok <- tryCatch({ op <- options(timeout = 60); on.exit(options(op))
           # the dataset, and its true values when there are some
-          for (g in unique(c(nm, sub("_(nonmem|rsnlme)\\.csv$", "_true_parameters.csv", nm)))) {
+          for (g in unique(c(nm, sub("_(nonmem|rsnlme)\\.csv$", "_true_parameters.csv", nm), if (any(readLines(file.path(ex_dir, "list.txt"), warn = FALSE) == sub("[.]csv$", "_define.csv", nm))) sub("[.]csv$", "_define.csv", nm)))) {
             gf <- file.path(ex_dir, g)
             r <- try(utils::download.file(paste0(sub("/?$", "/", gurl), "datasets/", g), gf, mode = "wb", quiet = TRUE), silent = TRUE)
             if (inherits(r, "try-error") && file.exists(gf)) unlink(gf) }
@@ -401,9 +401,15 @@ mb_server <- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_st
         if (length(bq)) stats::setNames(paste0("BQL flag of ", bq, " (1 = below the LLOQ)"), paste0(bq, "BQL")),
         nl("covariate", pml_covs()), MDV = "MDV (optional)",
         vapply(MB_DOSING, `[[`, "", "label")) })
+    # the define file of the dataset (<dataset>_define.csv next to it): what each column is, shown over the mapping
+    def_tab <- function(D) { if (!exists("dt_define_read")) return(NULL); f <- tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL); if (is.null(f)) return(NULL)
+      f <- f[f$name %in% names(utils::read.csv(D$path, nrows = 1, check.names = FALSE)) & nzchar(paste0(f$description, f$units)), , drop = FALSE]; if (!nrow(f)) return(NULL)
+      tags$details(class = "small mt-2", open = NA, tags$summary(tags$b("What each column is"), " (define file)"),
+        div(style = "max-height: 220px; overflow: auto;", tags$table(class = "table table-sm mb-1", tags$thead(tags$tr(tags$th("Column"), tags$th("Description"), tags$th("Units"))),
+          tags$tbody(lapply(seq_len(nrow(f)), function(i) tags$tr(tags$td(tags$code(f$name[i])), tags$td(f$description[i]), tags$td(f$units[i]))))))) }
     output$dat_map <- renderUI({ D <- dat(); req(D); it <- map_items(); cols <- names(D$d)
       am <- auto_map(cols)
-      tagList(div(class = "small fw-bold mt-2", "Mapping: model -> dataset column"),
+      tagList(def_tab(D), div(class = "small fw-bold mt-2", "Mapping: model -> dataset column"),
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur <- isolate(input[[mapid(k)]]); sel <- if (!is.null(cur) && cur %in% c("", cols)) cur else mb_get(am, k)
           mo <- mk_cov_obs()[k]; if (!is.na(mo) && !nzchar(sel %||% "")) sel <- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response

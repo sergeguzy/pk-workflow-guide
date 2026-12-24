@@ -19,7 +19,9 @@
 #             dt_stats, dt_table, dt_ratios, dt_dupl, dt_gmin, dt_gndist,
 #             dt_parse_datetime, dt_datetime, dt_nlmeds, dt_fill_vec, dt_fill, dt_derive,
 #             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
-#             %dt_or%, dt_script, dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
+#             %dt_or%, dt_script, dt_save, dt_load, dt_define_file, dt_define_read,
+#             dt_define_write, dt_source, dt_renamed, dt_descriptions, dt_keep_original,
+#             dt_finish, dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #>>> QC whole file
@@ -620,6 +622,59 @@ DT_OPS_LAB <- list("Phoenix data tools" = DT_OPS_LAB, "Data management: raw file
   "Derived covariates: BMI, BSA, creatinine clearance, eGFR, ideal weight" = "derive", "Recode: values through a lookup table (e.g. M = 0, F = 1)" = "recode",
   "Classes: cut a number into classes (e.g. weight < 50, 50-80, >= 80)" = "bin"))
 
+# ---- the define file of a dataset (<dataset>_define.csv next to it: name, description, units; written by step 2 or by the user)
+dt_define_file <- function(path) paste0(sub("\\.[^.\\/]*$", "", path), "_define.csv")
+dt_define_read <- function(path) { if (!file.exists(path)) return(NULL)
+  d <- tryCatch(dt_read(path), error = function(e) NULL); if (is.null(d) || ncol(d) < 2L || !nrow(d)) return(NULL)
+  g <- function(i) { v <- if (i <= ncol(d)) as.character(d[[i]]) else rep("", nrow(d)); v[is.na(v)] <- ""; b <- !validUTF8(v); v[b] <- iconv(v[b], "latin1", "UTF-8"); trimws(v) }
+  r <- data.frame(name = sub("^#", "", g(1L)), description = g(2L), units = g(3L), stringsAsFactors = FALSE); r[nzchar(r$name) & !duplicated(r$name), , drop = FALSE] }
+dt_define_write <- function(def, path) { l <- c("name,description,units", apply(def[c("name", "description", "units")], 1, function(v) paste0("\"", gsub("\"", "\"\"", v), "\"", collapse = ",")))
+  con <- file(path, "wb"); on.exit(close(con)); writeLines(enc2utf8(l), con, sep = "\r\n", useBytes = TRUE); invisible(path) }
+# a source of a recipe with the units and descriptions of its define file
+dt_source <- function(name, path, def = dt_define_read(dt_define_file(path))) { s <- list(name = name, path = normalizePath(path, winslash = "/")); if (is.null(def)) return(s)
+  cn <- names(dt_read(path)); def <- def[def$name %in% cn, , drop = FALSE]; u <- def[nzchar(def$units), ]; x <- def[nzchar(def$description), ]
+  if (nrow(u)) s$units <- as.list(stats::setNames(u$units, u$name)); if (nrow(x)) s$desc <- as.list(stats::setNames(x$description, x$name)); s }
+# old name -> new name of the columns renamed by the Properties steps of a recipe
+dt_renamed <- function(recipe) { r <- character(0); for (s in recipe$steps) if (identical(s$op, "props") && is.data.frame(s$args$cols)) { C <- s$args$cols; k <- nzchar(C$new) & C$new != C$col
+    for (i in which(k)) { h <- r == C$col[i]; if (any(h)) r[h] <- C$new[i] else r[C$col[i]] <- C$new[i] } }; r }
+# descriptions of the columns of the datasets of a recipe (those of the sources, also under the new names)
+dt_descriptions <- function(recipe) { d <- character(0); for (s in recipe$sources) { x <- unlist(s$desc); d <- c(d, x[setdiff(names(x), names(d))]) }
+  r <- dt_renamed(recipe); r <- r[names(r) %in% names(d)]; if (length(r)) d <- c(d, stats::setNames(d[names(r)], r)); d[!duplicated(names(d))] }
+# THE ORIGINAL IS KEPT: a copy of the RsNLME dataset (+ its define file) in <folder>/original/, never written again. The same content
+# is not copied twice; another content under the same name gets the next number. Returns the path of the copy.
+dt_keep_original <- function(path, folder, define = "") { od <- file.path(folder, "original"); dir.create(od, recursive = TRUE, showWarnings = FALSE)
+  st <- tools::file_path_sans_ext(basename(path)); md <- unname(tools::md5sum(path)); i <- 1L
+  repeat { f <- file.path(od, paste0(st, "_original", if (i > 1L) paste0("_", i), ".csv")); if (!file.exists(f)) break
+    if (identical(unname(tools::md5sum(f)), md)) break; i <- i + 1L }
+  if (!file.exists(f) && !(file.copy(path, f) && identical(unname(tools::md5sum(f)), md))) stop("the original dataset could not be copied to ", od, call. = FALSE)
+  if (!nzchar(define) || !file.exists(define)) define <- dt_define_file(path)
+  if (file.exists(define)) file.copy(define, dt_define_file(f), overwrite = TRUE)          # (a description corrected later is taken)
+  normalizePath(f, winslash = "/") }
+# writes the changed dataset as a NEW file <name>_changed[_n].csv in out_dir, with its define file, its mapping (step 3 proposes it) and one
+# line in dataset_changes.csv (when, original and changed file with their md5 and size, the steps, the R script)
+dt_finish <- function(recipe, D, ds, ho, out_dir, folder, steps_txt = "") { d <- D[[ds]]; if (!is.data.frame(d) || !nrow(d)) stop("the dataset is empty", call. = FALSE)
+  if (!identical(unname(tools::md5sum(ho$original)), ho$md5)) stop("the original dataset was changed on the disk since it was kept: ", ho$original, call. = FALSE)
+  st <- tools::file_path_sans_ext(basename(ho$path)); st <- sub("_changed(_[0-9]+)?$", "", st); i <- 1L
+  repeat { f <- file.path(out_dir, paste0(st, "_changed", if (i > 1L) paste0("_", i), ".csv")); if (!file.exists(f)) break; i <- i + 1L }
+  u <- dt_units(d); ds0 <- dt_descriptions(recipe); mp <- ho$mapping; ren <- dt_renamed(recipe); nn <- function(k) { if (!length(k) || is.null(k)) return(k); if (k %in% names(d)) k else if (k %in% names(ren)) unname(ren[k]) else k }
+  dt_write(dt_set_units(d, character(0)), f)
+  def <- data.frame(name = names(d), description = unname(ifelse(names(d) %in% names(ds0), ds0[names(d)], "Made in the Data tools")), units = unname(ifelse(names(d) %in% names(u), u[names(d)], "")), stringsAsFactors = FALSE)
+  dt_define_write(def, dt_define_file(f))
+  has <- function(k) length(k) == 1L && k %in% names(d); g <- function(x) intersect(x, names(d))[1]
+  id <- nn(mp$id_col); if (!has(id)) id <- g(c("ID", "USUBJID", "SUBJ")); tm <- nn(mp$time_col); if (!has(tm)) tm <- g(c("TIME", "TAFD")); mv <- nn(mp$mdv_col); if (!has(mv)) mv <- g("MDV")
+  dos <- lapply(mp$dosing, function(z) { for (k in c("dosepoint", "rate_col", "dur_col")) if (length(z[[k]]) && nzchar(z[[k]])) z[[k]] <- nn(z[[k]]); z }); dos <- Filter(function(z) has(z$dosepoint), dos)
+  rsp <- lapply(mp$responses, function(z) { z$name <- nn(z$name); z }); rsp <- Filter(function(z) has(z$name), rsp)
+  lost <- setdiff(c(vapply(mp$dosing, `[[`, "", "dosepoint"), vapply(mp$responses, `[[`, "", "name")), c(vapply(dos, `[[`, "", "dosepoint"), vapply(rsp, `[[`, "", "name"), names(ren)))
+  saveRDS(list(created = format(Sys.time()), start_type = "changed in the Data tools", input_file = ho$original, output_file = normalizePath(f, winslash = "/"), define = def,
+               id_col = if (is.na(id)) NULL else id, time_col = if (is.na(tm)) NULL else tm, mdv_col = if (is.na(mv)) NULL else mv, dosing = dos, responses = rsp),
+          paste0(tools::file_path_sans_ext(f), "_mapping.rds"))
+  o <- dt_read(ho$original); lg <- file.path(folder, "dataset_changes.csv")
+  L <- data.frame(when = format(Sys.time(), "%Y-%m-%d %H:%M:%S"), original_file = ho$original, original_md5 = ho$md5, original_rows = nrow(o), original_columns = ncol(o),
+                  changed_file = normalizePath(f, winslash = "/"), changed_md5 = unname(tools::md5sum(f)), changed_rows = nrow(d), changed_columns = ncol(d),
+                  steps = paste(steps_txt, collapse = " | "), r_script = file.path(folder, paste0(recipe$name, ".R")), stringsAsFactors = FALSE)
+  utils::write.table(L, lg, sep = ",", row.names = FALSE, col.names = !file.exists(lg), append = file.exists(lg), qmethod = "double")
+  list(file = normalizePath(f, winslash = "/"), log = lg, lost = lost, rows = c(nrow(o), nrow(d)), cols = c(ncol(o), ncol(d))) }
+
 dt_row <- function(...) div(class = "d-flex gap-2 align-items-end flex-wrap", lapply(list(...), function(x) div(style = "flex: 1 1 150px; min-width: 0;", x)))
 dt_note <- function(...) div(class = "small text-muted mb-2", ...)
 dt_ui <- function(id) { ns <- NS(id)
@@ -649,11 +704,12 @@ dt_ui <- function(id) { ns <- NS(id)
               actionButton(ns("clear"), "New recipe", class = "btn-outline-secondary btn-sm", icon = icon("file"))),
           tags$hr(), selectInput(ns("use_ds"), "Dataset to use in the Model builder", NULL, width = "100%"),
           div(class = "pk-btns", actionButton(ns("use_mb"), "Use it in the Model builder", class = "btn-success btn-sm", icon = icon("diagram-project")))))),
-    div(selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
+    div(uiOutput(ns("ho")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
         bslib::navset_card_tab(id = ns("vtab"), bslib::nav_panel("Rows", DT::DTOutput(ns("tbl"))), bslib::nav_panel("Columns", DT::DTOutput(ns("cols"))))))
 }
-dt_server <- function(id, project_dir = function() NULL, data_req = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
-  rv <- reactiveValues(recipe = list(name = "my_data", sources = list(), steps = list()), rules = NULL, pcols = NULL, preview = NULL, msg = "")
+# from_step2: reactiveVal(list(path, define)) - the RsNLME dataset of tab 2 to change here; its original is kept
+dt_server <- function(id, project_dir = function() NULL, data_req = NULL, from_step2 = NULL) moduleServer(id, function(input, output, session) { ns <- session$ns
+  rv <- reactiveValues(recipe = list(name = "my_data", sources = list(), steps = list()), rules = NULL, pcols = NULL, preview = NULL, msg = "", ho = NULL, done = NULL)
   folder <- reactive({ p <- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "data_tools_no_project") else p, "data_tools") })
   cache <- new.env(); memo <- new.env()   # files read and step results kept in memory (a change redoes only what depends on it)
   read_c <- function(p) { k <- paste(p, file.mtime(p)); if (is.null(cache[[k]])) cache[[k]] <- dt_read(p); cache[[k]] }
@@ -664,6 +720,34 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   observe({ n <- dsn(); cur <- isolate(input$view); sel <- if (!is.null(rv$preview)) ".preview" else if (isTRUE(cur %in% n)) cur else utils::tail(n, 1)
     updateSelectInput(session, "view", choices = c(if (!is.null(rv$preview)) c("Preview of the step (not added yet)" = ".preview"), stats::setNames(n, n)), selected = sel)
     cu <- isolate(input$use_ds); updateSelectInput(session, "use_ds", choices = n, selected = if (isTRUE(cu %in% n)) cu else utils::tail(n, 1)) })
+  # ---- the RsNLME dataset of tab 2: its original is kept, the changes make a new dataset
+  save_recipe <- function(r) { fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); jf <- dt_save(r, fd); sf <- file.path(fd, paste0(r$name, ".R")); writeLines(dt_script(r, DT_FILE, fd), sf, useBytes = TRUE); c(jf, sf) }
+  if (!is.null(from_step2)) observeEvent(from_step2(), { h <- from_step2(); p <- h$path; if (!length(p) || !file.exists(p)) { showNotification("The dataset of tab 2 was not found.", type = "error"); return() }
+    old <- rv$recipe; if (length(old$steps)) { old$name <- paste0(old$name, "_", format(Sys.time(), "%H%M%S")); save_recipe(old); rv$saved_n <- (rv$saved_n %dt_or% 0) + 1
+      showNotification(paste("The recipe that was open here is saved as", old$name), type = "message", duration = 10) }
+    of <- tryCatch(dt_keep_original(p, folder(), h$define %dt_or% ""), error = function(e) { showNotification(conditionMessage(e), type = "error", duration = NULL); NULL }); if (is.null(of)) return()
+    mf <- paste0(tools::file_path_sans_ext(p), "_mapping.rds"); mp <- if (file.exists(mf)) tryCatch(readRDS(mf), error = function(e) NULL)
+    st <- make.names(tools::file_path_sans_ext(basename(p))); used <- sub("\\.json$", "", list.files(folder(), "\\.json$")); nm <- paste0(st, "_changes"); i <- 1L; while (nm %in% used) { i <- i + 1L; nm <- paste0(st, "_changes_", i) }
+    rv$ho <- list(path = p, original = of, md5 = unname(tools::md5sum(of)), mapping = mp); rv$done <- NULL; rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL
+    rv$recipe <- list(name = nm, step2 = rv$ho[c("path", "original", "md5")], sources = list(dt_source("rsnlme", of)), steps = list()); updateTextInput(session, "rname", value = nm) }, ignoreInit = TRUE)
+  output$ho <- renderUI({ h <- rv$ho; if (is.null(h)) return(NULL); n <- length(rv$recipe$steps); z <- rv$done
+    div(class = "alert alert-info py-2 px-3 small mb-3",
+      div(tags$b("The RsNLME dataset of tab 2: "), tags$code(basename(h$path)), ". Its original is kept and never changed: ", tags$code(file.path("data_tools", "original", basename(h$original))), "."),
+      div("Add your changes on the left (2 Add a step), then keep the result as a new dataset. ", if (n) tags$b(sprintf("%d step(s) so far.", n)) else "No change yet."),
+      if (n) div(class = "d-flex gap-2 align-items-end flex-wrap mt-2", div(style = "width: 260px;", selectInput(ns("fin_ds"), "Dataset to keep", rev(dsn()), width = "100%")),
+          div(class = "pk-btns mb-3", actionButton(ns("fin_go"), "Keep the changed dataset", class = "btn-success btn-sm", icon = icon("check")))),
+      if (!is.null(z)) div(class = "mt-1", tags$b("Written: "), tags$code(basename(z$file)), sprintf(" (%d rows, %d columns; the original has %d rows, %d columns). ", z$rows[2], z$cols[2], z$rows[1], z$cols[1]),
+          "Tab 3 now proposes this dataset. The changes are listed in ", tags$code("data_tools/dataset_changes.csv"), ".", if (length(z$lost)) tags$b(class = "text-danger", paste(" No longer in the dataset:", paste(z$lost, collapse = ", "), "- map it again in tab 3 or 4.")),
+          if (!is.null(data_req)) div(class = "pk-btns mt-1", actionButton(ns("fin_mb"), "Use it in the Model builder", class = "btn-outline-primary btn-sm", icon = icon("diagram-project"))))) })
+  observeEvent(input$fin_go, { h <- rv$ho; r <- rv$recipe; if (is.null(h) || !length(r$steps)) return()
+    if (!is.null(res()$err)) { showNotification(paste("The recipe has an error:", res()$err), type = "error"); return() }
+    if (!any(vapply(r$sources, function(s) identical(s$path, h$original), TRUE))) { showNotification("The dataset of tab 2 is no longer in this recipe: use panel 4 to save this one.", type = "error", duration = 10); return() }
+    nm <- trimws(input$rname %dt_or% ""); if (grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) r$name <- nm
+    pd <- project_dir(); od <- if (length(pd) && nzchar(pd)) pd else dirname(h$path)
+    z <- tryCatch({ save_recipe(r); dt_finish(r, res()$data, input$fin_ds, h, od, folder(), vapply(r$steps, step_txt, "")) }, error = function(e) conditionMessage(e))
+    if (is.character(z)) { showNotification(z, type = "error", duration = NULL); return() }
+    rv$recipe <- r; rv$saved_n <- (rv$saved_n %dt_or% 0) + 1; rv$done <- z; showNotification(paste("Written:", basename(z$file), "- the original is unchanged."), type = "message", duration = 8) })
+  observeEvent(input$fin_mb, { z <- rv$done; if (!is.null(z) && !is.null(data_req)) data_req(z$file) })
   # ---- files
   observeEvent(input$browse, { if (!exists("native_pick")) { showNotification("Type or paste the full path.", type = "message"); return() }
     later::later(function() withReactiveDomain(session, { p <- native_pick("file", isolate(input$path) %dt_or% "", "Select a data file")
@@ -673,7 +757,7 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     nm <- trimws(input$sname %dt_or% ""); if (!nzchar(nm)) nm <- make.names(tolower(sub("\\.[^.]*$", "", basename(p))))
     if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", nm)) { showNotification("The name: letters, digits, _ or . (starting with a letter).", type = "error"); return() }
     if (nm %in% dsn()) { showNotification(paste(nm, "is already a dataset of the recipe."), type = "error"); return() }
-    r <- rv$recipe; r$sources[[length(r$sources) + 1L]] <- list(name = nm, path = normalizePath(p, winslash = "/")); rv$recipe <- r
+    r <- rv$recipe; r$sources[[length(r$sources) + 1L]] <- dt_source(nm, p); rv$recipe <- r      # units and descriptions of its define file, when there is one
     updateTextInput(session, "sname", value = ""); updateSelectInput(session, "view", selected = nm)
     showNotification(sprintf("%s: %d rows, %d columns.", nm, nrow(d), ncol(d)), type = "message") })
   output$ds_list <- renderUI({ D <- res()$data; if (!length(D)) return(dt_note("No file yet."))
@@ -939,7 +1023,8 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
     names(d) <- ifelse(names(d) %in% names(u), sprintf("%s (%s)", names(d), u[names(d)]), names(d))
     DT::datatable(d, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
   output$cols <- DT::renderDT({ d <- shown(); req(d); u <- dt_units(d)
-    x <- data.frame(Column = names(d), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),
+    ds0 <- dt_descriptions(rv$recipe)
+    x <- data.frame(Column = names(d), Description = unname(ifelse(names(d) %in% names(ds0), ds0[names(d)], "")), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),
                     Missing = vapply(d, function(v) sum(is.na(v) | (is.character(v) & !nzchar(trimws(v)))), 0L), Values = vapply(d, function(v) length(unique(v[!is.na(v)])), 0L),
                     Range = vapply(d, function(v) if (dt_is_num(v) && any(is.finite(dt_num(v)))) paste(signif(range(dt_num(v), na.rm = TRUE), 4), collapse = " to ") else paste(utils::head(sort(unique(as.character(v[!is.na(v)]))), 4), collapse = ", "), ""),
                     check.names = FALSE)
@@ -959,8 +1044,10 @@ dt_server <- function(id, project_dir = function() NULL, data_req = NULL) module
   observeEvent(input$open_go, { f <- input$open_r; if (!length(f) || !file.exists(f)) return()
     r <- tryCatch(dt_load(f), error = function(e) conditionMessage(e)); if (is.character(r)) { showNotification(r, type = "error"); return() }
     miss <- Filter(function(s) !file.exists(s$path), r$sources); rv$recipe <- r; rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL; updateTextInput(session, "rname", value = r$name)
+    rv$done <- NULL; h <- r$step2; rv$ho <- if (!is.null(h) && file.exists(h$original %dt_or% "")) { mf <- paste0(tools::file_path_sans_ext(h$path), "_mapping.rds")   # the changes of a dataset of tab 2: go on with them
+      c(h, list(mapping = if (file.exists(mf)) tryCatch(readRDS(mf), error = function(e) NULL))) }
     if (length(miss)) showNotification(paste("File not found:", paste(vapply(miss, `[[`, "", "path"), collapse = ", "), "- remove it and add the new file under the same name."), type = "warning", duration = 12) })
-  observeEvent(input$clear, { rv$recipe <- list(name = "my_data", sources = list(), steps = list()); rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL })
+  observeEvent(input$clear, { rv$ho <- NULL; rv$done <- NULL; rv$recipe <- list(name = "my_data", sources = list(), steps = list()); rv$rules <- NULL; rv$pcols <- NULL; rv$preview <- NULL })
   observeEvent(input$use_mb, { k <- input$use_ds; D <- res()$data; if (is.null(D[[k %dt_or% ""]])) return()
     fd <- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); f <- file.path(fd, paste0(rv$recipe$name %dt_or% "my_data", "_", k, ".csv")); dt_write(D[[k]], f)
     if (is.null(data_req)) { showNotification(paste("Written:", f), type = "message"); return() }

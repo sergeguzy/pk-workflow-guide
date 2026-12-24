@@ -140,7 +140,10 @@ sim_pkpd_effect_cmt_emax_true_parameters.csv
 sim_split_fo_zo_nonmem.csv
 sim_split_fo_zo_rsnlme.csv
 sim_split_fo_zo_true_parameters.csv
+sim_three_routes_coded_nonmem.csv
+sim_three_routes_coded_nonmem_define.csv
 sim_three_routes_split_transit.csv
+sim_three_routes_split_transit_define.csv
 sim_three_routes_split_transit_true_parameters.csv
 sim_weibull_release_md_nonmem.csv
 sim_weibull_release_md_rsnlme.csv

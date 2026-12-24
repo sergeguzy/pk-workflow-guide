@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 46. Model builder: what each button does</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>One single function (mb_server), so it is not cut: it reacts to the screen, writes the .mdl and .mmdl and starts the runs. Its sections are listed below.</td></tr><tr><th>Input</th><td>The choices on the screen</td></tr><tr><th>Output</th><td>.mdl, .mmdl, run settings</td></tr><tr><th>To check</th><td>The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 46, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-23</td></tr></table>
+<table><tr><th>Does</th><td>One single function (mb_server), so it is not cut: it reacts to the screen, writes the .mdl and .mmdl and starts the runs. Its sections are listed below.</td></tr><tr><th>Input</th><td>The choices on the screen</td></tr><tr><th>Output</th><td>.mdl, .mmdl, run settings</td></tr><tr><th>To check</th><td>The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 46, click Source. Expected: 0 FAIL. This build: 7 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="46_builder_actions.R" download>Download 46_builder_actions.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/46_builder_actions.R" download>46_builder_actions.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -143,7 +143,7 @@
 #    - HANDOFF from step 3 ("Use the Model builder?" = Yes): dataset loaded and mapped with the
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece B03: lines 1395-4729 of model_builder.R
+#&gt;&gt;&gt; QC piece B03: lines 1395-4735 of model_builder.R
 
 # ---------------------------------------------------------------------------- server
 mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3_state = NULL, cat_start = NULL, t3_req = NULL, t3_back = NULL, data_in = NULL) {   # t3_req / t3_back: the "edit the code" question of tab 3, answered with the drawing (list(file, graph, t))   # cat_start: starting values from tab 7 (categorical EDA)   # run_req: reactiveVal shared with step 3 ("Run from here");
@@ -435,7 +435,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
                                                          type = "warning", duration = 12) } }) }) })
     root0 &lt;- get0("ROOT", ifnotfound = dirname(getwd()))
     ex_files &lt;- local({ f &lt;- unlist(lapply(file.path(root0, c("data_nonmem", "example_data")), list.files, pattern = "\\.csv$", full.names = TRUE))
-      f &lt;- f[!grepl("true_param", basename(f))]; stats::setNames(normalizePath(f, winslash = "/"), basename(f)) })
+      f &lt;- f[!grepl("true_param|_define[.]csv$", basename(f))]; stats::setNames(normalizePath(f, winslash = "/"), basename(f)) })
     # the app file carries no datasets: the practice datasets are on the online user guide (datasets/list.txt), downloaded
     # into PK_workflow/example_data when picked (the list is kept there too, so it also shows without internet)
     # one folder for all projects: &lt;the unpacked PK_workflow folder&gt;/example_data, also listed above (= on the disk next time)
@@ -447,7 +447,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
                        on.exit(close(con), add = TRUE); readLines(con, warn = FALSE) }, error = function(e) character(0))
       nm &lt;- grep("^sim_[A-Za-z0-9_.-]+\\.csv$", nm, value = TRUE)
       if (length(nm)) writeLines(nm, lf) else if (file.exists(lf)) nm &lt;- readLines(lf, warn = FALSE)
-      nm &lt;- setdiff(nm[!grepl("true_param", nm)], names(ex_files))
+      nm &lt;- setdiff(nm[!grepl("true_param|_define[.]csv$", nm)], names(ex_files))
       here &lt;- file.exists(file.path(ex_dir, nm))   # downloaded before: opened from the disk
       if (length(nm)) ex_files &lt;&lt;- c(ex_files, stats::setNames(ifelse(here, normalizePath(file.path(ex_dir, nm), winslash = "/", mustWork = FALSE),
                                                                       paste0("online:", nm)), nm))
@@ -458,7 +458,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         showNotification(paste("Downloading", nm, "from the online user guide ..."), id = "dlex", duration = NULL)
         ok &lt;- tryCatch({ op &lt;- options(timeout = 60); on.exit(options(op))
           # the dataset, and its true values when there are some
-          for (g in unique(c(nm, sub("_(nonmem|rsnlme)\\.csv$", "_true_parameters.csv", nm)))) {
+          for (g in unique(c(nm, sub("_(nonmem|rsnlme)\\.csv$", "_true_parameters.csv", nm), if (any(readLines(file.path(ex_dir, "list.txt"), warn = FALSE) == sub("[.]csv$", "_define.csv", nm))) sub("[.]csv$", "_define.csv", nm)))) {
             gf &lt;- file.path(ex_dir, g)
             r &lt;- try(utils::download.file(paste0(sub("/?$", "/", gurl), "datasets/", g), gf, mode = "wb", quiet = TRUE), silent = TRUE)
             if (inherits(r, "try-error") &amp;&amp; file.exists(gf)) unlink(gf) }
@@ -485,9 +485,15 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
         if (length(bq)) stats::setNames(paste0("BQL flag of ", bq, " (1 = below the LLOQ)"), paste0(bq, "BQL")),
         nl("covariate", pml_covs()), MDV = "MDV (optional)",
         vapply(MB_DOSING, `[[`, "", "label")) })
+    # the define file of the dataset (&lt;dataset&gt;_define.csv next to it): what each column is, shown over the mapping
+    def_tab &lt;- function(D) { if (!exists("dt_define_read")) return(NULL); f &lt;- tryCatch(dt_define_read(dt_define_file(D$path)), error = function(e) NULL); if (is.null(f)) return(NULL)
+      f &lt;- f[f$name %in% names(utils::read.csv(D$path, nrows = 1, check.names = FALSE)) &amp; nzchar(paste0(f$description, f$units)), , drop = FALSE]; if (!nrow(f)) return(NULL)
+      tags$details(class = "small mt-2", open = NA, tags$summary(tags$b("What each column is"), " (define file)"),
+        div(style = "max-height: 220px; overflow: auto;", tags$table(class = "table table-sm mb-1", tags$thead(tags$tr(tags$th("Column"), tags$th("Description"), tags$th("Units"))),
+          tags$tbody(lapply(seq_len(nrow(f)), function(i) tags$tr(tags$td(tags$code(f$name[i])), tags$td(f$description[i]), tags$td(f$units[i]))))))) }
     output$dat_map &lt;- renderUI({ D &lt;- dat(); req(D); it &lt;- map_items(); cols &lt;- names(D$d)
       am &lt;- auto_map(cols)
-      tagList(div(class = "small fw-bold mt-2", "Mapping: model -&gt; dataset column"),
+      tagList(def_tab(D), div(class = "small fw-bold mt-2", "Mapping: model -&gt; dataset column"),
         div(class = "d-flex flex-wrap gap-2", lapply(names(it), function(k) {
           cur &lt;- isolate(input[[mapid(k)]]); sel &lt;- if (!is.null(cur) &amp;&amp; cur %in% c("", cols)) cur else mb_get(am, k)
           mo &lt;- mk_cov_obs()[k]; if (!is.na(mo) &amp;&amp; !nzchar(sel %||% "")) sel &lt;- isolate(input[[mapid(mo)]]) %||% mb_get(am, mo)    # Markov copy covariate = the column of its response

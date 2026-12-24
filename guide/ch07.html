@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -78,7 +78,7 @@
 </div></aside>
 <main>
 <details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>NONMEM dataset to RsNLME dataset</b></p><ul>
-<li><a href="../scripts/01_dataset_conversion.html">01. Dataset: NONMEM layout to RsNLME layout</a> (<a href="../scripts/01_dataset_conversion.R" download>.R</a>)<br><span class="ok">25 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+<li><a href="../scripts/01_dataset_conversion.html">01. Dataset: NONMEM layout to RsNLME layout</a> (<a href="../scripts/01_dataset_conversion.R" download>.R</a>)<br><span class="ok">25 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/02_column_mapping.html">02. Column mapping: the dataset columns the model uses</a> (<a href="../scripts/02_column_mapping.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 </ul><p><b>In the app:</b> tab 2, Start.</p>
 <p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
@@ -97,13 +97,66 @@
 <li>“An RsNLME dataset that is ready to use -&gt; no conversion”: pick it, and go to tab 3.</li>
 </ul></li>
 <li>The NONMEM file. If a column flags records to ignore (NONMEM IGNORE, e.g. <code>C</code>): “Exclude these records?”.</li>
-<li>The columns: ID, TIME, EVID, CMT, AMT, DV, MDV, DVID, RATE, DUR are proposed from their names. A missing EVID, MDV or CMT is derived. In the app each one is a drop-down list of the file’s columns (plus “none” for an optional column); the proposal is only a first guess. Example: the file has both TIME (nominal time) and TAFD (actual time after the first dose) and you want TAFD as the time of the model: pick <code>TAFD</code> at “Column for TIME”. The RsNLME dataset then has the column <code>TAFD</code> (the time of the model, step 3 picks it by itself) and the file’s own <code>TIME</code> stays <code>TIME</code> (nominal time for plots, or a covariate).</li>
-<li><strong>Dosing.</strong> A table shows the compartments that receive doses; name the dose point of each: <strong>Aa</strong> for a depot (oral), <strong>A1</strong> for the central compartment (IV). With RATE &gt; 0 (infusions), choose “Duration column (recommended)” or “Rate column”.</li>
+<li><strong>The define file</strong> (what each column is; see below). It is read by itself when it is next to the dataset. If there is none, “Do you have a define file for this dataset?”: no, choose it, or make a draft to fill in.</li>
+<li>The columns: ID, TIME, EVID, CMT, AMT, DV, MDV, DVID, RATE, DUR are proposed from their names. A missing EVID, MDV or CMT is derived. In the app each one is a drop-down list of the file’s columns (plus “none” for an optional column); the proposal is only a first guess. Example: the file has both TIME (nominal time) and TAFD (actual time after the first dose) and you want TAFD as the time of the model: pick <code>TAFD</code> at “Column for TIME”. The RsNLME dataset then has the column <code>TAFD</code> (the time of the model, step 3 picks it by itself) and the file’s own <code>TIME</code> stays <code>TIME</code> (nominal time for plots, or a covariate). One amount column per route (e.g. <code>AMT_ORAL</code>, <code>AMT_SC</code>, <code>AMT_IV</code>) instead of AMT and CMT is also accepted: each column becomes a dose point.</li>
+<li><strong>Dosing.</strong> A table shows the compartments that receive doses. The route of each comes from the define file. If it is not written there, the app <strong>asks</strong> you, because the data cannot say it. Then name the dose point of each: <strong>Aa</strong> for a depot (with several depots <code>Aa_oral</code>, <code>Aa_sc</code> …), <strong>A1</strong> for the central compartment (IV). With RATE &gt; 0 (infusions), choose “Duration column (recommended)” or “Rate column”.</li>
 <li><strong>Responses.</strong> Name the response of each CMT / DVID, e.g. CObs for the parent concentration, MObs for a metabolite. If CMT and DVID disagree, you choose which one identifies the response.</li>
 <li>“Set MDV = 1 (exclude from fit) for:” observations at TIME = 0 (default: a pre-dose zero carries no information and can bias the residuals), at or before each subject’s first dose, or nothing. <strong>Negative times</strong> (samples before the first dose, e.g. TAFD = -0.5): step 2 says how many there are, and the default rule excludes them too (pre-dose samples). They can stay in the file: the NLME engine starts its clock at the first record, so all the subject’s times move by the same amount (TAFD -1 becomes 0, the dose at 0 becomes 1). The fit does not change (only time differences count), and the plots of the app show your own times. Then whether to remove the records with MDV = 1 (default: keep them) and the other events (EVID 2 and 3).</li>
 <li><strong>Columns to keep.</strong> Every other column of the NONMEM file is listed with a tick box (all ticked): untick the ones you do not want in the RsNLME dataset. ID and the time are always kept. AMT, DV, EVID, CMT, RATE and MDV are kept as <code>&lt;name&gt;_NM</code> (the RsNLME dataset has its own dose, response and MDV columns). Keep EVID when some records are resets or other events (EVID 2, 3, 4), and keep ADDL / II / SS and BLQ when present.</li>
 <li>The QC checks (PASS / FAIL for each), then where to save the dataset: the path is proposed (the project folder in the app), <strong>Browse folder …</strong> chooses another folder and keeps the file name, and the name can be changed in the box.</li>
+<li>“Do you want to use the Data tools (tab 11) to make changes in the RsNLME dataset?” The dataset is already saved. <strong>No</strong> goes on to the model. <strong>Yes</strong> opens tab 11 with this dataset, and keeps the original (<a href="ch08.html">chapter 8</a>).</li>
 </ol>
+<p><strong>The define file.</strong> A small table that says what each column of the dataset is. Take a dataset with doses in CMT 1 and in CMT 2. One is the oral depot, the other the subcutaneous depot. In the data they look exactly the same: a dose that is absorbed into the blood. If they are exchanged, the fit still converges and the plots look fine, but every absorption parameter belongs to the wrong route. Only the person who made the dataset knows, so it has to be written down.</p>
+<p>One row per column of the dataset, three columns (csv or Excel):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>name</th>
+<th>description</th>
+<th>units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>Subject identifier</td>
+<td></td>
+</tr>
+<tr>
+<td>TIME</td>
+<td>Time since the dose</td>
+<td>h</td>
+</tr>
+<tr>
+<td>AMT</td>
+<td>Dose amount. The route is given by CMT on the same row</td>
+<td>mg</td>
+</tr>
+<tr>
+<td>CMT</td>
+<td>Doses: 1 = oral depot (by mouth); 2 = subcutaneous depot (SC); 3 = central, IV. Observations: 3 = plasma concentration</td>
+<td></td>
+</tr>
+<tr>
+<td>DV</td>
+<td>Observed value</td>
+<td>mg/L</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>name</strong>: the header of the column, exactly as in the dataset.</li>
+<li><strong>description</strong>: what it is. For a column of codes, write each code as <code>1 = meaning</code>, separated by <code>;</code>. When the same code means one thing for a dose and another for an observation, use <code>Doses:</code> and <code>Observations:</code> as above.</li>
+<li><strong>units</strong>: when they are known; empty is allowed.</li>
+</ul>
+<p>Save it next to the dataset as <code>&lt;dataset&gt;_define.csv</code> and the app finds it by itself. Its descriptions are then shown beside every column you choose, and over the mapping of tab 4. Step 2 also writes a define file for the RsNLME dataset, with every column.</p>
+<p><strong>Units.</strong> If the dose is in mg and the concentration in ng/mL, the volume comes out in units of 1000 L, not in L. Step 2 compares the two units and says so. It does not change the values: convert the concentration in the Data tools (Properties, Convert).</p>
+<p><strong>To try it:</strong> <code>sim_three_routes_coded_nonmem.csv</code> with its define file (oral, SC and IV doses coded as CMT 1, 2 and 3), and <code>sim_three_routes_split_transit.csv</code> with its define file (the same data, one amount column per route), both on the page of the practice datasets. Put each dataset and its define file in the same folder.</p>
 <p><strong>Written</strong></p>
 <table>
 <colgroup>
@@ -124,6 +177,10 @@
 <tr>
 <td><code>&lt;name&gt;_mapping.rds</code></td>
 <td>The column mapping and all your answers: step 3 reads it, and step 2 can replay it</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_define.csv</code></td>
+<td>The define file of the RsNLME dataset: name, description, units of every column</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_QC_log.txt</code></td>

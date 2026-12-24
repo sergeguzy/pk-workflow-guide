@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 28 Data tools: from raw files to the dataset of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.78</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.79</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 28. Data tools: from raw files to the dataset of the model</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>Filter, transformations, properties and units, append, join, merge, BQL rules, stack, pivot, split, codes, ranks, crossproduct, descriptive statistics, tables, ratios and differences (tab 11). Each saved recipe also writes its own R script with these functions. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>One or more data files (csv, txt, Excel, SAS)</td></tr><tr><th>Output</th><td>The prepared datasets (csv) and the R script of the recipe</td></tr><tr><th>To check</th><td>Run the R script of the recipe and compare its csv with the one of the app</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 28, click Source. Expected: 0 FAIL. This build: 79 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-21</td></tr></table>
+<table><tr><th>Does</th><td>Filter, transformations, properties and units, append, join, merge, BQL rules, stack, pivot, split, codes, ranks, crossproduct, descriptive statistics, tables, ratios and differences (tab 11). Each saved recipe also writes its own R script with these functions. The end of the file is the app screen.</td></tr><tr><th>Input</th><td>One or more data files (csv, txt, Excel, SAS)</td></tr><tr><th>Output</th><td>The prepared datasets (csv) and the R script of the recipe</td></tr><tr><th>To check</th><td>Run the R script of the recipe and compare its csv with the one of the app</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 28, click Source. Expected: 0 FAIL. This build: 79 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="28_data_tools.R" download>Download 28_data_tools.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction checks: <a href="reproduce/checks/28_data_management.R" download>28_data_management.R</a>, <a href="reproduce/checks/28_data_tools.R" download>28_data_tools.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -103,7 +103,9 @@
 #             dt_stats, dt_table, dt_ratios, dt_dupl, dt_gmin, dt_gndist,
 #             dt_parse_datetime, dt_datetime, dt_nlmeds, dt_fill_vec, dt_fill, dt_derive,
 #             dt_recode, dt_bin, dt_exclude, dt_distinct, dt_checks, dt_step_call, dt_run,
-#             %dt_or%, dt_script, dt_save, dt_load, dt_row, dt_note, dt_ui, dt_server
+#             %dt_or%, dt_script, dt_save, dt_load, dt_define_file, dt_define_read,
+#             dt_define_write, dt_source, dt_renamed, dt_descriptions, dt_keep_original,
+#             dt_finish, dt_row, dt_note, dt_ui, dt_server
 ###############################################################################################
 
 #&gt;&gt;&gt; QC whole file
@@ -704,6 +706,59 @@ DT_OPS_LAB &lt;- list("Phoenix data tools" = DT_OPS_LAB, "Data management: raw f
   "Derived covariates: BMI, BSA, creatinine clearance, eGFR, ideal weight" = "derive", "Recode: values through a lookup table (e.g. M = 0, F = 1)" = "recode",
   "Classes: cut a number into classes (e.g. weight &lt; 50, 50-80, &gt;= 80)" = "bin"))
 
+# ---- the define file of a dataset (&lt;dataset&gt;_define.csv next to it: name, description, units; written by step 2 or by the user)
+dt_define_file &lt;- function(path) paste0(sub("\\.[^.\\/]*$", "", path), "_define.csv")
+dt_define_read &lt;- function(path) { if (!file.exists(path)) return(NULL)
+  d &lt;- tryCatch(dt_read(path), error = function(e) NULL); if (is.null(d) || ncol(d) &lt; 2L || !nrow(d)) return(NULL)
+  g &lt;- function(i) { v &lt;- if (i &lt;= ncol(d)) as.character(d[[i]]) else rep("", nrow(d)); v[is.na(v)] &lt;- ""; b &lt;- !validUTF8(v); v[b] &lt;- iconv(v[b], "latin1", "UTF-8"); trimws(v) }
+  r &lt;- data.frame(name = sub("^#", "", g(1L)), description = g(2L), units = g(3L), stringsAsFactors = FALSE); r[nzchar(r$name) &amp; !duplicated(r$name), , drop = FALSE] }
+dt_define_write &lt;- function(def, path) { l &lt;- c("name,description,units", apply(def[c("name", "description", "units")], 1, function(v) paste0("\"", gsub("\"", "\"\"", v), "\"", collapse = ",")))
+  con &lt;- file(path, "wb"); on.exit(close(con)); writeLines(enc2utf8(l), con, sep = "\r\n", useBytes = TRUE); invisible(path) }
+# a source of a recipe with the units and descriptions of its define file
+dt_source &lt;- function(name, path, def = dt_define_read(dt_define_file(path))) { s &lt;- list(name = name, path = normalizePath(path, winslash = "/")); if (is.null(def)) return(s)
+  cn &lt;- names(dt_read(path)); def &lt;- def[def$name %in% cn, , drop = FALSE]; u &lt;- def[nzchar(def$units), ]; x &lt;- def[nzchar(def$description), ]
+  if (nrow(u)) s$units &lt;- as.list(stats::setNames(u$units, u$name)); if (nrow(x)) s$desc &lt;- as.list(stats::setNames(x$description, x$name)); s }
+# old name -&gt; new name of the columns renamed by the Properties steps of a recipe
+dt_renamed &lt;- function(recipe) { r &lt;- character(0); for (s in recipe$steps) if (identical(s$op, "props") &amp;&amp; is.data.frame(s$args$cols)) { C &lt;- s$args$cols; k &lt;- nzchar(C$new) &amp; C$new != C$col
+    for (i in which(k)) { h &lt;- r == C$col[i]; if (any(h)) r[h] &lt;- C$new[i] else r[C$col[i]] &lt;- C$new[i] } }; r }
+# descriptions of the columns of the datasets of a recipe (those of the sources, also under the new names)
+dt_descriptions &lt;- function(recipe) { d &lt;- character(0); for (s in recipe$sources) { x &lt;- unlist(s$desc); d &lt;- c(d, x[setdiff(names(x), names(d))]) }
+  r &lt;- dt_renamed(recipe); r &lt;- r[names(r) %in% names(d)]; if (length(r)) d &lt;- c(d, stats::setNames(d[names(r)], r)); d[!duplicated(names(d))] }
+# THE ORIGINAL IS KEPT: a copy of the RsNLME dataset (+ its define file) in &lt;folder&gt;/original/, never written again. The same content
+# is not copied twice; another content under the same name gets the next number. Returns the path of the copy.
+dt_keep_original &lt;- function(path, folder, define = "") { od &lt;- file.path(folder, "original"); dir.create(od, recursive = TRUE, showWarnings = FALSE)
+  st &lt;- tools::file_path_sans_ext(basename(path)); md &lt;- unname(tools::md5sum(path)); i &lt;- 1L
+  repeat { f &lt;- file.path(od, paste0(st, "_original", if (i &gt; 1L) paste0("_", i), ".csv")); if (!file.exists(f)) break
+    if (identical(unname(tools::md5sum(f)), md)) break; i &lt;- i + 1L }
+  if (!file.exists(f) &amp;&amp; !(file.copy(path, f) &amp;&amp; identical(unname(tools::md5sum(f)), md))) stop("the original dataset could not be copied to ", od, call. = FALSE)
+  if (!nzchar(define) || !file.exists(define)) define &lt;- dt_define_file(path)
+  if (file.exists(define)) file.copy(define, dt_define_file(f), overwrite = TRUE)          # (a description corrected later is taken)
+  normalizePath(f, winslash = "/") }
+# writes the changed dataset as a NEW file &lt;name&gt;_changed[_n].csv in out_dir, with its define file, its mapping (step 3 proposes it) and one
+# line in dataset_changes.csv (when, original and changed file with their md5 and size, the steps, the R script)
+dt_finish &lt;- function(recipe, D, ds, ho, out_dir, folder, steps_txt = "") { d &lt;- D[[ds]]; if (!is.data.frame(d) || !nrow(d)) stop("the dataset is empty", call. = FALSE)
+  if (!identical(unname(tools::md5sum(ho$original)), ho$md5)) stop("the original dataset was changed on the disk since it was kept: ", ho$original, call. = FALSE)
+  st &lt;- tools::file_path_sans_ext(basename(ho$path)); st &lt;- sub("_changed(_[0-9]+)?$", "", st); i &lt;- 1L
+  repeat { f &lt;- file.path(out_dir, paste0(st, "_changed", if (i &gt; 1L) paste0("_", i), ".csv")); if (!file.exists(f)) break; i &lt;- i + 1L }
+  u &lt;- dt_units(d); ds0 &lt;- dt_descriptions(recipe); mp &lt;- ho$mapping; ren &lt;- dt_renamed(recipe); nn &lt;- function(k) { if (!length(k) || is.null(k)) return(k); if (k %in% names(d)) k else if (k %in% names(ren)) unname(ren[k]) else k }
+  dt_write(dt_set_units(d, character(0)), f)
+  def &lt;- data.frame(name = names(d), description = unname(ifelse(names(d) %in% names(ds0), ds0[names(d)], "Made in the Data tools")), units = unname(ifelse(names(d) %in% names(u), u[names(d)], "")), stringsAsFactors = FALSE)
+  dt_define_write(def, dt_define_file(f))
+  has &lt;- function(k) length(k) == 1L &amp;&amp; k %in% names(d); g &lt;- function(x) intersect(x, names(d))[1]
+  id &lt;- nn(mp$id_col); if (!has(id)) id &lt;- g(c("ID", "USUBJID", "SUBJ")); tm &lt;- nn(mp$time_col); if (!has(tm)) tm &lt;- g(c("TIME", "TAFD")); mv &lt;- nn(mp$mdv_col); if (!has(mv)) mv &lt;- g("MDV")
+  dos &lt;- lapply(mp$dosing, function(z) { for (k in c("dosepoint", "rate_col", "dur_col")) if (length(z[[k]]) &amp;&amp; nzchar(z[[k]])) z[[k]] &lt;- nn(z[[k]]); z }); dos &lt;- Filter(function(z) has(z$dosepoint), dos)
+  rsp &lt;- lapply(mp$responses, function(z) { z$name &lt;- nn(z$name); z }); rsp &lt;- Filter(function(z) has(z$name), rsp)
+  lost &lt;- setdiff(c(vapply(mp$dosing, `[[`, "", "dosepoint"), vapply(mp$responses, `[[`, "", "name")), c(vapply(dos, `[[`, "", "dosepoint"), vapply(rsp, `[[`, "", "name"), names(ren)))
+  saveRDS(list(created = format(Sys.time()), start_type = "changed in the Data tools", input_file = ho$original, output_file = normalizePath(f, winslash = "/"), define = def,
+               id_col = if (is.na(id)) NULL else id, time_col = if (is.na(tm)) NULL else tm, mdv_col = if (is.na(mv)) NULL else mv, dosing = dos, responses = rsp),
+          paste0(tools::file_path_sans_ext(f), "_mapping.rds"))
+  o &lt;- dt_read(ho$original); lg &lt;- file.path(folder, "dataset_changes.csv")
+  L &lt;- data.frame(when = format(Sys.time(), "%Y-%m-%d %H:%M:%S"), original_file = ho$original, original_md5 = ho$md5, original_rows = nrow(o), original_columns = ncol(o),
+                  changed_file = normalizePath(f, winslash = "/"), changed_md5 = unname(tools::md5sum(f)), changed_rows = nrow(d), changed_columns = ncol(d),
+                  steps = paste(steps_txt, collapse = " | "), r_script = file.path(folder, paste0(recipe$name, ".R")), stringsAsFactors = FALSE)
+  utils::write.table(L, lg, sep = ",", row.names = FALSE, col.names = !file.exists(lg), append = file.exists(lg), qmethod = "double")
+  list(file = normalizePath(f, winslash = "/"), log = lg, lost = lost, rows = c(nrow(o), nrow(d)), cols = c(ncol(o), ncol(d))) }
+
 dt_row &lt;- function(...) div(class = "d-flex gap-2 align-items-end flex-wrap", lapply(list(...), function(x) div(style = "flex: 1 1 150px; min-width: 0;", x)))
 dt_note &lt;- function(...) div(class = "small text-muted mb-2", ...)
 dt_ui &lt;- function(id) { ns &lt;- NS(id)
@@ -733,11 +788,12 @@ dt_ui &lt;- function(id) { ns &lt;- NS(id)
               actionButton(ns("clear"), "New recipe", class = "btn-outline-secondary btn-sm", icon = icon("file"))),
           tags$hr(), selectInput(ns("use_ds"), "Dataset to use in the Model builder", NULL, width = "100%"),
           div(class = "pk-btns", actionButton(ns("use_mb"), "Use it in the Model builder", class = "btn-success btn-sm", icon = icon("diagram-project")))))),
-    div(selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
+    div(uiOutput(ns("ho")), selectInput(ns("view"), "Show the dataset", NULL, width = "420px"), uiOutput(ns("view_head")),
         bslib::navset_card_tab(id = ns("vtab"), bslib::nav_panel("Rows", DT::DTOutput(ns("tbl"))), bslib::nav_panel("Columns", DT::DTOutput(ns("cols"))))))
 }
-dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
-  rv &lt;- reactiveValues(recipe = list(name = "my_data", sources = list(), steps = list()), rules = NULL, pcols = NULL, preview = NULL, msg = "")
+# from_step2: reactiveVal(list(path, define)) - the RsNLME dataset of tab 2 to change here; its original is kept
+dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL, from_step2 = NULL) moduleServer(id, function(input, output, session) { ns &lt;- session$ns
+  rv &lt;- reactiveValues(recipe = list(name = "my_data", sources = list(), steps = list()), rules = NULL, pcols = NULL, preview = NULL, msg = "", ho = NULL, done = NULL)
   folder &lt;- reactive({ p &lt;- project_dir(); file.path(if (is.null(p) || !nzchar(p)) file.path(Sys.getenv("PKWF_HOME", tempdir()), "data_tools_no_project") else p, "data_tools") })
   cache &lt;- new.env(); memo &lt;- new.env()   # files read and step results kept in memory (a change redoes only what depends on it)
   read_c &lt;- function(p) { k &lt;- paste(p, file.mtime(p)); if (is.null(cache[[k]])) cache[[k]] &lt;- dt_read(p); cache[[k]] }
@@ -748,6 +804,34 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
   observe({ n &lt;- dsn(); cur &lt;- isolate(input$view); sel &lt;- if (!is.null(rv$preview)) ".preview" else if (isTRUE(cur %in% n)) cur else utils::tail(n, 1)
     updateSelectInput(session, "view", choices = c(if (!is.null(rv$preview)) c("Preview of the step (not added yet)" = ".preview"), stats::setNames(n, n)), selected = sel)
     cu &lt;- isolate(input$use_ds); updateSelectInput(session, "use_ds", choices = n, selected = if (isTRUE(cu %in% n)) cu else utils::tail(n, 1)) })
+  # ---- the RsNLME dataset of tab 2: its original is kept, the changes make a new dataset
+  save_recipe &lt;- function(r) { fd &lt;- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); jf &lt;- dt_save(r, fd); sf &lt;- file.path(fd, paste0(r$name, ".R")); writeLines(dt_script(r, DT_FILE, fd), sf, useBytes = TRUE); c(jf, sf) }
+  if (!is.null(from_step2)) observeEvent(from_step2(), { h &lt;- from_step2(); p &lt;- h$path; if (!length(p) || !file.exists(p)) { showNotification("The dataset of tab 2 was not found.", type = "error"); return() }
+    old &lt;- rv$recipe; if (length(old$steps)) { old$name &lt;- paste0(old$name, "_", format(Sys.time(), "%H%M%S")); save_recipe(old); rv$saved_n &lt;- (rv$saved_n %dt_or% 0) + 1
+      showNotification(paste("The recipe that was open here is saved as", old$name), type = "message", duration = 10) }
+    of &lt;- tryCatch(dt_keep_original(p, folder(), h$define %dt_or% ""), error = function(e) { showNotification(conditionMessage(e), type = "error", duration = NULL); NULL }); if (is.null(of)) return()
+    mf &lt;- paste0(tools::file_path_sans_ext(p), "_mapping.rds"); mp &lt;- if (file.exists(mf)) tryCatch(readRDS(mf), error = function(e) NULL)
+    st &lt;- make.names(tools::file_path_sans_ext(basename(p))); used &lt;- sub("\\.json$", "", list.files(folder(), "\\.json$")); nm &lt;- paste0(st, "_changes"); i &lt;- 1L; while (nm %in% used) { i &lt;- i + 1L; nm &lt;- paste0(st, "_changes_", i) }
+    rv$ho &lt;- list(path = p, original = of, md5 = unname(tools::md5sum(of)), mapping = mp); rv$done &lt;- NULL; rv$rules &lt;- NULL; rv$pcols &lt;- NULL; rv$preview &lt;- NULL
+    rv$recipe &lt;- list(name = nm, step2 = rv$ho[c("path", "original", "md5")], sources = list(dt_source("rsnlme", of)), steps = list()); updateTextInput(session, "rname", value = nm) }, ignoreInit = TRUE)
+  output$ho &lt;- renderUI({ h &lt;- rv$ho; if (is.null(h)) return(NULL); n &lt;- length(rv$recipe$steps); z &lt;- rv$done
+    div(class = "alert alert-info py-2 px-3 small mb-3",
+      div(tags$b("The RsNLME dataset of tab 2: "), tags$code(basename(h$path)), ". Its original is kept and never changed: ", tags$code(file.path("data_tools", "original", basename(h$original))), "."),
+      div("Add your changes on the left (2 Add a step), then keep the result as a new dataset. ", if (n) tags$b(sprintf("%d step(s) so far.", n)) else "No change yet."),
+      if (n) div(class = "d-flex gap-2 align-items-end flex-wrap mt-2", div(style = "width: 260px;", selectInput(ns("fin_ds"), "Dataset to keep", rev(dsn()), width = "100%")),
+          div(class = "pk-btns mb-3", actionButton(ns("fin_go"), "Keep the changed dataset", class = "btn-success btn-sm", icon = icon("check")))),
+      if (!is.null(z)) div(class = "mt-1", tags$b("Written: "), tags$code(basename(z$file)), sprintf(" (%d rows, %d columns; the original has %d rows, %d columns). ", z$rows[2], z$cols[2], z$rows[1], z$cols[1]),
+          "Tab 3 now proposes this dataset. The changes are listed in ", tags$code("data_tools/dataset_changes.csv"), ".", if (length(z$lost)) tags$b(class = "text-danger", paste(" No longer in the dataset:", paste(z$lost, collapse = ", "), "- map it again in tab 3 or 4.")),
+          if (!is.null(data_req)) div(class = "pk-btns mt-1", actionButton(ns("fin_mb"), "Use it in the Model builder", class = "btn-outline-primary btn-sm", icon = icon("diagram-project"))))) })
+  observeEvent(input$fin_go, { h &lt;- rv$ho; r &lt;- rv$recipe; if (is.null(h) || !length(r$steps)) return()
+    if (!is.null(res()$err)) { showNotification(paste("The recipe has an error:", res()$err), type = "error"); return() }
+    if (!any(vapply(r$sources, function(s) identical(s$path, h$original), TRUE))) { showNotification("The dataset of tab 2 is no longer in this recipe: use panel 4 to save this one.", type = "error", duration = 10); return() }
+    nm &lt;- trimws(input$rname %dt_or% ""); if (grepl("^[A-Za-z][A-Za-z0-9_.-]*$", nm)) r$name &lt;- nm
+    pd &lt;- project_dir(); od &lt;- if (length(pd) &amp;&amp; nzchar(pd)) pd else dirname(h$path)
+    z &lt;- tryCatch({ save_recipe(r); dt_finish(r, res()$data, input$fin_ds, h, od, folder(), vapply(r$steps, step_txt, "")) }, error = function(e) conditionMessage(e))
+    if (is.character(z)) { showNotification(z, type = "error", duration = NULL); return() }
+    rv$recipe &lt;- r; rv$saved_n &lt;- (rv$saved_n %dt_or% 0) + 1; rv$done &lt;- z; showNotification(paste("Written:", basename(z$file), "- the original is unchanged."), type = "message", duration = 8) })
+  observeEvent(input$fin_mb, { z &lt;- rv$done; if (!is.null(z) &amp;&amp; !is.null(data_req)) data_req(z$file) })
   # ---- files
   observeEvent(input$browse, { if (!exists("native_pick")) { showNotification("Type or paste the full path.", type = "message"); return() }
     later::later(function() withReactiveDomain(session, { p &lt;- native_pick("file", isolate(input$path) %dt_or% "", "Select a data file")
@@ -757,7 +841,7 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
     nm &lt;- trimws(input$sname %dt_or% ""); if (!nzchar(nm)) nm &lt;- make.names(tolower(sub("\\.[^.]*$", "", basename(p))))
     if (!grepl("^[A-Za-z][A-Za-z0-9_.]*$", nm)) { showNotification("The name: letters, digits, _ or . (starting with a letter).", type = "error"); return() }
     if (nm %in% dsn()) { showNotification(paste(nm, "is already a dataset of the recipe."), type = "error"); return() }
-    r &lt;- rv$recipe; r$sources[[length(r$sources) + 1L]] &lt;- list(name = nm, path = normalizePath(p, winslash = "/")); rv$recipe &lt;- r
+    r &lt;- rv$recipe; r$sources[[length(r$sources) + 1L]] &lt;- dt_source(nm, p); rv$recipe &lt;- r      # units and descriptions of its define file, when there is one
     updateTextInput(session, "sname", value = ""); updateSelectInput(session, "view", selected = nm)
     showNotification(sprintf("%s: %d rows, %d columns.", nm, nrow(d), ncol(d)), type = "message") })
   output$ds_list &lt;- renderUI({ D &lt;- res()$data; if (!length(D)) return(dt_note("No file yet."))
@@ -1023,7 +1107,8 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
     names(d) &lt;- ifelse(names(d) %in% names(u), sprintf("%s (%s)", names(d), u[names(d)]), names(d))
     DT::datatable(d, rownames = FALSE, filter = "top", options = list(pageLength = 15, scrollX = TRUE)) })
   output$cols &lt;- DT::renderDT({ d &lt;- shown(); req(d); u &lt;- dt_units(d)
-    x &lt;- data.frame(Column = names(d), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),
+    ds0 &lt;- dt_descriptions(rv$recipe)
+    x &lt;- data.frame(Column = names(d), Description = unname(ifelse(names(d) %in% names(ds0), ds0[names(d)], "")), Type = vapply(d, function(v) if (dt_is_num(v)) "number" else "text", ""), Unit = unname(ifelse(names(d) %in% names(u), u[names(d)], "")),
                     Missing = vapply(d, function(v) sum(is.na(v) | (is.character(v) &amp; !nzchar(trimws(v)))), 0L), Values = vapply(d, function(v) length(unique(v[!is.na(v)])), 0L),
                     Range = vapply(d, function(v) if (dt_is_num(v) &amp;&amp; any(is.finite(dt_num(v)))) paste(signif(range(dt_num(v), na.rm = TRUE), 4), collapse = " to ") else paste(utils::head(sort(unique(as.character(v[!is.na(v)]))), 4), collapse = ", "), ""),
                     check.names = FALSE)
@@ -1043,8 +1128,10 @@ dt_server &lt;- function(id, project_dir = function() NULL, data_req = NULL) mod
   observeEvent(input$open_go, { f &lt;- input$open_r; if (!length(f) || !file.exists(f)) return()
     r &lt;- tryCatch(dt_load(f), error = function(e) conditionMessage(e)); if (is.character(r)) { showNotification(r, type = "error"); return() }
     miss &lt;- Filter(function(s) !file.exists(s$path), r$sources); rv$recipe &lt;- r; rv$rules &lt;- NULL; rv$pcols &lt;- NULL; rv$preview &lt;- NULL; updateTextInput(session, "rname", value = r$name)
+    rv$done &lt;- NULL; h &lt;- r$step2; rv$ho &lt;- if (!is.null(h) &amp;&amp; file.exists(h$original %dt_or% "")) { mf &lt;- paste0(tools::file_path_sans_ext(h$path), "_mapping.rds")   # the changes of a dataset of tab 2: go on with them
+      c(h, list(mapping = if (file.exists(mf)) tryCatch(readRDS(mf), error = function(e) NULL))) }
     if (length(miss)) showNotification(paste("File not found:", paste(vapply(miss, `[[`, "", "path"), collapse = ", "), "- remove it and add the new file under the same name."), type = "warning", duration = 12) })
-  observeEvent(input$clear, { rv$recipe &lt;- list(name = "my_data", sources = list(), steps = list()); rv$rules &lt;- NULL; rv$pcols &lt;- NULL; rv$preview &lt;- NULL })
+  observeEvent(input$clear, { rv$ho &lt;- NULL; rv$done &lt;- NULL; rv$recipe &lt;- list(name = "my_data", sources = list(), steps = list()); rv$rules &lt;- NULL; rv$pcols &lt;- NULL; rv$preview &lt;- NULL })
   observeEvent(input$use_mb, { k &lt;- input$use_ds; D &lt;- res()$data; if (is.null(D[[k %dt_or% ""]])) return()
     fd &lt;- folder(); dir.create(fd, recursive = TRUE, showWarnings = FALSE); f &lt;- file.path(fd, paste0(rv$recipe$name %dt_or% "my_data", "_", k, ".csv")); dt_write(D[[k]], f)
     if (is.null(data_req)) { showNotification(paste("Written:", f), type = "message"); return() }
