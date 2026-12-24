@@ -11,7 +11,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#>>> QC piece G14: lines 3884-4087 of model_graph.R
+#>>> QC piece G14: lines 3884-4089 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW <- 140; MG_BH <- 70
@@ -28,8 +28,10 @@ mg_layout <- function(m, pos = NULL) {
     pt <- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; if (!is.na(pt)) { peri <- c(peri, n); lev[n] <- NA } }
   lev[is.na(lev) & !names(lev) %in% peri] <- 0
   out <- mg_df(name = cm, x = 0, y = 0); rowc <- list()
+  # rows further apart when a compartment carries a distributed delay: its dose arrow and the density above it need the room
+  dyr <- if (nrow(mg_dly(m))) 250 else 190
   for (n in cm[!cm %in% peri]) { L <- lev[[n]]; k <- (rowc[[as.character(L)]] %||% 0); rowc[[as.character(L)]] <- k + 1
-    out$x[out$name == n] <- 40 + L * 210; out$y[out$name == n] <- 190 + k * 190 }
+    out$x[out$name == n] <- 40 + L * 210; out$y[out$name == n] <- 190 + k * dyr }
   pk <- list(); for (n in peri) { pt <- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; k <- (pk[[pt]] %||% 0); pk[[pt]] <- k + 1
     out$x[out$name == n] <- out$x[out$name == pt] + (k - 0) * 150 - (if (k == 0) 0 else 75); out$y[out$name == n] <- 40 }
   out$y <- out$y - min(out$y) + if (nrow(mg_trans(m)) || nrow(mg_dly(m))) 85 else 55   # room for the dose arrows (transit chains, delays) above

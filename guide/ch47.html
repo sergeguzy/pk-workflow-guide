@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.76</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.77</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -1672,6 +1672,25 @@
 <ol type="1">
 <li>Click the Parameters tab</li>
 </ol>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/76_double_gamma_delay_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
+</ol>
 <h3 id="the-same-with-an-inverse-gaussian-delay-77_double_inverse_gaussian_delay">The same with an inverse Gaussian delay (<code>77_double_inverse_gaussian_delay</code>)</h3>
 <p>The inverse Gaussian is the arrival-time distribution of a diffusion with drift - the classical description of an absorption time. <code>delayInfCpt</code> takes its shape <strong>itself</strong> (not the shape minus one as for the gamma), so the model writes <code>Dn = Ntr + 1</code> and both families are parametrized with the same Ntr. A gamma and an inverse Gaussian delay are not nested in each other: the app compares them with the AIC, not with a likelihood ratio test.</p>
 <p><em>Steps, from <a href="../examples/77_double_inverse_gaussian_delay/steps.txt"><code>steps.txt</code> of example 77_double_inverse_gaussian_delay</a>:</em></p>
@@ -1745,6 +1764,25 @@
 <p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_09.webp" /></p>
 <ol type="1">
 <li>Click the Parameters tab</li>
+</ol>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_10.webp" /></p>
+<ol type="1">
+<li>Click A. Pre-fit the PK</li>
+<li>Then click Write these values into the model</li>
+</ol>
+<p><strong>Run the fit</strong></p>
+<p>Run tab: choose the estimation method, then “Run from here”. The fit runs in tab 3; after it, tab 3 asks for the standard errors and the VPC.</p>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_11.webp" /></p>
+<ol type="1">
+<li>Click the Run tab</li>
+</ol>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_12.webp" /></p>
+<ol type="1">
+<li>Estimation method: FOCE-ELS</li>
+</ol>
+<p><img loading="lazy" src="../img/77_double_inverse_gaussian_delay_13.webp" /></p>
+<ol type="1">
+<li>Click Run from here</li>
 </ol>
 <h3 id="iv-infusion-duration-from-the-dataset-33_iv_infusion">IV infusion (duration from the dataset) (<code>33_iv_infusion</code>)</h3>
 <p><em>Steps, from <a href="../examples/33_iv_infusion/steps.txt"><code>steps.txt</code> of example 33_iv_infusion</a>:</em></p>

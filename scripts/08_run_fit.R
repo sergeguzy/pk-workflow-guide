@@ -300,7 +300,7 @@ fm_fit <- function(ctx, est, ncmt, estargs, host, elim = "linear", cov = NULL, m
   res
 }
 #<<< QC piece S16
-#>>> QC piece S33: lines 6920-7106 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S33: lines 6953-7139 of step3_make_mmdl_from_mdl.R
 
 # ============================================================================
 # NEXT RESPONSE (e.g. a metabolite) after the final model of the first one

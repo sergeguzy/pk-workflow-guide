@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 42 Model builder: the picture of the model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.76</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.77</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -94,7 +94,7 @@
 #  Functions: mg_layout, mg_svg
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G14: lines 3884-4087 of model_graph.R
+#&gt;&gt;&gt; QC piece G14: lines 3884-4089 of model_graph.R
 
 # ---- automatic layout (drag the boxes to change it) --------------------------------------------------
 MG_BW &lt;- 140; MG_BH &lt;- 70
@@ -111,8 +111,10 @@ mg_layout &lt;- function(m, pos = NULL) {
     pt &lt;- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; if (!is.na(pt)) { peri &lt;- c(peri, n); lev[n] &lt;- NA } }
   lev[is.na(lev) &amp; !names(lev) %in% peri] &lt;- 0
   out &lt;- mg_df(name = cm, x = 0, y = 0); rowc &lt;- list()
+  # rows further apart when a compartment carries a distributed delay: its dose arrow and the density above it need the room
+  dyr &lt;- if (nrow(mg_dly(m))) 250 else 190
   for (n in cm[!cm %in% peri]) { L &lt;- lev[[n]]; k &lt;- (rowc[[as.character(L)]] %||% 0); rowc[[as.character(L)]] &lt;- k + 1
-    out$x[out$name == n] &lt;- 40 + L * 210; out$y[out$name == n] &lt;- 190 + k * 190 }
+    out$x[out$name == n] &lt;- 40 + L * 210; out$y[out$name == n] &lt;- 190 + k * dyr }
   pk &lt;- list(); for (n in peri) { pt &lt;- c(dd$to[dd$from == n], dd$from[dd$to == n])[1]; k &lt;- (pk[[pt]] %||% 0); pk[[pt]] &lt;- k + 1
     out$x[out$name == n] &lt;- out$x[out$name == pt] + (k - 0) * 150 - (if (k == 0) 0 else 75); out$y[out$name == n] &lt;- 40 }
   out$y &lt;- out$y - min(out$y) + if (nrow(mg_trans(m)) || nrow(mg_dly(m))) 85 else 55   # room for the dose arrows (transit chains, delays) above

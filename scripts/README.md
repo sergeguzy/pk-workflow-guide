@@ -32,7 +32,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 02 | `02_column_mapping.R` | Column mapping: the dataset columns the model uses | ID, time, dose and observation columns; units; covariates | 411 | 2026-12-21 |
 | 03 | `03_exploratory_data_analysis.R` | Exploratory data analysis (EDA) | N, mean, SD, median recomputed for one time point; records left out (missing, MDV = 1) | 454 | 2026-12-21 |
 | 04 | `04_nca.R` | Non-compartmental analysis (NCA) | One subject recomputed by hand or in Phoenix (functions nca_auc and nca_one): AUC rule, points of the terminal slope | 298 | 2026-12-21 |
-| 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,583 | 2026-12-23 |
+| 05 | `05_initial_estimates.R` | Initial estimates | The predicted curve against the known 1 / 2 / 3 compartment solutions (functions fm_pred, fm_pred_abs, fm_pred_iv) | 1,616 | 2026-12-23 |
 | 06 | `06_structural_model.R` | Structural model: compartments, absorption, elimination, residual error | The PML code written for each model (function fm_mdl_lines); the order of the tests (function run_first_model) | 1,165 | 2026-12-23 |
 | 07 | `07_parameter_settings.R` | Parameter settings: fixed effects, random effects, omega matrix | The fixef() and ranef() lines of the model file against the choices made | 245 | 2026-12-21 |
 | 08 | `08_run_fit.R` | Fit of the model with the NLME engine (Certara.RsNLME) | Estimation method, iterations, standard error method and return code of the run | 463 | 2026-12-23 |
@@ -69,7 +69,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 39 | `39_builder_automatic_markov.R` | Model builder: automatic route, Markov data | The observed transition table recomputed for one group | 237 | 2026-12-23 |
 | 40 | `40_builder_automatic_time_to_event.R` | Model builder: automatic route, time to event | The Kaplan-Meier curve of one group; how censoring is coded | 197 | 2026-12-21 |
 | 41 | `41_builder_automatic_pkpd.R` | Model builder: automatic route, PK/PD | Which PK parameters are fixed in the sequential fit | 312 | 2026-12-21 |
-| 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 204 | 2026-12-23 |
+| 42 | `42_builder_diagram.R` | Model builder: the picture of the model | The diagram shows every compartment and flow of the PML | 206 | 2026-12-23 |
 | 43 | `43_builder_library.R` | Model builder: the built-in models of the library | The structure and starting values of the models you use | 292 | 2026-12-23 |
 | 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 605 | 2026-12-23 |
 | 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 762 | 2026-12-23 |

@@ -1,0 +1,17 @@
+76_double_gamma_delay  (data.csv = data_nonmem/sim_1cmt_oral_double_gamma_delay_rsnlme.csv)
+
+1. Data: 72 subjects, ONE oral dose (100, 300 or 1000 mg, one dose column A1), 22 concentrations to 48 h. One route only: no IV dose.
+2. Why: the drug does not arrive in the blood at a single rate. Each molecule needs its own time to get there, and that time
+3. is drawn from a GAMMA distribution: a MEAN delay time MDT and a shape n = Ntr + 1 that says how wide the spread is (CV = 1 / sqrt(n)).
+4. Two parallel pathways share the SAME dose (fraction F1 fast, 1 - F1 slow), so the curve has a fast peak and a long tail.
+5. New project. Model builder (tab 4) > Library: PK model 'PK - oral, double gamma delay absorption (same dose, 2 pathways)', PD 'No PD (PK only)' -> 'Build the PK/PD model'.
+6. The diagram: no depot compartment. The dose arrives IN the central compartment after the delay, drawn as a teal density
+7. on the dose arrow; the central compartment is written in 2 pieces (A1, AcD2), one per pathway, and C = (A1 + AcD2) / V.
+8. Both dose points read the SAME column (the PML has dosecol AcD2 = A1): one dose, two pathways.
+9. Data: data.csv -> Load; A1 = A1 (AcD2 is filled in by itself with A1), CObs = CObs; stratify by DOSE.
+10. Compare the PML with A_double_gamma_delay.mdl (identical before the initial estimates).
+11. The PML: delayInfCpt(A1, MDT1, Ntr1, out = - Cl * C, dist = Gamma) - for the gamma the third argument is the shape MINUS ONE (= Ntr).
+12. 3 Initial estimates: 'A. Pre-fit the PK', Write these values.
+13. Run tab: FOCE-ELS -> Run; step 3: standard errors Yes, VPC Yes (stratify as proposed). Compare the estimates with true_parameters.csv.
+14. Truth: CL 10, V 50, F1 0.6 (logitF1 0.405), pathway 1 MDT1 1 h with Ntr1 1 (n = 2, CV 71 %), pathway 2 MDT2 10 h with Ntr2 3 (n = 4, CV 50 %).
+15. The ODE solver must be AutoDetect (not MatrixExponent): a distributed delay is not a linear compartment system.

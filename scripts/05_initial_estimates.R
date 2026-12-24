@@ -664,7 +664,7 @@ fm_fixefs <- function(l) {
              upper = num(vapply(p, `[`, "", 6)), freeze = nzchar(vapply(p, `[`, "", 3)), stringsAsFactors = FALSE)
 }
 #<<< QC piece S18
-#>>> QC piece S20: lines 4045-4934 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S20: lines 4045-4967 of step3_make_mmdl_from_mdl.R
 
 # set the initial value of the fixefs named in par (named numeric / list) in a model text
 fm_set_fixefs <- function(l, par) {
@@ -785,11 +785,27 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
   # continuous-time MARKOV process (the builder's fit form): LL(O, log((O == c1) * S1 + (O == c2) * S2 ...), doafter = {S1 = (ONow == c1); ...})
   # -> mkv = list(o, codes, states); not a curve: observed vs predicted transition proportions P(j | i, interval) (mk_cells)
   mkv <- NULL
+  # DISTRIBUTED DELAY delayInfCpt(A, MeanDelayTime, ParamRelatedToShape, out = ..., dist = Gamma | Weibull | InverseGaussian):
+  # the dose does not arrive as a bolus but spread over time. The exact input rate into A at time t is
+  # sum over the past doses of amount x f(t - t_dose), f = the density of the delay (mean = MeanDelayTime, shape n =
+  # ParamRelatedToShape + 1 for Gamma / Weibull, = ParamRelatedToShape for InverseGaussian, where lambda = n x mean).
+  # So the curve keeps deriv(A) = that input + the out = ... part, and the doses of A become delayed inputs (see sim()).
+  dlyc <- list()
   for (s in st) {
     kw <- if (grepl("^[A-Za-z_][A-Za-z0-9_]*\\s*\\(", s)) sub("\\s*\\(.*$", "", s) else if (grepl("^sequence\\s*\\{", s)) "sequence" else ""
     if (kw == "deriv") { a <- eqs(inner(s)); der[[a[1]]] <- a[2] }
     # urinecpt(A0 = rate): a cumulative (urine) compartment = deriv(A0 = rate) for the curve (its options are ignored)
     else if (kw == "urinecpt") { a <- eqs(splitc(inner(s))[1]); der[[a[1]]] <- a[2] }
+    else if (kw == "delayInfCpt") { p <- splitc(inner(s))
+      if (length(p) < 3) stp("delayInfCpt needs the compartment, the mean delay time and the shape parameter")
+      cm <- p[1]; dsx <- "Gamma"; outx <- "0"
+      for (q in p[-(1:3)]) { a <- eqs(q)
+        if (a[1] == "dist") dsx <- gsub("[\"' ]", "", a[2])
+        else if (a[1] == "out") outx <- a[2]
+        else stp("delayInfCpt option ", a[1], ": drawn by the NLME engine") }
+      if (!dsx %in% c("Gamma", "Weibull", "InverseGaussian")) stp("delayInfCpt dist ", dsx, ": not supported by the fast curve")
+      dlyc[[cm]] <- list(mdt = p[2], sh = p[3], dist = dsx)
+      der[[cm]] <- sprintf("fm_dly_in__(t, dly_t__%s, dly_a__%s, (%s), (%s), \"%s\") + (%s)", cm, cm, p[2], p[3], dsx, outx) }
     else if (kw %in% c("dosepoint", "dosepoint1")) { p <- splitc(inner(s)); o <- list(cmt = p[1])
       for (q in p[-1]) { a <- eqs(q)
         if (a[1] %in% c("idosevar", "infdosevar", "infratevar", "dosevar")) next      # names of the dose variables (Phoenix): no effect on the curve
@@ -949,7 +965,18 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
   # helpers of the PML language
   fenv <- new.env(parent = baseenv())
   local({ ilogit <- function(x) 1 / (1 + exp(-x)); logit <- function(p) log(p / (1 - p)); pow <- function(a, b) a^b; lgamm <- function(x) lgamma(x)
-    phi <- function(x) stats::pnorm(x); iprobit <- function(x) stats::pnorm(x); probit <- function(p) stats::qnorm(p); sigma <- function() 1 }, envir = fenv)
+    phi <- function(x) stats::pnorm(x); iprobit <- function(x) stats::pnorm(x); probit <- function(p) stats::qnorm(p); sigma <- function() 1
+    # input rate of a distributed-delay compartment at time tt: sum over the past doses (times td, amounts am) of
+    # amount x f(tt - t_dose); mean = mdt, shape n (sh + 1 for Gamma / Weibull, sh itself for the inverse Gaussian)
+    fm_dly_in__ <- function(tt, td, am, mdt, sh, dist) {
+      if (!length(td) || !is.finite(mdt) || mdt <= 0) return(0)
+      x <- tt - td; w <- which(x > 0); if (!length(w)) return(0)
+      n <- if (dist == "InverseGaussian") sh else sh + 1; if (!is.finite(n) || n <= 0) return(0)
+      x <- x[w]
+      d <- if (dist == "Gamma") stats::dgamma(x, shape = n, rate = n / mdt)
+           else if (dist == "Weibull") stats::dweibull(x, n, mdt / gamma(1 + 1 / n))
+           else { lam <- n * mdt; sqrt(lam / (2 * pi * x^3)) * exp(-lam * (x - mdt)^2 / (2 * mdt^2 * x)) }
+      sum(am[w] * d) } }, envir = fenv)
   dorder <- topo(defs, c(states, "t", names(stparm), names(fixv), covs, epsn))
   P <- function(e) parse(text = gsub("\\*\\*", "^", e), keep.source = FALSE)[[1]]
   dex <- lapply(defs[dorder], P); dder <- lapply(der, P); dobs <- lapply(obs, P); dst <- lapply(stparm, P); dini <- lapply(init, P)
@@ -989,18 +1016,24 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
     y <- numeric(ns); names(y) <- states
     if (length(dini)) { fx(0, y); for (n in names(dini)) if (n %in% states) y[n] <- eval(dini[[n]], e) }
     # dose events: bolus (time, state, amount), infusions (start, end, state, rate), resets (time, assignments)
-    bol <- NULL; inf <- NULL; rst <- list()
+    bol <- NULL; inf <- NULL; rst <- list(); dlt <- list(); dla <- list()
+    for (cm in names(dlyc)) { dlt[[cm]] <- numeric(0); dla[[cm]] <- numeric(0) }
     for (d in dose) { k <- mcol(d$cmt); a <- r[[paste0("d_", k)]]; w <- which(!is.na(a) & a > 0); if (!length(w)) next
       j <- match(d$cmt, states); if (is.na(j)) stp("dose into ", d$cmt, " which is not a deriv state")
       for (i in w) { fx(r$t[i], y)
         lg <- if (!is.null(d$tlag)) as.numeric(eval(P(d$tlag), e)) else 0; f <- if (!is.null(d$bioavail)) as.numeric(eval(P(d$bioavail), e)) else 1
         ta <- r$t[i] + lg; am <- a[i] * f
         du <- if (!is.null(d$duration)) as.numeric(eval(P(d$duration), e)) else if (!is.null(d$rate)) am / as.numeric(eval(P(d$rate), e)) else 0
-        if (du > 0) inf <- rbind(inf, c(ta, ta + du, j, am / du)) else bol <- rbind(bol, c(ta, j, am))
+        # a dose into a distributed-delay compartment: not a bolus, it enters spread over time (fm_dly_in__)
+        if (!is.null(dlyc[[d$cmt]])) { if (du > 0) stp("an infusion into the distributed-delay compartment ", d$cmt, ": drawn by the NLME engine")
+          dlt[[d$cmt]] <- c(dlt[[d$cmt]], ta); dla[[d$cmt]] <- c(dla[[d$cmt]], am) }
+        else if (du > 0) inf <- rbind(inf, c(ta, ta + du, j, am / du)) else bol <- rbind(bol, c(ta, j, am))
         if (!is.null(d$doafter)) rst[[length(rst) + 1L]] <- list(t = ta + du, a = trimws(unlist(strsplit(sub("^\\{(.*)\\}$", "\\1", d$doafter), "[;,\n]")))) } }
     cl <- function(M, k) if (is.null(M)) numeric(0) else M[, k]
+    # the delayed doses of this subject, read by fm_dly_in__ through the environment of the compiled derivatives
+    for (cm in names(dlyc)) { assign(paste0("dly_t__", cm), dlt[[cm]], envir = e); assign(paste0("dly_a__", cm), dla[[cm]], envir = e) }
     cres <- cnt_resets(s)
-    bt <- c(cl(bol, 1), cl(inf, 1), cl(inf, 2), vapply(rst, function(z) z$t, 0), unlist(lapply(cres, `[[`, "t")))
+    bt <- c(cl(bol, 1), cl(inf, 1), cl(inf, 2), vapply(rst, function(z) z$t, 0), unlist(lapply(cres, `[[`, "t")), unlist(dlt))
     t0 <- min(c(0, bt, tout)); grid <- sort(unique(round(c(t0, tout, bt), 9))); h <- max(diff(range(grid)) / nst, 1e-4)
     out <- matrix(NA_real_, length(grid), ns); rate <- numeric(ns); tp <- grid[1]
     for (g in seq_along(grid)) { tg <- grid[g]
@@ -1556,7 +1589,7 @@ fm_fast_sim <- function(model, map, data, max_groups = 12L, ngrid = 250L, strat 
        mkv = mkv, mk_cells = mk_cells, mk_free = mk_free, mk_fit = mk_fit)
 }
 #<<< QC piece S20
-#>>> QC piece S22: lines 4977-5036 of step3_make_mmdl_from_mdl.R
+#>>> QC piece S22: lines 5010-5069 of step3_make_mmdl_from_mdl.R
 
 # play with the initial values of EDITED code: sliders for every fixef that is not frozen, curve drawn by
 # the engine on request; the accepted values are written into the edited file
