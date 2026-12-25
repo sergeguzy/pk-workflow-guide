@@ -15,3 +15,4 @@
 "47_builder_starting_value_search","hand: the PK of a model put back under its responses = the same model","PASS",0,""
 "47_builder_starting_value_search","hand: another PK: its parameters + those of the responses, the same responses, a valid model","PASS",0,""
 "47_builder_starting_value_search","hand: the same name in the PK and in the responses is refused","PASS",0,""
+"47_builder_starting_value_search","hand: estimation method of the PK stage","PASS",0,""

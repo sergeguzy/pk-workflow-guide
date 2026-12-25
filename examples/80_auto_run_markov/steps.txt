@@ -1,0 +1,10 @@
+80_auto_run_markov  (data.csv = data_nonmem/sim_auto_run_pk_markov_rsnlme.csv)
+
+1. Guided tab: describe each model by answering the questions, and 'Add to my list of models' after each one: a continuous-time Markov process STATE with 3 states (0, 1, 2), transitions between neighbours, and as drug effect on the way up (1) none, (2) linear, (3) Emax.
+2. Build and show the diagram (the last model): it comes into the builder.
+3. Data tab: data.csv -> Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, STATE = STATE, ADDL, II.
+4. Automatic tab > 'What do you want the app to do automatically?': 'Everything in one run'. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.
+5. Cores 4 (optional). 'Run everything in one run'. No question on the way; about 8 min.
+6. Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.94), WT on V and on Cl (-2LL -102.8), SEX rejected. Responses: the drug effect is needed (linear: -2LL -61.6) and Emax beats linear (AIC -15.3). No covariate search on the states (no random effect on the rates). Final: V 21.0, Cl 2.02, Ka 1.04, WT on V 0.97, WT on Cl 0.78; kS0S1 0.0090, kS1S2 0.0079, kS1S0 0.0207, kS2S1 0.0147, EmaxUp 3.7, EC50Up 1.8 (truth 20, 2, 1, 1, 0.75; 0.008, 0.006, 0.02, 0.015, 5, 2). The search alone gives almost the same values: auto_search_vs_nlme.csv.
+7. Expected VPC (FINAL_MODEL folder): CObs by DOSE inside the bands, the proportion of subjects in each state by DOSE mostly inside (30 subjects per dose).
+8. Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.

@@ -12,7 +12,7 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_graft,
+#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_graft, mg_pk_estargs,
 #             mg_auto_chain_run, mg_scout_asg, mg_scout_reach, mg_scout_core, mg_scout_ctx,
 #             mg_scout_prep, mg_scout_loop, mg_scout_ode, mg_scout_expm, mg_scout_pred,
 #             mg_scout_m2ll, mg_scout_starts, mg_scout_fit, mg_scout_bins, mg_scout_set,
@@ -20,7 +20,7 @@
 #             mg_scout_split, mg_scout_pk, mg_scout, mg_scout_use, mg_scout_levels
 ###############################################################################################
 
-#>>> QC piece G13: lines 3985-4169 of model_graph.R
+#>>> QC piece G13: lines 3985-4173 of model_graph.R
 
 # ---- AUTOMATIC ROUTE FOR "MY LIST OF MODELS" WITH ANY RESPONSES (PK alone, PK + PD, scores, counts, events, Markov, together):
 #   1. the average PK of each PK structure: quick NCA + curve stripping -> Ka, lag time, Ktr of 1, 2, 3 transit compartments, transit
@@ -181,12 +181,16 @@ mg_graft <- function(P, m, pk) { K <- mg_scout_core(m, pk); pnm <- mg_params(m)$
   if (nrow(ob)) { ob$block <- ob$block + max(0L, tb(P, "oblk")$block); add("oblk", ob); oc <- tb(m, "ocov"); add("ocov", oc[oc$a %in% rp & oc$b %in% rp, , drop = FALSE]) }
   P$opts <- tb(m, "opts"); P <- mg_set_opt(P, "closed", ""); e <- mg_check(P)$errors; if (length(e)) return(e[1]); P }
 
+# The complete model needs Laplacian (count, score, event, Markov), its PK alone does not: the numerical second derivatives of Laplacian made the
+# -2LL of two equal PK models differ by 41 (example 80), so a second compartment was kept and the weight on V lost. A BQL response keeps Laplacian.
+mg_pk_estargs <- function(ea, m) if (any(m$obs$err %in% c("cat", "count", "tte", "markov")) || mg_has_bql(m)) ea else sub("method=Laplacian", "method=FOCE-ELS", ea %||% "", fixed = TRUE)
 mg_auto_chain_run <- function(A) { rd <- A$rd; status <- function(...) { x <- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("EVERYTHING IN ONE RUN -", x)) }
   # ---- stage 1: the PK, in its own folder (its dataset with it)
   B <- A$pk; pd <- file.path(rd, "PK"); dir.create(pd, showWarnings = FALSE); file.copy(A$data_file, pd, overwrite = TRUE); sdat <- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
   status("stage 1, PK: starting values (NCA and curve stripping)"); pk <- B$m$obs$name[1]; qn <- tryCatch(mg_strip_of(B$m, sdat, B$map, pk, A$strata %||% character(0)), error = function(e) { cat("NCA not possible:", conditionMessage(e), "\n"); NULL })
   if (!is.null(qn)) { th <- qn$tv[intersect(names(qn$tv), c("tvCl", "tvV", "tvKa", "tvTlag"))]; th <- th[is.finite(th) & th > 0]; f <- qn$tv["F"]; if (length(f) && is.finite(f) && f > 0 && f < 1) th["tvlogitF"] <- log(f / (1 - f)); B$est0 <- list(th = th) } else B$est0 <- mg_est_of(B$m)
   for (k in c("idcol", "tcol", "estargs", "host", "docs", "drug", "study", "author", "pkr_file", "strata", "covs", "covdecl", "a_str", "a_eta", "afwd", "abwd")) B[[k]] <- A[[k]]
+  if (!identical(ea <- mg_pk_estargs(B$estargs, B$m), B$estargs)) { B$estargs <- ea; cat("Estimation method of stage 1: FOCE-ELS (concentrations only). Laplacian comes back in stage 2 with the other responses.\n") }
   B$rd <- normalizePath(pd, winslash = "/"); B$data_file <- normalizePath(file.path(pd, basename(A$data_file)), winslash = "/"); B$ask_final <- FALSE; B$title <- ""; B$what <- "pk"; B$top <- rd; B$no_report <- TRUE
   sf <- file.path(pd, "auto_spec.rds"); saveRDS(B, sf); P <- tryCatch(mg_auto_run(sf), error = function(e) { cat("STAGE 1 STOPPED:", conditionMessage(e), "\n"); NULL })
   C <- A$cands; A$nest <- A$nest_own; A$pre <- NULL
@@ -207,7 +211,7 @@ mg_auto_chain_run <- function(A) { rd <- A$rd; status <- function(...) { x <- pa
     A$pre <- list(ladder = L, ref = P$ref, screen = P$screen); A$pre_kept <- P$rels }
   A$cands <- C; A$what <- "chain"; A$stage <- "stage 2, responses: "; A$note <- note; A$pk <- NULL; R <- mg_auto_list_run(A); invisible(R) }
 #<<< QC piece G13
-#>>> QC piece G15: lines 4203-4500 of model_graph.R
+#>>> QC piece G15: lines 4207-4504 of model_graph.R
 
 # ---- SEARCH OF THE STARTING VALUES ("scout"): behind the scenes, before any NLME fit, the response models are tried in plain R.
 # The AVERAGE PK is fixed; for every other response (PD, score, count, time to event, repeated events, continuous-time Markov) the

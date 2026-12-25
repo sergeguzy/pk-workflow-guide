@@ -276,6 +276,8 @@
 "10_results_and_model_comparison","hand: Weibull shape b, scale a, MTT, T50","PASS",0,NA
 "10_results_and_model_comparison","QC_THIS_RUN.R: 0 FAIL on the stored run","PASS",0,NA
 "10_results_and_model_comparison","QC_THIS_RUN.R: a changed -2LL is found (FAIL)","PASS",0,NA
+"10_results_and_model_comparison","QC_THIS_RUN.R: 0 FAIL on a run with Ka1 and PK MODEL FOUND, with and without rules","PASS",0,NA
+"10_results_and_model_comparison","QC_THIS_RUN.R: a wrong Ktr = 2 x Ka1 is found (FAIL)","PASS",0,NA
 "11_covariate_search","hand: scm_p(38.329, 1) = pchisq upper tail","PASS",0,NA
 "11_covariate_search","hand: scm_p(5, 2) = exp(-5/2)","PASS",0,NA
 "11_covariate_search","worse -2LL -> p = 1; no df -> NA","PASS",0,NA
@@ -1320,3 +1322,4 @@
 "47_builder_starting_value_search","hand: the PK of a model put back under its responses = the same model","PASS",0,NA
 "47_builder_starting_value_search","hand: another PK: its parameters + those of the responses, the same responses, a valid model","PASS",0,NA
 "47_builder_starting_value_search","hand: the same name in the PK and in the responses is refused","PASS",0,NA
+"47_builder_starting_value_search","hand: estimation method of the PK stage","PASS",0,NA

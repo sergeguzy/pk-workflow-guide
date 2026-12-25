@@ -1,0 +1,10 @@
+78_auto_run_count_score  (data.csv = data_nonmem/sim_auto_chain_pk_count_score_rsnlme.csv)
+
+1. Guided tab: describe each model by answering the questions, and 'Add to my list of models' after each one: (1) a count COUNT with a linear drug effect + a score SCORE (3 levels); (2) the same with an Emax drug effect on the count.
+2. Build and show the diagram (the last model): it comes into the builder.
+3. Data tab: data.csv -> Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, COUNT = COUNT, SCORE = SCORE, ADDL, II.
+4. Automatic tab > 'What do you want the app to do automatically?': 'Everything in one run'. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.
+5. Cores 4 (optional). 'Run everything in one run'. No question on the way; about 7 min.
+6. Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.53), WT on V and on Cl (-2LL -43.8). Responses: the Emax model wins (AIC -17). Covariates of the responses: SEX on h0 (-2LL -78), WT rejected. Final: V 20.9, Cl 2.14, Ka 0.97, WT on V 0.99, WT on Cl 0.88, h0 0.077 and SEX = 1 x 2.0, Emax 2.4, EC50 0.83, a -2.96, b 4.22, ec50 1.40, d 2.21 (truth 20, 2, 1, 1, 0.75, 0.08, x 2, 3, 2, -3, 4, 1, 2).
+7. Expected VPC (FINAL_MODEL folder): CObs, the mean count and the fraction of each score level by DOSE inside the bands.
+8. Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.

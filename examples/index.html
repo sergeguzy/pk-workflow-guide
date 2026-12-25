@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worked examples - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -157,6 +157,10 @@
 <tr><td><a href="75_split_first_zero_order/">75</a></td><td>ONE oral dose (one route, one dose column) split: fraction Fr absorbed first-order (Ka), the rest 1 - Fr enters A1 at a constant rate over D1 (zero-order); Fr in the logit domain; fit: V 39.5, Ka 1.56, CL 3.87, D1 5.86 h, Fr 0.60 (truth 40, 1.5, 4, 6, 0.6); 2-compartment split no gain, plain oral -2LL 350 worse</td><td><a href="75_split_first_zero_order/75_split_first_zero_order.zip">zip</a></td></tr>
 <tr><td><a href="76_double_gamma_delay/">76</a></td><td>distributed delay of the absorption (PML delayInfCpt, as in Phoenix): the same dose over 2 parallel pathways, each a GAMMA delay with mean delay time MDT and shape n = Ntr + 1 (CV = 1 / sqrt(n)); no depot, the central compartment in 2 pieces (A1, AcD2) with C = (A1 + AcD2) / V, both dose points reading the one column A1; truth CL 10, V 50, F1 0.6, MDT1 1 h (Ntr1 1), MDT2 10 h (Ntr2 3)</td><td><a href="76_double_gamma_delay/76_double_gamma_delay.zip">zip</a></td></tr>
 <tr><td><a href="77_double_inverse_gaussian_delay/">77</a></td><td>the same with an INVERSE GAUSSIAN delay (delayInfCpt takes the shape itself: the model writes Dn = Ntr + 1, so both families use the same Ntr); gamma and inverse Gaussian are not nested - the AIC decides; same truth as case 76</td><td><a href="77_double_inverse_gaussian_delay/77_double_inverse_gaussian_delay.zip">zip</a></td></tr>
+<tr><td><a href="78_auto_run_count_score/">78</a></td><td>Automatic, Everything in one run: the PK and its covariates, then a count + a score on that PK, then their covariates</td><td><a href="78_auto_run_count_score/78_auto_run_count_score.zip">zip</a></td></tr>
+<tr><td><a href="79_auto_run_biomarker_event/">79</a></td><td>Automatic, Everything in one run: a biomarker (indirect response) + a time to event; the search must choose the mechanism of the biomarker</td><td><a href="79_auto_run_biomarker_event/79_auto_run_biomarker_event.zip">zip</a></td></tr>
+<tr><td><a href="80_auto_run_markov/">80</a></td><td>Automatic, Everything in one run: a continuous-time Markov process with 3 states, drug effect none / linear / Emax</td><td><a href="80_auto_run_markov/80_auto_run_markov.zip">zip</a></td></tr>
+<tr><td><a href="81_auto_own_combinations/">81</a></td><td>Automatic PK search over your own combinations: transit absorption x saturable elimination</td><td><a href="81_auto_own_combinations/81_auto_own_combinations.zip">zip</a></td></tr>
 </table>
 </main></div>
 <script src="../search.js"></script>

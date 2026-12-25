@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automatic route: let the app find the best PK model - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -82,7 +82,7 @@
 <li><a href="../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">47 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/35_builder_automatic_pk.html">35. Model builder: automatic PK route</a> (<a href="../scripts/35_builder_automatic_pk.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
-<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">31 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
+<li><a href="../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">33 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
 <li><a href="../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
 <li><a href="../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
 <li><a href="../scripts/26_report.html">26. Report of the analysis</a> (<a href="../scripts/26_report.R" download>.R</a>)<br><span class="ok">23 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
@@ -686,6 +686,7 @@
 </ol>
 <p>Good to know:</p>
 <ul>
+<li><strong>The estimation method changes by itself.</strong> Stage 1 has only concentrations and uses FOCE-ELS. A count, a score, an event or a Markov process needs Laplacian, which is used from stage 2.</li>
 <li><strong>Every model is one fit.</strong> The PK models of the app and the covariates of both stages add up. Start with a few PK models.</li>
 <li>Two models of the list that differ only by their PK become the same model in stage 2: the app fits it once.</li>
 <li>A PK of your list that is not among the models of the app (a split dose, a saturable elimination …) is offered as a PK model to test.</li>
@@ -693,6 +694,528 @@
 <li>When the responses cannot use the PK model found (for example the same parameter name twice), that model keeps its own PK. The log and <code>READ_ME_RESULTS.txt</code> say so.</li>
 <li>The model needs one concentration response. With a metabolite, use <strong>My list of models</strong>.</li>
 </ul>
+<h3 id="four-examples-with-a-known-truth-78-to-81">Four examples with a known truth: 78 to 81</h3>
+<p>The data of these examples are simulated, so the right answer is known. Each one was run in the app exactly as its steps say. The true values are in <code>true_parameters.csv</code>, the true model is <code>A_expected.mdl</code>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Example</th>
+<th>What is run</th>
+<th>What the app must find</th>
+<th>Time (4 cores)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>78</strong> count + score</td>
+<td><em>Everything in one run</em>, 2 models</td>
+<td>1 compartment, weight on V and Cl; Emax effect on the count; sex on the baseline of the count</td>
+<td>about 7 min</td>
+</tr>
+<tr>
+<td><strong>79</strong> biomarker + event</td>
+<td><em>Everything in one run</em>, 3 models</td>
+<td>1 compartment, weight on V and Cl; the drug inhibits the production of the biomarker and increases the hazard; sex on the baseline of the biomarker</td>
+<td>about 30 min</td>
+</tr>
+<tr>
+<td><strong>80</strong> Markov, 3 states</td>
+<td><em>Everything in one run</em>, 3 models</td>
+<td>1 compartment, weight on V and Cl; Emax effect on the rates to the worse states</td>
+<td>about 8 min</td>
+</tr>
+<tr>
+<td><strong>81</strong> your own combinations</td>
+<td><em>The PK model</em>, 3 models of your list</td>
+<td>2 transit compartments <strong>and</strong> a saturable elimination; weight on V</td>
+<td>about 3 min</td>
+</tr>
+</tbody>
+</table>
+<p><strong>All four runs ended with the true model and the true covariates.</strong> The estimates (truth in brackets):</p>
+<ul>
+<li><strong>78:</strong> V 20.9 (20), Cl 2.14 (2), Ka 0.97 (1). Count: baseline 0.077 (0.08), x 2.0 when sex = 1 (x 2), Emax 2.4 (3), EC50 0.83 (2). Score: a -2.96 (-3), b 4.2 (4), ec50 1.4 (1), d 2.2 (2).</li>
+<li><strong>79:</strong> V 20.0 (20), Cl 2.11 (2), Ka 1.00 (1). Biomarker: baseline 99.3 (100), x 1.33 when sex = 1 (x 1.3), Kout 0.079 (0.08), IC50 0.98 (1), Imax 0.85 (0.85). Event: baseline hazard 0.0009 (0.0007), Emax 12 (8), EC50 8.9 (2).</li>
+<li><strong>80:</strong> V 21.0 (20), Cl 2.02 (2), Ka 1.04 (1). Rates per hour: 0 to 1 0.0090 (0.008), 1 to 2 0.0079 (0.006), 1 to 0 0.021 (0.020), 2 to 1 0.015 (0.015). Emax 3.7 (5), EC50 1.8 (2).</li>
+<li><strong>81:</strong> V 20.5 (20), Ktr 1.46 (1.5), Ka 0.56 (0.6), Vmax 9.99 (10), Km 1.98 (2).</li>
+</ul>
+<p>What these examples teach:</p>
+<ul>
+<li><strong>Weight and sex.</strong> Men are heavier, so sex looks significant on V when it is tested alone. Once weight is in the model, sex adds nothing and the search drops it. This is what you want to see.</li>
+<li><strong>Emax and EC50 are less precise than the rest.</strong> With counts, events and states each patient gives little information, and Emax and EC50 move together. In example 79 each patient has one event at most: both are far from the truth, yet the predicted hazard at the average concentration of each dose is within 20 % of the true one, and the VPC is good. Report the predicted effect at your doses, not Emax alone.</li>
+<li><strong>Standard errors.</strong> The final fits of these runs have none: the engine stopped close to the minimum without computing them. If you need them, open the final model in the builder and run it again, or use the bootstrap.</li>
+<li><strong>Two processes at the same time.</strong> In example 81 neither the transit chain alone nor the saturable elimination alone is enough. No ready model of the app has both: you make it in the Guided tab and it is tested like any other.</li>
+<li><strong>Values below the limit of quantification.</strong> In example 81 the VPC of dose 50 looks too low after 24 h. The data have no value below 0.02 mg/L, so only the patients with the highest late concentrations are left. The model is right; the late observed points are not representative. With real data, keep these values and flag them as BQL (Responses tab).</li>
+</ul>
+<p>Folder <a href="../examples/78_auto_run_count_score/">example 78_auto_run_count_score</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_chain_pk_count_score_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 3835.28.</p>
+<p><em>Steps, from <a href="../examples/78_auto_run_count_score/steps.txt"><code>steps.txt</code> of example 78_auto_run_count_score</a>:</em></p>
+<ol type="1">
+<li>Guided tab: describe each model by answering the questions, and ‘Add to my list of models’ after each one: (1) a count COUNT with a linear drug effect + a score SCORE (3 levels); (2) the same with an Emax drug effect on the count.</li>
+<li>Build and show the diagram (the last model): it comes into the builder.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, COUNT = COUNT, SCORE = SCORE, ADDL, II.</li>
+<li>Automatic tab &gt; ‘What do you want the app to do automatically?’: ‘Everything in one run’. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.</li>
+<li>Cores 4 (optional). ‘Run everything in one run’. No question on the way; about 7 min.</li>
+<li>Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.53), WT on V and on Cl (-2LL -43.8). Responses: the Emax model wins (AIC -17). Covariates of the responses: SEX on h0 (-2LL -78), WT rejected. Final: V 20.9, Cl 2.14, Ka 0.97, WT on V 0.99, WT on Cl 0.88, h0 0.077 and SEX = 1 x 2.0, Emax 2.4, EC50 0.83, a -2.96, b 4.22, ec50 1.40, d 2.21 (truth 20, 2, 1, 1, 0.75, 0.08, x 2, 3, 2, -3, 4, 1, 2).</li>
+<li>Expected VPC (FINAL_MODEL folder): CObs, the mean count and the fraction of each score level by DOSE inside the bands.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/78_auto_run_count_score/">the walkthrough of example 78_auto_run_count_score</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_78</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Your list of models (Guided tab)</strong></p>
+<p>Guided tab: describe the responses by answering questions. Two responses: a count and a score. Their name is the name of the dataset column.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_03.webp" /></p>
+<ol type="1">
+<li>Click the Guided tab</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_04.webp" /></p>
+<ol type="1">
+<li>Two adverse event / clinical responses</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_05.webp" /></p>
+<ol type="1">
+<li>Response 1: a count</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_06.webp" /></p>
+<ol type="1">
+<li>Its column: COUNT</li>
+<li>Drug effect: linear</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_07.webp" /></p>
+<ol type="1">
+<li>Response 2, a score: its column is SCORE (the other answers stay as proposed)</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_08.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: linear drug effect on the count</li>
+</ol>
+<p>The second model: change one answer, the drug effect of the count, and add it too.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_09.webp" /></p>
+<ol type="1">
+<li>Drug effect: Emax</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_10.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: Emax drug effect on the count</li>
+</ol>
+<p>Build the model you see: it comes into the builder, so that its columns can be mapped.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_11.webp" /></p>
+<ol type="1">
+<li>Click Build and show the diagram</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_12.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_13.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa1 = AMT, CObs = CONC, COUNT = COUNT, SCORE = SCORE, ADDL, II. Check it.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_14.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: Everything in one run</strong></p>
+<p>Open the Automatic tab and choose Everything in one run.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_15.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_16.webp" /></p>
+<ol type="1">
+<li>Choose Everything in one run</li>
+</ol>
+<p>The PK models to test: every model is one fit, so start with a few.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_17.webp" /></p>
+<ol type="1">
+<li>The PK models to test (the x of a model removes it)</li>
+<li>Covariates of the responses: Yes</li>
+</ol>
+<p>The models of your list, in the order they are tested. A model that cannot run is shown with the reason.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_18.webp" /></p>
+<ol type="1">
+<li>The models of the list</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>More cores make each fit faster. Then one click does everything: it goes on in tab 3, without a question.</p>
+<p><img loading="lazy" src="../img/78_auto_run_count_score_19.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything in one run</li>
+</ol>
+<p>Folder <a href="../examples/79_auto_run_biomarker_event/">example 79_auto_run_biomarker_event</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_run_pk_biomarker_event_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 16402.29.</p>
+<p><em>Steps, from <a href="../examples/79_auto_run_biomarker_event/steps.txt"><code>steps.txt</code> of example 79_auto_run_biomarker_event</a>:</em></p>
+<ol type="1">
+<li>Guided tab: describe each model by answering the questions, and ‘Add to my list of models’ after each one: (1) an indirect response 4 (stimulation of the loss) + a time to event EVENT with an Emax drug effect; (2) an indirect response 1 (inhibition of the production) + EVENT without drug effect; (3) an indirect response 1 + EVENT with Emax.</li>
+<li>Build and show the diagram (the last model): it comes into the builder.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, EVENT = EVENT, ADDL, II; RObs (the biomarker) = EFFECT, chosen by hand.</li>
+<li>Automatic tab &gt; ‘What do you want the app to do automatically?’: ‘Everything in one run’. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.</li>
+<li>Cores 4 (optional). ‘Run everything in one run’. No question on the way; about 30 min.</li>
+<li>Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.056), WT on V and on Cl (-2LL -110.6). Responses: indirect response 1 beats 4 (AIC -227); the drug effect on the event is needed (-2LL -38.3, p = 5e-9). Covariates of the responses: SEX on the baseline of the biomarker (-2LL -111), WT rejected. Final: V 20.0, Cl 2.11, Ka 1.00, R0 99.3 and SEX = 1 x 1.32, Kout 0.079, IC50 0.98, Imax 0.85, SD 3.9 (truth 20, 2, 1, 100, x 1.3, 0.08, 1, 0.85, 4). Event: h0 0.0009, Emax 12.1, EC50 8.9 (truth 0.0007, 8, 2): with ONE event per subject the maximum and the EC50 are not known separately, but the hazard at the average concentration of each dose is within 20 % of the truth. No standard errors in this run.</li>
+<li>Expected VPC (FINAL_MODEL folder): CObs and the biomarker by DOSE inside the bands, the Kaplan-Meier curve of the event by DOSE mostly inside.</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/79_auto_run_biomarker_event/">the walkthrough of example 79_auto_run_biomarker_event</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_79</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Your list of models (Guided tab)</strong></p>
+<p>Guided tab: a biomarker (the efficacy, a PD response) and an event (an adverse event). First model: the drug stimulates the loss of the biomarker.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_03.webp" /></p>
+<ol type="1">
+<li>Click the Guided tab</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_04.webp" /></p>
+<ol type="1">
+<li>A PD response: indirect response</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_05.webp" /></p>
+<ol type="1">
+<li>4 - stimulation of the loss</li>
+<li>One adverse event / clinical response</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_06.webp" /></p>
+<ol type="1">
+<li>Response 1: time to event</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_07.webp" /></p>
+<ol type="1">
+<li>Its column: EVENT (drug effect Emax, as proposed)</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_08.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: indirect response 4 + event with an Emax drug effect</li>
+</ol>
+<p>Second model: the drug inhibits the production of the biomarker, and it has no effect on the event.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_09.webp" /></p>
+<ol type="1">
+<li>1 - inhibition of the production</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_10.webp" /></p>
+<ol type="1">
+<li>Drug effect on the event: none</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_11.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: indirect response 1 + event without drug effect</li>
+</ol>
+<p>Third model: the same, with an Emax drug effect on the event.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_12.webp" /></p>
+<ol type="1">
+<li>Drug effect on the event: Emax</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_13.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: indirect response 1 + event with an Emax drug effect</li>
+</ol>
+<p>Build the model you see: it comes into the builder, so that its columns can be mapped.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_14.webp" /></p>
+<ol type="1">
+<li>Click Build and show the diagram</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_15.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_16.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa1 = AMT, CObs = CONC, EVENT = EVENT, ADDL, II. Check it.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_17.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p>The biomarker has another name in the data: choose its column yourself.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_18.webp" /></p>
+<ol type="1">
+<li>RObs (the biomarker) = EFFECT</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: Everything in one run</strong></p>
+<p>Open the Automatic tab and choose Everything in one run.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_19.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_20.webp" /></p>
+<ol type="1">
+<li>Choose Everything in one run</li>
+</ol>
+<p>The PK models to test: every model is one fit, so start with a few.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_21.webp" /></p>
+<ol type="1">
+<li>The PK models to test (the x of a model removes it)</li>
+<li>Covariates of the responses: Yes</li>
+</ol>
+<p>The models of your list, in the order they are tested. A model that cannot run is shown with the reason.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_22.webp" /></p>
+<ol type="1">
+<li>The models of the list</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>More cores make each fit faster. Then one click does everything: it goes on in tab 3, without a question.</p>
+<p><img loading="lazy" src="../img/79_auto_run_biomarker_event_23.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything in one run</li>
+</ol>
+<p>Folder <a href="../examples/80_auto_run_markov/">example 80_auto_run_markov</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>A_expected_SIMULATION.pml</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_run_pk_markov_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL 3167.71.</p>
+<p><em>Steps, from <a href="../examples/80_auto_run_markov/steps.txt"><code>steps.txt</code> of example 80_auto_run_markov</a>:</em></p>
+<ol type="1">
+<li>Guided tab: describe each model by answering the questions, and ‘Add to my list of models’ after each one: a continuous-time Markov process STATE with 3 states (0, 1, 2), transitions between neighbours, and as drug effect on the way up (1) none, (2) linear, (3) Emax.</li>
+<li>Build and show the diagram (the last model): it comes into the builder.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, STATE = STATE, ADDL, II.</li>
+<li>Automatic tab &gt; ‘What do you want the app to do automatically?’: ‘Everything in one run’. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.</li>
+<li>Cores 4 (optional). ‘Run everything in one run’. No question on the way; about 8 min.</li>
+<li>Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.94), WT on V and on Cl (-2LL -102.8), SEX rejected. Responses: the drug effect is needed (linear: -2LL -61.6) and Emax beats linear (AIC -15.3). No covariate search on the states (no random effect on the rates). Final: V 21.0, Cl 2.02, Ka 1.04, WT on V 0.97, WT on Cl 0.78; kS0S1 0.0090, kS1S2 0.0079, kS1S0 0.0207, kS2S1 0.0147, EmaxUp 3.7, EC50Up 1.8 (truth 20, 2, 1, 1, 0.75; 0.008, 0.006, 0.02, 0.015, 5, 2). The search alone gives almost the same values: auto_search_vs_nlme.csv.</li>
+<li>Expected VPC (FINAL_MODEL folder): CObs by DOSE inside the bands, the proportion of subjects in each state by DOSE mostly inside (30 subjects per dose).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/80_auto_run_markov/">the walkthrough of example 80_auto_run_markov</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_80</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Your list of models (Guided tab)</strong></p>
+<p>Guided tab: one clinical response, a state (0, 1 or 2) that changes over time: a continuous-time Markov process.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_03.webp" /></p>
+<ol type="1">
+<li>Click the Guided tab</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_04.webp" /></p>
+<ol type="1">
+<li>One adverse event / clinical response</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_05.webp" /></p>
+<ol type="1">
+<li>Response 1: a continuous-time Markov process</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_06.webp" /></p>
+<ol type="1">
+<li>Its column: STATE (3 states, 0 to 2, transitions between neighbours)</li>
+<li>Drug effect on the way up: none</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_07.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: no drug effect</li>
+</ol>
+<p>The second and the third model: a linear drug effect, then Emax.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_08.webp" /></p>
+<ol type="1">
+<li>Drug effect on the way up: linear</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_09.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: linear drug effect</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_10.webp" /></p>
+<ol type="1">
+<li>Drug effect on the way up: Emax</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_11.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: Emax drug effect</li>
+</ol>
+<p>Build the model you see: it comes into the builder, so that its columns can be mapped.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_12.webp" /></p>
+<ol type="1">
+<li>Click Build and show the diagram</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_13.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_14.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, Aa1 = AMT, CObs = CONC, STATE = STATE, ADDL, II. Check it.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_15.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: Everything in one run</strong></p>
+<p>Open the Automatic tab and choose Everything in one run.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_16.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/80_auto_run_markov_17.webp" /></p>
+<ol type="1">
+<li>Choose Everything in one run</li>
+</ol>
+<p>The PK models to test: every model is one fit, so start with a few.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_18.webp" /></p>
+<ol type="1">
+<li>The PK models to test (the x of a model removes it)</li>
+<li>Covariates of the responses: Yes</li>
+</ol>
+<p>The models of your list, in the order they are tested. A model that cannot run is shown with the reason.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_19.webp" /></p>
+<ol type="1">
+<li>The models of the list</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>More cores make each fit faster. Then one click does everything: it goes on in tab 3, without a question.</p>
+<p><img loading="lazy" src="../img/80_auto_run_markov_20.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything in one run</li>
+</ol>
+<p>Folder <a href="../examples/81_auto_own_combinations/">example 81_auto_own_combinations</a>: <code>A_expected.mdl</code>, <code>A_expected.mmdl</code>, <code>data.csv</code>, <code>pictures</code>, <code>README.md</code>, <code>steps.txt</code>, <code>true_parameters.csv</code>, <code>WALKTHROUGH.docx</code>, <code>WALKTHROUGH.html</code>, <code>WALKTHROUGH.md</code>. The data are a copy of <code>data_nonmem/sim_auto_own_transit_mm_rsnlme.csv</code>.</p>
+<p>Expected models run by <code>validate_cases.R</code> at their initial values: A_expected -2LL -69.93.</p>
+<p><em>Steps, from <a href="../examples/81_auto_own_combinations/steps.txt"><code>steps.txt</code> of example 81_auto_own_combinations</a>:</em></p>
+<ol type="1">
+<li>Guided tab: describe each model by answering the questions, and ‘Add to my list of models’ after each one: (1) no absorption delay + saturable (Michaelis-Menten) elimination; (2) 2 transit compartments + linear elimination; (3) 2 transit compartments + saturable elimination.</li>
+<li>Build and show the diagram (the last model): it comes into the builder.</li>
+<li>Data tab: data.csv -&gt; Load. id = ID, time = TIME, AtR1_1 = AMT, CObs = CONC.</li>
+<li>Automatic tab: ‘The PK model’, ‘Let the app find the best PK model’; ‘Test only my list’; covariates WT, AGE, SEX.</li>
+<li>Cores 4 (optional). ‘Run everything automatically’.</li>
+<li>When asked: the app first shows the starting values of the quick NCA (Cl falls from 3.4 to 0.75 when the dose goes from 50 to 450: a saturable elimination): ‘Use these values and run’. About 3 min.</li>
+<li>Tab 3, expected: the third model wins by far (-2LL 2651 without transit, 1138 with a linear elimination, -86 with both). Covariates: WT on V kept (-2LL -41); SEX looks significant alone (men are heavier) but not once WT is in; AGE rejected. Final: V 20.5, Ktr 1.46, Ka 0.56, Vmax 9.99, Km 1.98, WT on V 0.96, proportional error 0.099 (truth 20, 1.5, 0.6, 10, 2, 1, 0.1).</li>
+<li>When asked: the proposed answers (GOF and VPC by DOSE, both axes, 200 replicates). Expected VPC: the observed percentiles inside the bands, except at DOSE 50 after 24 h: the data have no value below the limit of quantification (0.02 mg/L), so only the highest late values are left (12 of 30 subjects at 30 h, 3 at 36 h).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (the true model at the true values).</li>
+</ol>
+<p><em>In pictures: where to click, in order (red arrows 1, 2, 3 …). Also in <a href="../examples/81_auto_own_combinations/">the walkthrough of example 81_auto_own_combinations</a>.</em></p>
+<p><strong>Step 0 - Open a project for this example</strong></p>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_81</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<p><strong>Step 1 - Your list of models (Guided tab)</strong></p>
+<p>Guided tab: combine an absorption with an elimination. First model: first-order absorption with a saturable (Michaelis-Menten) elimination.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_03.webp" /></p>
+<ol type="1">
+<li>Click the Guided tab</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_04.webp" /></p>
+<ol type="1">
+<li>Elimination: saturable (Michaelis-Menten)</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_05.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: first-order absorption, saturable elimination</li>
+</ol>
+<p>Second model: 2 transit compartments before the absorption, with a linear elimination.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_06.webp" /></p>
+<ol type="1">
+<li>Absorption delay: 2 transit compartments</li>
+<li>Elimination: linear</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_07.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: 2 transit compartments, linear elimination</li>
+</ol>
+<p>Third model: both together. No ready model of the app has this combination.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_08.webp" /></p>
+<ol type="1">
+<li>Elimination: saturable (Michaelis-Menten)</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_09.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: 2 transit compartments, saturable elimination</li>
+</ol>
+<p>Build the model you see: it comes into the builder, so that its columns can be mapped.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_10.webp" /></p>
+<ol type="1">
+<li>Click Build and show the diagram</li>
+</ol>
+<p><strong>Step 2 - The dataset</strong></p>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_11.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_12.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, AtR1_1 = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_13.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<p><strong>Step 3 - Automatic tab: the PK model</strong></p>
+<p>Open the Automatic tab: The PK model, and let the app find the best one.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_14.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_15.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+</ol>
+<p>Test only your own list: the first model is the starting model, the others are compared with the best one so far.</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_16.webp" /></p>
+<ol type="1">
+<li>Click Test only my list</li>
+</ol>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_17.webp" /></p>
+<ol type="1">
+<li>The three models, in this order</li>
+</ol>
+<p><strong>Step 4 - Run</strong></p>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../img/81_auto_own_combinations_18.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything automatically</li>
+</ol>
 <div class="pn"><span><a href="ch34.html">&larr; 34. Initial value of a compartment (sequence)</a></span><span><a href="ch36.html">36. Automatic route: a categorical score &rarr;</a></span></div>
 </main></div>
 <script src="../search.js"></script>

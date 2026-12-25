@@ -44,4 +44,7 @@ srt <- function(x) sort(trimws(mg_pml(x))); G <- mg_graft(mg_scout_core(m, pko),
 P <- mg_abs_variant(mg_tpl_pk(2, "oral"), "tr2"); P$obs$name <- pko; G <- mg_graft(P, m, pko); pn <- function(x) mg_params(x)$name; rp <- setdiff(pn(m), pn(mg_scout_core(m, pko)))
 qc_truth("hand: another PK: its parameters + those of the responses, the same responses, a valid model", as.numeric(c(setequal(pn(G), c(pn(P), rp)), identical(G$obs$name, m$obs$name), !length(mg_check(G)$errors))), c(1, 1, 1), 0)
 P$defs <- rbind(P$defs, mg_df(name = "h0", expr = "1")); qc_truth("hand: the same name in the PK and in the responses is refused", as.numeric(is.character(mg_graft(P, m, pko))), 1, 0)
+# ---- everything in one run: the PK stage has only concentrations, so FOCE-ELS; a count, a score ... or a BQL response keeps Laplacian
+ea <- "sort=TRUE method=Laplacian numIterations=1000"; b <- mg_tpl_pk(1, "oral"); M2 <- mg_set_oopt(b, b$obs$name[1], bql = "flag")
+qc_truth("hand: estimation method of the PK stage", as.numeric(c(grepl("FOCE-ELS", mg_pk_estargs(ea, b)), grepl("Laplacian", mg_pk_estargs(ea, m)), grepl("Laplacian", mg_pk_estargs(ea, M2)), identical(mg_pk_estargs("method=QRPEM", b), "method=QRPEM"))), c(1, 1, 1, 1), 0)
 qc_end()

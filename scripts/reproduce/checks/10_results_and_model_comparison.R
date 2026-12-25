@@ -77,4 +77,11 @@ qr <- function(change) { d <- qc_tmp(if (change) "run_changed" else "run_ok"); i
   Sys.setenv(QC_RUN_FOLDER = d); on.exit(Sys.unsetenv("QC_RUN_FOLDER")); utils::capture.output(source(file.path(QC$steps, "QC_THIS_RUN.R"), local = new.env()))
   sum(utils::read.csv(file.path(d, "QC_RESULT.csv"))$Status == "FAIL") }
 qc_truth("QC_THIS_RUN.R: 0 FAIL on the stored run", qr(FALSE), 0, 0); qc_truth("QC_THIS_RUN.R: a changed -2LL is found (FAIL)", as.numeric(qr(TRUE) > 0), 1, 0)
+# the runs of the Guided tab models and "Everything in one run": rate Ka1 instead of Ka, a table of starting values without rules, decision PK MODEL FOUND
+qg <- function(rules, ktr = 0.4) { d <- qc_tmp(paste0("run_guided_", rules, ktr)); w <- function(x, f) utils::write.csv(x, file.path(d, f), row.names = FALSE)
+  for (k in 1:2) { dir.create(file.path(d, paste0("fit", k)), showWarnings = FALSE); utils::write.csv(data.frame(RetCode = 1, LogLik = c(-50, -40)[k], `-2LL` = c(100, 80)[k], AIC = c(108, 90)[k], BIC = NA, nParm = 3 + k, nObs = 50, nSub = 10, check.names = FALSE), file.path(d, paste0("fit", k), "Overall.csv"), row.names = FALSE) }
+  w(data.frame(Step = 1:2, Model = c("PK: A", "PK: A + V-WT"), `Compared with` = c("", "PK: A"), Test = c("first model", "covariate search (SCM)"), NPar = 4:5, `-2LL` = c(100, 80), dOFV = c(NA, -20), df = c(NA, 1), p = c(NA, stats::pchisq(20, 1, lower.tail = FALSE)), RetCode = 1, Decision = c("starting model", "PK MODEL FOUND"), Fit = c("fit1", "fit2"), check.names = FALSE), "auto_structural_models.csv")
+  s <- data.frame(Model = "PK: A", Parameter = c("Ka1", "KtrR1"), Start = c(0.2, ktr)); if (rules) s$Rule <- c("value of the NCA", "2 x Ka1"); w(s, "initial_estimates.csv")
+  Sys.setenv(QC_RUN_FOLDER = d); on.exit(Sys.unsetenv("QC_RUN_FOLDER")); utils::capture.output(source(file.path(QC$steps, "QC_THIS_RUN.R"), local = new.env())); sum(utils::read.csv(file.path(d, "QC_RESULT.csv"))$Status == "FAIL") }
+qc_truth("QC_THIS_RUN.R: 0 FAIL on a run with Ka1 and PK MODEL FOUND, with and without rules", c(qg(TRUE), qg(FALSE)), c(0, 0), 0); qc_truth("QC_THIS_RUN.R: a wrong Ktr = 2 x Ka1 is found (FAIL)", qg(TRUE, 0.5), 1, 0)
 qc_end()

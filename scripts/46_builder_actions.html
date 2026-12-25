@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 46 Model builder: what each button does - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -3512,7 +3512,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
     observeEvent(input$qn_tab3, { removeModal()
       showModal(modalDialog(title = "Do the NCA first", qn_tab3_txt, easyClose = TRUE, footer = modalButton("OK"))) })
     observeEvent(input$qn_go, { r &lt;- qn_res(); removeModal(); if (is.null(r)) return()
-      tv &lt;- c(tvCl = input$qn_cl, tvV = input$qn_v, tvKa = if (!is.null(input$qn_ka)) input$qn_ka else NA_real_)
+      tv &lt;- c(tvCl = input$qn_cl, tvV = input$qn_v, tvKa = if (!is.null(input$qn_ka)) input$qn_ka else NA_real_); if ("Ka1" %in% mg_params(rv$m)$name) tv["tvKa1"] &lt;- tv[["tvKa"]]   # the name of a Guided model
       e &lt;- tryCatch(mb_take_est(rv$m, NULL, tv[is.finite(tv) &amp; tv &gt; 0], r$strip), error = function(e) NULL)
       if (is.null(e)) { showNotification("Could not set the initial values.", type = "error"); return() }
       m &lt;- e$m; tl &lt;- r$tv[["tvTlag"]]; if (is.finite(tl) &amp;&amp; tl &gt; 0) m &lt;- mg_set_par(m, "Tlag", value = tl)     # for the lag-time models of the route
@@ -3520,8 +3520,8 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
       rv$m &lt;- m; rv$gen &lt;- rv$gen + 1L
       showNotification(paste0("Initial values from the quick NCA: ", paste(e$done, collapse = ", "), if (is.finite(tl) &amp;&amp; tl &gt; 0) paste0(", Tlag = ", tl) else ""),
                        type = "message", duration = 8)
-      start_auto() })
-    start_auto &lt;- function() {
+      start_auto(c(e$done, "Tlag")) })
+    start_auto &lt;- function(nca = NULL) {     # nca: the parameters set by the quick NCA (for the table of the starting values)
       m &lt;- rv$m; R &lt;- auto_route(); L &lt;- auto_rows(); L &lt;- L[stats::na.omit(match(input$auto_mod, L$id)), , drop = FALSE]   # the user's order
       # the candidates from the components travel READY TO FIT: mg_auto_run() runs in its own R process that sources
       # model_graph.R only, so it has no model_spec.R to build them with, and no mspec_nested() to ask which of them
@@ -3550,7 +3550,7 @@ mb_server &lt;- function(id, run_req = NULL, handoff = NULL, open_req = NULL, s3
                    data_file = normalizePath(df, winslash = "/"), estargs = RS$est, host = list(cores = RS$cores, mode = RS$mode), rd = rd,
                    a_str = input$auto_astr %||% 0.05, rse_on = isTRUE(input$auto_rse) &amp;&amp; !identical(input$auto_how, "mine"), rse_max = input$auto_rse_max %||% 50,
                    ask_final = isTRUE(input$auto_ask), a_eta = input$auto_aeta %||% 0.01, afwd = input$auto_fwd %||% 0.05, abwd = input$auto_bwd %||% 0.01,
-                   covs = cv, covdecl = cv[, c("name", "type", "center", "levels", "ref"), drop = FALSE], est0 = mg_est_of(m), strata = qn_res()$strat, docs = unname(auto_docs()),
+                   covs = cv, covdecl = cv[, c("name", "type", "center", "levels", "ref"), drop = FALSE], est0 = mg_est_of(m), nca = nca, strata = qn_res()$strat, docs = unname(auto_docs()),
                    drug = trimws(input$auto_drug %||% ""), study = trimws(input$auto_study %||% ""), title = "", author = Sys.getenv("USERNAME", ""),
                    pkr_file = normalizePath(file.path(ad, "pk_report.R"), winslash = "/")), sf)
       auto_dir(rd)

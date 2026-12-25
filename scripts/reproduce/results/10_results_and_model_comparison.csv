@@ -30,3 +30,5 @@
 "10_results_and_model_comparison","hand: Weibull shape b, scale a, MTT, T50","PASS",0,""
 "10_results_and_model_comparison","QC_THIS_RUN.R: 0 FAIL on the stored run","PASS",0,""
 "10_results_and_model_comparison","QC_THIS_RUN.R: a changed -2LL is found (FAIL)","PASS",0,""
+"10_results_and_model_comparison","QC_THIS_RUN.R: 0 FAIL on a run with Ka1 and PK MODEL FOUND, with and without rules","PASS",0,""
+"10_results_and_model_comparison","QC_THIS_RUN.R: a wrong Ktr = 2 x Ka1 is found (FAIL)","PASS",0,""

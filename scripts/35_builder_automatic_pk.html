@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 35 Model builder: automatic PK route - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -486,7 +486,7 @@ mg_auto_run &lt;- function(spec_file) {
     m$obs &lt;- cur$obs; m$obs$pred &lt;- "C"; m$covs &lt;- A$covdecl      # the response and its error model: the builder's
     est &lt;- mg_spec_start(m, est, e$spec, if (is.null(from) || bad_from) NULL else from$spec)
     m &lt;- mg_carry(m, est)
-    SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE)
+    SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE); if (!is.null(A$nca)) SR$Rule[SR$Rule == "value of the NCA" &amp; !SR$Parameter %in% A$nca] &lt;- "value set in the builder"
     i &lt;- match(names(est$rule), SR$Parameter); SR$Rule[i] &lt;- unname(est$rule); START &lt;&lt;- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f &lt;- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
@@ -502,7 +502,7 @@ mg_auto_run &lt;- function(spec_file) {
     if (!is.null(from) &amp;&amp; !bad_from &amp;&amp; !is.null(from$spec)) est &lt;- mg_spec_back(est, from$spec)
     est$strip &lt;- STRIP; same_ab &lt;- !is.null(from) &amp;&amp; !bad_from &amp;&amp; identical(from$abs, ab)
     m &lt;- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
-    SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab)
+    SR &lt;- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab); if (!is.null(A$nca)) SR$Rule[SR$Rule == "value of the NCA" &amp; !SR$Parameter %in% A$nca] &lt;- "value set in the builder"
     # transit statement: Ntr, Ktr and Ka of the rule are moved to the mean first-dose profile before the fit (fm_transit_prefit, step 3)
     if (ab == "transit" &amp;&amp; !same_ab &amp;&amp; A$route == "oral" &amp;&amp; !isTRUE(A$inf)) { pv &lt;- mg_params(m); et &lt;- as.list(stats::setNames(pv$value, pv$name)); et &lt;- et[intersect(c("V", "Cl", "V2", "Cl2", "V3", "Cl3", "Ka", "Ntr", "Ktr"), names(et))]
       pf &lt;- tryCatch(mg_s3("fm_transit_prefit")(qn$strip_prof, et), error = function(e) list(ok = FALSE, why = conditionMessage(e))); mg_s3("fm_transit_say")(et, pf)

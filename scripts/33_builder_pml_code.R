@@ -760,7 +760,7 @@ mg_from_text <- function(txt, old = NULL) {
     if (!is.null(op) && mg_same_frame(txt, op)) { m <- mg_put_values(old, txt); if (mg_same_values(txt, mg_pml(m))) return(m) } }
   mg_from_pml(txt, old) }
 #<<< QC piece G04
-#>>> QC piece G16: lines 4501-4511 of model_graph.R
+#>>> QC piece G16: lines 4505-4515 of model_graph.R
 # <- end of the search of the starting values
 
 

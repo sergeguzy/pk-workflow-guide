@@ -74,7 +74,7 @@ Scripts 01, 21 and 22 run on their own. Fits and VPCs need the NLME engine and C
 | 44 | `44_builder_data_and_mapping.R` | Model builder: files, dataset, mapping, results of a fit | The mapping proposed for each column (function mb_auto_map) | 620 | 2026-12-24 |
 | 45 | `45_builder_screen.R` | Model builder: the screen | Default values shown on the screen | 808 | 2026-12-24 |
 | 46 | `46_builder_actions.R` | Model builder: what each button does | The .mmdl written for a run: ##DATA, ##MAP, ##MODEL, ##ESTARGS | 3,553 | 2026-12-24 |
-| 47 | `47_builder_starting_value_search.R` | Model builder: search of the starting values, automatic route of my list | One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit) | 483 | 2026-12-24 |
+| 47 | `47_builder_starting_value_search.R` | Model builder: search of the starting values, automatic route of my list | One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit) | 487 | 2026-12-24 |
 
 ## Not in this folder
 

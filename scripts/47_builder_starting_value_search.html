@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 47 Model builder: search of the starting values, automatic route of my list - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -79,7 +79,7 @@
 <main>
 <h1>Step 47. Model builder: search of the starting values, automatic route of my list</h1>
 <p class="note"><b>Licence:</b> all rights reserved. These scripts are shown so that the work can be checked (QC). Do not copy, change or redistribute them without the written agreement of the owner of the app.</p>
-<table><tr><th>Does</th><td>With the average PK fixed, the likelihood of each response (PD, score, count, events, Markov) computed in plain R for several shapes from many starting points; then the automatic route of the user's own list of models.</td></tr><tr><th>Input</th><td>Dataset with a PK and other responses</td></tr><tr><th>Output</th><td>Ranked shapes, starting values, observed against predicted; fit folders, VPC, report</td></tr><tr><th>To check</th><td>One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 47, click Source. Expected: 0 FAIL. This build: 16 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
+<table><tr><th>Does</th><td>With the average PK fixed, the likelihood of each response (PD, score, count, events, Markov) computed in plain R for several shapes from many starting points; then the automatic route of the user's own list of models.</td></tr><tr><th>Input</th><td>Dataset with a PK and other responses</td></tr><tr><th>Output</th><td>Ranked shapes, starting values, observed against predicted; fit folders, VPC, report</td></tr><tr><th>To check</th><td>One -2LL recomputed by hand (function mg_scout_pred); the rule of the quality (function mg_scout_fit)</td></tr><tr><th>Where to run it</th><td>In the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</td></tr><tr><th>Quick check</th><td>In the unzipped folder, open <code>QC_ONE_STEP.R</code>, set <code>STEP</code> to 47, click Source. Expected: 0 FAIL. This build: 17 PASS, 0 FAIL.</td></tr><tr><th>Code last changed</th><td>2026-12-24</td></tr></table>
 <p><a href="47_builder_starting_value_search.R" download>Download 47_builder_starting_value_search.R</a> &middot; <a href="index.html">All the scripts</a> &middot; Reproduction check: <a href="reproduce/checks/47_builder_starting_value_search.R" download>47_builder_starting_value_search.R</a> (<a href="index.html#reproduce">how</a>)</p>
 <pre>
 ###############################################################################################
@@ -96,7 +96,7 @@
 #
 #  Source:    06_shiny_app/model_graph.R (copied word for word; do not edit here)
 #
-#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_graft,
+#  Functions: mg_auto_mkv_vpc, mg_scout_plot, mg_auto_list_run, mg_graft, mg_pk_estargs,
 #             mg_auto_chain_run, mg_scout_asg, mg_scout_reach, mg_scout_core, mg_scout_ctx,
 #             mg_scout_prep, mg_scout_loop, mg_scout_ode, mg_scout_expm, mg_scout_pred,
 #             mg_scout_m2ll, mg_scout_starts, mg_scout_fit, mg_scout_bins, mg_scout_set,
@@ -104,7 +104,7 @@
 #             mg_scout_split, mg_scout_pk, mg_scout, mg_scout_use, mg_scout_levels
 ###############################################################################################
 
-#&gt;&gt;&gt; QC piece G13: lines 3985-4169 of model_graph.R
+#&gt;&gt;&gt; QC piece G13: lines 3985-4173 of model_graph.R
 
 # ---- AUTOMATIC ROUTE FOR "MY LIST OF MODELS" WITH ANY RESPONSES (PK alone, PK + PD, scores, counts, events, Markov, together):
 #   1. the average PK of each PK structure: quick NCA + curve stripping -&gt; Ka, lag time, Ktr of 1, 2, 3 transit compartments, transit
@@ -265,12 +265,16 @@ mg_graft &lt;- function(P, m, pk) { K &lt;- mg_scout_core(m, pk); pnm &lt;- mg_p
   if (nrow(ob)) { ob$block &lt;- ob$block + max(0L, tb(P, "oblk")$block); add("oblk", ob); oc &lt;- tb(m, "ocov"); add("ocov", oc[oc$a %in% rp &amp; oc$b %in% rp, , drop = FALSE]) }
   P$opts &lt;- tb(m, "opts"); P &lt;- mg_set_opt(P, "closed", ""); e &lt;- mg_check(P)$errors; if (length(e)) return(e[1]); P }
 
+# The complete model needs Laplacian (count, score, event, Markov), its PK alone does not: the numerical second derivatives of Laplacian made the
+# -2LL of two equal PK models differ by 41 (example 80), so a second compartment was kept and the weight on V lost. A BQL response keeps Laplacian.
+mg_pk_estargs &lt;- function(ea, m) if (any(m$obs$err %in% c("cat", "count", "tte", "markov")) || mg_has_bql(m)) ea else sub("method=Laplacian", "method=FOCE-ELS", ea %||% "", fixed = TRUE)
 mg_auto_chain_run &lt;- function(A) { rd &lt;- A$rd; status &lt;- function(...) { x &lt;- paste0(...); writeLines(c(format(Sys.time(), "%Y-%m-%d %H:%M:%S"), x), file.path(rd, "auto_status.txt")); hr(paste("EVERYTHING IN ONE RUN -", x)) }
   # ---- stage 1: the PK, in its own folder (its dataset with it)
   B &lt;- A$pk; pd &lt;- file.path(rd, "PK"); dir.create(pd, showWarnings = FALSE); file.copy(A$data_file, pd, overwrite = TRUE); sdat &lt;- utils::read.csv(A$data_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("", "NA", "."))
   status("stage 1, PK: starting values (NCA and curve stripping)"); pk &lt;- B$m$obs$name[1]; qn &lt;- tryCatch(mg_strip_of(B$m, sdat, B$map, pk, A$strata %||% character(0)), error = function(e) { cat("NCA not possible:", conditionMessage(e), "\n"); NULL })
   if (!is.null(qn)) { th &lt;- qn$tv[intersect(names(qn$tv), c("tvCl", "tvV", "tvKa", "tvTlag"))]; th &lt;- th[is.finite(th) &amp; th &gt; 0]; f &lt;- qn$tv["F"]; if (length(f) &amp;&amp; is.finite(f) &amp;&amp; f &gt; 0 &amp;&amp; f &lt; 1) th["tvlogitF"] &lt;- log(f / (1 - f)); B$est0 &lt;- list(th = th) } else B$est0 &lt;- mg_est_of(B$m)
   for (k in c("idcol", "tcol", "estargs", "host", "docs", "drug", "study", "author", "pkr_file", "strata", "covs", "covdecl", "a_str", "a_eta", "afwd", "abwd")) B[[k]] &lt;- A[[k]]
+  if (!identical(ea &lt;- mg_pk_estargs(B$estargs, B$m), B$estargs)) { B$estargs &lt;- ea; cat("Estimation method of stage 1: FOCE-ELS (concentrations only). Laplacian comes back in stage 2 with the other responses.\n") }
   B$rd &lt;- normalizePath(pd, winslash = "/"); B$data_file &lt;- normalizePath(file.path(pd, basename(A$data_file)), winslash = "/"); B$ask_final &lt;- FALSE; B$title &lt;- ""; B$what &lt;- "pk"; B$top &lt;- rd; B$no_report &lt;- TRUE
   sf &lt;- file.path(pd, "auto_spec.rds"); saveRDS(B, sf); P &lt;- tryCatch(mg_auto_run(sf), error = function(e) { cat("STAGE 1 STOPPED:", conditionMessage(e), "\n"); NULL })
   C &lt;- A$cands; A$nest &lt;- A$nest_own; A$pre &lt;- NULL
@@ -291,7 +295,7 @@ mg_auto_chain_run &lt;- function(A) { rd &lt;- A$rd; status &lt;- function(...) 
     A$pre &lt;- list(ladder = L, ref = P$ref, screen = P$screen); A$pre_kept &lt;- P$rels }
   A$cands &lt;- C; A$what &lt;- "chain"; A$stage &lt;- "stage 2, responses: "; A$note &lt;- note; A$pk &lt;- NULL; R &lt;- mg_auto_list_run(A); invisible(R) }
 #&lt;&lt;&lt; QC piece G13
-#&gt;&gt;&gt; QC piece G15: lines 4203-4500 of model_graph.R
+#&gt;&gt;&gt; QC piece G15: lines 4207-4504 of model_graph.R
 
 # ---- SEARCH OF THE STARTING VALUES ("scout"): behind the scenes, before any NLME fit, the response models are tried in plain R.
 # The AVERAGE PK is fixed; for every other response (PD, score, count, time to event, repeated events, continuous-time Markov) the

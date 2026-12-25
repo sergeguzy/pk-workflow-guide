@@ -104,4 +104,4 @@ Your fit in the app should end at about the same -2LL; a clearly higher -2LL mea
 | A_pk_idr1 | RetCode | 1.000000 |  |  |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-23.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-24.

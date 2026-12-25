@@ -78,12 +78,14 @@ local({
     cmp(part, "transit pre-fit: distance with the pre-fitted values", TP$Distance, d0, how, 0.03, 3e-3)
     nb <- unlist(lapply(1:3, function(j) vapply(c(0.9, 1.1), function(f) { z <- q; z[j] <- z[j] * f; dis(z[1], z[2], z[3], num(TP$Cl_factor)) }, 0)))
     yes(part, "transit pre-fit: Ntr, Ktr, Ka +/- 10 % not closer", "yes", if (all(nb >= d0 - 1e-3)) "yes" else "no", "the six neighbours give a larger distance") }
-  if (!is.null(I)) for (md in unique(I$Model)) { x <- I[I$Model == md, ]; v <- stats::setNames(num(x$Start), x$Parameter); r <- stats::setNames(x$Rule, x$Parameter)
+  # the absorption rate named in a rule: "2 x Ka", or for a model of the Guided tab "2 x Ka1", "2 x Ka1 / 4" (NA = not a parameter of this model: no check)
+  rate_of <- function(ru, v) { s <- sub("^.* x ", "", ru); n <- sub(" .*$", "", s); a <- unname(v[n]); if (is.na(a) && n == "Ka") a <- unname(v["Ka1"]); a / (if (grepl(" / [0-9]+$", s)) num(sub("^.* / ", "", s)) else 1) }
+  if (!is.null(I)) for (md in unique(I$Model)) { x <- I[I$Model == md, ]; v <- stats::setNames(num(x$Start), x$Parameter); r <- stats::setNames(if (is.null(x$Rule)) rep("", nrow(x)) else x$Rule, x$Parameter)
     k <- if (!is.null(S)) which(S$Model == md)[1] else NA; fit <- if (!is.na(k)) S$Fit[k] else ""
     for (p in x$Parameter) { ru <- r[[p]]; it <- paste0(md, ": ", p)
       if (grepl("^pre-fit on the mean profile", ru) && !is.null(TP)) cmp(part, it, v[[p]], if (p == "MTT") (num(TP$Ntr) + 1) / num(TP$Ktr) else num(TP[[p]]), if (p == "MTT") "(Ntr + 1) / Ktr of transit_prefit.csv" else "transit_prefit.csv")
-      else if (grepl("^[0-9]+ x Ka", ru)) cmp(part, it, v[[p]], num(sub(" x Ka.*", "", ru)) * v[["Ka"]], "Ktr = number of transit compartments x Ka")
-      else if (grepl("^\\(Ntr \\+ 1\\) x Ka", ru)) cmp(part, it, v[[p]], (v[["Ntr"]] + 1) * v[["Ka"]], "Ktr = (Ntr + 1) x Ka")
+      else if (grepl("^[0-9]+ x Ka", ru)) { if (is.finite(kr <- rate_of(ru, v))) cmp(part, it, v[[p]], num(sub(" x Ka.*", "", ru)) * kr, paste("Ktr = number of transit compartments x", sub("^[0-9]+ x ", "", ru))) }
+      else if (grepl("^\\(Ntr \\+ 1\\) x Ka", ru)) { nt <- unname(v[sub("^Ktr", "Ntr", p)]); if (is.finite(nt) && is.finite(kr <- rate_of(ru, v))) cmp(part, it, v[[p]], (nt + 1) * kr, paste("Ktr = (Ntr + 1) x", sub("^.* x ", "", ru))) }
       else if (grepl("^MTT = ", ru)) { if (grepl("last chain", ru)) { ch <- which(grepl("[0-9] transit compartment", S$Model) & seq_len(nrow(S)) < k); f <- if (length(ch)) theta(S$Fit[max(ch)])
           N <- if (length(ch)) num(sub("^.*?([0-9]+) transit compartment.*$", "\\1", S$Model[max(ch)], perl = TRUE)); cmp(part, it, v[[p]], if (is.null(f)) NA else (v[["Ntr"]] + 1) / (N / f[["tvMTT"]]), "(Ntr + 1) / Ktr; Ktr = N / MTT of the last fit with N transit compartments") }
         else cmp(part, it, v[[p]], 1 / v[["Ka"]], "N / (N x Ka) = 1 / Ka") }
@@ -128,7 +130,7 @@ local({
     cmp(part, paste0(it, ": difference of -2LL"), S$dOFV[i], d, "-2LL of the two fits", 1e-5, 2e-3)
     if (S$Decision[i] == "chosen by the user") { q <- num(o$nParm) - num(b$nParm); cmp(part, paste0(it, ": p-value"), S$p[i], if (d < 0) stats::pchisq(-d, q, lower.tail = FALSE) else 1, sprintf("chi-square, %d degree(s) of freedom; the choice is the user's", q), 2e-3, 1e-290); next }
     if (grepl("^FINAL MODEL", S$Decision[i])) next                                    # the chosen structure fitted again with more iterations
-    said <- if (grepl("^ACCEPTED", S$Decision[i])) "ACCEPTED" else "REJECTED"
+    said <- if (grepl("^(ACCEPTED|PK MODEL FOUND)", S$Decision[i])) "ACCEPTED" else "REJECTED"
     if (is.finite(num(S$p[i]))) { q <- num(o$nParm) - num(b$nParm); p <- if (-sign(q) * d > 0) stats::pchisq(abs(d), abs(q), lower.tail = FALSE) else 1
       cmp(part, paste0(it, ": p-value"), S$p[i], p, sprintf("chi-square, %d degree(s) of freedom", abs(q)), 2e-3, 1e-290)
       want <- if (q > 0) (if (p < as) "ACCEPTED" else "REJECTED") else if (p < as) "REJECTED" else "ACCEPTED"

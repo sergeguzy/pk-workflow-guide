@@ -1,0 +1,34 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: A1 (volume V), Aa1 (amount), AtR1_1 (amount), AtR1_2 (amount)
+	# flows:
+	#   AtR1_1 -> AtR1_2 : first-order rate
+	#   AtR1_2 -> Aa1 : first-order rate
+	#   Aa1 -> A1 : first-order rate
+	#   A1 -> elimination : Michaelis-Menten
+	# responses: CObs = C
+	# dosecol AtR1_1 = Aa1
+	C = A1 / V
+	deriv(A1 = Ka1 * Aa1 - Vmax * C / (Km + C))
+	deriv(Aa1 = KtrR1 * AtR1_2 - Ka1 * Aa1)
+	deriv(AtR1_1 = - KtrR1 * AtR1_1)
+	deriv(AtR1_2 = KtrR1 * AtR1_1 - KtrR1 * AtR1_2)
+	dosepoint(AtR1_1)
+	covariate(WT)
+	error(CEps = 0.001)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	stparm(V = tvV * (WT/72.45)^dVdWT * exp(nV))
+	stparm(KtrR1 = tvKtrR1 * exp(nKtrR1))
+	stparm(Ka1 = tvKa1 * exp(nKa1))
+	stparm(Vmax = tvVmax)
+	stparm(Km = tvKm)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 20, ))
+	fixef(tvKtrR1 = c(0, 1.5, ))
+	fixef(tvKa1 = c(0, 0.6, ))
+	fixef(tvVmax = c(0, 10, ))
+	fixef(tvKm = c(0, 2, ))
+	fixef(dVdWT = c(, 1, ))                # covariate effect
+	fixef(tvCMultStdev = c(, 0.1, ))           # proportional SD of CObs
+	ranef(diag(nV, nKtrR1, nKa1) = c(0.1, 0.1, 0.1))
+}

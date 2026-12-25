@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset='utf-8'><title>QC reproduction report</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px}td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}</style></head><body>
-<h2>QC reproduction report</h2><p>2026-12-24 18:30, R 4.5.2, x86_64-w64-mingw32. 1321 PASS, 0 FAIL, 0 SKIP.</p>
+<h2>QC reproduction report</h2><p>2026-12-24 20:32, R 4.5.2, x86_64-w64-mingw32. 1324 PASS, 0 FAIL, 0 SKIP.</p>
 <table><tr><th>Step check</th><th>Item</th><th>Result</th><th>Max relative difference</th><th>Note</th></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: the app's answer is returned</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>00_shared_questions_and_files</td><td>bridge: question and answer files removed</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -279,6 +279,8 @@
 <tr><td>10_results_and_model_comparison</td><td>hand: Weibull shape b, scale a, MTT, T50</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>10_results_and_model_comparison</td><td>QC_THIS_RUN.R: 0 FAIL on the stored run</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>10_results_and_model_comparison</td><td>QC_THIS_RUN.R: a changed -2LL is found (FAIL)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>10_results_and_model_comparison</td><td>QC_THIS_RUN.R: 0 FAIL on a run with Ka1 and PK MODEL FOUND, with and without rules</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>10_results_and_model_comparison</td><td>QC_THIS_RUN.R: a wrong Ktr = 2 x Ka1 is found (FAIL)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>11_covariate_search</td><td>hand: scm_p(38.329, 1) = pchisq upper tail</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>11_covariate_search</td><td>hand: scm_p(5, 2) = exp(-5/2)</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>11_covariate_search</td><td>worse -2LL -> p = 1; no df -> NA</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
@@ -1323,4 +1325,5 @@
 <tr><td>47_builder_starting_value_search</td><td>hand: the PK of a model put back under its responses = the same model</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>47_builder_starting_value_search</td><td>hand: another PK: its parameters + those of the responses, the same responses, a valid model</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 <tr><td>47_builder_starting_value_search</td><td>hand: the same name in the PK and in the responses is refused</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
+<tr><td>47_builder_starting_value_search</td><td>hand: estimation method of the PK stage</td><td style='color:#1b7f3b;font-weight:bold'>PASS</td><td>  0</td><td>NA</td></tr>
 </table></body></html>

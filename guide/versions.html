@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version history of this guide - PK workflow user guide</title><link rel="stylesheet" href="../style.css"></head><body>
-<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.88</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
+<header class="top"><a href="../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../guide/ch01.html">Guide</a><a href="../examples/">Examples</a><a href="../datasets/">Datasets</a><a href="../movies/">Movies</a><a href="../scripts/">Scripts</a></nav></header>
 <div class="wrap">
 <aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../"><div id="hits"></div><div id="toc">
 <div class="part">Part I. The workflow</div>
@@ -100,6 +100,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.89</td>
+<td>2026-12-24 20:32</td>
+<td>2026-12-24 20:30</td>
+<td>Four new examples with a known truth: 78 (count + score), 79 (biomarker + time to event) and 80 (Markov process) with “Everything in one run”, 81 (your own combinations: transit absorption x saturable elimination). Each was run in the app; the results are next to the true values. / “Everything in one run”: the PK stage now uses FOCE-ELS. It used Laplacian when a response needed it, and could then keep a second compartment that is not there and lose a covariate (found with example 80). / QC_THIS_RUN.R now works in the folders of “My list of models” and “Everything in one run”, and for the models of the Guided tab (it stopped with an error). / PK model search with your own models: Ka of the quick NCA is now also used when the parameter is called Ka1, and the table of starting values says which values were set in the builder. (chapters: Automatic route: let the app find the best PK model; Testing and regenerating the examples)</td>
+</tr>
 <tr>
 <td>1.88</td>
 <td>2026-12-24 18:27</td>

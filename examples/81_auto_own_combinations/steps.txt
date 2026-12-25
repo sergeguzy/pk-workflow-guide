@@ -1,0 +1,11 @@
+81_auto_own_combinations  (data.csv = data_nonmem/sim_auto_own_transit_mm_rsnlme.csv)
+
+1. Guided tab: describe each model by answering the questions, and 'Add to my list of models' after each one: (1) no absorption delay + saturable (Michaelis-Menten) elimination; (2) 2 transit compartments + linear elimination; (3) 2 transit compartments + saturable elimination.
+2. Build and show the diagram (the last model): it comes into the builder.
+3. Data tab: data.csv -> Load. id = ID, time = TIME, AtR1_1 = AMT, CObs = CONC.
+4. Automatic tab: 'The PK model', 'Let the app find the best PK model'; 'Test only my list'; covariates WT, AGE, SEX.
+5. Cores 4 (optional). 'Run everything automatically'.
+6. When asked: the app first shows the starting values of the quick NCA (Cl falls from 3.4 to 0.75 when the dose goes from 50 to 450: a saturable elimination): 'Use these values and run'. About 3 min.
+7. Tab 3, expected: the third model wins by far (-2LL 2651 without transit, 1138 with a linear elimination, -86 with both). Covariates: WT on V kept (-2LL -41); SEX looks significant alone (men are heavier) but not once WT is in; AGE rejected. Final: V 20.5, Ktr 1.46, Ka 0.56, Vmax 9.99, Km 1.98, WT on V 0.96, proportional error 0.099 (truth 20, 1.5, 0.6, 10, 2, 1, 0.1).
+8. When asked: the proposed answers (GOF and VPC by DOSE, both axes, 200 replicates). Expected VPC: the observed percentiles inside the bands, except at DOSE 50 after 24 h: the data have no value below the limit of quantification (0.02 mg/L), so only the highest late values are left (12 of 30 subjects at 30 h, 3 at 36 h).
+9. Compare FINAL_MODEL with A_expected.mdl (the true model at the true values).

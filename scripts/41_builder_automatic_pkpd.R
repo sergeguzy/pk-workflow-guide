@@ -294,7 +294,7 @@ mg_auto_pkpd_run <- function(A) {
   invisible(RES)
 }
 #<<< QC piece G12
-#>>> QC piece G14: lines 4170-4202 of model_graph.R
+#>>> QC piece G14: lines 4174-4206 of model_graph.R
 # <- end of the route of my list
 
 # ---- SEQUENTIAL PK/PD (IPP): the PK parameters fixed per subject at the post hoc values of an earlier PK fit,

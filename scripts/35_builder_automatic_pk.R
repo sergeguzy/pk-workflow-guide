@@ -402,7 +402,7 @@ mg_auto_run <- function(spec_file) {
     m$obs <- cur$obs; m$obs$pred <- "C"; m$covs <- A$covdecl      # the response and its error model: the builder's
     est <- mg_spec_start(m, est, e$spec, if (is.null(from) || bad_from) NULL else from$spec)
     m <- mg_carry(m, est)
-    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE)
+    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, "first", last_tr, last_ktr, FALSE); if (!is.null(A$nca)) SR$Rule[SR$Rule == "value of the NCA" & !SR$Parameter %in% A$nca] <- "value set in the builder"
     i <- match(names(est$rule), SR$Parameter); SR$Rule[i] <- unname(est$rule); START <<- rbind(START, SR)
     utils::write.csv(START, file.path(rd, "initial_estimates.csv"), row.names = FALSE)
     f <- fitm(m, paste0("auto_", gsub("[^A-Za-z0-9]+", "_", e$id)),
@@ -418,7 +418,7 @@ mg_auto_run <- function(spec_file) {
     if (!is.null(from) && !bad_from && !is.null(from$spec)) est <- mg_spec_back(est, from$spec)
     est$strip <- STRIP; same_ab <- !is.null(from) && !bad_from && identical(from$abs, ab)
     m <- mg_abs_init(mg_carry(mk(n, ab), est), ab, est, ntr = last_tr, last_ktr = last_ktr, keep = same_ab)
-    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab)
+    SR <- mg_start_rows(m, est, lab, if (is.null(from) || bad_from) "the NCA" else from$label, ab, last_tr, last_ktr, same_ab); if (!is.null(A$nca)) SR$Rule[SR$Rule == "value of the NCA" & !SR$Parameter %in% A$nca] <- "value set in the builder"
     # transit statement: Ntr, Ktr and Ka of the rule are moved to the mean first-dose profile before the fit (fm_transit_prefit, step 3)
     if (ab == "transit" && !same_ab && A$route == "oral" && !isTRUE(A$inf)) { pv <- mg_params(m); et <- as.list(stats::setNames(pv$value, pv$name)); et <- et[intersect(c("V", "Cl", "V2", "Cl2", "V3", "Cl3", "Ka", "Ntr", "Ktr"), names(et))]
       pf <- tryCatch(mg_s3("fm_transit_prefit")(qn$strip_prof, et), error = function(e) list(ok = FALSE, why = conditionMessage(e))); mg_s3("fm_transit_say")(et, pf)

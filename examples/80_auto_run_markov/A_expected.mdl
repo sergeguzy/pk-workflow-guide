@@ -1,0 +1,59 @@
+test(){
+	# drawn in the Model builder of the PK workflow app
+	# compartments: Aa (amount), A1 (volume V), S0 (amount), S1 (amount), S2 (amount)
+	# flows:
+	#   Aa -> A1 : first-order rate
+	#   A1 -> elimination : clearance
+	#   S0 -> S1 : rate = kS0S1 * (1 + EmaxUp * C / (EC50Up + C)) * S0
+	#   S1 -> S0 : first-order rate
+	#   S1 -> S2 : rate = kS1S2 * (1 + EmaxUp * C / (EC50Up + C)) * S1
+	#   S2 -> S1 : first-order rate
+	# responses: CObs = C, STATE = continuous-time Markov process
+	C = A1 / V
+	deriv(Aa = - Ka * Aa)
+	deriv(A1 = Ka * Aa - Cl * C)
+	deriv(S0 = - (kS0S1 * (1 + EmaxUp * C / (EC50Up + C)) * S0) + kS1S0 * S1)
+	deriv(S1 = (kS0S1 * (1 + EmaxUp * C / (EC50Up + C)) * S0) - kS1S0 * S1 - (kS1S2 * (1 + EmaxUp * C / (EC50Up + C)) * S1) + kS2S1 * S2)
+	deriv(S2 = (kS1S2 * (1 + EmaxUp * C / (EC50Up + C)) * S1) - kS2S1 * S2)
+	real(seen_STATE)                  # Markov: 0 before the first visit of the subject, 1 after it
+	sequence {
+		seen_STATE = 0                  # no visit yet
+		S0 = (STATENow == 0)                  # initial value
+		S1 = (STATENow == 1)                  # initial value
+		S2 = (STATENow == 2)                  # initial value
+	}
+	dosepoint(Aa)
+	covariate(WT)
+	error(CEps = 0.001)                    # additive SD
+	observe(CObs = C + CEps * sqrt(1 + C^2 * (CMultStdev/sigma())^2))    # additive + proportional error
+	# STATE: continuous-time MARKOV process - states S0 = 0, S1 = 1, S2 = 2 (the compartments hold the state probabilities, sum = 1)
+	#   each observation adds log P(observed state), then the compartments are reset to the observed state (1 in it, 0 elsewhere)
+	#   the first visit of a subject only sets its state (seen_STATE = 0 before it): the likelihood starts at the second visit
+	#   FIT version: the observed state is read from the data (STATENow = the same column as STATE)
+	covariate(STATENow)
+	LL(STATE, (seen_STATE == 1 ? log((STATE == 0) * S0 + (STATE == 1) * S1 + (STATE == 2) * S2) : 0),
+	   doafter = {S0 = (STATENow == 0); S1 = (STATENow == 1); S2 = (STATENow == 2); seen_STATE = 1})
+	stparm(V = tvV * (WT/70.5)^dVdWT * exp(nV))
+	stparm(Ka = tvKa * exp(nKa))
+	stparm(Cl = tvCl * (WT/70.5)^dCldWT * exp(nCl))
+	stparm(kS1S0 = tvkS1S0)
+	stparm(kS2S1 = tvkS2S1)
+	stparm(kS0S1 = tvkS0S1)
+	stparm(EmaxUp = tvEmaxUp)
+	stparm(EC50Up = tvEC50Up)
+	stparm(kS1S2 = tvkS1S2)
+	stparm(CMultStdev = tvCMultStdev)
+	fixef(tvV = c(0, 20, ))
+	fixef(tvKa = c(0, 1, ))
+	fixef(tvCl = c(0, 2, ))
+	fixef(tvkS1S0 = c(0, 0.02, ))
+	fixef(tvkS2S1 = c(0, 0.015, ))
+	fixef(tvkS0S1 = c(0, 0.008, ))
+	fixef(tvEmaxUp = c(0, 5, ))
+	fixef(tvEC50Up = c(0, 2, ))
+	fixef(tvkS1S2 = c(0, 0.006, ))
+	fixef(dVdWT = c(, 1, ))                # covariate effect
+	fixef(dCldWT = c(, 0.75, ))                # covariate effect
+	fixef(tvCMultStdev = c(, 0.1, ))           # proportional SD of CObs
+	ranef(diag(nV, nKa, nCl) = c(0.1, 0.1, 0.1))
+}

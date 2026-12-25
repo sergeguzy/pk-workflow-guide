@@ -93,4 +93,4 @@ True parameters (`true_parameters.csv`):
 | study_end_h | 672.0000 |
 
 ---
-Written by `testing_shiny/make_case_readme.R` on 2026-12-23.
+Written by `testing_shiny/make_case_readme.R` on 2026-12-24.

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic PK search over your own combinations: transit absorption x saturable elimination - PK workflow user guide</title><link rel="stylesheet" href="../../style.css"></head><body>
+<header class="top"><a href="../../index.html">PK workflow - user guide</a><span class="v">version 1.89</span><nav><a href="../../guide/ch01.html">Guide</a><a href="../../examples/">Examples</a><a href="../../datasets/">Datasets</a><a href="../../movies/">Movies</a><a href="../../scripts/">Scripts</a></nav></header>
+<div class="wrap">
+<aside><input id="q" class="search" placeholder="Search the guide and the examples" data-base="../../"><div id="hits"></div><div id="toc">
+<div class="part">Part I. The workflow</div>
+<a href="../../guide/ch01.html">1. What the PK workflow is</a>
+<a href="../../guide/ch02.html">2. Installation, launch and projects</a>
+<a href="../../guide/ch03.html">3. The order of work</a>
+<a href="../../guide/ch04.html">4. Tutorial: a complete population PK analysis, step by step</a>
+<div class="part">Part II. Setup, dataset, exploration and NCA</div>
+<a href="../../guide/ch05.html">5. Tab 1 Setup: is the computer ready?</a>
+<a href="../../guide/ch06.html">6. How tabs 2 and 3 work: questions and answers</a>
+<a href="../../guide/ch07.html">7. Tab 2 Dataset: from a NONMEM dataset to an RsNLME dataset</a>
+<a href="../../guide/ch08.html">8. Tab 11 Data tools: from raw files to the dataset of the model</a>
+<a href="../../guide/ch09.html">9. Tab 12 Trial simulation</a>
+<a href="../../guide/ch10.html">10. Worked example: a whole trial simulation, step by step</a>
+<a href="../../guide/ch11.html">11. Tab 3 Model: exploration, NCA and the automatic model development</a>
+<div class="part">Part III. The Model builder</div>
+<a href="../../guide/ch12.html">12. What the Model builder is</a>
+<a href="../../guide/ch13.html">13. A tour of the interface</a>
+<a href="../../guide/ch14.html">14. The seven steps of a model</a>
+<a href="../../guide/ch15.html">15. Defining a model from its components (the Guided tab)</a>
+<a href="../../guide/ch16.html">16. Initial estimates: one method per type of data</a>
+<a href="../../guide/ch17.html">17. The model library</a>
+<div class="part">Part IV. Worked examples, one per type of data</div>
+<a href="../../guide/ch18.html">18. Ordered categorical response</a>
+<a href="../../guide/ch19.html">19. Count response, and the cumulative count</a>
+<a href="../../guide/ch20.html">20. Time to the first event</a>
+<a href="../../guide/ch21.html">21. Repeated time to event</a>
+<a href="../../guide/ch22.html">22. Graded event: time to event × severity given the event</a>
+<a href="../../guide/ch23.html">23. Joint model: PK + categorical + count + time to event</a>
+<a href="../../guide/ch24.html">24. Power residual error and BQL data</a>
+<a href="../../guide/ch25.html">25. Reset column (two periods) and the sort option</a>
+<a href="../../guide/ch26.html">26. Action code: dobefore and doafter</a>
+<a href="../../guide/ch27.html">27. Procedure blocks: code that runs at given times</a>
+<div class="part">procedure meals (runs from time 0 for each subject; sleep() waits)</div>
+<a href="../../guide/ch28.html">28. Time after the first dose, and times before the first dose</a>
+<a href="../../guide/ch29.html">29. Output tables</a>
+<a href="../../guide/ch30.html">30. Closed form (cfMicro)</a>
+<a href="../../guide/ch31.html">31. Continuous-time Markov process</a>
+<a href="../../guide/ch32.html">32. Markov process with PK, drug effect and random effect</a>
+<a href="../../guide/ch33.html">33. Item response theory (IRT)</a>
+<a href="../../guide/ch34.html">34. Initial value of a compartment (sequence)</a>
+<a href="../../guide/ch35.html">35. Automatic route: let the app find the best PK model</a>
+<a href="../../guide/ch36.html">36. Automatic route: a categorical score</a>
+<a href="../../guide/ch37.html">37. Automatic route: count data</a>
+<a href="../../guide/ch38.html">38. Automatic route: continuous-time Markov process</a>
+<a href="../../guide/ch39.html">39. Automatic route: time to event</a>
+<a href="../../guide/ch40.html">40. Automatic route: PK/PD (Emax and indirect response)</a>
+<div class="part">Part V. Fit, diagnostics, report, and the other tabs</div>
+<a href="../../guide/ch41.html">41. Step 3: fit, goodness of fit and VPC</a>
+<a href="../../guide/ch42.html">42. Covariate scenarios (as in Phoenix)</a>
+<a href="../../guide/ch43.html">43. Bootstrap: confidence intervals when the standard errors fail</a>
+<a href="../../guide/ch44.html">44. Likelihood profile: confidence intervals from the −2LL</a>
+<a href="../../guide/ch45.html">45. Nonparametric step: is the distribution of the random effects really normal?</a>
+<a href="../../guide/ch46.html">46. Secondary parameters and simulation of new dosing regimens</a>
+<a href="../../guide/ch47.html">47. Fitting order: simultaneous or sequential</a>
+<a href="../../guide/ch48.html">48. More worked examples</a>
+<a href="../../guide/ch49.html">49. Tab 6 My work: every model and fit of the project</a>
+<a href="../../guide/ch50.html">50. Tab 5 Report: the model-development table and the report</a>
+<a href="../../guide/ch51.html">51. Tab 5 Report: the FDA submission package</a>
+<a href="../../guide/ch52.html">52. Tab 5 Report: does the covariate search prove what it says?</a>
+<a href="../../guide/ch53.html">53. Tab 7 Categorical data: ordered levels on the logit scale</a>
+<a href="../../guide/ch54.html">54. The scripts of steps 1 to 5, without the app</a>
+<a href="../../guide/ch55.html">55. NONMEM &lt;-&gt; RsNLME translator</a>
+<a href="../../guide/ch56.html">56. Tab 8 Mixture: population mixture models (EM algorithm in R)</a>
+<a href="../../guide/ch57.html">57. Tab 9 Bioequivalence: modelling + simulation for BE studies</a>
+<a href="../../guide/ch58.html">58. Tab 10 Optimal sampling: D-optimal design of a clinical study</a>
+<div class="part">Part VI. Reference</div>
+<a href="../../guide/ch59.html">59. Testing and regenerating the examples</a>
+<a href="../../guide/ch60.html">60. How this guide is kept up to date</a>
+<a href="../../guide/ch61.html">61. Troubleshooting and known limits</a>
+<a href="../../guide/ch62.html">62. Words used in this guide</a>
+<a href="../../guide/versions.html">63. Version history of this guide</a>
+<div class="part">More</div><a href="../../examples/">All worked examples</a><a href="../../datasets/">Practice datasets</a><a href="../../movies/">Demo movies</a><a href="../../scripts/">R scripts for QC</a>
+</div></aside>
+<main>
+<details class="rs" open><summary>R scripts of these steps</summary><div class="in"><p><b>Automatic PK model</b></p><ul>
+<li><a href="../../scripts/36_builder_quick_nca_and_pd_models.html">36. Model builder: quick NCA, PD models, average PK</a> (<a href="../../scripts/36_builder_quick_nca_and_pd_models.R" download>.R</a>)<br><span class="ok">40 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-22</span></li>
+<li><a href="../../scripts/05_initial_estimates.html">05. Initial estimates</a> (<a href="../../scripts/05_initial_estimates.R" download>.R</a>)<br><span class="ok">47 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
+<li><a href="../../scripts/35_builder_automatic_pk.html">35. Model builder: automatic PK route</a> (<a href="../../scripts/35_builder_automatic_pk.R" download>.R</a>)<br><span class="ok">41 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
+<li><a href="../../scripts/08_run_fit.html">08. Fit of the model with the NLME engine (Certara.RsNLME)</a> (<a href="../../scripts/08_run_fit.R" download>.R</a>)<br><span class="ok">38 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../../scripts/10_results_and_model_comparison.html">10. Parameter estimates and comparison of models</a> (<a href="../../scripts/10_results_and_model_comparison.R" download>.R</a>)<br><span class="ok">33 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-24</span></li>
+<li><a href="../../scripts/11_covariate_search.html">11. Stepwise covariate search (SCM)</a> (<a href="../../scripts/11_covariate_search.R" download>.R</a>)<br><span class="ok">22 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-23</span></li>
+<li><a href="../../scripts/12_vpc.html">12. Visual predictive check (VPC)</a> (<a href="../../scripts/12_vpc.R" download>.R</a>)<br><span class="ok">20 PASS, 0 FAIL</span> <span style="color:var(--muted)">code of 2026-12-21</span></li>
+</ul><p><b>In the app:</b> tab 4, Automatic.</p>
+<p><b>Where to save them:</b> any folder of yours, for example <code>Documents/QC_step_scripts</code>. <a href="../../scripts/QC_step_scripts.zip">Download all the scripts</a> (one zip file), unzip it there and keep the files together: they use each other.</p>
+<p><b>In RStudio:</b></p><ul>
+<li>Scripts 36, 35: in the app. Without the app, its functions run in the check: QC_ONE_STEP.R.</li>
+<li>Scripts 05, 08, 10, 11, 12: with the other steps: open RUN_ALL_STEPS.R in RStudio, click Source and answer the questions.</li>
+</ul><p><b>Quick check of a script:</b> open <code>QC_ONE_STEP.R</code>, set <code>STEP &lt;- "36"</code>, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>Check of your own run:</b> open <code>QC_THIS_RUN.R</code> in the folder of the run, click Source. Expected: <b>0 FAIL</b>.</p>
+<p><b>What to look for:</b> Each starting value, test and decision found again by QC_THIS_RUN.R.</p></div></details>
+<h1>Example 81</h1><p><b>Automatic PK search over your own combinations: transit absorption x saturable elimination</b></p>
+<p class="files"><b>Files:</b> <a href="A_expected.mdl">A_expected.mdl</a> <a href="A_expected.mmdl">A_expected.mmdl</a> <a href="data.csv">data.csv</a> <a href="README.md">README.md</a> <a href="steps.txt">steps.txt</a> <a href="true_parameters.csv">true_parameters.csv</a><br><a href="81_auto_own_combinations.zip"><b>Download all (81_auto_own_combinations.zip)</b></a></p>
+<p>Pictures made automatically from the app on 2026-12-24 (tools.ps1); they are made again when the app changes.</p>
+<p>Each picture shows the app as you will see it. The red arrows are numbered in the order of the clicks: do 1, then 2, then 3 … The list under each picture says what each number does.</p>
+<h2 id="in-pictures">In pictures</h2>
+<h3 id="step-0---open-a-project-for-this-example">Step 0 - Open a project for this example</h3>
+<p>When the app starts, the window “Which project?” opens (later, the link “Project: …” at the top right opens it again). Make a new project for the example: every file of the example (models, runs, report) goes into its folder.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_01.webp" /></p>
+<ol type="1">
+<li>Type a project name, e.g. demo_81</li>
+<li>Click Create and open</li>
+</ol>
+<p>Open the Model builder (tab 4).</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_02.webp" /></p>
+<ol type="1">
+<li>Click 4 Model builder</li>
+</ol>
+<h3 id="step-1---your-list-of-models-guided-tab">Step 1 - Your list of models (Guided tab)</h3>
+<p>Guided tab: combine an absorption with an elimination. First model: first-order absorption with a saturable (Michaelis-Menten) elimination.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_03.webp" /></p>
+<ol type="1">
+<li>Click the Guided tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_04.webp" /></p>
+<ol type="1">
+<li>Elimination: saturable (Michaelis-Menten)</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_05.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: first-order absorption, saturable elimination</li>
+</ol>
+<p>Second model: 2 transit compartments before the absorption, with a linear elimination.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_06.webp" /></p>
+<ol type="1">
+<li>Absorption delay: 2 transit compartments</li>
+<li>Elimination: linear</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_07.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: 2 transit compartments, linear elimination</li>
+</ol>
+<p>Third model: both together. No ready model of the app has this combination.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_08.webp" /></p>
+<ol type="1">
+<li>Elimination: saturable (Michaelis-Menten)</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_09.webp" /></p>
+<ol type="1">
+<li>Click Add to my list of models: 2 transit compartments, saturable elimination</li>
+</ol>
+<p>Build the model you see: it comes into the builder, so that its columns can be mapped.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_10.webp" /></p>
+<ol type="1">
+<li>Click Build and show the diagram</li>
+</ol>
+<h3 id="step-2---the-dataset">Step 2 - The dataset</h3>
+<p>Data tab: type the path of data.csv of the example folder (or Browse …), then Load.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_11.webp" /></p>
+<ol type="1">
+<li>Click the Data tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_12.webp" /></p>
+<ol type="1">
+<li>Type the path of data.csv (or Browse …)</li>
+<li>Click Load</li>
+</ol>
+<p>The mapping (model name -&gt; dataset column) is filled in by itself: Subject ID = ID, Time = TIME, AtR1_1 = AMT, CObs = CONC. Check it.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_13.webp" /></p>
+<ol type="1">
+<li>Check the mapping</li>
+</ol>
+<h3 id="step-3---automatic-tab-the-pk-model">Step 3 - Automatic tab: the PK model</h3>
+<p>Open the Automatic tab: The PK model, and let the app find the best one.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_14.webp" /></p>
+<ol type="1">
+<li>Click the Automatic tab</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_15.webp" /></p>
+<ol type="1">
+<li>Choose The PK model</li>
+<li>Let the app find the best PK model</li>
+</ol>
+<p>Test only your own list: the first model is the starting model, the others are compared with the best one so far.</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_16.webp" /></p>
+<ol type="1">
+<li>Click Test only my list</li>
+</ol>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_17.webp" /></p>
+<ol type="1">
+<li>The three models, in this order</li>
+</ol>
+<h3 id="step-4---run">Step 4 - Run</h3>
+<p>Cores: with more cores each fit is faster (the subjects are split over the cores). Then start the automatic run: it goes on in tab 3 (log, plots, questions, Stop).</p>
+<p><img loading="lazy" src="../../img/81_auto_own_combinations_18.webp" /></p>
+<ol type="1">
+<li>Cores (optional)</li>
+<li>Click Run everything automatically</li>
+</ol>
+<h2 id="after-run-what-you-get-tab-3-and-what-to-expect">After Run: what you get (tab 3) and what to expect</h2>
+<ol start="6" type="1">
+<li>When asked: the app first shows the starting values of the quick NCA (Cl falls from 3.4 to 0.75 when the dose goes from 50 to 450: a saturable elimination): ‘Use these values and run’. About 3 min.</li>
+<li>Tab 3, expected: the third model wins by far (-2LL 2651 without transit, 1138 with a linear elimination, -86 with both). Covariates: WT on V kept (-2LL -41); SEX looks significant alone (men are heavier) but not once WT is in; AGE rejected. Final: V 20.5, Ktr 1.46, Ka 0.56, Vmax 9.99, Km 1.98, WT on V 0.96, proportional error 0.099 (truth 20, 1.5, 0.6, 10, 2, 1, 0.1).</li>
+<li>When asked: the proposed answers (GOF and VPC by DOSE, both axes, 200 replicates). Expected VPC: the observed percentiles inside the bands, except at DOSE 50 after 24 h: the data have no value below the limit of quantification (0.02 mg/L), so only the highest late values are left (12 of 30 subjects at 30 h, 3 at 36 h).</li>
+<li>Compare FINAL_MODEL with A_expected.mdl (the true model at the true values).</li>
+</ol>
+<h2 id="everything-to-reconstruct-the-fit-and-the-simulations">Everything to reconstruct the fit and the simulations</h2>
+<p>All files are in this folder:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A_expected.mdl</code></td>
+<td>the PML of the model the app must find (true structure, true values)</td>
+</tr>
+<tr>
+<td><code>A_expected.mmdl</code></td>
+<td>the model ready to run: PML + ##DATA, ##MAP, ##COLDEF, ##ESTARGS (RsNLME / Pirana: fit it as it is)</td>
+</tr>
+<tr>
+<td><code>data.csv</code></td>
+<td>the dataset to load in the app (simulated, known true values)</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>description of the case</td>
+</tr>
+<tr>
+<td><code>steps.txt</code></td>
+<td>the clicks in short form</td>
+</tr>
+<tr>
+<td><code>true_parameters.csv</code></td>
+<td>the true values used to simulate data.csv (compare the estimates; simulate again with them)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Fit again without the app:</strong> open <code>A_expected.mmdl</code> in Pirana or RsNLME and run it (data, mapping and estimation settings are inside).</li>
+<li><strong>Simulate again:</strong> use the true values of <code>true_parameters.csv</code> (or the <code>*_SIMULATION.pml</code>) with the same design as <code>data.csv</code>.</li>
+<li><strong>Check:</strong> the estimates of the app’s final model (<code>FINAL_MODEL</code> folder of the run) should be near <code>true_parameters.csv</code>.</li>
+</ul>
+</main></div>
+<script src="../../search.js"></script>
+</body></html>

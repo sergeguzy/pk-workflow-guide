@@ -1,0 +1,10 @@
+79_auto_run_biomarker_event  (data.csv = data_nonmem/sim_auto_run_pk_biomarker_event_rsnlme.csv)
+
+1. Guided tab: describe each model by answering the questions, and 'Add to my list of models' after each one: (1) an indirect response 4 (stimulation of the loss) + a time to event EVENT with an Emax drug effect; (2) an indirect response 1 (inhibition of the production) + EVENT without drug effect; (3) an indirect response 1 + EVENT with Emax.
+2. Build and show the diagram (the last model): it comes into the builder.
+3. Data tab: data.csv -> Load. id = ID, time = TIME, Aa1 = AMT, CObs = CONC, EVENT = EVENT, ADDL, II; RObs (the biomarker) = EFFECT, chosen by hand.
+4. Automatic tab > 'What do you want the app to do automatically?': 'Everything in one run'. PK models to test: 1 compartment, 2 compartments; covariates WT, AGE, SEX; strata DOSE.
+5. Cores 4 (optional). 'Run everything in one run'. No question on the way; about 30 min.
+6. Tab 3, expected: PK: 1 compartment kept (2 compartments p = 0.056), WT on V and on Cl (-2LL -110.6). Responses: indirect response 1 beats 4 (AIC -227); the drug effect on the event is needed (-2LL -38.3, p = 5e-9). Covariates of the responses: SEX on the baseline of the biomarker (-2LL -111), WT rejected. Final: V 20.0, Cl 2.11, Ka 1.00, R0 99.3 and SEX = 1 x 1.32, Kout 0.079, IC50 0.98, Imax 0.85, SD 3.9 (truth 20, 2, 1, 100, x 1.3, 0.08, 1, 0.85, 4). Event: h0 0.0009, Emax 12.1, EC50 8.9 (truth 0.0007, 8, 2): with ONE event per subject the maximum and the EC50 are not known separately, but the hazard at the average concentration of each dose is within 20 % of the truth. No standard errors in this run.
+7. Expected VPC (FINAL_MODEL folder): CObs and the biomarker by DOSE inside the bands, the Kaplan-Meier curve of the event by DOSE mostly inside.
+8. Compare FINAL_MODEL with A_expected.mdl (the true model at the true values); auto_search_vs_nlme.csv = the starting values found by the search next to the NLME estimates.
